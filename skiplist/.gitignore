@@ -1,0 +1,5 @@
+# raw resumable cache; the packed record.jsonl.gz is committed
+data/*/record.jsonl
+__pycache__/
+*.pyc
+.scratch/

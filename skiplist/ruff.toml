@@ -1,0 +1,12 @@
+line-length = 110
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "I"]
+
+[lint.isort]
+known-first-party = ["lib_hashverify", "pft_skiplist", "report_skiplist"]
+
+[lint.per-file-ignores]
+# mutant table rows are exact source lines and cannot be wrapped
+"mutants_skiplist.py" = ["E501"]
