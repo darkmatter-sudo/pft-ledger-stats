@@ -1,0 +1,78 @@
+# roundtime finish run-01 | 2026-11-29T13:09:14Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git 71678ede7a62ad5b2a24c909b7490c0ef4dbd284
+$ ! systemctl is-active -q roundtime-window-01 && ! R 'systemctl is-active -q roundtime-window-01' && echo 'both recorders ended'
+both recorders ended
+(exit 0)
+$ tail -n 3 ~/.cache/roundtime-run-01/data/collect.log && R 'tail -n 3 /var/lib/pft-roundtime/run-01/data/collect.log'
+2026-11-29T13:07:24Z stop: window_end
+2026-11-29T13:07:24Z recorder exit=0
+2026-11-29T13:07:24Z window done (0 restarts)
+2026-11-29T13:07:25Z stop: window_end
+2026-11-29T13:07:25Z recorder exit=0
+2026-11-29T13:07:25Z window done (0 restarts)
+(exit 0)
+== records -> roundtime/data/run-01 (gzip -9 -n), raw sha256 on each host = sha256 of the unpacked copy
+$ gzip -9 -n -c ~/.cache/roundtime-run-01/data/record.ndjson > roundtime/data/run-01/validator.ndjson.gz && sha256sum < ~/.cache/roundtime-run-01/data/record.ndjson && zcat roundtime/data/run-01/validator.ndjson.gz | sha256sum
+e204300c85f715dd9fe7e879cfc273b370925f7e6e3fa0f968e51ded3205c60e  -
+e204300c85f715dd9fe7e879cfc273b370925f7e6e3fa0f968e51ded3205c60e  -
+(exit 0)
+$ R 'cat /var/lib/pft-roundtime/run-01/data/record.ndjson' | gzip -9 -n > roundtime/data/run-01/sentry.ndjson.gz && R 'sha256sum < /var/lib/pft-roundtime/run-01/data/record.ndjson' && zcat roundtime/data/run-01/sentry.ndjson.gz | sha256sum
+7f1d5ca7f5acdf14920b5886f93161b57d805f937ddd6bfa5192a796af5dd90f  -
+7f1d5ca7f5acdf14920b5886f93161b57d805f937ddd6bfa5192a796af5dd90f  -
+(exit 0)
+$ cp ~/.cache/roundtime-run-01/data/collect.log roundtime/data/run-01/collect-validator.log && R 'cat /var/lib/pft-roundtime/run-01/data/collect.log' > roundtime/data/run-01/collect-sentry.log && wc -l roundtime/data/run-01/collect-*.log
+  5 roundtime/data/run-01/collect-sentry.log
+  8 roundtime/data/run-01/collect-validator.log
+ 13 total
+(exit 0)
+$ sha256sum roundtime/data/run-01/validator.ndjson.gz roundtime/data/run-01/sentry.ndjson.gz
+e239c335a545bbf3213440e5e52b7f6dc7f4591e824c3f305d834e5ba0b88f9b  roundtime/data/run-01/validator.ndjson.gz
+c36fd1c79cc7da287d88cbe8fc02eb613dc7f47dd23af5602a848bec8f39bced  roundtime/data/run-01/sentry.ndjson.gz
+(exit 0)
+== after: container IDs + StartedAt (must equal before), clock sync
+$ sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd | tee roundtime/data/run-01/containers-after.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ R "sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd-sentry" | tee roundtime/data/run-01/containers-after.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+$ diff roundtime/data/run-01/containers-before.validator roundtime/data/run-01/containers-after.validator && diff roundtime/data/run-01/containers-before.sentry roundtime/data/run-01/containers-after.sentry && echo 'containers unchanged: IDs + StartedAt + restart counts equal on both hosts'
+containers unchanged: IDs + StartedAt + restart counts equal on both hosts
+(exit 0)
+$ timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000007233 seconds slow of NTP time
+Last offset     : -0.000020829 seconds
+RMS offset      : 0.000035918 seconds
+Leap status     : Normal
+(exit 0)
+$ R "timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'"
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000092512 seconds fast of NTP time
+Last offset     : +0.000155203 seconds
+RMS offset      : 0.000225983 seconds
+Leap status     : Normal
+(exit 0)
+== report
+$ /usr/bin/python3 -I -u roundtime/analyze_roundtime.py --a roundtime/data/run-01/validator.ndjson.gz --b roundtime/data/run-01/sentry.ndjson.gz --report roundtime/REPORT.md --json roundtime/data/run-01/results.json
+wrote REPORT.md and results.json
+RESULT: PASS (no hash disagreement, every run within the mean-span tolerance)
+(exit 0)
+(analysis exit is the report verdict, see RESULT above)
+== offline replay in an empty network namespace (unshare -rn): byte-identical
+$ unshare -rn sh -c 'ip -o link | wc -l; /usr/bin/python3 -I -u roundtime/analyze_roundtime.py --a roundtime/data/run-01/validator.ndjson.gz --b roundtime/data/run-01/sentry.ndjson.gz --report ~/.cache/tmp.2Yl8dPNGab/REPORT.md --json ~/.cache/tmp.2Yl8dPNGab/results.json'
+1
+wrote REPORT.md and results.json
+RESULT: PASS (no hash disagreement, every run within the mean-span tolerance)
+(exit 0)
+$ cmp roundtime/REPORT.md ~/.cache/tmp.2Yl8dPNGab/REPORT.md && cmp roundtime/data/run-01/results.json ~/.cache/tmp.2Yl8dPNGab/results.json && echo 'cmp exit 0 (REPORT.md and results.json)'
+cmp exit 0 (REPORT.md and results.json)
+(exit 0)
+$ sha256sum roundtime/REPORT.md ~/.cache/tmp.2Yl8dPNGab/REPORT.md roundtime/data/run-01/results.json ~/.cache/tmp.2Yl8dPNGab/results.json
+6d76248109aa1f89a2fe1846a982f06c0bc6b80f73341e0764886a06b8a47fe0  roundtime/REPORT.md
+6d76248109aa1f89a2fe1846a982f06c0bc6b80f73341e0764886a06b8a47fe0  ~/.cache/tmp.2Yl8dPNGab/REPORT.md
+de82f8d20ff91657ec262cee68c4e13d832d5a034c4839f72415325ab5807d61  roundtime/data/run-01/results.json
+de82f8d20ff91657ec262cee68c4e13d832d5a034c4839f72415325ab5807d61  ~/.cache/tmp.2Yl8dPNGab/results.json
+(exit 0)
+2026-11-29T13:09:26Z finish run-01: 0 check(s) failed -> PASS

@@ -1,0 +1,8 @@
+2026-11-29T07:07:24Z session 1 host=validator end=2026-11-29T13:07:24Z resumed=False last=None torn=0
+2026-11-29T07:07:25Z connected c=1 res=10 sub_li=8463376
+2026-11-29T07:40:23Z stop: signal SIGTERM
+2026-11-29T07:40:24Z session 2 host=validator end=2026-11-29T13:07:24Z resumed=True last=8464031 torn=0
+2026-11-29T07:40:25Z connected c=1 res=10 sub_li=8464031
+2026-11-29T13:07:24Z stop: window_end
+2026-11-29T13:07:24Z recorder exit=0
+2026-11-29T13:07:24Z window done (0 restarts)

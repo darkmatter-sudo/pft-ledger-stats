@@ -1,0 +1,67 @@
+# roundtime start run-01 | 2026-11-29T07:07:19Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git 71678ede7a62ad5b2a24c909b7490c0ef4dbd284
+$ git status --short | wc -l | grep -qx 0 && echo 'work tree clean'
+work tree clean
+(exit 0)
+== before: container IDs + StartedAt, clock sync
+$ sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd | tee roundtime/data/run-01/containers-before.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ R "sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd-sentry" | tee roundtime/data/run-01/containers-before.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+$ timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000003537 seconds fast of NTP time
+Last offset     : -0.000011531 seconds
+RMS offset      : 0.000069396 seconds
+Leap status     : Normal
+(exit 0)
+$ R "timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'"
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000153686 seconds slow of NTP time
+Last offset     : -0.000108407 seconds
+RMS offset      : 0.000256132 seconds
+Leap status     : Normal
+(exit 0)
+== deploy git archive 71678ede7a62ad5b2a24c909b7490c0ef4dbd284 to both hosts
+$ mkdir -p ~/.cache/roundtime-run-01/code ~/.cache/roundtime-run-01/data && git archive 71678ede7a62ad5b2a24c909b7490c0ef4dbd284 roundtime txflow/wsclient.py | tar -x -C ~/.cache/roundtime-run-01/code && chmod -R a+rX ~/.cache/roundtime-run-01
+(exit 0)
+$ git archive 71678ede7a62ad5b2a24c909b7490c0ef4dbd284 roundtime txflow/wsclient.py | RI 'set -e; install -d -m 755 /var/lib/pft-roundtime/run-01 /var/lib/pft-roundtime/run-01/code; install -d -o nobody -g nogroup -m 755 /var/lib/pft-roundtime/run-01/data; tar -x --no-same-owner -C /var/lib/pft-roundtime/run-01/code; chmod -R a+rX /var/lib/pft-roundtime/run-01/code'
+(exit 0)
+$ (cd ~/.cache/roundtime-run-01/code && sha256sum roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py) | tee roundtime/data/run-01/deploy-sha256.validator
+57a054fc4406c92e998b30fcae600fb681c4469ab7a3ee6e5afef4a5e43482ef  roundtime/collect_roundtime.py
+209fd181f2719c8d7b1d69ffb77f95c73977168f86be58e36ecf4a1b11d42713  roundtime/run-collector.sh
+cb5f14e47715dbba840a78b92b422618ba3efd5ab3e127af04cbebdcd407afa6  roundtime/run_host.sh
+2bfc3abf09873f60a075d106182c4c99240329a208927a64c36405ce73dd2056  txflow/wsclient.py
+(exit 0)
+$ R 'cd /var/lib/pft-roundtime/run-01/code && sha256sum roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py' | tee roundtime/data/run-01/deploy-sha256.sentry
+57a054fc4406c92e998b30fcae600fb681c4469ab7a3ee6e5afef4a5e43482ef  roundtime/collect_roundtime.py
+209fd181f2719c8d7b1d69ffb77f95c73977168f86be58e36ecf4a1b11d42713  roundtime/run-collector.sh
+cb5f14e47715dbba840a78b92b422618ba3efd5ab3e127af04cbebdcd407afa6  roundtime/run_host.sh
+2bfc3abf09873f60a075d106182c4c99240329a208927a64c36405ce73dd2056  txflow/wsclient.py
+(exit 0)
+$ sha256sum roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py | diff - roundtime/data/run-01/deploy-sha256.validator && diff roundtime/data/run-01/deploy-sha256.validator roundtime/data/run-01/deploy-sha256.sentry && echo 'deployed = HEAD on both hosts (4/4 sha256)'
+deployed = HEAD on both hosts (4/4 sha256)
+(exit 0)
+== start both recorders (6 h)
+$ sudo systemd-run --collect --quiet --unit roundtime-window-01 -p Nice=10 --setenv=RUN_UID=1001 --setenv=RUN_GID=1001 --setenv=CONTAINER=postfiatd bash ~/.cache/roundtime-run-01/code/roundtime/run_host.sh ~/.cache/roundtime-run-01/data validator 6
+(exit 0)
+$ R 'systemd-run --collect --quiet --unit roundtime-window-01 -p Nice=10 --setenv=RUN_UID=65534 --setenv=RUN_GID=65534 --setenv=CONTAINER=postfiatd-sentry bash /var/lib/pft-roundtime/run-01/code/roundtime/run_host.sh /var/lib/pft-roundtime/run-01/data sentry 6'
+(exit 0)
+$ systemctl is-active roundtime-window-01 && R 'systemctl is-active roundtime-window-01'
+active
+active
+(exit 0)
+$ head -n 2 ~/.cache/roundtime-run-01/data/collect.log && R 'head -n 2 /var/lib/pft-roundtime/run-01/data/collect.log'
+2026-11-29T07:07:24Z session 1 host=validator end=2026-11-29T13:07:24Z resumed=False last=None torn=0
+2026-11-29T07:07:25Z connected c=1 res=10 sub_li=8463376
+2026-11-29T07:07:24Z session 1 host=sentry end=2026-11-29T13:07:24Z resumed=False last=None torn=0
+2026-11-29T07:07:25Z connected c=1 res=10 sub_li=8463377
+(exit 0)
+$ grep -c .li.: ~/.cache/roundtime-run-01/data/record.ndjson && R 'grep -c .li.: /var/lib/pft-roundtime/run-01/data/record.ndjson'
+9
+8
+(exit 0)
+2026-11-29T07:07:47Z start run-01: 0 check(s) failed -> PASS

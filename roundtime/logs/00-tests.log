@@ -1,0 +1,62 @@
+# roundtime tests run-01 | 2026-11-29T07:05:55Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git 71678ede7a62ad5b2a24c909b7490c0ef4dbd284
+$ .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_roundtime.py
+......................................                                   [100%]
+38 passed in 0.36s
+(exit 0)
+$ .venv/bin/python -m ruff check roundtime tests/test_roundtime.py && (cd roundtime && ../.venv/bin/python -m ruff check .)
+All checks passed!
+All checks passed!
+(exit 0)
+$ .venv/bin/python -m ruff format --check roundtime tests/test_roundtime.py
+6 files already formatted
+(exit 0)
+$ shellcheck roundtime/*.sh
+(exit 0)
+$ .venv/bin/python -u roundtime/mutants_roundtime.py </dev/null
+CONTROL unmutated copy: rc=0 38 passed in 0.53s
+CAUGHT I1 interval: dm from UTC clock, not monotonic: 2 failed, 36 passed in 1.27s | killed by: test_intervals_from_real_record, test_slow_threshold_is_factor_times_median (2.0s)
+CAUGHT I2 interval: dm sign flipped: 4 failed, 34 passed in 1.94s | killed by: test_intervals_from_real_record, test_slow_threshold_is_factor_times_median, test_slow_absolute_threshold_counts (2.7s)
+CAUGHT I3 interval: spans connections: 2 failed, 36 passed in 1.08s | killed by: test_interval_never_spans_a_connection, test_interval_never_spans_a_session (1.8s)
+CAUGHT I4 interval: spans sessions: 1 failed, 37 passed in 1.16s | killed by: test_interval_never_spans_a_session (1.9s)
+CAUGHT I5 interval: duplicate ledger overwrites: 1 failed, 37 passed in 0.59s | killed by: test_duplicate_ledger_counted_first_wins (1.1s)
+CAUGHT I6 interval: missing count off by one: 3 failed, 35 passed in 0.66s | killed by: test_intervals_from_real_record, test_missing_ledger_splits_run, test_report_lists_gaps (1.2s)
+CAUGHT P1 percentile: rank rounds down: 2 failed, 36 passed in 0.72s | killed by: test_percentile_nearest_rank, test_mean_and_dist (1.4s)
+CAUGHT P2 percentile: unsorted input: 4 failed, 34 passed in 0.68s | killed by: test_percentile_nearest_rank, test_mean_and_dist, test_slow_threshold_is_factor_times_median (1.2s)
+CAUGHT P3 percentile: off-by-one index: 4 failed, 34 passed in 0.72s | killed by: test_percentile_nearest_rank, test_mean_and_dist, test_slow_threshold_is_factor_times_median (1.2s)
+CAUGHT P4 pearson: no constant-series guard: 8 failed, 30 passed in 1.10s | killed by: test_pearson, test_report_real_pass, test_report_hash_mismatch_fails (1.7s)
+CAUGHT T1 slow: strict > threshold: 1 failed, 37 passed in 0.69s | killed by: test_slow_threshold_is_factor_times_median (1.4s)
+CAUGHT T2 slow: factor 2: 1 failed, 37 passed in 0.93s | killed by: test_slow_threshold_is_factor_times_median (1.5s)
+CAUGHT T3 slow: threshold from mean: 1 failed, 37 passed in 0.80s | killed by: test_slow_threshold_is_factor_times_median (1.5s)
+CAUGHT T4 slow: absolute counts strict: 1 failed, 37 passed in 0.89s | killed by: test_slow_absolute_threshold_counts (1.6s)
+CAUGHT T5 corr: slow/rest split swapped: 1 failed, 37 passed in 0.69s | killed by: test_correlations_and_slow_means (1.4s)
+CAUGHT H1 hash: never compared: 2 failed, 36 passed in 0.81s | killed by: test_cross_hash_mismatch, test_report_hash_mismatch_fails (1.3s)
+CAUGHT H2 hash: case-sensitive compare: 1 failed, 37 passed in 0.71s | killed by: test_cross_hash_compare_case_insensitive (1.4s)
+CAUGHT H3 hash: mismatch not a problem: 1 failed, 37 passed in 0.63s | killed by: test_report_hash_mismatch_fails (1.3s)
+CAUGHT H4 hash: DISAGREE lines not listed: 1 failed, 37 passed in 0.74s | killed by: test_report_hash_mismatch_fails (1.3s)
+CAUGHT G1 gap: same-connection skip labelled reconnect: 1 failed, 37 passed in 0.89s | killed by: test_stream_gap_labels (1.4s)
+CAUGHT G2 gap: skip not recorded: 1 failed, 37 passed in 1.00s | killed by: test_stream_gap_labels (1.6s)
+CAUGHT G3 gap: older/duplicate ledger accepted: 1 failed, 37 passed in 0.78s | killed by: test_stream_gap_labels (1.5s)
+CAUGHT G4 gap: restart labelled reconnect: 1 failed, 37 passed in 0.59s | killed by: test_connect_labels_restart_then_reconnect (1.2s)
+CAUGHT G5 coverage: neither = missing on either host: 1 failed, 37 passed in 0.71s | killed by: test_cross_only_one_and_neither (1.3s)
+CAUGHT G6 coverage: only-one outside overlap kept: 1 failed, 37 passed in 0.64s | killed by: test_cross_only_one_outside_overlap (1.2s)
+CAUGHT G7 report: gaps not listed: 1 failed, 37 passed in 0.74s | killed by: test_report_lists_gaps (1.3s)
+CAUGHT S1 span: tolerance ignores resolution: 1 failed, 37 passed in 0.64s | killed by: test_span_uses_connection_resolution (1.3s)
+CAUGHT S2 span: one-sided check: 1 failed, 37 passed in 0.69s | killed by: test_span_negative_diff_fails (1.2s)
+CAUGHT S3 span: strict <: 1 failed, 37 passed in 0.75s | killed by: test_span_tolerance_boundary (1.4s)
+CAUGHT S4 span: failure not a problem: 1 failed, 37 passed in 0.72s | killed by: test_report_span_failure_fails (1.5s)
+CAUGHT S5 span: slack 20 s: 5 failed, 33 passed in 0.85s | killed by: test_span_real_within_tolerance, test_span_tolerance_boundary, test_span_negative_diff_fails (1.5s)
+CAUGHT A1 assoc: flag trusted alone: 1 failed, 37 passed in 0.71s | killed by: test_lc_assoc_flag_alone_not_trusted (1.3s)
+CAUGHT A2 assoc: collector marks every sample: 1 failed, 37 passed in 0.73s | killed by: test_sample_associates_only_same_ledger (1.6s)
+CAUGHT A3 assoc: superseded sample not counted: 1 failed, 37 passed in 0.65s | killed by: test_newer_ledger_supersedes_pending_sample (1.2s)
+CAUGHT C1 collector: allowlist off: 1 failed, 37 passed in 0.94s | killed by: test_requests_spaced_and_allowlisted (1.5s)
+CAUGHT C2 collector: limiter never waits: 2 failed, 36 passed in 0.72s | killed by: test_limiter_one_request_per_second, test_requests_spaced_and_allowlisted (1.4s)
+CAUGHT C3 collector: 0.5 s gap: 1 failed, 37 passed in 0.69s | killed by: test_limiter_one_request_per_second (1.2s)
+CAUGHT C4 collector: torn tail kept: 1 failed, 37 passed in 0.65s | killed by: test_drop_torn_tail (1.2s)
+CAUGHT C5 collector: resume moves the window end: 1 failed, 37 passed in 0.72s | killed by: test_scan_keeps_first_window_end (1.2s)
+CAUGHT C6 collector: --hours 0 accepted: 1 failed, 37 passed in 0.69s | killed by: test_collector_cli_refuses_bad_hours (1.3s)
+CAUGHT R1 report: inputs named by full path: 1 failed, 37 passed in 0.83s | killed by: test_report_names_inputs_by_basename (1.5s)
+CAUGHT R2 report: script dir not on sys.path (-I): 1 failed, 37 passed in 0.91s | killed by: test_report_byte_identical_and_isolated (1.5s)
+MUTANTS 42 caught=42 CAUGHT=42
+RESULT: PASS (0 not caught)
+(exit 0)
+2026-11-29T07:06:58Z tests run-01: 0 check(s) failed -> PASS

@@ -1,0 +1,5 @@
+2026-11-29T07:07:24Z session 1 host=sentry end=2026-11-29T13:07:24Z resumed=False last=None torn=0
+2026-11-29T07:07:25Z connected c=1 res=10 sub_li=8463377
+2026-11-29T13:07:25Z stop: window_end
+2026-11-29T13:07:25Z recorder exit=0
+2026-11-29T13:07:25Z window done (0 restarts)
