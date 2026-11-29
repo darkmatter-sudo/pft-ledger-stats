@@ -1,0 +1,126 @@
+# skiplist fresh anonymous clone at db1d79c5c4586ad8107d8cf54183b5480c6b3efc, Python 3.10.12, ruff 0.17.1, 2026-11-29T05:43:27Z
+$ env GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats repo
+(exit 0)
+$ git -c advice.detachedHead=false checkout -q db1d79c5c4586ad8107d8cf54183b5480c6b3efc
+(exit 0)
+checked out db1d79c5c4586ad8107d8cf54183b5480c6b3efc
+# every command below except pubscan runs in an empty network namespace (unshare -rn)
+$ unshare -rn python3 -I -c "urllib.request.urlopen('https://rpc.testnet.postfiat.org')"   (must fail)
+no network: urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+$ unshare -rn sha256sum skiplist/pft_skiplist.py skiplist/report_skiplist.py skiplist/mutants_skiplist.py skiplist/make_fixture_skiplist.py skiplist/run_skiplist.sh hashverify/lib_hashverify.py tests/test_skiplist.py tests/fixtures/skiplist/record.jsonl skiplist/data/run-01/record.jsonl.gz skiplist/data/run-01/recent.json skiplist/data/run-01/long.json skiplist/REPORT.md
+12ad377b6a226a603b1ec7bb6c170f62db5fb4961e32f5909a0d4ff2bb97cc5e  skiplist/pft_skiplist.py
+d409ed394243b3122fb0a7d5de562c3afcad62901b53ed6b8ca90bc8aa9998ce  skiplist/report_skiplist.py
+327d38d2b69cd1af3a0003b0482df178982d9eda1c28dc7c3f6e1c6aafc4b6d1  skiplist/mutants_skiplist.py
+1178cd953b0bac09cc77fc06fb8d8272d50d2736ec8c9eaf099e3cd87e1161bf  skiplist/make_fixture_skiplist.py
+c0cf12a4ded22e6a9d4174adffb60f7b70a25302434f30d9ece9aa8160c1afab  skiplist/run_skiplist.sh
+64ec1dacc49fcc955975a6c5f5ee85d657c9c7921dbe0ef15cd9b9411ef4e414  hashverify/lib_hashverify.py
+ba36d7b16d51e77ed7c4bf243e071e6d62dc43bc6daad6e308efd07458dd352e  tests/test_skiplist.py
+8675eb2aee34684d75fc5ba72eea7c28b92b78d137b3906493a861edee4aedf9  tests/fixtures/skiplist/record.jsonl
+0f4d6fa71a406053d1e21eb66004d2a617a6a12446b07fa66dc65bc644ecbdde  skiplist/data/run-01/record.jsonl.gz
+3d04181e9264e73dd63cac39a62917e6fe44429459e4c1a864536c0a4cc98704  skiplist/data/run-01/recent.json
+e8a693fc6dbcd0429d6d9b15e9dd99e31b245ca0063551891e3858d497548619  skiplist/data/run-01/long.json
+8d01440a0657dbeaebee002828e3a3a4265b36a14df85f95235841eb48c54c0d  skiplist/REPORT.md
+(exit 0)
+$ unshare -rn python3 -m pytest -q -p no:cacheprovider --basetemp <tmp>/tmp/pyt tests/test_skiplist.py
+...................................                                      [100%]
+35 passed in 0.41s
+(exit 0)
+$ unshare -rn ruff check --no-cache skiplist tests/test_skiplist.py
+All checks passed!
+(exit 0)
+$ unshare -rn ruff format --no-cache --check skiplist tests/test_skiplist.py
+7 files already formatted
+(exit 0)
+$ unshare -rn shellcheck skiplist/run_skiplist.sh
+(exit 0)
+$ unshare -rn python3 -u skiplist/mutants_skiplist.py
+CONTROL unmutated copy: rc=0 35 passed in 0.48s
+CAUGHT K1 keylet: namespace 'S' instead of 's': 22 failed, 13 passed in 2.31s (2.9s)
+CAUGHT K2 keylet: namespace little-endian: 22 failed, 13 passed in 1.87s (2.5s)
+CAUGHT K3 keylet: page shift 15: 7 failed, 28 passed in 1.22s (1.9s)
+CAUGHT K4 keylet: page number little-endian: 4 failed, 31 passed in 0.79s (1.4s)
+CAUGHT K5 keylet: page key from the raw sequence: 5 failed, 30 passed in 0.95s (1.5s)
+CAUGHT S1 seq: recent last = N: 9 failed, 26 passed in 0.70s (1.3s)
+CAUGHT S2 seq: page 0 starts at ledger 0: 2 failed, 33 passed in 0.63s (1.3s)
+CAUGHT S3 seq: page newest flag may equal T: 1 failed, 34 passed in 0.66s (1.2s)
+CAUGHT S4 seq: count rule not checked: 1 failed, 34 passed in 0.50s (1.1s)
+CAUGHT S5 seq: flag-ledger rule not checked: 1 failed, 34 passed in 0.50s (1.1s)
+CAUGHT S6 seq: entries mapped newest first: 10 failed, 25 passed in 1.33s (3.0s)
+CAUGHT S7 seq: entries past T not flagged: 1 failed, 34 passed in 0.65s (1.3s)
+CAUGHT C1 check: entry hash not compared: 2 failed, 33 passed in 0.70s (1.5s)
+CAUGHT C2 check: header reported hash not compared: 1 failed, 34 passed in 0.57s (1.2s)
+CAUGHT C3 check: object index not compared: 2 failed, 33 passed in 0.53s (1.2s)
+CAUGHT C4 check: entry type not compared: 1 failed, 34 passed in 0.57s (1.2s)
+CAUGHT C5 check: answer ledger not compared: 1 failed, 34 passed in 0.64s (1.3s)
+CAUGHT C6 check: history floor ignored: 17 failed, 18 passed in 1.71s (2.3s)
+CAUGHT C7 check: disagreement per entry dropped: 3 failed, 32 passed in 0.52s (1.1s)
+CAUGHT C8 check: count difference not a disagreement: 1 failed, 34 passed in 0.58s (1.2s)
+CAUGHT C9 check: missing page accepted: 1 failed, 34 passed in 0.84s (1.5s)
+CAUGHT R1 rpc: limiter never waits: 1 failed, 34 passed in 0.49s (1.1s)
+CAUGHT R2 rpc: write methods allowed: 1 failed, 34 passed in 0.60s (1.1s)
+CAUGHT R3 rpc: no retry on slowDown: 1 failed, 34 passed in 0.92s (1.6s)
+CAUGHT R4 rpc: pruned header not detected: 1 failed, 34 passed in 0.75s (1.3s)
+CAUGHT R7 rpc: hole in history taken as pruned: 1 failed, 34 passed in 0.59s (1.2s)
+CAUGHT R5 rpc: gap floor not enforced: 1 failed, 34 passed in 0.72s (1.2s)
+CAUGHT R6 rpc: tamper hash not applied: 1 failed, 34 passed in 0.63s (1.3s)
+CAUGHT R8 rpc: script dir not on sys.path (-I): 1 failed, 34 passed in 0.60s (1.1s)
+CAUGHT P1 report: pins not compared: 2 failed, 33 passed in 0.52s (1.1s)
+MUTANTS 30 caught=30 CAUGHT=30
+RESULT: PASS (0 not caught)
+(exit 0)
+# offline replay of the committed record (no network) must reproduce the committed results byte for byte
+$ unshare -rn python3 -I skiplist/pft_skiplist.py recent --data <tmp>/tmp/replay --offline skiplist/data/run-01/record.jsonl.gz
+PIN at=8461036 seed=20261129 overlap=8460504-8461036 floors local=8460494 public=8400054 samples=51
+COUNTS recent source=local OK=8940 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=4116 headers=532 objects=51/51 ooh_max=8460503 floor=8460494 bounded=True
+COUNTS recent source=public OK=13056 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=0 headers=787 objects=51/51 ooh_max=None floor=8400054 bounded=True
+RPC requests=0 cached_answers=22098 (offline)
+RESULT: PASS recent findings=0
+(exit 0)
+$ unshare -rn python3 -I skiplist/pft_skiplist.py long --data <tmp>/tmp/replay --offline skiplist/data/run-01/record.jsonl.gz
+PIN at=8461036 seed=20261129 overlap=8460504-8461036 floors local=8460494 public=8400054 samples=51
+COUNTS long source=local OK=2 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=33048 headers=2 objects=130/130 ooh_max=8460288 floor=8460494 bounded=True
+COUNTS long source=public OK=238 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=32812 headers=238 objects=130/130 ooh_max=8399872 floor=8400054 bounded=True
+RPC requests=0 cached_answers=500 (offline)
+RESULT: PASS long findings=0
+(exit 0)
+$ unshare -rn python3 -I skiplist/pft_skiplist.py report --data <tmp>/tmp/replay --out <tmp>/tmp/replay/REPORT.md
+wrote <tmp>/tmp/replay/REPORT.md
+(exit 0)
+$ cmp <tmp>/tmp/replay/recent.json skiplist/data/run-01/recent.json
+(exit 0)
+$ cmp <tmp>/tmp/replay/long.json skiplist/data/run-01/long.json
+(exit 0)
+$ cmp <tmp>/tmp/replay/REPORT.md skiplist/REPORT.md
+(exit 0)
+$ sha256sum <tmp>/tmp/replay/REPORT.md skiplist/REPORT.md
+8d01440a0657dbeaebee002828e3a3a4265b36a14df85f95235841eb48c54c0d  <tmp>/tmp/replay/REPORT.md
+8d01440a0657dbeaebee002828e3a3a4265b36a14df85f95235841eb48c54c0d  skiplist/REPORT.md
+(exit 0)
+# one tamper control from the clone (must exit 1)
+$ unshare -rn python3 -I skiplist/pft_skiplist.py long --data <tmp>/tmp/t --offline skiplist/data/run-01/record.jsonl.gz --tamper hash:public:page:129
+TAMPER public page:129 hash
+FINDING public HASH_MISMATCH 8460800 page:129 entry D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE7150 computed D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE715B
+FINDING both DISAGREE page:129 entry 26 local D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE715B public D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE7150
+RESULT: FAIL long findings=2
+(exit 1)
+# fixture is a reproducible cut of the record
+$ unshare -rn python3 -I skiplist/make_fixture_skiplist.py skiplist/data/run-01/record.jsonl.gz <tmp>/tmp/fx.jsonl
+wrote <tmp>/tmp/fx.jsonl: 14 lines, T=8461036, page 129
+(exit 0)
+$ cmp <tmp>/tmp/fx.jsonl tests/fixtures/skiplist/record.jsonl
+(exit 0)
+# record contents: no IP address, host id or node key
+$ zcat skiplist/data/run-01/record.jsonl.gz | grep -cE '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|hostid|pubkey_node|/home/'
+0
+$ pft-pubscan files skiplist tests/test_skiplist.py tests/fixtures/skiplist
+count public-ip          0
+count host-name          0
+count user-name          0
+count home-path          0
+count ntfy               0
+count validator-token    0
+count secret-key         0
+count utc-offset         0
+count redaction-padding  0
+RESULT: CLEAN - 0 finding(s) in 20 file(s) skipped: binary=1 -> exit 0
+(exit 0)
