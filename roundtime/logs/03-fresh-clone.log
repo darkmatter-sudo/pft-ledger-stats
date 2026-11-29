@@ -1,0 +1,174 @@
+# roundtime fresh anonymous clone: code pin 71678ede7a62ad5b2a24c909b7490c0ef4dbd284, data commit b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84, Python 3.10.12, ruff 0.17.1, 2026-11-29T13:16:32Z
+$ env GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats repo
+(exit 0)
+$ git -c advice.detachedHead=false checkout -q b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84
+(exit 0)
+checked out b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84
+# the data commit changes no code: only data, logs and REPORT.md since the code pin
+$ git log --format=%H\ parent=%P\ %s -1 b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84
+b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84 parent=71678ede7a62ad5b2a24c909b7490c0ef4dbd284 roundtime: run-01 records, REPORT.md and raw logs (6 h two-host window 07:07:24Z-13:07:24Z at 71678ed)
+(exit 0)
+$ git diff --name-status 71678ede7a62ad5b2a24c909b7490c0ef4dbd284 b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84
+A	roundtime/REPORT.md
+A	roundtime/data/run-01/collect-sentry.log
+A	roundtime/data/run-01/collect-validator.log
+A	roundtime/data/run-01/containers-after.sentry
+A	roundtime/data/run-01/containers-after.validator
+A	roundtime/data/run-01/containers-before.sentry
+A	roundtime/data/run-01/containers-before.validator
+A	roundtime/data/run-01/deploy-sha256.sentry
+A	roundtime/data/run-01/deploy-sha256.validator
+A	roundtime/data/run-01/results.json
+A	roundtime/data/run-01/sentry.ndjson.gz
+A	roundtime/data/run-01/validator.ndjson.gz
+A	roundtime/logs/00-tests.log
+A	roundtime/logs/01-window-start.log
+A	roundtime/logs/02-window-finish.log
+(exit 0)
+$ git diff --name-only 71678ede7a62ad5b2a24c909b7490c0ef4dbd284 b5c886c5a01de5e0f6690a42fd15c2a0ac27ea84 | grep -vE '^roundtime/(data/run-01/|logs/|REPORT.md$)' | wc -l   (must be 0)
+0
+# every command below except pubscan runs in an empty network namespace (unshare -rn)
+$ unshare -rn python3 -I -c "urllib.request.urlopen('https://rpc.testnet.postfiat.org')"   (must fail)
+no network: urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+# key files: deployed collector files must equal the deploy hashes recorded on both hosts at window start
+$ cat <tmp>/tmp/deploy.sha256
+57a054fc4406c92e998b30fcae600fb681c4469ab7a3ee6e5afef4a5e43482ef  roundtime/collect_roundtime.py
+209fd181f2719c8d7b1d69ffb77f95c73977168f86be58e36ecf4a1b11d42713  roundtime/run-collector.sh
+cb5f14e47715dbba840a78b92b422618ba3efd5ab3e127af04cbebdcd407afa6  roundtime/run_host.sh
+2bfc3abf09873f60a075d106182c4c99240329a208927a64c36405ce73dd2056  txflow/wsclient.py
+(exit 0)
+$ diff <tmp>/tmp/deploy.sha256 roundtime/data/run-01/deploy-sha256.validator
+(exit 0)
+$ diff <tmp>/tmp/deploy.sha256 roundtime/data/run-01/deploy-sha256.sentry
+(exit 0)
+$ unshare -rn sha256sum roundtime/analyze_roundtime.py roundtime/lib_roundtime.py roundtime/mutants_roundtime.py roundtime/run_window.sh tests/test_roundtime.py roundtime/data/run-01/validator.ndjson.gz roundtime/data/run-01/sentry.ndjson.gz roundtime/data/run-01/results.json roundtime/REPORT.md
+cd8f826c486d8735af98d82b3463dd2dc7028d16dd9262cd6c3185097187f9df  roundtime/analyze_roundtime.py
+e5f9b50494b3047304096d9fe61824c81567efe3fd7b2c953040076abb8de4e0  roundtime/lib_roundtime.py
+69f744970d2e5620c818c471649e903c2f90176c2c9b76f271bd9dd1ba18d3e1  roundtime/mutants_roundtime.py
+621c8b1ef25cbcbec9fe8a0f1454a4532083533b62c13856e1114c6fc2ba8bb7  roundtime/run_window.sh
+eac483f4d9527dfd2db5ab2fa04a0b49c20301884ad8cf20158725b0d1975640  tests/test_roundtime.py
+e239c335a545bbf3213440e5e52b7f6dc7f4591e824c3f305d834e5ba0b88f9b  roundtime/data/run-01/validator.ndjson.gz
+c36fd1c79cc7da287d88cbe8fc02eb613dc7f47dd23af5602a848bec8f39bced  roundtime/data/run-01/sentry.ndjson.gz
+de82f8d20ff91657ec262cee68c4e13d832d5a034c4839f72415325ab5807d61  roundtime/data/run-01/results.json
+6d76248109aa1f89a2fe1846a982f06c0bc6b80f73341e0764886a06b8a47fe0  roundtime/REPORT.md
+(exit 0)
+# record sha256 as named in REPORT.md
+$ grep -n ndjson.gz\ \| roundtime/REPORT.md
+9:| validator | validator.ndjson.gz | e239c335a545bbf3213440e5e52b7f6dc7f4591e824c3f305d834e5ba0b88f9b |
+10:| sentry | sentry.ndjson.gz | c36fd1c79cc7da287d88cbe8fc02eb613dc7f47dd23af5602a848bec8f39bced |
+(exit 0)
+# tests, lint, mutants
+$ unshare -rn python3 -m pytest -q -p no:cacheprovider --basetemp <tmp>/tmp/pyt tests/test_roundtime.py
+......................................                                   [100%]
+38 passed in 0.66s
+(exit 0)
+$ unshare -rn ruff check --no-cache roundtime tests/test_roundtime.py
+All checks passed!
+(exit 0)
+$ unshare -rn ruff format --no-cache --check roundtime tests/test_roundtime.py
+7 files already formatted
+(exit 0)
+$ unshare -rn shellcheck roundtime/run_window.sh roundtime/run_host.sh roundtime/run-collector.sh
+(exit 0)
+$ unshare -rn python3 -u roundtime/mutants_roundtime.py
+CONTROL unmutated copy: rc=0 38 passed in 1.06s
+CAUGHT I1 interval: dm from UTC clock, not monotonic: 2 failed, 36 passed in 1.18s | killed by: test_intervals_from_real_record, test_slow_threshold_is_factor_times_median (2.0s)
+CAUGHT I2 interval: dm sign flipped: 4 failed, 34 passed in 1.62s | killed by: test_intervals_from_real_record, test_slow_threshold_is_factor_times_median, test_slow_absolute_threshold_counts (3.7s)
+CAUGHT I3 interval: spans connections: 2 failed, 36 passed in 3.37s | killed by: test_interval_never_spans_a_connection, test_interval_never_spans_a_session (6.0s)
+CAUGHT I4 interval: spans sessions: 1 failed, 37 passed in 1.38s | killed by: test_interval_never_spans_a_session (3.2s)
+CAUGHT I5 interval: duplicate ledger overwrites: 1 failed, 37 passed in 1.51s | killed by: test_duplicate_ledger_counted_first_wins (2.5s)
+CAUGHT I6 interval: missing count off by one: 3 failed, 35 passed in 1.06s | killed by: test_intervals_from_real_record, test_missing_ledger_splits_run, test_report_lists_gaps (1.8s)
+CAUGHT P1 percentile: rank rounds down: 2 failed, 36 passed in 1.13s | killed by: test_percentile_nearest_rank, test_mean_and_dist (2.3s)
+CAUGHT P2 percentile: unsorted input: 4 failed, 34 passed in 1.05s | killed by: test_percentile_nearest_rank, test_mean_and_dist, test_slow_threshold_is_factor_times_median (2.4s)
+CAUGHT P3 percentile: off-by-one index: 4 failed, 34 passed in 0.97s | killed by: test_percentile_nearest_rank, test_mean_and_dist, test_slow_threshold_is_factor_times_median (1.8s)
+CAUGHT P4 pearson: no constant-series guard: 8 failed, 30 passed in 1.46s | killed by: test_pearson, test_report_real_pass, test_report_hash_mismatch_fails (2.2s)
+CAUGHT T1 slow: strict > threshold: 1 failed, 37 passed in 0.92s | killed by: test_slow_threshold_is_factor_times_median (1.6s)
+CAUGHT T2 slow: factor 2: 1 failed, 37 passed in 1.26s | killed by: test_slow_threshold_is_factor_times_median (2.4s)
+CAUGHT T3 slow: threshold from mean: 1 failed, 37 passed in 1.16s | killed by: test_slow_threshold_is_factor_times_median (1.9s)
+CAUGHT T4 slow: absolute counts strict: 1 failed, 37 passed in 0.90s | killed by: test_slow_absolute_threshold_counts (2.1s)
+CAUGHT T5 corr: slow/rest split swapped: 1 failed, 37 passed in 1.73s | killed by: test_correlations_and_slow_means (2.9s)
+CAUGHT H1 hash: never compared: 2 failed, 36 passed in 0.93s | killed by: test_cross_hash_mismatch, test_report_hash_mismatch_fails (2.2s)
+CAUGHT H2 hash: case-sensitive compare: 1 failed, 37 passed in 0.64s | killed by: test_cross_hash_compare_case_insensitive (1.5s)
+CAUGHT H3 hash: mismatch not a problem: 1 failed, 37 passed in 0.96s | killed by: test_report_hash_mismatch_fails (1.8s)
+CAUGHT H4 hash: DISAGREE lines not listed: 1 failed, 37 passed in 1.21s | killed by: test_report_hash_mismatch_fails (1.9s)
+CAUGHT G1 gap: same-connection skip labelled reconnect: 1 failed, 37 passed in 0.70s | killed by: test_stream_gap_labels (1.7s)
+CAUGHT G2 gap: skip not recorded: 1 failed, 37 passed in 0.75s | killed by: test_stream_gap_labels (1.5s)
+CAUGHT G3 gap: older/duplicate ledger accepted: 1 failed, 37 passed in 1.38s | killed by: test_stream_gap_labels (2.8s)
+CAUGHT G4 gap: restart labelled reconnect: 1 failed, 37 passed in 1.47s | killed by: test_connect_labels_restart_then_reconnect (2.4s)
+CAUGHT G5 coverage: neither = missing on either host: 1 failed, 37 passed in 0.84s | killed by: test_cross_only_one_and_neither (1.6s)
+CAUGHT G6 coverage: only-one outside overlap kept: 1 failed, 37 passed in 0.71s | killed by: test_cross_only_one_outside_overlap (1.4s)
+CAUGHT G7 report: gaps not listed: 1 failed, 37 passed in 1.07s | killed by: test_report_lists_gaps (1.8s)
+CAUGHT S1 span: tolerance ignores resolution: 1 failed, 37 passed in 0.82s | killed by: test_span_uses_connection_resolution (1.5s)
+CAUGHT S2 span: one-sided check: 1 failed, 37 passed in 0.87s | killed by: test_span_negative_diff_fails (1.5s)
+CAUGHT S3 span: strict <: 1 failed, 37 passed in 1.05s | killed by: test_span_tolerance_boundary (1.7s)
+CAUGHT S4 span: failure not a problem: 1 failed, 37 passed in 3.81s | killed by: test_report_span_failure_fails (4.8s)
+CAUGHT S5 span: slack 20 s: 5 failed, 33 passed in 1.99s | killed by: test_span_real_within_tolerance, test_span_tolerance_boundary, test_span_negative_diff_fails (3.3s)
+CAUGHT A1 assoc: flag trusted alone: 1 failed, 37 passed in 0.79s | killed by: test_lc_assoc_flag_alone_not_trusted (1.4s)
+CAUGHT A2 assoc: collector marks every sample: 1 failed, 37 passed in 0.77s | killed by: test_sample_associates_only_same_ledger (2.1s)
+CAUGHT A3 assoc: superseded sample not counted: 1 failed, 37 passed in 0.85s | killed by: test_newer_ledger_supersedes_pending_sample (1.6s)
+CAUGHT C1 collector: allowlist off: 1 failed, 37 passed in 0.82s | killed by: test_requests_spaced_and_allowlisted (1.3s)
+CAUGHT C2 collector: limiter never waits: 2 failed, 36 passed in 1.02s | killed by: test_limiter_one_request_per_second, test_requests_spaced_and_allowlisted (2.4s)
+CAUGHT C3 collector: 0.5 s gap: 1 failed, 37 passed in 0.83s | killed by: test_limiter_one_request_per_second (1.4s)
+CAUGHT C4 collector: torn tail kept: 1 failed, 37 passed in 0.65s | killed by: test_drop_torn_tail (1.2s)
+CAUGHT C5 collector: resume moves the window end: 1 failed, 37 passed in 0.72s | killed by: test_scan_keeps_first_window_end (1.5s)
+CAUGHT C6 collector: --hours 0 accepted: 1 failed, 37 passed in 0.65s | killed by: test_collector_cli_refuses_bad_hours (1.3s)
+CAUGHT R1 report: inputs named by full path: 1 failed, 37 passed in 0.62s | killed by: test_report_names_inputs_by_basename (1.2s)
+CAUGHT R2 report: script dir not on sys.path (-I): 1 failed, 37 passed in 0.78s | killed by: test_report_byte_identical_and_isolated (1.3s)
+MUTANTS 42 caught=42 CAUGHT=42
+RESULT: PASS (0 not caught)
+(exit 0)
+# offline replay of the committed records must reproduce REPORT.md and results.json byte for byte
+$ unshare -rn python3 -I -u roundtime/analyze_roundtime.py --a roundtime/data/run-01/validator.ndjson.gz --b roundtime/data/run-01/sentry.ndjson.gz --report <tmp>/tmp/REPORT.md --json <tmp>/tmp/results.json
+wrote REPORT.md and results.json
+RESULT: PASS (no hash disagreement, every run within the mean-span tolerance)
+(exit 0)
+$ cmp <tmp>/tmp/REPORT.md roundtime/REPORT.md
+(exit 0)
+$ cmp <tmp>/tmp/results.json roundtime/data/run-01/results.json
+(exit 0)
+$ sha256sum <tmp>/tmp/REPORT.md roundtime/REPORT.md <tmp>/tmp/results.json roundtime/data/run-01/results.json
+6d76248109aa1f89a2fe1846a982f06c0bc6b80f73341e0764886a06b8a47fe0  <tmp>/tmp/REPORT.md
+6d76248109aa1f89a2fe1846a982f06c0bc6b80f73341e0764886a06b8a47fe0  roundtime/REPORT.md
+de82f8d20ff91657ec262cee68c4e13d832d5a034c4839f72415325ab5807d61  <tmp>/tmp/results.json
+de82f8d20ff91657ec262cee68c4e13d832d5a034c4839f72415325ab5807d61  roundtime/data/run-01/results.json
+(exit 0)
+# containers before/after the window (IDs, StartedAt, restart counts) must be equal
+$ cat roundtime/data/run-01/containers-before.validator roundtime/data/run-01/containers-after.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ cat roundtime/data/run-01/containers-before.sentry roundtime/data/run-01/containers-after.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+$ cmp roundtime/data/run-01/containers-before.validator roundtime/data/run-01/containers-after.validator
+(exit 0)
+$ cmp roundtime/data/run-01/containers-before.sentry roundtime/data/run-01/containers-after.sentry
+(exit 0)
+# record contents: no IP address, host id or node key
+$ zcat roundtime/data/run-01/*.ndjson.gz | grep -cE '[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|hostid|pubkey_node|/home/'
+0
+$ pft-pubscan files roundtime tests/test_roundtime.py
+count public-ip          0
+count host-name          0
+count user-name          0
+count home-path          0
+count ntfy               0
+count validator-token    0
+count secret-key         0
+count utc-offset         0
+count redaction-padding  0
+RESULT: CLEAN - 0 finding(s) in 24 file(s) skipped: binary=2 -> exit 0
+(exit 0)
+$ pft-pubscan files <tmp>/tmp/validator.ndjson <tmp>/tmp/sentry.ndjson
+count public-ip          0
+count host-name          0
+count user-name          0
+count home-path          0
+count ntfy               0
+count validator-token    0
+count secret-key         0
+count utc-offset         0
+count redaction-padding  0
+RESULT: CLEAN - 0 finding(s) in 2 file(s) skipped: none -> exit 0
+(exit 0)
