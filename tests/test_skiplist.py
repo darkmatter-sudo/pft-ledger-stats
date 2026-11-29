@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import subprocess
 import sys
 
 import pytest
@@ -411,3 +412,18 @@ def test_report_deterministic(tmp_path):
     (tmp_path / "long.json").write_text(json.dumps(res))
     with pytest.raises(ValueError):
         rep.build(str(tmp_path))
+
+
+def test_cli_report_in_isolated_mode(tmp_path):
+    # python3 -I leaves the script directory off sys.path; the report import must still work
+    test_report_deterministic(tmp_path)
+    (tmp_path / "long.json").write_text((tmp_path / "recent.json").read_text())
+    cli = os.path.join(ROOT, "skiplist", "pft_skiplist.py")
+    out = tmp_path / "R.md"
+    r = subprocess.run(
+        [sys.executable, "-I", cli, "report", "--data", str(tmp_path), "--out", str(out)],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert out.read_text() == rep.build(str(tmp_path))

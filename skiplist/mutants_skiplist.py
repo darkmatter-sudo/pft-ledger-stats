@@ -171,6 +171,12 @@ MUTANTS = [
         '        node["Hashes"][-1] = flip(node["Hashes"][-1])\n',
         "        pass\n",
     ),
+    (
+        "R8 rpc: script dir not on sys.path (-I)",
+        SK,
+        "sys.path.insert(0, HERE)  # python3 -I",
+        "sys.path.insert(0, HERE + '/x')  # python3 -I",
+    ),
     # report
     ("P1 report: pins not compared", REP, '    if lng["meta"] != meta:\n', "    if False:\n"),
 ]

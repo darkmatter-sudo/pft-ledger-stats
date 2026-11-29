@@ -52,6 +52,7 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # python3 -I does not add the script directory (report_skiplist import)
 sys.path.insert(0, os.path.join(HERE, "..", "hashverify"))
 from lib_hashverify import ledger_hash, parse_ranges, sha512half  # noqa: E402
 
