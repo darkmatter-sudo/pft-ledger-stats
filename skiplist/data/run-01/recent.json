@@ -1,0 +1,118 @@
+{
+ "at": 8461036,
+ "compared": 51,
+ "counts": {
+  "local": {
+   "DISAGREE": 0,
+   "HASH_MISMATCH": 0,
+   "KEYLET": 0,
+   "OK": 8940,
+   "OUT_OF_HISTORY": 4116,
+   "SEQ_RULE": 0
+  },
+  "public": {
+   "DISAGREE": 0,
+   "HASH_MISMATCH": 0,
+   "KEYLET": 0,
+   "OK": 13056,
+   "OUT_OF_HISTORY": 0,
+   "SEQ_RULE": 0
+  }
+ },
+ "findings": [],
+ "meta": {
+  "at": 8461036,
+  "floors": {
+   "local": 8460494,
+   "public": 8400054
+  },
+  "overlap": [
+   8460504,
+   8461036
+  ],
+  "samples": [
+   8460505,
+   8460509,
+   8460511,
+   8460517,
+   8460522,
+   8460528,
+   8460529,
+   8460532,
+   8460543,
+   8460547,
+   8460551,
+   8460554,
+   8460559,
+   8460563,
+   8460585,
+   8460594,
+   8460600,
+   8460653,
+   8460665,
+   8460667,
+   8460703,
+   8460728,
+   8460730,
+   8460748,
+   8460749,
+   8460752,
+   8460783,
+   8460788,
+   8460790,
+   8460792,
+   8460803,
+   8460807,
+   8460818,
+   8460843,
+   8460848,
+   8460860,
+   8460892,
+   8460905,
+   8460909,
+   8460940,
+   8460946,
+   8460949,
+   8460952,
+   8460956,
+   8460990,
+   8460999,
+   8461008,
+   8461018,
+   8461022,
+   8461032,
+   8461036
+  ],
+  "seed": 20261129
+ },
+ "mode": "recent",
+ "objects": 51,
+ "sources": {
+  "local": {
+   "checked_max": 8461035,
+   "checked_min": 8460504,
+   "entries": 13056,
+   "floor": 8460494,
+   "floor_seen": 8460494,
+   "headers_checked": 532,
+   "objects_present": 51,
+   "ooh_bounded": true,
+   "ooh_max": 8460503,
+   "pruned_headers": 0,
+   "pruned_objects": 0
+  },
+  "public": {
+   "checked_max": 8461035,
+   "checked_min": 8460249,
+   "entries": 13056,
+   "floor": 8400054,
+   "floor_seen": 8400054,
+   "headers_checked": 787,
+   "objects_present": 51,
+   "ooh_bounded": true,
+   "ooh_max": null,
+   "pruned_headers": 0,
+   "pruned_objects": 0
+  }
+ }
+}

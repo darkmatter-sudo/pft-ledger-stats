@@ -1,0 +1,6 @@
+# skiplist live 01 | 2026-11-29T05:07:54Z | Ubuntu 22.04.5 LTS | git da702bca608da01d0e32b8278d61428a5d32bf8b
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/data/run-01 --local http://127.0.0.1:5005 --public https://rpc.testnet.postfiat.org
+PIN at=8461008 seed=20261129 overlap=8460504-8461008 floors local=8460494 public=8400054 samples=51
+PRUNED source=local recent:8460505 (floor now 8460506)
+PROGRESS recent source=local 10/51 objects, 57 RPC requests
+# aborted at 2026-11-29T05:08:48Z: transient lgrNotFound at local sample 8460505 was labelled PRUNED (history() used the span containing validated; a momentary hole made the floor 8460506); fixed, restarted as run-01

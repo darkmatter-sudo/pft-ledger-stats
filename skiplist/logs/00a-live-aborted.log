@@ -1,0 +1,9 @@
+# skiplist live 01 | 2026-11-29T05:06:10Z | Ubuntu 22.04.5 LTS | git da702bca608da01d0e32b8278d61428a5d32bf8b
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/data/run-01 --local http://127.0.0.1:5005 --public https://rpc.testnet.postfiat.org
+PIN at=8460973 seed=20261129 overlap=8459992-8460973 floors local=8459982 public=8400054 samples=51
+Terminated
+(exit 143)
+$ .venv/bin/python -u skiplist/pft_skiplist.py long --data skiplist/data/run-01 --local http://127.0.0.1:5005 --public https://rpc.testnet.postfiat.org
+PIN at=8460973 seed=20261129 overlap=8459992-8460973 floors local=8459982 public=8400054 samples=51
+PROGRESS long source=local 10/130 objects, 10 RPC requests
+# aborted at 2026-11-29T05:06:40Z: local online_delete rotation imminent (floor 8459982, T 8460973); not used, restarted after the rotation as run-01

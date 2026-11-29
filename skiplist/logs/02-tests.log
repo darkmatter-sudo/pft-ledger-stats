@@ -1,0 +1,47 @@
+# skiplist tests  | 2026-11-29T05:39:52Z | Ubuntu 22.04.5 LTS | git 29392da013c3caffaa60e470d7536453e8ae6c88
+$ .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_skiplist.py
+..................................                                       [100%]
+34 passed in 0.25s
+(exit 0)
+$ .venv/bin/python -m ruff check skiplist/ tests/test_skiplist.py
+All checks passed!
+(exit 0)
+$ .venv/bin/python -m ruff format --check skiplist/ tests/test_skiplist.py
+6 files already formatted
+(exit 0)
+$ shellcheck skiplist/run_skiplist.sh
+(exit 0)
+$ .venv/bin/python -u skiplist/mutants_skiplist.py
+CONTROL unmutated copy: rc=0 34 passed in 0.36s
+CAUGHT K1 keylet: namespace 'S' instead of 's': 22 failed, 12 passed in 1.80s (2.5s)
+CAUGHT K2 keylet: namespace little-endian: 22 failed, 12 passed in 5.46s (7.0s)
+CAUGHT K3 keylet: page shift 15: 7 failed, 27 passed in 0.95s (2.1s)
+CAUGHT K4 keylet: page number little-endian: 4 failed, 30 passed in 0.63s (1.2s)
+CAUGHT K5 keylet: page key from the raw sequence: 5 failed, 29 passed in 0.63s (1.4s)
+CAUGHT S1 seq: recent last = N: 9 failed, 25 passed in 0.55s (1.2s)
+CAUGHT S2 seq: page 0 starts at ledger 0: 2 failed, 32 passed in 0.55s (1.1s)
+CAUGHT S3 seq: page newest flag may equal T: 1 failed, 33 passed in 0.37s (1.0s)
+CAUGHT S4 seq: count rule not checked: 1 failed, 33 passed in 0.44s (1.2s)
+CAUGHT S5 seq: flag-ledger rule not checked: 1 failed, 33 passed in 0.46s (1.2s)
+CAUGHT S6 seq: entries mapped newest first: 10 failed, 24 passed in 0.85s (1.4s)
+CAUGHT S7 seq: entries past T not flagged: 1 failed, 33 passed in 0.68s (1.4s)
+CAUGHT C1 check: entry hash not compared: 2 failed, 32 passed in 0.43s (1.7s)
+CAUGHT C2 check: header reported hash not compared: 1 failed, 33 passed in 0.52s (1.1s)
+CAUGHT C3 check: object index not compared: 2 failed, 32 passed in 0.49s (1.5s)
+CAUGHT C4 check: entry type not compared: 1 failed, 33 passed in 0.45s (1.4s)
+CAUGHT C5 check: answer ledger not compared: 1 failed, 33 passed in 0.62s (1.3s)
+CAUGHT C6 check: history floor ignored: 17 failed, 17 passed in 2.18s (3.2s)
+CAUGHT C7 check: disagreement per entry dropped: 3 failed, 31 passed in 0.78s (1.5s)
+CAUGHT C8 check: count difference not a disagreement: 1 failed, 33 passed in 0.38s (0.9s)
+CAUGHT C9 check: missing page accepted: 1 failed, 33 passed in 0.37s (1.0s)
+CAUGHT R1 rpc: limiter never waits: 1 failed, 33 passed in 0.42s (1.3s)
+CAUGHT R2 rpc: write methods allowed: 1 failed, 33 passed in 0.47s (1.4s)
+CAUGHT R3 rpc: no retry on slowDown: 1 failed, 33 passed in 0.39s (1.0s)
+CAUGHT R4 rpc: pruned header not detected: 1 failed, 33 passed in 0.46s (1.1s)
+CAUGHT R7 rpc: hole in history taken as pruned: 1 failed, 33 passed in 0.45s (1.0s)
+CAUGHT R5 rpc: gap floor not enforced: 1 failed, 33 passed in 0.36s (1.0s)
+CAUGHT R6 rpc: tamper hash not applied: 1 failed, 33 passed in 0.74s (1.4s)
+CAUGHT P1 report: pins not compared: 1 failed, 33 passed in 0.31s (1.0s)
+MUTANTS 29 caught=29 CAUGHT=29
+RESULT: PASS (0 not caught)
+(exit 0)

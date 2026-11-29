@@ -1,0 +1,60 @@
+# skiplist tamper 01 | 2026-11-29T05:40:40Z | Ubuntu 22.04.5 LTS | git 29392da013c3caffaa60e470d7536453e8ae6c88
+controls on T=8461036 (recent list at T, current long page 129, old page 5); each must exit 1
+(exit 1) control hash:public:recent:8461036
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/.scratch/tamper-01/hash_public_recent_8461036 --offline skiplist/data/run-01/record.jsonl.gz --tamper hash:public:recent:8461036
+TAMPER public recent:8461036 hash
+FINDING public HASH_MISMATCH 8461035 recent:8461036 entry 9F8FEACFAE659FEFEE5A7D830120EC70F9B3442A2C82CEAB81B9E60C47AF0480 computed 9F8FEACFAE659FEFEE5A7D830120EC70F9B3442A2C82CEAB81B9E60C47AF0489
+FINDING both DISAGREE recent:8461036 entry 255 local 9F8FEACFAE659FEFEE5A7D830120EC70F9B3442A2C82CEAB81B9E60C47AF0489 public 9F8FEACFAE659FEFEE5A7D830120EC70F9B3442A2C82CEAB81B9E60C47AF0480
+findings: 2 (first 3 shown)
+COUNTS recent source=local OK=8940 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=4116 headers=532 objects=51/51 ooh_max=8460503 floor=8460494 bounded=True
+COUNTS recent source=public OK=13055 HASH_MISMATCH=1 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=0 headers=787 objects=51/51 ooh_max=None floor=8400054 bounded=True
+RESULT: FAIL recent findings=2
+(exit 1)
+(exit 1) control seq:local:recent:8461036
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/.scratch/tamper-01/seq_local_recent_8461036 --offline skiplist/data/run-01/record.jsonl.gz --tamper seq:local:recent:8461036
+TAMPER local recent:8461036 seq
+FINDING local SEQ_RULE recent:8461036 last=8461036 n=256 want last=8461035 n=256
+FINDING local SEQ_RULE recent:8461036 1 entries map to ledgers >= 8461036
+FINDING local HASH_MISMATCH 8460781 recent:8461036 entry 3599EA3D1C5151A341C5CAF2A095214DAC84BC27E6D149B22C2B7614EAEB7B38 computed A8DDAAA07422BB9A97F32FB9AFE163F799B04ACEDCEF40F99821EF50BFBCE81A
+findings: 258 (first 3 shown)
+COUNTS recent source=local OK=8684 HASH_MISMATCH=255 SEQ_RULE=2 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=4116 headers=532 objects=51/51 ooh_max=8460503 floor=8460494 bounded=True
+COUNTS recent source=public OK=13056 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=0 headers=787 objects=51/51 ooh_max=None floor=8400054 bounded=True
+RESULT: FAIL recent findings=258
+(exit 1)
+(exit 1) control index:local:recent:8461036
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/.scratch/tamper-01/index_local_recent_8461036 --offline skiplist/data/run-01/record.jsonl.gz --tamper index:local:recent:8461036
+TAMPER local recent:8461036 index
+FINDING local KEYLET recent:8461036 index B4979A36CDC7F3D3D5C31A4EAE2AC7D7209DDA877588B9AFC66799692AB0D660 != derived B4979A36CDC7F3D3D5C31A4EAE2AC7D7209DDA877588B9AFC66799692AB0D66B
+findings: 1 (first 3 shown)
+COUNTS recent source=local OK=8940 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=1 OUT_OF_HISTORY=4116 headers=532 objects=51/51 ooh_max=8460503 floor=8460494 bounded=True
+COUNTS recent source=public OK=13056 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=0 headers=787 objects=51/51 ooh_max=None floor=8400054 bounded=True
+RESULT: FAIL recent findings=1
+(exit 1)
+(exit 1) control header:local:8461035
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/.scratch/tamper-01/header_local_8461035 --offline skiplist/data/run-01/record.jsonl.gz --tamper header:local:8461035
+TAMPER local header 8461035 close_time+1
+FINDING local HASH_MISMATCH 8461035 header reported 9F8FEACFAE659FEFEE5A7D830120EC70F9B3442A2C82CEAB81B9E60C47AF0489 computed 668426420D8F329E7BCD1D230690519A783AB77113D31035694615FB56E82EDC
+findings: 1 (first 3 shown)
+COUNTS recent source=local OK=8939 HASH_MISMATCH=1 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=4116 headers=532 objects=51/51 ooh_max=8460503 floor=8460494 bounded=True
+COUNTS recent source=public OK=13056 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=0 headers=787 objects=51/51 ooh_max=None floor=8400054 bounded=True
+RESULT: FAIL recent findings=1
+(exit 1)
+(exit 1) control disagree:public:page:5
+$ .venv/bin/python -u skiplist/pft_skiplist.py long --data skiplist/.scratch/tamper-01/disagree_public_page_5 --offline skiplist/data/run-01/record.jsonl.gz --tamper disagree:public:page:5
+TAMPER public page:5 disagree
+FINDING both DISAGREE page:5 entry 0 local 56BAF3B47571820799FBBE6B2F9767BEC14934880B4AC9C422C9BF89545CA918 public 56BAF3B47571820799FBBE6B2F9767BEC14934880B4AC9C422C9BF89545CA910
+findings: 1 (first 3 shown)
+COUNTS long source=local OK=2 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=33048 headers=2 objects=130/130 ooh_max=8460288 floor=8460494 bounded=True
+COUNTS long source=public OK=238 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=32812 headers=238 objects=130/130 ooh_max=8399872 floor=8400054 bounded=True
+RESULT: FAIL long findings=1
+(exit 1)
+(exit 1) control hash:public:page:129
+$ .venv/bin/python -u skiplist/pft_skiplist.py long --data skiplist/.scratch/tamper-01/hash_public_page_129 --offline skiplist/data/run-01/record.jsonl.gz --tamper hash:public:page:129
+TAMPER public page:129 hash
+FINDING public HASH_MISMATCH 8460800 page:129 entry D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE7150 computed D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE715B
+FINDING both DISAGREE page:129 entry 26 local D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE715B public D2D7AE35D77BB82696F49B34F3C60B5BEC36A379B392714F4DAA07F3E1CE7150
+findings: 2 (first 3 shown)
+COUNTS long source=local OK=2 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=33048 headers=2 objects=130/130 ooh_max=8460288 floor=8460494 bounded=True
+COUNTS long source=public OK=237 HASH_MISMATCH=1 SEQ_RULE=0 DISAGREE=1 KEYLET=0 OUT_OF_HISTORY=32812 headers=238 objects=130/130 ooh_max=8399872 floor=8400054 bounded=True
+RESULT: FAIL long findings=2
+(exit 1)

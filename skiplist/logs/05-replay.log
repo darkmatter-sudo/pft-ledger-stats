@@ -1,0 +1,66 @@
+# skiplist replay 01 | 2026-11-29T05:40:45Z | Ubuntu 22.04.5 LTS | git 29392da013c3caffaa60e470d7536453e8ae6c88
+$ .venv/bin/python -u skiplist/pft_skiplist.py recent --data skiplist/.scratch/replay-01 --offline skiplist/data/run-01/record.jsonl.gz
+PIN at=8461036 seed=20261129 overlap=8460504-8461036 floors local=8460494 public=8400054 samples=51
+PROGRESS recent source=local 10/51 objects, 0 RPC requests
+PROGRESS recent source=local 20/51 objects, 0 RPC requests
+PROGRESS recent source=local 30/51 objects, 0 RPC requests
+PROGRESS recent source=local 40/51 objects, 0 RPC requests
+PROGRESS recent source=local 50/51 objects, 0 RPC requests
+PROGRESS recent source=local 51/51 objects, 0 RPC requests
+PROGRESS recent source=public 10/51 objects, 0 RPC requests
+PROGRESS recent source=public 20/51 objects, 0 RPC requests
+PROGRESS recent source=public 30/51 objects, 0 RPC requests
+PROGRESS recent source=public 40/51 objects, 0 RPC requests
+PROGRESS recent source=public 50/51 objects, 0 RPC requests
+PROGRESS recent source=public 51/51 objects, 0 RPC requests
+COUNTS recent source=local OK=8940 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=4116 headers=532 objects=51/51 ooh_max=8460503 floor=8460494 bounded=True
+COUNTS recent source=public OK=13056 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=0 headers=787 objects=51/51 ooh_max=None floor=8400054 bounded=True
+RPC requests=0 cached_answers=22098 (offline)
+RESULT: PASS recent findings=0
+(exit 0)
+$ .venv/bin/python -u skiplist/pft_skiplist.py long --data skiplist/.scratch/replay-01 --offline skiplist/data/run-01/record.jsonl.gz
+PIN at=8461036 seed=20261129 overlap=8460504-8461036 floors local=8460494 public=8400054 samples=51
+PROGRESS long source=local 10/130 objects, 0 RPC requests
+PROGRESS long source=local 20/130 objects, 0 RPC requests
+PROGRESS long source=local 30/130 objects, 0 RPC requests
+PROGRESS long source=local 40/130 objects, 0 RPC requests
+PROGRESS long source=local 50/130 objects, 0 RPC requests
+PROGRESS long source=local 60/130 objects, 0 RPC requests
+PROGRESS long source=local 70/130 objects, 0 RPC requests
+PROGRESS long source=local 80/130 objects, 0 RPC requests
+PROGRESS long source=local 90/130 objects, 0 RPC requests
+PROGRESS long source=local 100/130 objects, 0 RPC requests
+PROGRESS long source=local 110/130 objects, 0 RPC requests
+PROGRESS long source=local 120/130 objects, 0 RPC requests
+PROGRESS long source=local 130/130 objects, 0 RPC requests
+PROGRESS long source=public 10/130 objects, 0 RPC requests
+PROGRESS long source=public 20/130 objects, 0 RPC requests
+PROGRESS long source=public 30/130 objects, 0 RPC requests
+PROGRESS long source=public 40/130 objects, 0 RPC requests
+PROGRESS long source=public 50/130 objects, 0 RPC requests
+PROGRESS long source=public 60/130 objects, 0 RPC requests
+PROGRESS long source=public 70/130 objects, 0 RPC requests
+PROGRESS long source=public 80/130 objects, 0 RPC requests
+PROGRESS long source=public 90/130 objects, 0 RPC requests
+PROGRESS long source=public 100/130 objects, 0 RPC requests
+PROGRESS long source=public 110/130 objects, 0 RPC requests
+PROGRESS long source=public 120/130 objects, 0 RPC requests
+PROGRESS long source=public 130/130 objects, 0 RPC requests
+COUNTS long source=local OK=2 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=33048 headers=2 objects=130/130 ooh_max=8460288 floor=8460494 bounded=True
+COUNTS long source=public OK=238 HASH_MISMATCH=0 SEQ_RULE=0 DISAGREE=0 KEYLET=0 OUT_OF_HISTORY=32812 headers=238 objects=130/130 ooh_max=8399872 floor=8400054 bounded=True
+RPC requests=0 cached_answers=500 (offline)
+RESULT: PASS long findings=0
+(exit 0)
+$ .venv/bin/python skiplist/pft_skiplist.py report --data skiplist/.scratch/replay-01 --out skiplist/.scratch/replay-01/REPORT.md
+wrote skiplist/.scratch/replay-01/REPORT.md
+(exit 0)
+$ cmp skiplist/.scratch/replay-01/recent.json skiplist/data/run-01/recent.json
+(exit 0)
+$ cmp skiplist/.scratch/replay-01/long.json skiplist/data/run-01/long.json
+(exit 0)
+$ cmp skiplist/.scratch/replay-01/REPORT.md skiplist/REPORT.md
+(exit 0)
+$ sha256sum skiplist/.scratch/replay-01/REPORT.md skiplist/REPORT.md
+8d01440a0657dbeaebee002828e3a3a4265b36a14df85f95235841eb48c54c0d  skiplist/.scratch/replay-01/REPORT.md
+8d01440a0657dbeaebee002828e3a3a4265b36a14df85f95235841eb48c54c0d  skiplist/REPORT.md
+(exit 0)
