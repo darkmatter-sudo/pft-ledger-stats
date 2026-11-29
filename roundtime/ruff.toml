@@ -1,0 +1,12 @@
+line-length = 110
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "I"]
+
+[lint.isort]
+known-first-party = ["analyze_roundtime", "collect_roundtime", "lib_roundtime", "wsclient"]
+
+[lint.per-file-ignores]
+# mutant table rows are exact source lines and cannot be wrapped
+"mutants_roundtime.py" = ["E501"]

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.scratch/
+*.ndjson
+*.log
+!logs/*.log
+!data/run-*/*.log
