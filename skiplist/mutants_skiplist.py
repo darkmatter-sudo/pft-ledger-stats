@@ -158,6 +158,12 @@ MUTANTS = [
         '                if seq < floor:\n                    return {"pruned": True, "floor": floor}\n',
         '                if False:\n                    return {"pruned": True, "floor": floor}\n',
     ),
+    (
+        "R7 rpc: hole in history taken as pruned",
+        SK,
+        "        return min(lo for lo, _ in spans)\n",
+        "        return max(lo for lo, _ in spans)\n",
+    ),
     ("R5 rpc: gap floor not enforced", SK, '    if a.cmd != "report" and a.gap < 0.5:\n', "    if False:\n"),
     (
         "R6 rpc: tamper hash not applied",

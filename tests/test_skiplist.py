@@ -327,6 +327,38 @@ def test_pruned_header_recorded(tmp_path):
     ) == {"pruned": True, "floor": 500}
 
 
+def test_hole_in_history_is_retried_not_pruned():
+    # lgrNotFound for 505 while complete_ledgers = "494-504,506-900": a hole, not pruning
+    hdr = {f: "0" * 64 for f in ("ledger_hash", "parent_hash", "transaction_hash", "account_hash")}
+    hdr |= {
+        "ledger_index": "505",
+        "total_coins": "1",
+        "parent_close_time": 1,
+        "close_time": 2,
+        "close_time_resolution": 10,
+        "close_flags": 0,
+        "closed": True,
+    }
+    answers = iter(
+        [
+            {"result": {"error": "lgrNotFound", "status": "error"}},
+            {
+                "result": {
+                    "status": "success",
+                    "info": {"complete_ledgers": "494-504,506-900", "validated_ledger": {"seq": 900}},
+                }
+            },
+            {"result": {"error": "lgrNotFound", "status": "error"}},
+            {"result": {"status": "success", "ledger": hdr}},
+        ]
+    )
+    s = sk.Source(
+        "local", "http://x", sk.Record(), sk.Limiter(0), post=lambda b: next(answers), sleep=lambda d: None
+    )
+    got = s.header(505)
+    assert "pruned" not in got and got["ledger_index"] == "505" and s.calls == 4
+
+
 def test_retry_then_success():
     answers = iter(
         [{"result": {"error": "slowDown", "status": "error"}}, {"result": {"status": "success", "x": 1}}]

@@ -216,12 +216,24 @@ class Source:
             raise RpcError(f"{self.name}: validated ledger {v} outside complete_ledgers")
         return span[0][0], int(v)
 
+    def oldest(self):
+        """Oldest ledger the source still has (start of its lowest complete_ledgers span).
+
+        Only a ledger below this counts as pruned; a ledger in a momentary hole of
+        complete_ledgers (seen live: one lgrNotFound right after an online_delete rotation)
+        is retried instead."""
+        r = self.raw("server_info", {})
+        spans = parse_ranges(r.get("info", {}).get("complete_ledgers", ""))
+        if not spans:
+            raise RpcError(f"{self.name} server_info: no complete_ledgers")
+        return min(lo for lo, _ in spans)
+
     def object(self, index, at):
         def fetch():
             params = {"index": index, "ledger_index": at}
             r = self.raw("ledger_entry", params, retry=RETRY - {"lgrNotFound"})
             if r.get("error") == "lgrNotFound":
-                floor, _ = self.history()
+                floor = self.oldest()
                 if at < floor:
                     return {"pruned": True, "floor": floor}
                 r = self.raw("ledger_entry", params)
@@ -236,7 +248,7 @@ class Source:
             params = {"ledger_index": seq, "transactions": False}
             r = self.raw("ledger", params, retry=RETRY - {"lgrNotFound"})
             if r.get("error") == "lgrNotFound":
-                floor, _ = self.history()
+                floor = self.oldest()
                 if seq < floor:
                     return {"pruned": True, "floor": floor}
                 r = self.raw("ledger", params)
