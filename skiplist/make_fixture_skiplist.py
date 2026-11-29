@@ -9,6 +9,8 @@ Kept answers (both sources unless noted): recent list at T; headers T-3 .. T-1; 
 (current page) and the headers of its two newest flag ledgers from the public RPC; long page 0
 (public).
 
+The committed fixture is cut from skiplist/data/run-01/record.jsonl.gz.
+
 Usage: python3 skiplist/make_fixture_skiplist.py RECORD(.jsonl[.gz]) tests/fixtures/skiplist/record.jsonl
 """
 
