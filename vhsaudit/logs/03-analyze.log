@@ -1,0 +1,22 @@
+# vhsaudit analyze run-01 | 2026-11-30T23:13:17Z | git 57b44714f02633cdcbafc873d54783003ba691c5
+$ (cd vhsaudit/data/run-01 && sha256sum -c --quiet SHA256SUMS && wc -l < SHA256SUMS) && echo 'SHA256SUMS: all OK'
+78
+SHA256SUMS: all OK
+(exit 0)
+$ python3 -I vhsaudit/collect_vhsaudit.py verify-bodies --out vhsaudit/data/run-01
+bodies verified: 76 ok, 0 bad
+(exit 0)
+$ .venv/bin/python -I vhsaudit/analyze_vhsaudit.py --data vhsaudit/data/run-01 --report vhsaudit/report/REPORT.md --out vhsaudit/report --chart vhsaudit/report/chart.png
+RESULT: PASS rows=4745 {'match': 4745, 'within-tolerance': 0, 'mismatch': 0, 'not-observed': 0}
+(exit 0)
+$ (cd vhsaudit/report && sha256sum REPORT.md rows.csv validators.csv results.json chart.png)
+c215ced4b9cfc9dc4ebec102d4ff9dc1171fa1f2d514be67de5a3014f1efe3f8  REPORT.md
+91be5855ad3844b71fe4e5f39dedb8f5731c218d180bcb3c590f91e92791aa8b  rows.csv
+e71f48aafc316bb5c5364be4b0d054695bb9432510e4acdd79b43f376cea4584  validators.csv
+46eb465fe5889cfa93e64aba9fe896eb0e74f7ded0328b802b337a259b738172  results.json
+25cb7bafe9dc87089ec6ddd6e0e7aeabc089ac83b249c2d72b57e633c321408d  chart.png
+(exit 0)
+$ tail -n +2 vhsaudit/report/rows.csv | wc -l; cut -d, -f11 vhsaudit/report/rows.csv | tail -n +2 | sort | uniq -c
+4745
+   4745 match
+(exit 0)

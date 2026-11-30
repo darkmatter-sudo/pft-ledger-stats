@@ -1,0 +1,9 @@
+# vhsaudit independent recount of the five hand derivations run-01 | 2026-11-30T23:17:45Z | git 57b44714f02633cdcbafc873d54783003ba691c5
+$ python3 -I vhsaudit/rederive_vhsaudit.py --data vhsaudit/data/run-01 --results vhsaudit/report/results.json
+poll 4 nHBmj7zUY2yMc9f5wgNcCuWj79BUieNmc1GG8PqiEP1tgNZZWLVM c=1796036982.512: recount total=1188 missed=0 [] | analyzer total=1188 missed=0 -> SAME | VHS total=1188 missed=0 | class match
+poll 4 nHUso5gdgQnewAsk5QT1aFr897g6YLaL697iyuknmSqd7pbqz5Td c=1796036982.512: recount total=1188 missed=0 [] | analyzer total=1188 missed=0 -> SAME | VHS total=1188 missed=0 | class match
+poll 5 nHB28WprRtLAhV9H6mvhsUH181K3HGgYjoKaEKq3BdtJCUxYLGUU c=1796036982.512: recount total=1188 missed=0 [] | analyzer total=1188 missed=0 -> SAME | VHS total=1188 missed=0 | class match
+poll 41 nHUYXnP4KJ8nSdKkbQFfzUZrQyxbzwCUrxmW1uLmoD8XYzCYY5Qr c=1796058582.146: recount total=1190 missed=0 [] | analyzer total=1190 missed=0 -> SAME | VHS total=1190 missed=0 | class match
+poll 59 nHBPPh2sRYnJVRLud9mTp4292VNiFWYRkGTaE4AsqVUFLxZxMtxN c=1796069382.598: recount total=1190 missed=1190 [8506240, 8506241, 8506242, 8506243, 8506244, 8506245, 8506246, 8506247, 8506248, 8506249, 8506250, 8506251, 8506252, 8506253, 8506254, 8506255, 8506256, 8506257, 8506258, 8506259] ... | analyzer total=1190 missed=1190 -> SAME | VHS total=1190 missed=1190 | class match
+rederived 5 rows: 5 same as analyzer, 0 different
+(exit 0)

@@ -1,0 +1,23 @@
+# vhsaudit tests + lint | 2026-11-30T23:12:50Z | git 57b44714f02633cdcbafc873d54783003ba691c5
+$ git status --short -- vhsaudit/*.py vhsaudit/*.sh tests/test_vhsaudit_*.py | wc -l | grep -qx 0 && echo 'code = HEAD (no local changes)'
+code = HEAD (no local changes)
+(exit 0)
+$ .venv/bin/python --version; .venv/bin/python -m pytest --version; .venv/bin/python -m ruff --version; shellcheck --version | sed -n 2p
+Python 3.10.12
+pytest 9.1.1
+ruff 0.17.1
+version: 0.8.0
+(exit 0)
+$ .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py
+...............................                                          [100%]
+31 passed in 10.37s
+(exit 0)
+$ .venv/bin/python -m ruff check vhsaudit tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py
+All checks passed!
+(exit 0)
+$ .venv/bin/python -m ruff format --check vhsaudit tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py
+11 files already formatted
+(exit 0)
+$ shellcheck vhsaudit/*.sh && echo 'shellcheck: 0 findings'
+shellcheck: 0 findings
+(exit 0)

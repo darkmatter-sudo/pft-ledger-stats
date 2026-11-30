@@ -1,0 +1,12 @@
+# vhsaudit offline replay run-01 (empty network namespace) | 2026-11-30T23:16:11Z | git 57b44714f02633cdcbafc873d54783003ba691c5
+$ sudo unshare --net setpriv --reuid=1001 --regid=1001 --init-groups env MPLCONFIGDIR=/tmp/vhsreplay.9LdKLa/mpl sh -c 'ip -o link | cut -d: -f2 | tr -d " " | paste -sd, ; .venv/bin/python -I vhsaudit/analyze_vhsaudit.py --data vhsaudit/data/run-01 --report /tmp/vhsreplay.9LdKLa/REPORT.md --out /tmp/vhsreplay.9LdKLa --chart /tmp/vhsreplay.9LdKLa/chart.png'
+lo
+RESULT: PASS rows=4745 {'match': 4745, 'within-tolerance': 0, 'mismatch': 0, 'not-observed': 0}
+(exit 0)
+$ for f in REPORT.md rows.csv validators.csv results.json chart.png; do cmp /tmp/vhsreplay.9LdKLa/$f vhsaudit/report/$f && echo "$f byte-identical"; done
+REPORT.md byte-identical
+rows.csv byte-identical
+validators.csv byte-identical
+results.json byte-identical
+chart.png byte-identical
+(exit 0)
