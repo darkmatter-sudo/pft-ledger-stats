@@ -1,0 +1,56 @@
+# vhsaudit fresh anonymous public clone of c0ddf47a0339fba756925ce40ba3d372d7996053 | 2026-11-30T23:18:53Z
+$ cd <tmp> && env -u GH_TOKEN -u GITHUB_TOKEN git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git c && cd c && git checkout -q c0ddf47a0339fba756925ce40ba3d372d7996053 && git rev-parse HEAD && git status --short | wc -l
+c0ddf47a0339fba756925ce40ba3d372d7996053
+0
+(exit 0)
+$ sha256sum vhsaudit/*.py vhsaudit/*.sh tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py
+3a828e9318d62b6d700ec64172dae0f51a2eb3acd8581f2984e33672fbe2b32d  vhsaudit/analyze_vhsaudit.py
+fbb8296940fdbab4c5414114f197fdf8394f2ad9d20ff1fd6a113049987d803b  vhsaudit/collect_vhsaudit.py
+4fa71830360184b95ea956272430542ca80bfea4c32bc5b9a5dc846620369344  vhsaudit/lib_vhsaudit.py
+f20bab0d18a58fc503cff4d50fc08cc53ef4b5b5796eea3f87a46502cfed42cf  vhsaudit/measure_allowance.py
+8b468e6abfb02fdb828801098dde76688630fcc9aa33796ce838faa47653ed9f  vhsaudit/rederive_vhsaudit.py
+69604486bb18fd1d407b2b2c25bf0785734f85966a5e99d49fc3e34e5e059a4c  vhsaudit/report_vhsaudit.py
+44661dc019ffe55f4aba8ccfa858bffac9777b55883abd313b73aab690eb1f2d  vhsaudit/wsclient.py
+aeafd55738cd565cf577ca35185814f8f7a9e717e77be6c403b15510469c3ba9  vhsaudit/run_host.sh
+8ea1af553aaf5628a61ff3c57b59c420b572c2ff5db52ed0450cb58c5ccf9e48  vhsaudit/run_window.sh
+d686382964a96b8695702f46b74335bf863a742418d0e52a11461c89aedb47e6  tests/test_vhsaudit_collect.py
+aa805db9a55699aebafe3fc643ca6ca7bec694b1674466ef43e1e931baeab697  tests/test_vhsaudit_lib.py
+(exit 0)
+$ (cd vhsaudit/data/run-01 && sha256sum -c --quiet SHA256SUMS && wc -l < SHA256SUMS) && echo 'SHA256SUMS: all OK'; ls vhsaudit/data/run-01/vhs | wc -l
+78
+SHA256SUMS: all OK
+73
+(exit 0)
+$ python3 -I vhsaudit/collect_vhsaudit.py verify-bodies --out vhsaudit/data/run-01
+bodies verified: 76 ok, 0 bad
+(exit 0)
+$ ~/work/pft-ledger-stats/.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py
+...............................                                          [100%]
+31 passed in 10.83s
+(exit 0)
+$ ~/work/pft-ledger-stats/.venv/bin/python -m ruff check --no-cache vhsaudit tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py && shellcheck vhsaudit/*.sh && echo 'shellcheck: 0 findings'
+All checks passed!
+shellcheck: 0 findings
+(exit 0)
+$ mkdir -p /tmp/out-2575177 && MPLCONFIGDIR=/tmp/out-2575177/mpl ~/work/pft-ledger-stats/.venv/bin/python -I vhsaudit/analyze_vhsaudit.py --data vhsaudit/data/run-01 --report /tmp/out-2575177/REPORT.md --out /tmp/out-2575177 --chart /tmp/out-2575177/chart.png
+RESULT: PASS rows=4745 {'match': 4745, 'within-tolerance': 0, 'mismatch': 0, 'not-observed': 0}
+(exit 0)
+$ for f in REPORT.md rows.csv validators.csv results.json chart.png; do cmp /tmp/out-2575177/$f vhsaudit/report/$f && echo "$f byte-identical to the committed report"; done
+REPORT.md byte-identical to the committed report
+rows.csv byte-identical to the committed report
+validators.csv byte-identical to the committed report
+results.json byte-identical to the committed report
+chart.png byte-identical to the committed report
+(exit 0)
+$ python3 -I vhsaudit/rederive_vhsaudit.py --data vhsaudit/data/run-01 --results vhsaudit/report/results.json | tail -1
+rederived 5 rows: 5 same as analyzer, 0 different
+(exit 0)
+$ python3 -I vhsaudit/measure_allowance.py vhsaudit/data/run-01 | tail -1
+polls 73; no size match within 10 s: 0; exact inside range: 68; widened: 5; max widening 0.119 s
+(exit 0)
+$ grep -n 'vhsaudit/' README.md | cut -c1-120
+32:| `vhsaudit/` | public VHS `agreement_1h` scores recomputed from your own node's validation stream over a 12 h window
+(exit 0)
+$ rm -rf /tmp/out-2575177; git status --short | wc -l
+0
+(exit 0)
