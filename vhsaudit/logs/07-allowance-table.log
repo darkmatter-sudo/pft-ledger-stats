@@ -1,0 +1,37 @@
+# vhsaudit allowance table run-01 | 2026-11-30T23:38:56Z | git 0ef482b1fe3bcd435ea638b827be97c01aec5fa9
+$ sha256sum vhsaudit/measure_allowance.py vhsaudit/allowance_table.py vhsaudit/lib_vhsaudit.py vhsaudit/analyze_vhsaudit.py
+f20bab0d18a58fc503cff4d50fc08cc53ef4b5b5796eea3f87a46502cfed42cf  vhsaudit/measure_allowance.py
+c16cb1ee1c19e7a953f3866533e000c9695bb4c9aeb58f1348a1e72b312661df  vhsaudit/allowance_table.py
+4fa71830360184b95ea956272430542ca80bfea4c32bc5b9a5dc846620369344  vhsaudit/lib_vhsaudit.py
+3a828e9318d62b6d700ec64172dae0f51a2eb3acd8581f2984e33672fbe2b32d  vhsaudit/analyze_vhsaudit.py
+(exit 0)
+$ python3 -I vhsaudit/measure_allowance.py vhsaudit/data/run-01
+poll 26: range width 1.052 s, VHS total 1189, widening needed 0.119 s
+poll 27: range width 1.052 s, VHS total 1189, widening needed 0.119 s
+poll 28: range width 1.052 s, VHS total 1189, widening needed 0.119 s
+poll 29: range width 1.052 s, VHS total 1189, widening needed 0.119 s
+poll 30: range width 1.052 s, VHS total 1189, widening needed 0.119 s
+polls 73; no size match within 10 s: 0; exact inside range: 68; widened: 5; max widening 0.119 s
+(exit 0)
+$ python3 -I vhsaudit/allowance_table.py vhsaudit/data/run-01 26 27 28 29 30
+poll	vhs_total	range_lo	range_hi	width_s	bucket_sizes_at_0s	total_at_0s	widening_s	match_piece
+26	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+27	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+28	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+29	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+30	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+(exit 0)
+$ python3 -I vhsaudit/allowance_table.py vhsaudit/data/run-01 | awk -F"\t" 'NR>1{n++; if($7=="yes") y++; else w++} END{print "polls", n, "total_at_0s yes", y, "no", w}'
+polls 73 total_at_0s yes 68 no 5
+(exit 0)
+$ python3 -I vhsaudit/allowance_table.py vhsaudit/data/run-01 | awk -F"\t" 'NR>1 && $8!="0.000"'
+26	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+27	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+28	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+29	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+30	1189	1796051382.000	1796051383.053	1.052	1190	no	0.119	[1796051380.251,1796051381.881]
+(exit 0)
+$ .venv/bin/ruff check vhsaudit/allowance_table.py && .venv/bin/ruff format --check vhsaudit/allowance_table.py
+All checks passed!
+1 file already formatted
+(exit 0)
