@@ -29,6 +29,7 @@ mirror is fetched three times (first, middle and last poll).
 | `report_vhsaudit.py` | report text, results JSON, verdict, chart |
 | `rederive_vhsaudit.py` | independent brute-force recount of the five hand-derivation rows from the raw record |
 | `measure_allowance.py` | per poll, the smallest calculation-time widening that gives a bucket of exactly the VHS `total` (derives the allowance) |
+| `allowance_table.py` | the same search as a per-poll table: VHS `total`, our bucket size(s) at 0 s, widening needed and the matching piece |
 | `data/run-N/` | published window: `record.ndjson.gz`, `vhs/poll-NNN.json`, `vl/vl-NNN.json`, `collect.log`, `SHA256SUMS`, container/deploy snapshots |
 | `report/` | `REPORT.md`, CSVs, `results.json`, `chart.png` of the published window |
 | `logs/` | raw logs of the recorded run, tests, lint, analysis and re-derivation |
@@ -123,6 +124,7 @@ bash vhsaudit/run_window.sh finish 01 2>&1 | tee vhsaudit/logs/01-window-finish.
   --report vhsaudit/report/REPORT.md --out vhsaudit/report --chart vhsaudit/report/chart.png
 python3 -I vhsaudit/rederive_vhsaudit.py --data vhsaudit/data/run-01 --results vhsaudit/report/results.json
 python3 -I vhsaudit/measure_allowance.py vhsaudit/data/run-01
+python3 -I vhsaudit/allowance_table.py vhsaudit/data/run-01 26 27 28 29 30
 ```
 
 Tests and lint: `.venv/bin/python -m pytest -q tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py`,
