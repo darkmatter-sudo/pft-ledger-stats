@@ -1,0 +1,3 @@
+fbb8296940fdbab4c5414114f197fdf8394f2ad9d20ff1fd6a113049987d803b  vhsaudit/collect_vhsaudit.py
+44661dc019ffe55f4aba8ccfa858bffac9777b55883abd313b73aab690eb1f2d  vhsaudit/wsclient.py
+aeafd55738cd565cf577ca35185814f8f7a9e717e77be6c403b15510469c3ba9  vhsaudit/run_host.sh

@@ -1,0 +1,31 @@
+# vhsaudit start run-01 | 2026-11-30T08:49:41Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git 6007a8030f55b14d91b1085cfe33bd69666a6a07
+$ git status --short | wc -l | grep -qx 0 && echo 'work tree clean'
+work tree clean
+(exit 0)
+== before: container ID + StartedAt, clock sync
+$ sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd | tee vhsaudit/data/run-01/container-before.txt
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000118404 seconds fast of NTP time
+Last offset     : +0.000057601 seconds
+RMS offset      : 0.000110580 seconds
+Leap status     : Normal
+(exit 0)
+== deploy git archive 6007a8030f55b14d91b1085cfe33bd69666a6a07 (root-owned code, data dir owned by nobody)
+$ git archive 6007a8030f55b14d91b1085cfe33bd69666a6a07 vhsaudit | sudo sh -c 'set -e; install -d -m 755 /var/lib/pft-vhsaudit/run-01 /var/lib/pft-vhsaudit/run-01/code; install -d -o nobody -g nogroup -m 755 /var/lib/pft-vhsaudit/run-01/data; tar -x --no-same-owner -C /var/lib/pft-vhsaudit/run-01/code; chown -R root:root /var/lib/pft-vhsaudit/run-01/code; chmod -R a+rX,go-w /var/lib/pft-vhsaudit/run-01/code'
+(exit 0)
+$ (cd /var/lib/pft-vhsaudit/run-01/code && sha256sum vhsaudit/collect_vhsaudit.py vhsaudit/wsclient.py vhsaudit/run_host.sh) | tee vhsaudit/data/run-01/deploy-sha256.txt
+fbb8296940fdbab4c5414114f197fdf8394f2ad9d20ff1fd6a113049987d803b  vhsaudit/collect_vhsaudit.py
+44661dc019ffe55f4aba8ccfa858bffac9777b55883abd313b73aab690eb1f2d  vhsaudit/wsclient.py
+aeafd55738cd565cf577ca35185814f8f7a9e717e77be6c403b15510469c3ba9  vhsaudit/run_host.sh
+(exit 0)
+$ sha256sum vhsaudit/collect_vhsaudit.py vhsaudit/wsclient.py vhsaudit/run_host.sh | diff - vhsaudit/data/run-01/deploy-sha256.txt && echo 'deployed = HEAD (3/3 sha256)'
+deployed = HEAD (3/3 sha256)
+(exit 0)
+== start the recorder
+$ sudo systemd-run --collect --quiet --unit vhsaudit-window-01 -p User=nobody -p Group=nogroup -p Nice=10 -p NoNewPrivileges=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes -p ReadWritePaths=/var/lib/pft-vhsaudit/run-01/data bash /var/lib/pft-vhsaudit/run-01/code/vhsaudit/run_host.sh /var/lib/pft-vhsaudit/run-01/data
+(exit 0)
+2026-11-30T08:49:41Z start run-01: 0 check(s) failed -> PASS

@@ -5,4 +5,4 @@ target-version = "py310"
 select = ["E", "F", "W", "B", "I"]
 
 [lint.isort]
-known-first-party = ["collect_vhsaudit", "lib_vhsaudit", "analyze_vhsaudit", "wsclient"]
+known-first-party = ["collect_vhsaudit", "lib_vhsaudit", "analyze_vhsaudit", "report_vhsaudit", "rederive_vhsaudit", "wsclient"]
