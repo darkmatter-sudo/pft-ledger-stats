@@ -28,6 +28,7 @@ mirror is fetched three times (first, middle and last poll).
 | `analyze_vhsaudit.py` | record + bodies -> `REPORT.md`, `rows.csv`, `validators.csv`, `results.json`, chart; offline and deterministic |
 | `report_vhsaudit.py` | report text, results JSON, verdict, chart |
 | `rederive_vhsaudit.py` | independent brute-force recount of the five hand-derivation rows from the raw record |
+| `measure_allowance.py` | per poll, the smallest calculation-time widening that gives a bucket of exactly the VHS `total` (derives the allowance) |
 | `data/run-N/` | published window: `record.ndjson.gz`, `vhs/poll-NNN.json`, `vl/vl-NNN.json`, `collect.log`, `SHA256SUMS`, container/deploy snapshots |
 | `report/` | `REPORT.md`, CSVs, `results.json`, `chart.png` of the published window |
 | `logs/` | raw logs of the recorded run, tests, lint, analysis and re-derivation |
@@ -84,9 +85,21 @@ the number of those hashes for which its validation had not been received by C.
    can move a ledger across the 10 s age cut or move a late validation across C. The tolerance family
    is every bucket piece from the first to the last feasible time widened by an allowance of 2 s on
    each side, keeping pieces whose size is within +-1 of the VHS `total`; `within-tolerance` = VHS
-   `missed` lies in [min, max] of our `missed` over that family. 2 s is an assumption, not a
-   measurement; the report shows the counts for 0, 2
-   and 5 s so the choice is visible.
+   `missed` lies in [min, max] of our `missed` over that family. The same allowance widens a poll's
+   calculation-time range when no time inside it gives a bucket of exactly the VHS `total`.
+   The report shows the counts for 0, 2 and 5 s so the choice is visible.
+
+   **Deriving the allowance.** The range a poll gives for C is about 1.05 s wide after the phase
+   intersection (step 2), and the edge of a bucket moves whenever a ledger's first-seen time crosses
+   C - 10 s or C - 3610 s. If VHS saw a ledger's first validation d seconds before or after our node,
+   its bucket edge sits d seconds from ours, so the allowance must cover the largest first-seen offset
+   between the two observers. `measure_allowance.py` measures the offset the data actually needs: per
+   poll, the smallest widening of the range for which our bucket size equals the VHS `total` (bucket
+   size only, no per-validator value). In run-01, 68 of 73 polls need none and 5 polls (26-30, one
+   bucket) need 0.119 s (`logs/05-allowance.log`). 2 s is the allowance used: about 17 times the
+   largest measured need and below the 3.03 s mean ledger interval of run-01 (16914 validated
+   ledgers received over 51176 s), so the tolerance family moves a bucket edge by about one ledger on
+   each side (and only pieces within +-1 of the VHS `total` are kept).
 5. **not-observed.** The poll failed or was skipped, or the bucket window (earliest feasible time
    - 3610 s to the latest) overlaps a blind interval of our recorder (disconnect, restart,
    stream skip) or lies outside the recording.
@@ -109,6 +122,7 @@ bash vhsaudit/run_window.sh finish 01 2>&1 | tee vhsaudit/logs/01-window-finish.
 .venv/bin/python -I vhsaudit/analyze_vhsaudit.py --data vhsaudit/data/run-01 \
   --report vhsaudit/report/REPORT.md --out vhsaudit/report --chart vhsaudit/report/chart.png
 python3 -I vhsaudit/rederive_vhsaudit.py --data vhsaudit/data/run-01 --results vhsaudit/report/results.json
+python3 -I vhsaudit/measure_allowance.py vhsaudit/data/run-01
 ```
 
 Tests and lint: `.venv/bin/python -m pytest -q tests/test_vhsaudit_collect.py tests/test_vhsaudit_lib.py`,
