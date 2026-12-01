@@ -3,8 +3,11 @@
 # the sentry is reached as `ssh relay`). Prints every command it runs and its output, with the home
 # directory, the user name and both host names redacted.
 #   start  N HOURS  record container IDs/StartedAt and clock sync on both hosts, deploy `git archive`
-#                   of HEAD (roundtime/ + txflow/wsclient.py) to both, then start both recorders as
-#                   transient units at the same time (run_host.sh, collector re-entered on failure)
+#                   of HEAD (roundtime/ + txflow/wsclient.py + runguard/check_runguard.py) ROOT-OWNED to
+#                   /var/lib/pft-roundtime/run-N/code on both (data dir owned by the recorder's uid), require
+#                   runguard (static scan of this runner + live check of the deployed code on both hosts),
+#                   then start both recorders as root transient units at the same time (run_host.sh,
+#                   collector re-entered on failure) and audit them with `pft-privesc audit` while active
 #   tests  N        pytest, ruff (repo root and folder cwd), ruff format --check, shellcheck, mutants
 #   finish N        after both units ended: pack both records (gzip -9 -n) into roundtime/data/run-N/,
 #                   container IDs/StartedAt and clock sync again (must be unchanged), REPORT.md, and an
@@ -21,7 +24,7 @@ VC=${VC:-postfiatd}
 SC=${SC:-postfiatd-sentry}
 D=${DATA_ROOT:-roundtime/data}/run-$N
 REPORT=${REPORT:-roundtime/REPORT.md}
-VW="$HOME/.cache/roundtime-run-$N"
+VW="/var/lib/pft-roundtime/run-$N"
 SW="/var/lib/pft-roundtime/run-$N"
 H1=$(hostname -s)
 H2=$(ssh -o BatchMode=yes "$RELAY" 'hostname -s' </dev/null)
@@ -60,7 +63,7 @@ start)
 	HOURS=${3:?hours}
 	must "git status --short | wc -l | grep -qx 0 && echo 'work tree clean'"
 	C=$(git rev-parse HEAD)
-	if [ -e "$D" ] || [ -e "$VW" ]; then
+	if [ -e "$D" ] || sudo test -e "$VW" || R "test -e $SW"; then
 		echo "run-$N exists already"
 		exit 3
 	fi
@@ -68,13 +71,18 @@ start)
 	echo "== before: container IDs + StartedAt, clock sync"
 	containers "$D/containers-before"
 	clock
-	echo "== deploy git archive $C to both hosts"
-	must "mkdir -p $VW/code $VW/data && git archive $C roundtime txflow/wsclient.py | tar -x -C $VW/code && chmod -R a+rX $VW"
-	must "git archive $C roundtime txflow/wsclient.py | RI 'set -e; install -d -m 755 $SW $SW/code; install -d -o nobody -g nogroup -m 755 $SW/data; tar -x --no-same-owner -C $SW/code; chmod -R a+rX $SW/code'"
-	K="roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py"
+	echo "== deploy git archive $C to both hosts (root-owned code, data dir owned by the recorder's uid)"
+	P="roundtime txflow/wsclient.py runguard/check_runguard.py"
+	must "git archive $C $P | sudo sh -c 'set -e; install -d -m 755 $VW $VW/code; install -d -o $(id -u) -g $(id -g) -m 755 $VW/data; tar -x --no-same-owner -C $VW/code; chown -R root:root $VW/code; chmod -R a+rX,go-w $VW/code'"
+	must "git archive $C $P | RI 'set -e; install -d -m 755 $SW $SW/code; install -d -o nobody -g nogroup -m 755 $SW/data; tar -x --no-same-owner -C $SW/code; chown -R root:root $SW/code; chmod -R a+rX,go-w $SW/code'"
+	K="roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py runguard/check_runguard.py"
 	must "(cd $VW/code && sha256sum $K) | tee $D/deploy-sha256.validator"
 	must "R 'cd $SW/code && sha256sum $K' | tee $D/deploy-sha256.sentry"
-	must "sha256sum $K | diff - $D/deploy-sha256.validator && diff $D/deploy-sha256.validator $D/deploy-sha256.sentry && echo 'deployed = HEAD on both hosts (4/4 sha256)'"
+	must "sha256sum $K | diff - $D/deploy-sha256.validator && diff $D/deploy-sha256.validator $D/deploy-sha256.sentry && echo 'deployed = HEAD on both hosts (5/5 sha256)'"
+	echo "== runguard: no root unit may execute code a non-root user can change"
+	must "$PY -I runguard/check_runguard.py static roundtime/run_window.sh"
+	must "$PY -I $VW/code/runguard/check_runguard.py live --path $VW/code"
+	must "R '/usr/bin/python3 -I $SW/code/runguard/check_runguard.py live --path $SW/code'"
 	[ "$FAILS" = 0 ] || {
 		echo "RESULT: FAIL before start ($FAILS)"
 		exit 1
@@ -86,6 +94,11 @@ start)
 	must "systemctl is-active roundtime-window-$N && R 'systemctl is-active roundtime-window-$N'"
 	must "head -n 2 $VW/data/collect.log && R 'head -n 2 $SW/data/collect.log'"
 	must "grep -c .li.: $VW/data/record.ndjson && R 'grep -c .li.: $SW/data/record.ndjson'"
+	echo "== pft-privesc audit while both root units are active (exec chain of every root unit)"
+	must "systemctl show -p ExecStart --value roundtime-window-$N | grep -o 'argv\\[\\]=[^;]*'"
+	must "R \"systemctl show -p ExecStart --value roundtime-window-$N | grep -o 'argv\\[\\]=[^;]*'\""
+	must "systemctl is-active roundtime-window-$N && { a=\$(sudo pft-privesc audit) || :; printf '%s\\n' \"\$a\" | grep -E 'PE-EXEC|^RESULT'; printf '%s\\n' \"\$a\" | grep -q '^PASS PE-EXEC-OK'; }"
+	must "R 'systemctl is-active roundtime-window-$N && { a=\$(pft-privesc audit) || :; printf \"%s\\n\" \"\$a\" | grep -E \"PE-EXEC|^RESULT\"; printf \"%s\\n\" \"\$a\" | grep -q \"^PASS PE-EXEC-OK\"; }'"
 	;;
 finish)
 	must "! systemctl is-active -q roundtime-window-$N && ! R 'systemctl is-active -q roundtime-window-$N' && echo 'both recorders ended'"

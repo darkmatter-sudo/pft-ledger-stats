@@ -14,7 +14,9 @@ Read-only and Python 3 stdlib only. The collector sends only the public commands
 ~3 s ledger in practice). No postfiatd, configuration or Docker change: `run-collector.sh` enters
 only the node container's network namespace (`nsenter -n`, then drops to an unprivileged user),
 because the WebSocket port listens on the container's own loopback; nothing runs inside the
-container (no `docker exec`).
+container (no `docker exec`). The root transient units run code deployed root-owned under
+`/var/lib/pft-roundtime/run-N/code` on both hosts and `start` refuses to launch them unless
+`runguard/check_runguard.py` passes (static + live, see [`../runguard/README.md`](../runguard/README.md)).
 
 ## Files
 
