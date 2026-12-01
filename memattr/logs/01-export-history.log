@@ -1,0 +1,35 @@
+# memattr 01 history export | 2026-12-01T06:17:03Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git edc6e8c424ef15a31b98f771ec3921e7d92a23d6
+$ python3 -I memattr/export_history.py --out memattr/data/history
+memory_current.csv.gz: pft_resources_memory_current_bytes rows=8934 labels=0 postfiatd=4467@1794765900..1796105700 postfiatd-sentry=4467@1794765900..1796105700
+memory_max.csv.gz: pft_resources_memory_max_bytes rows=8934 labels=0 postfiatd=4467@1794765900..1796105700 postfiatd-sentry=4467@1794765900..1796105700
+memory_stat.csv.gz: pft_resources_memory_stat_bytes rows=44670 labels=5 postfiatd=22335@1794765900..1796105700 postfiatd-sentry=22335@1794765900..1796105700
+uptime.csv.gz: pft_internals_node_uptime_seconds rows=8646 labels=0 postfiatd=4329@1794807000..1796105700 postfiatd-sentry=4317@1794807000..1796105700
+objects.csv.gz: pft_internals_objects rows=172457 labels=25 postfiatd=86469@1794807000..1796105700 postfiatd-sentry=85988@1794807000..1796105700
+cache_size.csv.gz: pft_internals_cache_size rows=34584 labels=4 postfiatd=17316@1794807000..1796105700 postfiatd-sentry=17268@1794807000..1796105700
+db_bytes.csv.gz: pft_internals_db_bytes rows=25938 labels=3 postfiatd=12987@1794807000..1796105700 postfiatd-sentry=12951@1794807000..1796105700
+peers.csv.gz: pft_statewatch_peers rows=8934 labels=0 postfiatd=4467@1794765900..1796105700 postfiatd-sentry=4467@1794765900..1796105700
+export 1794765900..1796105700 (2026-11-15T18:05:00Z..2026-12-01T06:15:00Z, 372.2 h, step 300 s) -> memattr/data/history
+(exit 0)
+$ cat memattr/data/history/SHA256SUMS
+d980c4a5e96628be590db5b5e42f0a6808c6da27f4c8092ec9b89e0ad6cb6e78  cache_size.csv.gz
+bf0b392e70175c4049e17905e7cac56e8d58f643d22b36d55006edea0f583f57  db_bytes.csv.gz
+f20feba68b9a9d31371263b3f1dc60b13db3473451ece90db6bc62d38d9174aa  memory_current.csv.gz
+8b8b50082014f1724347728a6929a803458cd8cb15da5dfa258b0fa64c63cbe7  memory_max.csv.gz
+88995b0c7d16e91dba62c25df5448debd71c17ce909429dc0ed3a0bf371304cf  memory_stat.csv.gz
+6be88c9ef9d8f1cd140b68ccd89a39ba3e30563bd4090a160f89d86cc02b0916  objects.csv.gz
+a7d181855cb3b218f17bec444e1d6a4ee6646117c4c71a3d0c1641316f7b55f9  peers.csv.gz
+61197eff150cc4a6c8e63f31773116ce491b32784052a493a542778ad4274484  uptime.csv.gz
+11b0ebc9ab9bc84069220a6143597bbd4c055ad12203d3357e093ab9521c40b8  RANGE.json
+$ (cd memattr/data/history && sha256sum -c SHA256SUMS)
+cache_size.csv.gz: OK
+db_bytes.csv.gz: OK
+memory_current.csv.gz: OK
+memory_max.csv.gz: OK
+memory_stat.csv.gz: OK
+objects.csv.gz: OK
+peers.csv.gz: OK
+uptime.csv.gz: OK
+RANGE.json: OK
+(exit 0)
+$ grep -rlE "[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}|instance|job" memattr/data/history/*.csv.gz via zgrep (no addresses or instance/job labels expected)
+0
