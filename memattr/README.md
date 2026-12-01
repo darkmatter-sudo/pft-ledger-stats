@@ -99,3 +99,38 @@ again; they are reported as correlates only.
 
 `smaps_rollup` `Anonymous` of the postfiatd process divided by cgroup `anon` is reported per sample
 (min/median/max). Below 0.9 the report flags that other processes in the container hold anon memory.
+
+## Files
+
+| file | what |
+|---|---|
+| `export_history.py` | loopback Prometheus `query_range` export (5-min step, 1-day chunks), earliest retained sample .. export time, both containers; gzip CSV (`ts,container,label,value`, mtime 0) + `RANGE.json` + `SHA256SUMS`; instance/job labels dropped |
+| `sample_live.sh` | one host's live window: every 300 s, `docker inspect` (Id, StartedAt, Pid; no exec), cgroup `memory.current`/`memory.max`/`memory.stat`, `/proc/<pid>/smaps_rollup` (without its address-range header line) and selected `/proc/<pid>/status` lines, appended raw to `samples.txt` as the data dir's owner (`setpriv`) |
+| `run_window.sh` | two-host window: `start N HOURS [INTERVAL]` (containers before, root-owned `git archive` deploy to `/var/lib/pft-memattr/run-N/code` on both hosts, runguard static + live, sandboxed root transient units `memattr-window-N`, `systemctl show` sandbox lines, `pft-privesc audit` PASS PE-EXEC-OK while active) and `finish N` (raw samples copied with sha256 on both ends, containers after == before, every operator ntfy topic read back since the window start) |
+| `analyze_memattr.py` | the rules above -> `REPORT.md` + `results.json` (deterministic) |
+| `checks.sh` | recorded `tests` (pytest, ruff check/format on named .py files, shellcheck, mutants), `report N` (window object-count export, report, offline `unshare -rn` replay + `cmp`), `fresh SHA N` (anonymous public clone, offline pytest + report, `cmp` against the committed files) |
+| `mutants_memattr.py` | 18 one-line mutants of the statistics, epoch, threshold, bound and parsing code; each must make `tests/test_memattr.py` fail |
+| `data/history/` | the full-retention export (log 01) |
+| `data/live/run-N/` | raw samples, collect logs, container IDs before/after, deploy sha256, `prom/` (object counts over the window) |
+| `logs/` | recorded runs, numbered in order |
+
+Test fixtures (`tests/fixtures/memattr/`): `history/` is `data/history/` cut to
+2026-11-24T08:00Z..2026-11-26T08:00Z (same CSV format); `live/` is a real 3-sample, 60 s dry-run capture
+of `sample_live.sh` on both hosts (2026-12-01T06:13Z).
+
+## Run
+
+```sh
+# history export (needs the loopback Prometheus):
+python3 -I memattr/export_history.py --out memattr/data/history
+# two-host live window, 6 h at 300 s, then collect:
+bash memattr/run_window.sh start 01 6 300
+bash memattr/run_window.sh finish 01
+# report + offline replay; tests; fresh public clone:
+bash memattr/checks.sh report 01
+bash memattr/checks.sh tests
+bash memattr/checks.sh fresh <commit> 01
+# report only, offline, from committed inputs:
+python3 -I memattr/analyze_memattr.py --history memattr/data/history --live memattr/data/live/run-01 \
+  --report memattr/REPORT.md --json memattr/results.json
+```
