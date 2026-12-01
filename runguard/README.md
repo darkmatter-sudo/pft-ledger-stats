@@ -51,6 +51,9 @@ python3 -I runguard/check_runguard.py live --path /var/lib/pft-roundtime/run-02/
 python3 -m pytest -q tests/test_runguard.py
 ruff check runguard tests/test_runguard.py && ruff format --check runguard tests/test_runguard.py
 shellcheck runguard/*.sh roundtime/*.sh
+# recorded: tests, lint, old-runner control and repo-wide scan (here, then in a fresh public clone):
+bash runguard/checks.sh tests 2>&1 | tee runguard/logs/01-tests.log
+bash runguard/checks.sh fresh <commit> 2>&1 | tee runguard/logs/03-fresh-clone.log
 
 # two-host smoke window (15 min) with the fixed runner; smoke report under runguard/smoke/,
 # records under roundtime/data/run-02/:
