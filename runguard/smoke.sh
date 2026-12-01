@@ -44,7 +44,7 @@ T0=$(date -u +%s)
 echo "== 1. before (start epoch $T0)"
 must "git status --short | wc -l | grep -qx 0 && echo 'work tree clean'"
 must "sha256sum roundtime/REPORT.md | tee $S/report-before"
-must "test ! -e $SMOKE_REPORT && echo 'no smoke report yet'"
+must "test ! -e $SMOKE_REPORT && mkdir -p runguard/smoke && echo 'no smoke report yet'"
 must "curl -s --max-time 20 $PROM/api/v1/alerts > $S/alerts-before.json && jq -e '.status == \"success\"' $S/alerts-before.json >/dev/null && jq -r '.data.alerts[] | \"\\(.labels.alertname) \\(.state) since \\(.activeAt[:19])Z \\(.labels.host // .labels.container // \"\")\"' $S/alerts-before.json"
 echo "== 2. start (roundtime/run_window.sh start $N $HOURS)"
 REPORT=$SMOKE_REPORT bash roundtime/run_window.sh start "$N" "$HOURS"
