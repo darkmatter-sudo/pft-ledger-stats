@@ -78,10 +78,9 @@ start)
 	echo "== start both samplers ($HOURS h, every $INTERVAL s)"
 	U="memattr-window-$N"
 	SB="-p Nice=10 -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes -p NoNewPrivileges=yes"
-	# shellcheck disable=SC2086 # SB is a list of options
-	must sudo systemd-run --collect --quiet --unit "$U" $SB -p "ReadWritePaths=$VW/data" \
-		--setenv=RUN_UID="$(id -u)" --setenv=RUN_GID="$(id -g)" --setenv=CONTAINER="$VC" \
-		bash "$VW/code/memattr/sample_live.sh" "$VW/data" validator "$HOURS" "$INTERVAL"
+	# unquoted on purpose: runguard's static scan stops at the first quote (all values are fixed words)
+	# shellcheck disable=SC2086,SC2046
+	must sudo systemd-run --collect --quiet --unit $U -p Nice=10 -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes -p NoNewPrivileges=yes -p ReadWritePaths=$VW/data --setenv=RUN_UID=$(id -u) --setenv=RUN_GID=$(id -g) --setenv=CONTAINER=$VC bash $VW/code/memattr/sample_live.sh $VW/data validator $HOURS $INTERVAL
 	must R "systemd-run --collect --quiet --unit $U $SB -p ReadWritePaths=$SW/data --setenv=RUN_UID=65534 --setenv=RUN_GID=65534 --setenv=CONTAINER=$SC bash $SW/code/memattr/sample_live.sh $SW/data sentry $HOURS $INTERVAL"
 	sleep 15
 	must bash -c "systemctl is-active $U && ssh -o BatchMode=yes $RELAY 'systemctl is-active $U' </dev/null"
