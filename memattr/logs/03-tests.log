@@ -1,0 +1,37 @@
+# memattr tests | 2026-12-01T06:29:02Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git b44100d4ad3feeda2917d5f870ab6f098cb61e40
+$ ~/work/pft-ledger-stats/.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_memattr.py
+..............................                                           [100%]
+30 passed in 3.67s
+(exit 0)
+$ ~/work/pft-ledger-stats/.venv/bin/python -m ruff check memattr/export_history.py memattr/analyze_memattr.py memattr/mutants_memattr.py tests/test_memattr.py
+All checks passed!
+(exit 0)
+$ ~/work/pft-ledger-stats/.venv/bin/python -m ruff format --check memattr/export_history.py memattr/analyze_memattr.py memattr/mutants_memattr.py tests/test_memattr.py
+4 files already formatted
+(exit 0)
+$ shellcheck memattr/sample_live.sh memattr/run_window.sh memattr/checks.sh
+(exit 0)
+$ ~/work/pft-ledger-stats/.venv/bin/python -u memattr/mutants_memattr.py
+CONTROL unmutated copy: rc=0 30 passed in 3.97s
+CAUGHT S1 theil-sen: even count takes the upper middle only: 1 failed, 29 passed in 4.36s | killed by: test_theil_sen_even_pair_count_takes_middle_mean (5.0s)
+CAUGHT S2 thin: drops the first point: 1 failed, 29 passed in 3.76s | killed by: test_thin_bounds_points_and_keeps_first (4.4s)
+CAUGHT S3 thin: bound 4000: 1 failed, 29 passed in 14.37s | killed by: test_thin_bounds_points_and_keeps_first (14.9s)
+CAUGHT S4 ranks: ties not averaged: 1 failed, 29 passed in 4.54s | killed by: test_spearman_monotone_and_ties (5.2s)
+CAUGHT S5 spearman: no constant-series guard: 1 failed, 29 passed in 4.21s | killed by: test_spearman_degenerate (4.9s)
+CAUGHT E1 restart jitter 60 s: 3 failed, 27 passed in 4.70s | killed by: test_restart_instants_real_validator, test_restart_jitter_is_not_a_restart, test_split_epochs_real_validator (5.4s)
+CAUGHT E2 drop rule 20 %: 1 failed, 29 passed in 4.03s | killed by: test_split_epochs_memory_drop_without_uptime (4.7s)
+CAUGHT E3 drop rule also where uptime exists: 1 failed, 29 passed in 7.25s | killed by: test_drop_ignored_where_uptime_exists (8.4s)
+CAUGHT E4 warm-up 1 h: 1 failed, 29 passed in 8.13s | killed by: test_insufficient_data_warmup_only_epochs (9.3s)
+CAUGHT C1 no-growth threshold 0.24: 1 failed, 29 passed in 4.68s | killed by: test_no_growth_on_flat_series (5.4s)
+CAUGHT C2 FILE/KERNEL boundary exclusive: 1 failed, 29 passed in 5.93s | killed by: test_file_kernel_boundary_is_inclusive (6.6s)
+CAUGHT C3 tracked share 1.5: 2 failed, 28 passed in 5.08s | killed by: test_tracked_when_objects_follow_anon, test_tracked_needs_rho_too (5.9s)
+CAUGHT C4 tracked without the rho condition: 1 failed, 29 passed in 5.61s | killed by: test_tracked_needs_rho_too (6.6s)
+CAUGHT C5 history minimum 143: 1 failed, 29 passed in 4.16s | killed by: test_insufficient_data_short_epoch (5.1s)
+CAUGHT C6 T_hi from lower bounds: 2 failed, 28 passed in 5.24s | killed by: test_tracked_when_objects_follow_anon, test_tracked_needs_rho_too (6.1s)
+CAUGHT C7 no object-count guard: 1 failed, 29 passed in 4.28s | killed by: test_insufficient_data_without_object_counts (5.0s)
+CAUGHT B1 ST fields at the default bound: 1 failed, 29 passed in 7.46s | killed by: test_bounds_table (8.1s)
+CAUGHT P1 smaps/status kB not scaled: 2 failed, 28 passed in 5.82s | killed by: test_parse_samples_real, test_live_short_window_is_insufficient (7.0s)
+MUTANTS 18 caught=18 CAUGHT=18
+RESULT: PASS (0 not caught)
+(exit 0)
+2026-12-01T06:31:13Z tests: 0 check(s) failed -> PASS
