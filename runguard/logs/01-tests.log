@@ -1,0 +1,48 @@
+# runguard checks tests | 2026-12-01T00:54:45Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | ruff 0.17.1 | version: 0.8.0
+$ git rev-parse HEAD
+9d81f3057bea4ec291a6376474c032338707a3a0
+(exit 0)
+$ git status --short
+(exit 0)
+$ sha256sum runguard/check_runguard.py runguard/smoke.sh runguard/checks.sh roundtime/run_window.sh roundtime/run_host.sh tests/test_runguard.py tests/fixtures/runguard/run_window_main_1311bc7.sh.txt
+19b7627b3b737ce50e84f5df079a22916349178a10c67df7dcc21c729162e221  runguard/check_runguard.py
+b29d1a57f3f845a833043321a8ef161d520601f9162fddfe3f7270db2c35cfd6  runguard/smoke.sh
+1c106221c7b70a587d53ac48e050eaa738a3d45f874270b08247511d7576af91  runguard/checks.sh
+74558ab9af0c6882e75af599c0b12c840833f18f96cf466b8b3e2ccbe3686071  roundtime/run_window.sh
+b54818e15a6bea628ea9fee4648e9d2b890259ca5cf966e66a9bda1b2b4fcb92  roundtime/run_host.sh
+f7038247163a5232258d13f0687885a8a894f27ec3e9df238c489ea06f2ad7e9  tests/test_runguard.py
+621c8b1ef25cbcbec9fe8a0f1454a4532083533b62c13856e1114c6fc2ba8bb7  tests/fixtures/runguard/run_window_main_1311bc7.sh.txt
+(exit 0)
+$ env TMPDIR=~/.cache python3 -m pytest -q -p no:cacheprovider --basetemp ~/.cache/rg-pyt.Ofjuii/t tests/test_runguard.py tests/test_roundtime.py
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 1.37s
+(exit 0)
+$ python3 -m ruff check runguard roundtime tests/test_runguard.py tests/test_roundtime.py
+All checks passed!
+(exit 0)
+$ env -C runguard python3 -m ruff check .
+All checks passed!
+(exit 0)
+$ python3 -m ruff format --check runguard tests/test_runguard.py
+3 files already formatted
+(exit 0)
+$ shellcheck runguard/smoke.sh runguard/checks.sh roundtime/run-collector.sh roundtime/run_host.sh roundtime/run_window.sh
+(exit 0)
+== control: roundtime/run_window.sh at main 1311bc7 (line 83 starts a root unit running code under $HOME)
+$ sed -n 83p tests/fixtures/runguard/run_window_main_1311bc7.sh.txt
+	must "sudo systemd-run --collect --quiet --unit roundtime-window-$N -p Nice=10 --setenv=RUN_UID=$(id -u) --setenv=RUN_GID=$(id -g) --setenv=CONTAINER=$VC bash $VW/code/roundtime/run_host.sh $VW/data validator $HOURS"
+(exit 0)
+$ python3 -I runguard/check_runguard.py static tests/fixtures/runguard/run_window_main_1311bc7.sh.txt
+FINDING RG-EXEC-USERDIR tests/fixtures/runguard/run_window_main_1311bc7.sh.txt:83 root unit executes $HOME/.cache/roundtime-run-$N/code/roundtime/run_host.sh: under $HOME, writable by a non-root user
+FAIL static: 1 file(s), 2 systemd-run line(s), 1 finding(s)
+(exit 1)
+(expected exit 1: findings reported)
+== fixed tree: repo-wide static scan
+$ python3 -I runguard/check_runguard.py static .
+OK static: 48 file(s), 3 systemd-run line(s), 0 finding(s)
+(exit 0)
+$ python3 -I runguard/check_runguard.py static roundtime/run_window.sh
+OK static: 1 file(s), 2 systemd-run line(s), 0 finding(s)
+(exit 0)
+2026-12-01T00:54:48Z checks tests: 0 check(s) failed -> PASS

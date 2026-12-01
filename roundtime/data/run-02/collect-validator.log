@@ -1,0 +1,5 @@
+2026-12-01T00:55:13Z session 1 host=validator end=2026-12-01T01:10:13Z resumed=False last=None torn=0
+2026-12-01T00:55:14Z connected c=1 res=10 sub_li=8513092
+2026-12-01T01:10:14Z stop: window_end
+2026-12-01T01:10:14Z recorder exit=0
+2026-12-01T01:10:14Z window done (0 restarts)

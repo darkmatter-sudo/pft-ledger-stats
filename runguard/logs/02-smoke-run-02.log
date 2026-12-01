@@ -1,0 +1,221 @@
+# runguard smoke run-02 | 2026-12-01T00:54:56Z | git 9d81f3057bea4ec291a6376474c032338707a3a0
+== 1. before (start epoch 1796086496)
+$ git status --short | wc -l | grep -qx 0 && echo 'work tree clean'
+work tree clean
+(exit 0)
+$ sha256sum roundtime/REPORT.md | tee ~/.cache/runguard-smoke.GNUkrx/report-before
+6d76248109aa1f89a2fe1846a982f06c0bc6b80f73341e0764886a06b8a47fe0  roundtime/REPORT.md
+(exit 0)
+$ test ! -e runguard/smoke/REPORT-run-02.md && mkdir -p runguard/smoke && echo 'no smoke report yet'
+no smoke report yet
+(exit 0)
+$ curl -s --max-time 20 http://127.0.0.1:9090/api/v1/alerts > ~/.cache/runguard-smoke.GNUkrx/alerts-before.json && jq -e '.status == "success"' ~/.cache/runguard-smoke.GNUkrx/alerts-before.json >/dev/null && jq -r '.data.alerts[] | "\(.labels.alertname) \(.state) since \(.activeAt[:19])Z \(.labels.host // .labels.container // "")"' ~/.cache/runguard-smoke.GNUkrx/alerts-before.json
+PFTUpstreamFeedQuiet firing since 2026-11-27T16:46:03Z validator
+PFTUpstreamFeedQuiet firing since 2026-11-27T16:56:18Z sentry
+PFTValwatchValidatorLow firing since 2026-11-29T01:03:49Z 
+PFTValwatchValidatorLow firing since 2026-11-29T01:04:04Z 
+PFTAlertPipelineWatchdog firing since 2026-11-26T03:23:56Z 
+(exit 0)
+== 2. start (roundtime/run_window.sh start 02 0.25)
+# roundtime start run-02 | 2026-12-01T00:54:57Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git 9d81f3057bea4ec291a6376474c032338707a3a0
+$ git status --short | wc -l | grep -qx 0 && echo 'work tree clean'
+work tree clean
+(exit 0)
+== before: container IDs + StartedAt, clock sync
+$ sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd | tee roundtime/data/run-02/containers-before.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ R "sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd-sentry" | tee roundtime/data/run-02/containers-before.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+$ timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000041204 seconds slow of NTP time
+Last offset     : -0.000028979 seconds
+RMS offset      : 0.000026262 seconds
+Leap status     : Normal
+(exit 0)
+$ R "timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'"
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000016746 seconds fast of NTP time
+Last offset     : +0.000027088 seconds
+RMS offset      : 0.000194896 seconds
+Leap status     : Normal
+(exit 0)
+== deploy git archive 9d81f3057bea4ec291a6376474c032338707a3a0 to both hosts (root-owned code, data dir owned by the recorder's uid)
+$ git archive 9d81f3057bea4ec291a6376474c032338707a3a0 roundtime txflow/wsclient.py runguard/check_runguard.py | sudo sh -c 'set -e; install -d -m 755 /var/lib/pft-roundtime/run-02 /var/lib/pft-roundtime/run-02/code; install -d -o 1001 -g 1001 -m 755 /var/lib/pft-roundtime/run-02/data; tar -x --no-same-owner -C /var/lib/pft-roundtime/run-02/code; chown -R root:root /var/lib/pft-roundtime/run-02/code; chmod -R a+rX,go-w /var/lib/pft-roundtime/run-02/code'
+(exit 0)
+$ git archive 9d81f3057bea4ec291a6376474c032338707a3a0 roundtime txflow/wsclient.py runguard/check_runguard.py | RI 'set -e; install -d -m 755 /var/lib/pft-roundtime/run-02 /var/lib/pft-roundtime/run-02/code; install -d -o nobody -g nogroup -m 755 /var/lib/pft-roundtime/run-02/data; tar -x --no-same-owner -C /var/lib/pft-roundtime/run-02/code; chown -R root:root /var/lib/pft-roundtime/run-02/code; chmod -R a+rX,go-w /var/lib/pft-roundtime/run-02/code'
+(exit 0)
+$ (cd /var/lib/pft-roundtime/run-02/code && sha256sum roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py runguard/check_runguard.py) | tee roundtime/data/run-02/deploy-sha256.validator
+57a054fc4406c92e998b30fcae600fb681c4469ab7a3ee6e5afef4a5e43482ef  roundtime/collect_roundtime.py
+209fd181f2719c8d7b1d69ffb77f95c73977168f86be58e36ecf4a1b11d42713  roundtime/run-collector.sh
+b54818e15a6bea628ea9fee4648e9d2b890259ca5cf966e66a9bda1b2b4fcb92  roundtime/run_host.sh
+2bfc3abf09873f60a075d106182c4c99240329a208927a64c36405ce73dd2056  txflow/wsclient.py
+19b7627b3b737ce50e84f5df079a22916349178a10c67df7dcc21c729162e221  runguard/check_runguard.py
+(exit 0)
+$ R 'cd /var/lib/pft-roundtime/run-02/code && sha256sum roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py runguard/check_runguard.py' | tee roundtime/data/run-02/deploy-sha256.sentry
+57a054fc4406c92e998b30fcae600fb681c4469ab7a3ee6e5afef4a5e43482ef  roundtime/collect_roundtime.py
+209fd181f2719c8d7b1d69ffb77f95c73977168f86be58e36ecf4a1b11d42713  roundtime/run-collector.sh
+b54818e15a6bea628ea9fee4648e9d2b890259ca5cf966e66a9bda1b2b4fcb92  roundtime/run_host.sh
+2bfc3abf09873f60a075d106182c4c99240329a208927a64c36405ce73dd2056  txflow/wsclient.py
+19b7627b3b737ce50e84f5df079a22916349178a10c67df7dcc21c729162e221  runguard/check_runguard.py
+(exit 0)
+$ sha256sum roundtime/collect_roundtime.py roundtime/run-collector.sh roundtime/run_host.sh txflow/wsclient.py runguard/check_runguard.py | diff - roundtime/data/run-02/deploy-sha256.validator && diff roundtime/data/run-02/deploy-sha256.validator roundtime/data/run-02/deploy-sha256.sentry && echo 'deployed = HEAD on both hosts (5/5 sha256)'
+deployed = HEAD on both hosts (5/5 sha256)
+(exit 0)
+== runguard: no root unit may execute code a non-root user can change
+$ /usr/bin/python3 -I runguard/check_runguard.py static roundtime/run_window.sh
+OK static: 1 file(s), 2 systemd-run line(s), 0 finding(s)
+(exit 0)
+$ /usr/bin/python3 -I /var/lib/pft-roundtime/run-02/code/runguard/check_runguard.py live --path /var/lib/pft-roundtime/run-02/code
+OK live: 1 path(s), 40 entr(y/ies) incl. parents checked (owner uid in [0], no group/other write, no symlink), 0 finding(s)
+(exit 0)
+$ R '/usr/bin/python3 -I /var/lib/pft-roundtime/run-02/code/runguard/check_runguard.py live --path /var/lib/pft-roundtime/run-02/code'
+OK live: 1 path(s), 40 entr(y/ies) incl. parents checked (owner uid in [0], no group/other write, no symlink), 0 finding(s)
+(exit 0)
+== start both recorders (0.25 h)
+$ sudo systemd-run --collect --quiet --unit roundtime-window-02 -p Nice=10 --setenv=RUN_UID=1001 --setenv=RUN_GID=1001 --setenv=CONTAINER=postfiatd bash /var/lib/pft-roundtime/run-02/code/roundtime/run_host.sh /var/lib/pft-roundtime/run-02/data validator 0.25
+(exit 0)
+$ R 'systemd-run --collect --quiet --unit roundtime-window-02 -p Nice=10 --setenv=RUN_UID=65534 --setenv=RUN_GID=65534 --setenv=CONTAINER=postfiatd-sentry bash /var/lib/pft-roundtime/run-02/code/roundtime/run_host.sh /var/lib/pft-roundtime/run-02/data sentry 0.25'
+(exit 0)
+$ systemctl is-active roundtime-window-02 && R 'systemctl is-active roundtime-window-02'
+active
+active
+(exit 0)
+$ head -n 2 /var/lib/pft-roundtime/run-02/data/collect.log && R 'head -n 2 /var/lib/pft-roundtime/run-02/data/collect.log'
+2026-12-01T00:55:13Z session 1 host=validator end=2026-12-01T01:10:13Z resumed=False last=None torn=0
+2026-12-01T00:55:14Z connected c=1 res=10 sub_li=8513092
+2026-12-01T00:55:14Z session 1 host=sentry end=2026-12-01T01:10:14Z resumed=False last=None torn=0
+2026-12-01T00:55:15Z connected c=1 res=10 sub_li=8513092
+(exit 0)
+$ grep -c .li.: /var/lib/pft-roundtime/run-02/data/record.ndjson && R 'grep -c .li.: /var/lib/pft-roundtime/run-02/data/record.ndjson'
+8
+8
+(exit 0)
+== pft-privesc audit while both root units are active (exec chain of every root unit)
+$ systemctl show -p ExecStart --value roundtime-window-02 | grep -o 'argv\[\]=[^;]*'
+argv[]=/usr/bin/bash /var/lib/pft-roundtime/run-02/code/roundtime/run_host.sh /var/lib/pft-roundtime/run-02/data validator 0.25 
+(exit 0)
+$ R "systemctl show -p ExecStart --value roundtime-window-02 | grep -o 'argv\[\]=[^;]*'"
+argv[]=/usr/bin/bash /var/lib/pft-roundtime/run-02/code/roundtime/run_host.sh /var/lib/pft-roundtime/run-02/data sentry 0.25 
+(exit 0)
+$ systemctl is-active roundtime-window-02 && { a=$(sudo pft-privesc audit) || :; printf '%s\n' "$a" | grep -E 'PE-EXEC|^RESULT'; printf '%s\n' "$a" | grep -q '^PASS PE-EXEC-OK'; }
+active
+PASS PE-EXEC-OK           units+cron: 707 exec/unit/cron paths of root units and cron checked
+RESULT: PASS - 0 fail, 0 warn, 0 fixable by apply, 0 errors -> exit 0
+(exit 0)
+$ R 'systemctl is-active roundtime-window-02 && { a=$(pft-privesc audit) || :; printf "%s\n" "$a" | grep -E "PE-EXEC|^RESULT"; printf "%s\n" "$a" | grep -q "^PASS PE-EXEC-OK"; }'
+active
+PASS PE-EXEC-OK           units+cron: 578 exec/unit/cron paths of root units and cron checked
+RESULT: PASS - 0 fail, 0 warn, 0 fixable by apply, 0 errors -> exit 0
+(exit 0)
+2026-12-01T00:56:16Z start run-02: 0 check(s) failed -> PASS
+(run_window.sh start exit 0)
+== 3. wait for both units to end, then finish
+2026-12-01T01:10:18Z both units ended
+# roundtime finish run-02 | 2026-12-01T01:10:18Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git 9d81f3057bea4ec291a6376474c032338707a3a0
+$ ! systemctl is-active -q roundtime-window-02 && ! R 'systemctl is-active -q roundtime-window-02' && echo 'both recorders ended'
+both recorders ended
+(exit 0)
+$ tail -n 3 /var/lib/pft-roundtime/run-02/data/collect.log && R 'tail -n 3 /var/lib/pft-roundtime/run-02/data/collect.log'
+2026-12-01T01:10:14Z stop: window_end
+2026-12-01T01:10:14Z recorder exit=0
+2026-12-01T01:10:14Z window done (0 restarts)
+2026-12-01T01:10:14Z stop: window_end
+2026-12-01T01:10:14Z recorder exit=0
+2026-12-01T01:10:14Z window done (0 restarts)
+(exit 0)
+== records -> roundtime/data/run-02 (gzip -9 -n), raw sha256 on each host = sha256 of the unpacked copy
+$ gzip -9 -n -c /var/lib/pft-roundtime/run-02/data/record.ndjson > roundtime/data/run-02/validator.ndjson.gz && sha256sum < /var/lib/pft-roundtime/run-02/data/record.ndjson && zcat roundtime/data/run-02/validator.ndjson.gz | sha256sum
+c710cfe3cc5504caff57e4c627f94638c9c1df1e6f7eca443847a242f5ab75cd  -
+c710cfe3cc5504caff57e4c627f94638c9c1df1e6f7eca443847a242f5ab75cd  -
+(exit 0)
+$ R 'cat /var/lib/pft-roundtime/run-02/data/record.ndjson' | gzip -9 -n > roundtime/data/run-02/sentry.ndjson.gz && R 'sha256sum < /var/lib/pft-roundtime/run-02/data/record.ndjson' && zcat roundtime/data/run-02/sentry.ndjson.gz | sha256sum
+194e75a9744e3f74025d865e6f8c514705cd0c92c7ce513a23e7fde0a56fe69c  -
+194e75a9744e3f74025d865e6f8c514705cd0c92c7ce513a23e7fde0a56fe69c  -
+(exit 0)
+$ cp /var/lib/pft-roundtime/run-02/data/collect.log roundtime/data/run-02/collect-validator.log && R 'cat /var/lib/pft-roundtime/run-02/data/collect.log' > roundtime/data/run-02/collect-sentry.log && wc -l roundtime/data/run-02/collect-*.log
+  5 roundtime/data/run-02/collect-sentry.log
+  5 roundtime/data/run-02/collect-validator.log
+ 10 total
+(exit 0)
+$ sha256sum roundtime/data/run-02/validator.ndjson.gz roundtime/data/run-02/sentry.ndjson.gz
+436ce477a0df6054cd3a61da2d175e9a9efc8bf7693118e2de8800e811a51d27  roundtime/data/run-02/validator.ndjson.gz
+78fdd6935e6efd5ef1376951c34b6d149f73a1c8b384618d54e7427296f8ee0d  roundtime/data/run-02/sentry.ndjson.gz
+(exit 0)
+== after: container IDs + StartedAt (must equal before), clock sync
+$ sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd | tee roundtime/data/run-02/containers-after.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ R "sudo docker inspect -f '{{.Name}} {{.Id}} {{.State.StartedAt}} restarts={{.RestartCount}}' postfiatd-sentry" | tee roundtime/data/run-02/containers-after.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+$ diff roundtime/data/run-02/containers-before.validator roundtime/data/run-02/containers-after.validator && diff roundtime/data/run-02/containers-before.sentry roundtime/data/run-02/containers-after.sentry && echo 'containers unchanged: IDs + StartedAt + restart counts equal on both hosts'
+containers unchanged: IDs + StartedAt + restart counts equal on both hosts
+(exit 0)
+$ timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000036989 seconds slow of NTP time
+Last offset     : -0.000012013 seconds
+RMS offset      : 0.000025202 seconds
+Leap status     : Normal
+(exit 0)
+$ R "timedatectl show -p NTPSynchronized; sudo chronyc -n tracking | grep -E '^(Stratum|System time|Last offset|RMS offset|Leap status)'"
+NTPSynchronized=yes
+Stratum         : 4
+System time     : 0.000003967 seconds fast of NTP time
+Last offset     : -0.000003305 seconds
+RMS offset      : 0.000184897 seconds
+Leap status     : Normal
+(exit 0)
+== report
+$ /usr/bin/python3 -I -u roundtime/analyze_roundtime.py --a roundtime/data/run-02/validator.ndjson.gz --b roundtime/data/run-02/sentry.ndjson.gz --report runguard/smoke/REPORT-run-02.md --json roundtime/data/run-02/results.json
+wrote REPORT-run-02.md and results.json
+RESULT: PASS (no hash disagreement, every run within the mean-span tolerance)
+(exit 0)
+(analysis exit is the report verdict, see RESULT above)
+== offline replay in an empty network namespace (unshare -rn): byte-identical
+$ unshare -rn sh -c 'ip -o link | wc -l; /usr/bin/python3 -I -u roundtime/analyze_roundtime.py --a roundtime/data/run-02/validator.ndjson.gz --b roundtime/data/run-02/sentry.ndjson.gz --report ~/.cache/tmp.pxIP93DPxh/REPORT.md --json ~/.cache/tmp.pxIP93DPxh/results.json'
+1
+wrote REPORT.md and results.json
+RESULT: PASS (no hash disagreement, every run within the mean-span tolerance)
+(exit 0)
+$ cmp runguard/smoke/REPORT-run-02.md ~/.cache/tmp.pxIP93DPxh/REPORT.md && cmp roundtime/data/run-02/results.json ~/.cache/tmp.pxIP93DPxh/results.json && echo 'cmp exit 0 (REPORT.md and results.json)'
+cmp exit 0 (REPORT.md and results.json)
+(exit 0)
+$ sha256sum runguard/smoke/REPORT-run-02.md ~/.cache/tmp.pxIP93DPxh/REPORT.md roundtime/data/run-02/results.json ~/.cache/tmp.pxIP93DPxh/results.json
+2e262a980440f4bb1885d795ef05b24c4282eebcf2bc43ea01540df7c5423457  runguard/smoke/REPORT-run-02.md
+2e262a980440f4bb1885d795ef05b24c4282eebcf2bc43ea01540df7c5423457  ~/.cache/tmp.pxIP93DPxh/REPORT.md
+e0c2ddcb43824446dedb86291378f4f00544e86ec75a7f8966d73cdf54501346  roundtime/data/run-02/results.json
+e0c2ddcb43824446dedb86291378f4f00544e86ec75a7f8966d73cdf54501346  ~/.cache/tmp.pxIP93DPxh/results.json
+(exit 0)
+2026-12-01T01:10:25Z finish run-02: 0 check(s) failed -> PASS
+(run_window.sh finish exit 0)
+== 4. after
+$ sha256sum roundtime/REPORT.md | diff ~/.cache/runguard-smoke.GNUkrx/report-before - && git diff --exit-code --stat -- roundtime/REPORT.md && echo 'roundtime/REPORT.md unchanged (sha256 + git diff)'
+roundtime/REPORT.md unchanged (sha256 + git diff)
+(exit 0)
+$ git status --short -- roundtime/REPORT.md roundtime/data/run-01 | wc -l | grep -qx 0 && echo 'published run-01 report and data untouched'
+published run-01 report and data untouched
+(exit 0)
+$ curl -s --max-time 20 http://127.0.0.1:9090/api/v1/alerts > ~/.cache/runguard-smoke.GNUkrx/alerts-after.json && jq -e '.status == "success"' ~/.cache/runguard-smoke.GNUkrx/alerts-after.json >/dev/null && jq -r '.data.alerts[] | "\(.labels.alertname) \(.state) since \(.activeAt[:19])Z \(.labels.host // .labels.container // "")"' ~/.cache/runguard-smoke.GNUkrx/alerts-after.json
+PFTUpstreamFeedQuiet firing since 2026-11-27T16:46:03Z validator
+PFTUpstreamFeedQuiet firing since 2026-11-27T16:56:18Z sentry
+PFTValwatchValidatorLow firing since 2026-11-29T01:03:49Z 
+PFTValwatchValidatorLow firing since 2026-11-29T01:04:04Z 
+PFTAlertPipelineWatchdog firing since 2026-11-26T03:23:56Z 
+(exit 0)
+$ jq -r --argjson t0 1796086496 '[.data.alerts[] | select((.activeAt[:19] + "Z" | fromdateiso8601) >= $t0)] | "alerts active since start: \(length)", (.[] | "  \(.labels.alertname) \(.state) \(.labels | tostring)")' ~/.cache/runguard-smoke.GNUkrx/alerts-after.json > ~/.cache/runguard-smoke.GNUkrx/new.txt; cat ~/.cache/runguard-smoke.GNUkrx/new.txt; head -n 1 ~/.cache/runguard-smoke.GNUkrx/new.txt | grep -qx 'alerts active since start: 0'
+alerts active since start: 0
+(exit 0)
+$ r=$(curl -sf --max-time 20 'https://ntfy.sh/<redacted>/json?poll=1&since=1796086496') && n=$(jq -s 'map(select(.event == "message")) | length' <<<"$r") && echo "operator topic T1: $n message(s) since start" && [ "$n" = 0 ]
+operator topic T1: 0 message(s) since start
+(exit 0)
+$ r=$(curl -sf --max-time 20 'https://ntfy.sh/<redacted>/json?poll=1&since=1796086496') && n=$(jq -s 'map(select(.event == "message")) | length' <<<"$r") && echo "operator topic T2: $n message(s) since start" && [ "$n" = 0 ]
+operator topic T2: 0 message(s) since start
+(exit 0)
+2026-12-01T01:10:29Z smoke run-02: 0 check(s) failed -> PASS
