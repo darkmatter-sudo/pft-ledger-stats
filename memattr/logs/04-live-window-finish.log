@@ -1,0 +1,51 @@
+# memattr finish run-01 | 2026-12-01T12:18:44Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git ce2ca31c875657e5983888f740d0cfa37c252983
+$ bash -c \!\ systemctl\ is-active\ -q\ memattr-window-01\ \&\&\ \!\ ssh\ -o\ BatchMode=yes\ relay\ \'systemctl\ is-active\ -q\ memattr-window-01\'\ \</dev/null\ \&\&\ echo\ \'both\ samplers\ ended\'
+both samplers ended
+(exit 0)
+$ bash -c cat\ /var/lib/pft-memattr/run-01/data/collect.log\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \'cat\ /var/lib/pft-memattr/run-01/data/collect.log\'\ \</dev/null
+2026-12-01T06:18:25Z start host=validator container=postfiatd hours=6 interval=300 end=1796127505
+2026-12-01T12:18:25Z done samples=72
+2026-12-01T06:18:27Z start host=sentry container=postfiatd-sentry hours=6 interval=300 end=1796127507
+2026-12-01T12:18:27Z done samples=72
+(exit 0)
+== raw samples -> memattr/data/live/run-01 (sha256 on each host = sha256 of the copy)
+$ bash -c cp\ /var/lib/pft-memattr/run-01/data/samples.txt\ memattr/data/live/run-01/validator.samples.txt\ \&\&\ sha256sum\ \<\ /var/lib/pft-memattr/run-01/data/samples.txt\ \&\&\ sha256sum\ \<\ memattr/data/live/run-01/validator.samples.txt
+0ac96fa55a73a831268a9fe4cdf65437a1e722e8601ecc151ae365eaec13da60  -
+0ac96fa55a73a831268a9fe4cdf65437a1e722e8601ecc151ae365eaec13da60  -
+(exit 0)
+$ bash -c ssh\ -o\ BatchMode=yes\ relay\ \'cat\ /var/lib/pft-memattr/run-01/data/samples.txt\'\ \</dev/null\ \>\ memattr/data/live/run-01/sentry.samples.txt\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \'sha256sum\ \<\ /var/lib/pft-memattr/run-01/data/samples.txt\'\ \</dev/null\ \&\&\ sha256sum\ \<\ memattr/data/live/run-01/sentry.samples.txt
+7a300d6ad6ffc5edb8437a480db98395167f2f35cca77ecf945586d2c5d658fa  -
+7a300d6ad6ffc5edb8437a480db98395167f2f35cca77ecf945586d2c5d658fa  -
+(exit 0)
+$ bash -c cp\ /var/lib/pft-memattr/run-01/data/collect.log\ memattr/data/live/run-01/collect-validator.log\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \'cat\ /var/lib/pft-memattr/run-01/data/collect.log\'\ \</dev/null\ \>\ memattr/data/live/run-01/collect-sentry.log
+(exit 0)
+$ bash -c grep\ -c\ \'\^===\ end\'\ memattr/data/live/run-01/validator.samples.txt\ memattr/data/live/run-01/sentry.samples.txt
+memattr/data/live/run-01/validator.samples.txt:72
+memattr/data/live/run-01/sentry.samples.txt:72
+(exit 0)
+$ bash -c grep\ -cE\ \'\^\(No\ such\ file\|cat:\|tail:\|grep:\)\'\ memattr/data/live/run-01/validator.samples.txt\ memattr/data/live/run-01/sentry.samples.txt\ \|\ grep\ -c\ \':0\$\'\ \|\ grep\ -qx\ 2\ \&\&\ echo\ \'0\ read\ errors\ in\ both\ sample\ files\'
+0 read errors in both sample files
+(exit 0)
+== after: container IDs + StartedAt (must equal before)
+$ bash -c sudo\ docker\ inspect\ -f\ \'\{\{.Name\}\}\ \{\{.Id\}\}\ \{\{.State.StartedAt\}\}\ restarts=\{\{.RestartCount\}\}\'\ postfiatd\ \|\ tee\ memattr/data/live/run-01/containers-after.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ bash -c ssh\ -o\ BatchMode=yes\ relay\ \"docker\ inspect\ -f\ \'\{\{.Name\}\}\ \{\{.Id\}\}\ \{\{.State.StartedAt\}\}\ restarts=\{\{.RestartCount\}\}\'\ postfiatd-sentry\"\ \</dev/null\ \|\ tee\ memattr/data/live/run-01/containers-after.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+$ bash -c diff\ memattr/data/live/run-01/containers-before.validator\ memattr/data/live/run-01/containers-after.validator\ \&\&\ diff\ memattr/data/live/run-01/containers-before.sentry\ memattr/data/live/run-01/containers-after.sentry\ \&\&\ echo\ \'containers\ unchanged:\ IDs\ +\ StartedAt\ +\ restart\ counts\ equal\ on\ both\ hosts\'
+containers unchanged: IDs + StartedAt + restart counts equal on both hosts
+(exit 0)
+== operator ntfy topics since the window start (topic names not printed)
+operator topics to read back: 2
+operator topic #1: 2 message(s) since the window start, 0 matching the self-caused pattern
+  2026-12-01T07:05:08Z Other validators digest 2026-12-01
+  2026-12-01T07:20:08Z Upstream feeds/releases digest 2026-12-01
+operator topic #2: 4 message(s) since the window start, 0 matching the self-caused pattern
+  2026-12-01T07:00:43Z [FIRING] PFTSeccompDenied
+  2026-12-01T07:14:43Z [FIRING] PFTSeccompDenied
+  2026-12-01T08:09:43Z [RESOLVED] PFTSeccompDenied x2
+  2026-12-01T08:11:20Z [pft-agent] Explained: PFTSeccompDenied both hosts (07:00/07:14Z)
+self-caused pattern: memattr|PFTPrivesc|PFTSchedEntry|PFTJob|PFTIntegrity|PFTBudget
+operator topics read back: 2, messages since the window start: 6, self-caused: 0
+2026-12-01T12:18:53Z finish run-01: 0 check(s) failed -> PASS

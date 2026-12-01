@@ -1,0 +1,5904 @@
+=== sample 1 ts=1796105907 2026-12-01T06:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1477009408
+--- memory.max
+2147483648
+--- memory.stat
+anon 1336774656
+file 130920448
+kernel_stack 507904
+pagetables 3403776
+percpu 144
+sock 114688
+shmem 352256
+file_mapped 12488704
+file_dirty 176128
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1336770560
+active_anon 356352
+inactive_file 103759872
+active_file 26808320
+unevictable 0
+slab_reclaimable 4781120
+slab_unreclaimable 449808
+slab 5230928
+workingset_refault_anon 0
+workingset_refault_file 246277
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 106609628
+pgmajfault 1248
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 360230
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1317840 kB
+Pss:             1317098 kB
+Pss_Anon:        1305212 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11108 kB
+Private_Dirty:   1305252 kB
+Referenced:      1193204 kB
+Anonymous:       1305212 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1312856 kB
+VmRSS:	 1312856 kB
+RssAnon:	 1303980 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1799316 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 1
+=== sample 2 ts=1796106208 2026-12-01T06:23:28Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1481166848
+--- memory.max
+2147483648
+--- memory.stat
+anon 1337344000
+file 134213632
+kernel_stack 507904
+pagetables 3403776
+percpu 144
+sock 192512
+shmem 352256
+file_mapped 12488704
+file_dirty 188416
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1337339904
+active_anon 356352
+inactive_file 106254336
+active_file 27607040
+unevictable 0
+slab_reclaimable 4878160
+slab_unreclaimable 449264
+slab 5327424
+workingset_refault_anon 0
+workingset_refault_file 246277
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 106701928
+pgmajfault 1248
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 360429
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1318396 kB
+Pss:             1317654 kB
+Pss_Anon:        1305768 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11108 kB
+Private_Dirty:   1305808 kB
+Referenced:      1193792 kB
+Anonymous:       1305768 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1313488 kB
+VmRSS:	 1313488 kB
+RssAnon:	 1304612 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1799596 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 2
+=== sample 3 ts=1796106507 2026-12-01T06:28:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1485369344
+--- memory.max
+2147483648
+--- memory.stat
+anon 1338040320
+file 137822208
+kernel_stack 507904
+pagetables 3403776
+percpu 144
+sock 118784
+shmem 352256
+file_mapped 12488704
+file_dirty 65536
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1338036224
+active_anon 356352
+inactive_file 108482560
+active_file 28987392
+unevictable 0
+slab_reclaimable 4972984
+slab_unreclaimable 449808
+slab 5422792
+workingset_refault_anon 0
+workingset_refault_file 246484
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 106796662
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 360707
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1319076 kB
+Pss:             1318334 kB
+Pss_Anon:        1306448 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11124 kB
+Private_Dirty:   1306472 kB
+Referenced:      1194520 kB
+Anonymous:       1306448 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1314296 kB
+VmRSS:	 1314296 kB
+RssAnon:	 1305420 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1800328 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 3
+=== sample 4 ts=1796106807 2026-12-01T06:33:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1491279872
+--- memory.max
+2147483648
+--- memory.stat
+anon 1341722624
+file 139669504
+kernel_stack 655360
+pagetables 3526656
+percpu 288
+sock 69632
+shmem 352256
+file_mapped 12496896
+file_dirty 86016
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1341698048
+active_anon 356352
+inactive_file 109797376
+active_file 29519872
+unevictable 0
+slab_reclaimable 5062016
+slab_unreclaimable 570960
+slab 5632976
+workingset_refault_anon 0
+workingset_refault_file 246484
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 106888719
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 360848
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1319596 kB
+Pss:             1318854 kB
+Pss_Anon:        1306968 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11128 kB
+Private_Dirty:   1306988 kB
+Referenced:      1195052 kB
+Anonymous:       1306968 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1314696 kB
+VmRSS:	 1314696 kB
+RssAnon:	 1305820 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1800732 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 4
+=== sample 5 ts=1796107108 2026-12-01T06:38:28Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1492439040
+--- memory.max
+2147483648
+--- memory.stat
+anon 1339179008
+file 143581184
+kernel_stack 507904
+pagetables 3403776
+percpu 144
+sock 106496
+shmem 352256
+file_mapped 12488704
+file_dirty 229376
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1339174912
+active_anon 356352
+inactive_file 113123328
+active_file 30105600
+unevictable 0
+slab_reclaimable 5144072
+slab_unreclaimable 449808
+slab 5593880
+workingset_refault_anon 0
+workingset_refault_file 246484
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 106983691
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 360994
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1320188 kB
+Pss:             1319446 kB
+Pss_Anon:        1307560 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11108 kB
+Private_Dirty:   1307600 kB
+Referenced:      1195648 kB
+Anonymous:       1307560 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1315320 kB
+VmRSS:	 1315320 kB
+RssAnon:	 1306444 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1801208 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 5
+=== sample 6 ts=1796107407 2026-12-01T06:43:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1489829888
+--- memory.max
+2147483648
+--- memory.stat
+anon 1339809792
+file 140320768
+kernel_stack 507904
+pagetables 3403776
+percpu 144
+sock 237568
+shmem 352256
+file_mapped 12488704
+file_dirty 118784
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1339805696
+active_anon 356352
+inactive_file 112427008
+active_file 27541504
+unevictable 0
+slab_reclaimable 5046240
+slab_unreclaimable 449264
+slab 5495504
+workingset_refault_anon 0
+workingset_refault_file 246484
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 107078327
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 361628
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1320804 kB
+Pss:             1320062 kB
+Pss_Anon:        1308176 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11132 kB
+Private_Dirty:   1308192 kB
+Referenced:      1196288 kB
+Anonymous:       1308176 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1315788 kB
+VmRSS:	 1315788 kB
+RssAnon:	 1306912 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1801752 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 6
+=== sample 7 ts=1796107707 2026-12-01T06:48:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1491636224
+--- memory.max
+2147483648
+--- memory.stat
+anon 1340669952
+file 141357056
+kernel_stack 507904
+pagetables 3403776
+percpu 144
+sock 118784
+shmem 352256
+file_mapped 12488704
+file_dirty 221184
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1340665856
+active_anon 356352
+inactive_file 111902720
+active_file 29102080
+unevictable 0
+slab_reclaimable 5077536
+slab_unreclaimable 449808
+slab 5527344
+workingset_refault_anon 0
+workingset_refault_file 246484
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 107171563
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 362022
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1321644 kB
+Pss:             1320902 kB
+Pss_Anon:        1309016 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11108 kB
+Private_Dirty:   1309056 kB
+Referenced:      1197268 kB
+Anonymous:       1309016 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1316568 kB
+VmRSS:	 1316568 kB
+RssAnon:	 1307692 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1802492 kB
+VmStk:	     132 kB
+VmPTE:	    3296 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 7
+=== sample 8 ts=1796108008 2026-12-01T06:53:28Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1493602304
+--- memory.max
+2147483648
+--- memory.stat
+anon 1341222912
+file 142618624
+kernel_stack 507904
+pagetables 3407872
+percpu 144
+sock 221184
+shmem 352256
+file_mapped 12488704
+file_dirty 360448
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1341218816
+active_anon 356352
+inactive_file 112635904
+active_file 29630464
+unevictable 0
+slab_reclaimable 5117528
+slab_unreclaimable 449264
+slab 5566792
+workingset_refault_anon 0
+workingset_refault_file 246493
+workingset_activate_anon 0
+workingset_activate_file 45495
+workingset_restore_anon 0
+workingset_restore_file 2605
+workingset_nodereclaim 0
+pgfault 107263391
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 362170
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1322184 kB
+Pss:             1321442 kB
+Pss_Anon:        1309556 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11112 kB
+Private_Dirty:   1309592 kB
+Referenced:      1197824 kB
+Anonymous:       1309556 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1317296 kB
+VmRSS:	 1317296 kB
+RssAnon:	 1308420 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1802960 kB
+VmStk:	     132 kB
+VmPTE:	    3300 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 8
+=== sample 9 ts=1796108307 2026-12-01T06:58:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1498599424
+--- memory.max
+2147483648
+--- memory.stat
+anon 1341804544
+file 147017728
+kernel_stack 507904
+pagetables 3411968
+percpu 144
+sock 102400
+shmem 352256
+file_mapped 12488704
+file_dirty 212992
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1341800448
+active_anon 356352
+inactive_file 116338688
+active_file 30326784
+unevictable 0
+slab_reclaimable 5246472
+slab_unreclaimable 449264
+slab 5695736
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107355665
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 362343
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1322752 kB
+Pss:             1322010 kB
+Pss_Anon:        1310124 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11104 kB
+Private_Dirty:   1310168 kB
+Referenced:      1198440 kB
+Anonymous:       1310124 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1317812 kB
+VmRSS:	 1317812 kB
+RssAnon:	 1308936 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1803776 kB
+VmStk:	     132 kB
+VmPTE:	    3304 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 9
+=== sample 10 ts=1796108607 2026-12-01T07:03:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1500479488
+--- memory.max
+2147483648
+--- memory.stat
+anon 1342550016
+file 148066304
+kernel_stack 507904
+pagetables 3416064
+percpu 144
+sock 155648
+shmem 352256
+file_mapped 12488704
+file_dirty 364544
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1342545920
+active_anon 356352
+inactive_file 117035008
+active_file 30679040
+unevictable 0
+slab_reclaimable 5278696
+slab_unreclaimable 449808
+slab 5728504
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107450285
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 362435
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1323480 kB
+Pss:             1322738 kB
+Pss_Anon:        1310852 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11108 kB
+Private_Dirty:   1310892 kB
+Referenced:      1199328 kB
+Anonymous:       1310852 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1318588 kB
+VmRSS:	 1318588 kB
+RssAnon:	 1309712 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1804312 kB
+VmStk:	     132 kB
+VmPTE:	    3308 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 10
+=== sample 11 ts=1796108907 2026-12-01T07:08:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1497092096
+--- memory.max
+2147483648
+--- memory.stat
+anon 1342849024
+file 144494592
+kernel_stack 507904
+pagetables 3416064
+percpu 144
+sock 143360
+shmem 352256
+file_mapped 12488704
+file_dirty 299008
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1342844928
+active_anon 356352
+inactive_file 116871168
+active_file 27271168
+unevictable 0
+slab_reclaimable 5172944
+slab_unreclaimable 449400
+slab 5622344
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107542917
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 362882
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1323772 kB
+Pss:             1323030 kB
+Pss_Anon:        1311144 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11116 kB
+Private_Dirty:   1311176 kB
+Referenced:      1199652 kB
+Anonymous:       1311144 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1318988 kB
+VmRSS:	 1318988 kB
+RssAnon:	 1310112 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1804552 kB
+VmStk:	     132 kB
+VmPTE:	    3308 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 11
+=== sample 12 ts=1796109207 2026-12-01T07:13:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1498247168
+--- memory.max
+2147483648
+--- memory.stat
+anon 1343082496
+file 145522688
+kernel_stack 507904
+pagetables 3420160
+percpu 144
+sock 4096
+shmem 352256
+file_mapped 12488704
+file_dirty 303104
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1343078400
+active_anon 356352
+inactive_file 117354496
+active_file 27815936
+unevictable 0
+slab_reclaimable 5204016
+slab_unreclaimable 449264
+slab 5653280
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107636495
+pgmajfault 1269
+pgrefill 88167
+pgscan 345201
+pgsteal 315866
+pgactivate 363032
+pgdeactivate 66523
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1324000 kB
+Pss:             1323258 kB
+Pss_Anon:        1311372 kB
+Pss_File:          11886 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11112 kB
+Private_Dirty:   1311408 kB
+Referenced:      1199888 kB
+Anonymous:       1311372 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1319284 kB
+VmRSS:	 1319284 kB
+RssAnon:	 1310408 kB
+RssFile:	    8876 kB
+RssShmem:	       0 kB
+VmData:	 1805108 kB
+VmStk:	     132 kB
+VmPTE:	    3312 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 12
+=== sample 13 ts=1796109507 2026-12-01T07:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1489731584
+--- memory.max
+2147483648
+--- memory.stat
+anon 1343729664
+file 136597504
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 0
+shmem 352256
+file_mapped 12476416
+file_dirty 12288
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1343725568
+active_anon 356352
+inactive_file 107212800
+active_file 29032448
+unevictable 0
+slab_reclaimable 4968000
+slab_unreclaimable 449808
+slab 5417808
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107730111
+pgmajfault 1269
+pgrefill 88817
+pgscan 348322
+pgsteal 318987
+pgactivate 363927
+pgdeactivate 67118
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1324620 kB
+Pss:             1323878 kB
+Pss_Anon:        1312004 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11136 kB
+Private_Dirty:   1312004 kB
+Referenced:      1200552 kB
+Anonymous:       1312004 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1319788 kB
+VmRSS:	 1319776 kB
+RssAnon:	 1310912 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1806100 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 13
+=== sample 14 ts=1796109807 2026-12-01T07:23:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1491664896
+--- memory.max
+2147483648
+--- memory.stat
+anon 1344151552
+file 137936896
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 135168
+shmem 352256
+file_mapped 12476416
+file_dirty 360448
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1344147456
+active_anon 356352
+inactive_file 107991040
+active_file 29593600
+unevictable 0
+slab_reclaimable 5007584
+slab_unreclaimable 449808
+slab 5457392
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107824567
+pgmajfault 1269
+pgrefill 88817
+pgscan 348322
+pgsteal 318987
+pgactivate 364097
+pgdeactivate 67118
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1325032 kB
+Pss:             1324290 kB
+Pss_Anon:        1312416 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11104 kB
+Private_Dirty:   1312448 kB
+Referenced:      1200980 kB
+Anonymous:       1312416 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1320132 kB
+VmRSS:	 1320132 kB
+RssAnon:	 1311268 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1806928 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 14
+=== sample 15 ts=1796110107 2026-12-01T07:28:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1493295104
+--- memory.max
+2147483648
+--- memory.stat
+anon 1344909312
+file 138772480
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 139264
+shmem 352256
+file_mapped 12476416
+file_dirty 49152
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1344905216
+active_anon 356352
+inactive_file 108359680
+active_file 30060544
+unevictable 0
+slab_reclaimable 5032800
+slab_unreclaimable 449264
+slab 5482064
+workingset_refault_anon 0
+workingset_refault_file 246495
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 107915371
+pgmajfault 1269
+pgrefill 88817
+pgscan 348322
+pgsteal 318987
+pgactivate 364219
+pgdeactivate 67118
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1325772 kB
+Pss:             1325030 kB
+Pss_Anon:        1313156 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11120 kB
+Private_Dirty:   1313172 kB
+Referenced:      1201772 kB
+Anonymous:       1313156 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1320796 kB
+VmRSS:	 1320796 kB
+RssAnon:	 1311932 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1807540 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 15
+=== sample 16 ts=1796110407 2026-12-01T07:33:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1491079168
+--- memory.max
+2147483648
+--- memory.stat
+anon 1345716224
+file 135897088
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 81920
+shmem 352256
+file_mapped 12476416
+file_dirty 229376
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1345712128
+active_anon 356352
+inactive_file 108814336
+active_file 26730496
+unevictable 0
+slab_reclaimable 4947752
+slab_unreclaimable 450200
+slab 5397952
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108010300
+pgmajfault 1269
+pgrefill 88817
+pgscan 348322
+pgsteal 318987
+pgactivate 364718
+pgdeactivate 67118
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1326560 kB
+Pss:             1325818 kB
+Pss_Anon:        1313944 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11100 kB
+Private_Dirty:   1313980 kB
+Referenced:      1202572 kB
+Anonymous:       1313944 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1321644 kB
+VmRSS:	 1321644 kB
+RssAnon:	 1312780 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1808256 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 16
+=== sample 17 ts=1796110707 2026-12-01T07:38:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1492451328
+--- memory.max
+2147483648
+--- memory.stat
+anon 1346277376
+file 136642560
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 122880
+shmem 352256
+file_mapped 12476416
+file_dirty 237568
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1346273280
+active_anon 356352
+inactive_file 108634112
+active_file 27656192
+unevictable 0
+slab_reclaimable 4969320
+slab_unreclaimable 449264
+slab 5418584
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108103046
+pgmajfault 1269
+pgrefill 88821
+pgscan 348346
+pgsteal 319011
+pgactivate 364959
+pgdeactivate 67122
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1327108 kB
+Pss:             1326366 kB
+Pss_Anon:        1314492 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11100 kB
+Private_Dirty:   1314528 kB
+Referenced:      1203216 kB
+Anonymous:       1314492 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1322196 kB
+VmRSS:	 1322196 kB
+RssAnon:	 1313332 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1808844 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 17
+=== sample 18 ts=1796111008 2026-12-01T07:43:28Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1496768512
+--- memory.max
+2147483648
+--- memory.stat
+anon 1346711552
+file 140406784
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 131072
+shmem 352256
+file_mapped 12476416
+file_dirty 372736
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1346707456
+active_anon 356352
+inactive_file 112025600
+active_file 28028928
+unevictable 0
+slab_reclaimable 5081128
+slab_unreclaimable 448992
+slab 5530120
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108195890
+pgmajfault 1269
+pgrefill 88822
+pgscan 348352
+pgsteal 319017
+pgactivate 365054
+pgdeactivate 67123
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1327532 kB
+Pss:             1326790 kB
+Pss_Anon:        1314916 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11100 kB
+Private_Dirty:   1314952 kB
+Referenced:      1203652 kB
+Anonymous:       1314916 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1322528 kB
+VmRSS:	 1322528 kB
+RssAnon:	 1313664 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1808844 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 18
+=== sample 19 ts=1796111307 2026-12-01T07:48:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1497518080
+--- memory.max
+2147483648
+--- memory.stat
+anon 1347325952
+file 140529664
+kernel_stack 507904
+pagetables 3424256
+percpu 144
+sock 135168
+shmem 352256
+file_mapped 12476416
+file_dirty 159744
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1347321856
+active_anon 356352
+inactive_file 111558656
+active_file 28618752
+unevictable 0
+slab_reclaimable 5088632
+slab_unreclaimable 449264
+slab 5537896
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108292396
+pgmajfault 1269
+pgrefill 88896
+pgscan 348764
+pgsteal 319429
+pgactivate 365294
+pgdeactivate 67197
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1328132 kB
+Pss:             1327390 kB
+Pss_Anon:        1315516 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11120 kB
+Private_Dirty:   1315532 kB
+Referenced:      1204292 kB
+Anonymous:       1315516 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1323176 kB
+VmRSS:	 1323176 kB
+RssAnon:	 1314312 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1809636 kB
+VmStk:	     132 kB
+VmPTE:	    3316 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 19
+=== sample 20 ts=1796111607 2026-12-01T07:53:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1498865664
+--- memory.max
+2147483648
+--- memory.stat
+anon 1348235264
+file 140980224
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 110592
+shmem 352256
+file_mapped 12476416
+file_dirty 376832
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1348231168
+active_anon 356352
+inactive_file 111136768
+active_file 29491200
+unevictable 0
+slab_reclaimable 5102728
+slab_unreclaimable 449808
+slab 5552536
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108388671
+pgmajfault 1269
+pgrefill 88897
+pgscan 348770
+pgsteal 319435
+pgactivate 365521
+pgdeactivate 67198
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1329020 kB
+Pss:             1328278 kB
+Pss_Anon:        1316404 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11096 kB
+Private_Dirty:   1316444 kB
+Referenced:      1205200 kB
+Anonymous:       1316404 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1323908 kB
+VmRSS:	 1323908 kB
+RssAnon:	 1315044 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1809992 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 20
+=== sample 21 ts=1796111907 2026-12-01T07:58:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1499009024
+--- memory.max
+2147483648
+--- memory.stat
+anon 1348689920
+file 140521472
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 274432
+shmem 352256
+file_mapped 12476416
+file_dirty 229376
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1348685824
+active_anon 356352
+inactive_file 113426432
+active_file 26742784
+unevictable 0
+slab_reclaimable 5090384
+slab_unreclaimable 449400
+slab 5539784
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108484730
+pgmajfault 1269
+pgrefill 88906
+pgscan 348904
+pgsteal 319569
+pgactivate 366060
+pgdeactivate 67207
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1329464 kB
+Pss:             1328722 kB
+Pss_Anon:        1316848 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11096 kB
+Private_Dirty:   1316888 kB
+Referenced:      1205664 kB
+Anonymous:       1316848 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1324348 kB
+VmRSS:	 1324348 kB
+RssAnon:	 1315484 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1810260 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 21
+=== sample 22 ts=1796112207 2026-12-01T08:03:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1496875008
+--- memory.max
+2147483648
+--- memory.stat
+anon 1349324800
+file 138043392
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 45056
+shmem 352256
+file_mapped 12476416
+file_dirty 98304
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1349320704
+active_anon 356352
+inactive_file 110444544
+active_file 27246592
+unevictable 0
+slab_reclaimable 5019072
+slab_unreclaimable 449808
+slab 5468880
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108578992
+pgmajfault 1269
+pgrefill 88938
+pgscan 349076
+pgsteal 319741
+pgactivate 366255
+pgdeactivate 67239
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1330084 kB
+Pss:             1329342 kB
+Pss_Anon:        1317468 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11116 kB
+Private_Dirty:   1317488 kB
+Referenced:      1206288 kB
+Anonymous:       1317468 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1325000 kB
+VmRSS:	 1325000 kB
+RssAnon:	 1316136 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1811268 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 22
+=== sample 23 ts=1796112507 2026-12-01T08:08:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1499729920
+--- memory.max
+2147483648
+--- memory.stat
+anon 1349771264
+file 140316672
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 110592
+shmem 352256
+file_mapped 12476416
+file_dirty 249856
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1349767168
+active_anon 356352
+inactive_file 112050176
+active_file 27914240
+unevictable 0
+slab_reclaimable 5087744
+slab_unreclaimable 449264
+slab 5537008
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108674795
+pgmajfault 1269
+pgrefill 88964
+pgscan 349232
+pgsteal 319897
+pgactivate 366448
+pgdeactivate 67264
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1330520 kB
+Pss:             1329778 kB
+Pss_Anon:        1317904 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11100 kB
+Private_Dirty:   1317940 kB
+Referenced:      1206736 kB
+Anonymous:       1317904 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1325392 kB
+VmRSS:	 1325392 kB
+RssAnon:	 1316528 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1811612 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 23
+=== sample 24 ts=1796112807 2026-12-01T08:13:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1503916032
+--- memory.max
+2147483648
+--- memory.stat
+anon 1350266880
+file 143892480
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 118784
+shmem 352256
+file_mapped 12476416
+file_dirty 192512
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1350262784
+active_anon 356352
+inactive_file 115118080
+active_file 28422144
+unevictable 0
+slab_reclaimable 5196176
+slab_unreclaimable 449808
+slab 5645984
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108767826
+pgmajfault 1269
+pgrefill 89034
+pgscan 349544
+pgsteal 320209
+pgactivate 366645
+pgdeactivate 67334
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1331004 kB
+Pss:             1330262 kB
+Pss_Anon:        1318388 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11104 kB
+Private_Dirty:   1318420 kB
+Referenced:      1207220 kB
+Anonymous:       1318388 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1325832 kB
+VmRSS:	 1325832 kB
+RssAnon:	 1316968 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1812476 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 24
+=== sample 25 ts=1796113107 2026-12-01T08:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1503387648
+--- memory.max
+2147483648
+--- memory.stat
+anon 1351000064
+file 142610432
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 176128
+shmem 352256
+file_mapped 12476416
+file_dirty 372736
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1350995968
+active_anon 356352
+inactive_file 113176576
+active_file 29081600
+unevictable 0
+slab_reclaimable 5158752
+slab_unreclaimable 449400
+slab 5608152
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108863582
+pgmajfault 1269
+pgrefill 89040
+pgscan 349575
+pgsteal 320240
+pgactivate 366854
+pgdeactivate 67340
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1331720 kB
+Pss:             1330978 kB
+Pss_Anon:        1319104 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11112 kB
+Private_Dirty:   1319128 kB
+Referenced:      1207940 kB
+Anonymous:       1319104 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1326540 kB
+VmRSS:	 1326540 kB
+RssAnon:	 1317676 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1812744 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 25
+=== sample 26 ts=1796113407 2026-12-01T08:23:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1502126080
+--- memory.max
+2147483648
+--- memory.stat
+anon 1351512064
+file 140840960
+kernel_stack 507904
+pagetables 3428352
+percpu 144
+sock 90112
+shmem 352256
+file_mapped 12476416
+file_dirty 262144
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1351507968
+active_anon 356352
+inactive_file 113512448
+active_file 26976256
+unevictable 0
+slab_reclaimable 5108792
+slab_unreclaimable 449808
+slab 5558600
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 108957021
+pgmajfault 1269
+pgrefill 89081
+pgscan 349770
+pgsteal 320435
+pgactivate 367535
+pgdeactivate 67381
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1332220 kB
+Pss:             1331478 kB
+Pss_Anon:        1319604 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11096 kB
+Private_Dirty:   1319644 kB
+Referenced:      1208460 kB
+Anonymous:       1319604 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1327280 kB
+VmRSS:	 1327280 kB
+RssAnon:	 1318416 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1813448 kB
+VmStk:	     132 kB
+VmPTE:	    3320 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 26
+=== sample 27 ts=1796113707 2026-12-01T08:28:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1504071680
+--- memory.max
+2147483648
+--- memory.stat
+anon 1352269824
+file 142016512
+kernel_stack 507904
+pagetables 3432448
+percpu 144
+sock 196608
+shmem 352256
+file_mapped 12476416
+file_dirty 262144
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1352265728
+active_anon 356352
+inactive_file 113766400
+active_file 27897856
+unevictable 0
+slab_reclaimable 5145672
+slab_unreclaimable 449808
+slab 5595480
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 109052421
+pgmajfault 1269
+pgrefill 89109
+pgscan 349901
+pgsteal 320566
+pgactivate 367826
+pgdeactivate 67409
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1332960 kB
+Pss:             1332218 kB
+Pss_Anon:        1320344 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11096 kB
+Private_Dirty:   1320384 kB
+Referenced:      1209224 kB
+Anonymous:       1320344 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1327892 kB
+VmRSS:	 1327892 kB
+RssAnon:	 1319028 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1814308 kB
+VmStk:	     132 kB
+VmPTE:	    3324 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 27
+=== sample 28 ts=1796114007 2026-12-01T08:33:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1503465472
+--- memory.max
+2147483648
+--- memory.stat
+anon 1352863744
+file 140992512
+kernel_stack 507904
+pagetables 3432448
+percpu 144
+sock 49152
+shmem 352256
+file_mapped 12476416
+file_dirty 77824
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1352859648
+active_anon 356352
+inactive_file 112132096
+active_file 28508160
+unevictable 0
+slab_reclaimable 5117080
+slab_unreclaimable 449808
+slab 5566888
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 109146366
+pgmajfault 1269
+pgrefill 89152
+pgscan 350094
+pgsteal 320759
+pgactivate 368032
+pgdeactivate 67452
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1333540 kB
+Pss:             1332798 kB
+Pss_Anon:        1320924 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11120 kB
+Private_Dirty:   1320940 kB
+Referenced:      1209840 kB
+Anonymous:       1320924 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1328768 kB
+VmRSS:	 1328768 kB
+RssAnon:	 1319904 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1814672 kB
+VmStk:	     132 kB
+VmPTE:	    3324 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 28
+=== sample 29 ts=1796114307 2026-12-01T08:38:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1507315712
+--- memory.max
+2147483648
+--- memory.stat
+anon 1353433088
+file 144216064
+kernel_stack 507904
+pagetables 3432448
+percpu 144
+sock 8192
+shmem 352256
+file_mapped 12476416
+file_dirty 286720
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1353428992
+active_anon 356352
+inactive_file 115105792
+active_file 28758016
+unevictable 0
+slab_reclaimable 5212920
+slab_unreclaimable 449264
+slab 5662184
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 109242342
+pgmajfault 1269
+pgrefill 89194
+pgscan 350291
+pgsteal 320956
+pgactivate 368139
+pgdeactivate 67494
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1334096 kB
+Pss:             1333354 kB
+Pss_Anon:        1321480 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11116 kB
+Private_Dirty:   1321500 kB
+Referenced:      1210404 kB
+Anonymous:       1321480 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1329144 kB
+VmRSS:	 1329144 kB
+RssAnon:	 1320280 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1815004 kB
+VmStk:	     132 kB
+VmPTE:	    3324 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 29
+=== sample 30 ts=1796114607 2026-12-01T08:43:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1512374272
+--- memory.max
+2147483648
+--- memory.stat
+anon 1353949184
+file 148631552
+kernel_stack 507904
+pagetables 3436544
+percpu 144
+sock 0
+shmem 352256
+file_mapped 12476416
+file_dirty 212992
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1353945088
+active_anon 356352
+inactive_file 119197696
+active_file 29081600
+unevictable 0
+slab_reclaimable 5344904
+slab_unreclaimable 449808
+slab 5794712
+workingset_refault_anon 0
+workingset_refault_file 246497
+workingset_activate_anon 0
+workingset_activate_file 45497
+workingset_restore_anon 0
+workingset_restore_file 2607
+workingset_nodereclaim 0
+pgfault 109334500
+pgmajfault 1269
+pgrefill 89208
+pgscan 350363
+pgsteal 321028
+pgactivate 368232
+pgdeactivate 67508
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1334600 kB
+Pss:             1333858 kB
+Pss_Anon:        1321984 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11116 kB
+Private_Dirty:   1322004 kB
+Referenced:      1210912 kB
+Anonymous:       1321984 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1329764 kB
+VmRSS:	 1329764 kB
+RssAnon:	 1320900 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1815556 kB
+VmStk:	     132 kB
+VmPTE:	    3328 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 30
+=== sample 31 ts=1796114907 2026-12-01T08:48:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1505124352
+--- memory.max
+2147483648
+--- memory.stat
+anon 1355333632
+file 140103680
+kernel_stack 507904
+pagetables 3440640
+percpu 144
+sock 139264
+shmem 352256
+file_mapped 12476416
+file_dirty 2605056
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1355329536
+active_anon 356352
+inactive_file 111808512
+active_file 27942912
+unevictable 0
+slab_reclaimable 5094640
+slab_unreclaimable 449264
+slab 5543904
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109427182
+pgmajfault 1269
+pgrefill 89279
+pgscan 350703
+pgsteal 321368
+pgactivate 369311
+pgdeactivate 67579
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1335952 kB
+Pss:             1335210 kB
+Pss_Anon:        1323336 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11096 kB
+Private_Dirty:   1323376 kB
+Referenced:      1212276 kB
+Anonymous:       1323336 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1330948 kB
+VmRSS:	 1330948 kB
+RssAnon:	 1322084 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1816116 kB
+VmStk:	     132 kB
+VmPTE:	    3332 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 31
+=== sample 32 ts=1796115207 2026-12-01T08:53:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1509421056
+--- memory.max
+2147483648
+--- memory.stat
+anon 1355907072
+file 143810560
+kernel_stack 507904
+pagetables 3440640
+percpu 144
+sock 45056
+shmem 352256
+file_mapped 12476416
+file_dirty 163840
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1355902976
+active_anon 356352
+inactive_file 115064832
+active_file 28393472
+unevictable 0
+slab_reclaimable 5206064
+slab_unreclaimable 449672
+slab 5655736
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109521530
+pgmajfault 1269
+pgrefill 89311
+pgscan 350845
+pgsteal 321510
+pgactivate 369456
+pgdeactivate 67611
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1336512 kB
+Pss:             1335770 kB
+Pss_Anon:        1323896 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11112 kB
+Private_Dirty:   1323920 kB
+Referenced:      1212844 kB
+Anonymous:       1323896 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1331396 kB
+VmRSS:	 1331396 kB
+RssAnon:	 1322532 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1816564 kB
+VmStk:	     132 kB
+VmPTE:	    3332 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 32
+=== sample 33 ts=1796115507 2026-12-01T08:58:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1510055936
+--- memory.max
+2147483648
+--- memory.stat
+anon 1356468224
+file 143618048
+kernel_stack 507904
+pagetables 3440640
+percpu 144
+sock 192512
+shmem 352256
+file_mapped 12476416
+file_dirty 196608
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1356464128
+active_anon 356352
+inactive_file 114769920
+active_file 28495872
+unevictable 0
+slab_reclaimable 5202576
+slab_unreclaimable 449264
+slab 5651840
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109615707
+pgmajfault 1269
+pgrefill 89366
+pgscan 351103
+pgsteal 321764
+pgactivate 369561
+pgdeactivate 67666
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1337060 kB
+Pss:             1336318 kB
+Pss_Anon:        1324444 kB
+Pss_File:          11874 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11096 kB
+Private_Dirty:   1324484 kB
+Referenced:      1213404 kB
+Anonymous:       1324444 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1331860 kB
+VmRSS:	 1331860 kB
+RssAnon:	 1322996 kB
+RssFile:	    8864 kB
+RssShmem:	       0 kB
+VmData:	 1816792 kB
+VmStk:	     132 kB
+VmPTE:	    3332 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 33
+=== sample 34 ts=1796115807 2026-12-01T09:03:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1510756352
+--- memory.max
+2147483648
+--- memory.stat
+anon 1357156352
+file 143589376
+kernel_stack 507904
+pagetables 3444736
+percpu 144
+sock 212992
+shmem 352256
+file_mapped 12451840
+file_dirty 20480
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1357152256
+active_anon 356352
+inactive_file 114368512
+active_file 28868608
+unevictable 0
+slab_reclaimable 5204160
+slab_unreclaimable 449536
+slab 5653696
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109710446
+pgmajfault 1269
+pgrefill 89420
+pgscan 351344
+pgsteal 322005
+pgactivate 369729
+pgdeactivate 67720
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1337708 kB
+Pss:             1336966 kB
+Pss_Anon:        1325116 kB
+Pss_File:          11850 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11108 kB
+Private_Dirty:   1325120 kB
+Referenced:      1214056 kB
+Anonymous:       1325116 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1332544 kB
+VmRSS:	 1332544 kB
+RssAnon:	 1323704 kB
+RssFile:	    8840 kB
+RssShmem:	       0 kB
+VmData:	 1817436 kB
+VmStk:	     132 kB
+VmPTE:	    3336 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 34
+=== sample 35 ts=1796116107 2026-12-01T09:08:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1514758144
+--- memory.max
+2147483648
+--- memory.stat
+anon 1358680064
+file 146186240
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 147456
+shmem 352256
+file_mapped 12439552
+file_dirty 176128
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1358675968
+active_anon 356352
+inactive_file 116490240
+active_file 29343744
+unevictable 0
+slab_reclaimable 5283456
+slab_unreclaimable 449264
+slab 5732720
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109804463
+pgmajfault 1269
+pgrefill 89466
+pgscan 351567
+pgsteal 322228
+pgactivate 369878
+pgdeactivate 67743
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1339184 kB
+Pss:             1338442 kB
+Pss_Anon:        1326604 kB
+Pss_File:          11838 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11084 kB
+Private_Dirty:   1326620 kB
+Referenced:      1215536 kB
+Anonymous:       1326604 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1333968 kB
+VmRSS:	 1333968 kB
+RssAnon:	 1325140 kB
+RssFile:	    8828 kB
+RssShmem:	       0 kB
+VmData:	 1818516 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 35
+=== sample 36 ts=1796116407 2026-12-01T09:13:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1516556288
+--- memory.max
+2147483648
+--- memory.stat
+anon 1359437824
+file 147214336
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 126976
+shmem 352256
+file_mapped 12435456
+file_dirty 81920
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1359433728
+active_anon 356352
+inactive_file 116940800
+active_file 29921280
+unevictable 0
+slab_reclaimable 5314528
+slab_unreclaimable 449536
+slab 5764064
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109900934
+pgmajfault 1269
+pgrefill 89483
+pgscan 351650
+pgsteal 322309
+pgactivate 370029
+pgdeactivate 67743
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1339920 kB
+Pss:             1339178 kB
+Pss_Anon:        1327344 kB
+Pss_File:          11834 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11076 kB
+Private_Dirty:   1327364 kB
+Referenced:      1216292 kB
+Anonymous:       1327344 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1334972 kB
+VmRSS:	 1334972 kB
+RssAnon:	 1326148 kB
+RssFile:	    8824 kB
+RssShmem:	       0 kB
+VmData:	 1819736 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 36
+=== sample 37 ts=1796116707 2026-12-01T09:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1511415808
+--- memory.max
+2147483648
+--- memory.stat
+anon 1359888384
+file 141795328
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 102400
+shmem 352256
+file_mapped 12402688
+file_dirty 102400
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1359884288
+active_anon 356352
+inactive_file 115216384
+active_file 26226688
+unevictable 0
+slab_reclaimable 5162584
+slab_unreclaimable 449808
+slab 5612392
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 109994769
+pgmajfault 1269
+pgrefill 89598
+pgscan 352179
+pgsteal 322838
+pgactivate 370478
+pgdeactivate 67805
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1340328 kB
+Pss:             1339586 kB
+Pss_Anon:        1327784 kB
+Pss_File:          11802 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11036 kB
+Private_Dirty:   1327812 kB
+Referenced:      1215308 kB
+Anonymous:       1327784 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1335360 kB
+VmRSS:	 1335360 kB
+RssAnon:	 1326568 kB
+RssFile:	    8792 kB
+RssShmem:	       0 kB
+VmData:	 1820176 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 37
+=== sample 38 ts=1796117007 2026-12-01T09:23:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1511989248
+--- memory.max
+2147483648
+--- memory.stat
+anon 1360273408
+file 141922304
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 163840
+shmem 352256
+file_mapped 12378112
+file_dirty 53248
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1360269312
+active_anon 356352
+inactive_file 114302976
+active_file 27267072
+unevictable 0
+slab_reclaimable 5167320
+slab_unreclaimable 449264
+slab 5616584
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110089032
+pgmajfault 1269
+pgrefill 89626
+pgscan 352309
+pgsteal 322968
+pgactivate 370762
+pgdeactivate 67823
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1340680 kB
+Pss:             1339938 kB
+Pss_Anon:        1328160 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11028 kB
+Private_Dirty:   1328172 kB
+Referenced:      1215740 kB
+Anonymous:       1328160 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1335964 kB
+VmRSS:	 1335964 kB
+RssAnon:	 1327196 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1820280 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 38
+=== sample 39 ts=1796117307 2026-12-01T09:28:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1515655168
+--- memory.max
+2147483648
+--- memory.stat
+anon 1360531456
+file 145227776
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 155648
+shmem 352256
+file_mapped 12378112
+file_dirty 155648
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1360527360
+active_anon 356352
+inactive_file 117022720
+active_file 27852800
+unevictable 0
+slab_reclaimable 5265400
+slab_unreclaimable 449264
+slab 5714664
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110181419
+pgmajfault 1269
+pgrefill 89633
+pgscan 352365
+pgsteal 323024
+pgactivate 370907
+pgdeactivate 67823
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1340932 kB
+Pss:             1340190 kB
+Pss_Anon:        1328412 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11012 kB
+Private_Dirty:   1328440 kB
+Referenced:      1216032 kB
+Anonymous:       1328412 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1336176 kB
+VmRSS:	 1336176 kB
+RssAnon:	 1327408 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1821108 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 39
+=== sample 40 ts=1796117607 2026-12-01T09:33:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1520152576
+--- memory.max
+2147483648
+--- memory.stat
+anon 1360896000
+file 149307392
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 98304
+shmem 352256
+file_mapped 12378112
+file_dirty 258048
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1360891904
+active_anon 356352
+inactive_file 120745984
+active_file 28209152
+unevictable 0
+slab_reclaimable 5387608
+slab_unreclaimable 449264
+slab 5836872
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110276088
+pgmajfault 1269
+pgrefill 89659
+pgscan 352509
+pgsteal 323164
+pgactivate 371021
+pgdeactivate 67848
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1341288 kB
+Pss:             1340546 kB
+Pss_Anon:        1328768 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11004 kB
+Private_Dirty:   1328804 kB
+Referenced:      1216416 kB
+Anonymous:       1328768 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1336488 kB
+VmRSS:	 1336488 kB
+RssAnon:	 1327720 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1822212 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 40
+=== sample 41 ts=1796117907 2026-12-01T09:38:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1518333952
+--- memory.max
+2147483648
+--- memory.stat
+anon 1361166336
+file 147251200
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 126976
+shmem 352256
+file_mapped 12378112
+file_dirty 184320
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1361162240
+active_anon 356352
+inactive_file 118165504
+active_file 28733440
+unevictable 0
+slab_reclaimable 5327832
+slab_unreclaimable 449808
+slab 5777640
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110371916
+pgmajfault 1269
+pgrefill 89683
+pgscan 352642
+pgsteal 323297
+pgactivate 371196
+pgdeactivate 67872
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1341552 kB
+Pss:             1340810 kB
+Pss_Anon:        1329032 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11000 kB
+Private_Dirty:   1329072 kB
+Referenced:      1216692 kB
+Anonymous:       1329032 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1336760 kB
+VmRSS:	 1336760 kB
+RssAnon:	 1327992 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1822532 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 41
+=== sample 42 ts=1796118207 2026-12-01T09:43:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1517936640
+--- memory.max
+2147483648
+--- memory.stat
+anon 1361600512
+file 146444288
+kernel_stack 507904
+pagetables 3448832
+percpu 144
+sock 126976
+shmem 352256
+file_mapped 12378112
+file_dirty 65536
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1361596416
+active_anon 356352
+inactive_file 119664640
+active_file 26427392
+unevictable 0
+slab_reclaimable 5305376
+slab_unreclaimable 449264
+slab 5754640
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110464921
+pgmajfault 1269
+pgrefill 89703
+pgscan 352751
+pgsteal 323406
+pgactivate 371829
+pgdeactivate 67892
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1341976 kB
+Pss:             1341234 kB
+Pss_Anon:        1329456 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11008 kB
+Private_Dirty:   1329488 kB
+Referenced:      1217132 kB
+Anonymous:       1329456 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1337124 kB
+VmRSS:	 1337124 kB
+RssAnon:	 1328356 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1822852 kB
+VmStk:	     132 kB
+VmPTE:	    3340 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 42
+=== sample 43 ts=1796118507 2026-12-01T09:48:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1515040768
+--- memory.max
+2147483648
+--- memory.stat
+anon 1362141184
+file 143187968
+kernel_stack 507904
+pagetables 3452928
+percpu 144
+sock 32768
+shmem 352256
+file_mapped 12378112
+file_dirty 249856
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1362137088
+active_anon 356352
+inactive_file 115798016
+active_file 27037696
+unevictable 0
+slab_reclaimable 5213968
+slab_unreclaimable 449264
+slab 5663232
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110559401
+pgmajfault 1269
+pgrefill 89812
+pgscan 353293
+pgsteal 323948
+pgactivate 372120
+pgdeactivate 67995
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1342504 kB
+Pss:             1341762 kB
+Pss_Anon:        1329984 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11024 kB
+Private_Dirty:   1330000 kB
+Referenced:      1217172 kB
+Anonymous:       1329984 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1337704 kB
+VmRSS:	 1337704 kB
+RssAnon:	 1328936 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1823724 kB
+VmStk:	     132 kB
+VmPTE:	    3344 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 43
+=== sample 44 ts=1796118807 2026-12-01T09:53:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1518075904
+--- memory.max
+2147483648
+--- memory.stat
+anon 1362870272
+file 145244160
+kernel_stack 507904
+pagetables 3452928
+percpu 144
+sock 217088
+shmem 352256
+file_mapped 12378112
+file_dirty 241664
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1362866176
+active_anon 356352
+inactive_file 116998144
+active_file 27893760
+unevictable 0
+slab_reclaimable 5274928
+slab_unreclaimable 449264
+slab 5724192
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110653729
+pgmajfault 1269
+pgrefill 89826
+pgscan 353363
+pgsteal 324018
+pgactivate 372340
+pgdeactivate 68003
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1343216 kB
+Pss:             1342474 kB
+Pss_Anon:        1330696 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11008 kB
+Private_Dirty:   1330728 kB
+Referenced:      1217904 kB
+Anonymous:       1330696 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1338388 kB
+VmRSS:	 1338388 kB
+RssAnon:	 1329620 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1824084 kB
+VmStk:	     132 kB
+VmPTE:	    3344 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 44
+=== sample 45 ts=1796119107 2026-12-01T09:58:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1522204672
+--- memory.max
+2147483648
+--- memory.stat
+anon 1363611648
+file 148602880
+kernel_stack 507904
+pagetables 3452928
+percpu 144
+sock 143360
+shmem 352256
+file_mapped 12378112
+file_dirty 339968
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1363607552
+active_anon 356352
+inactive_file 119910400
+active_file 28340224
+unevictable 0
+slab_reclaimable 5378016
+slab_unreclaimable 449672
+slab 5827688
+workingset_refault_anon 0
+workingset_refault_file 246498
+workingset_activate_anon 0
+workingset_activate_file 45498
+workingset_restore_anon 0
+workingset_restore_file 2608
+workingset_nodereclaim 0
+pgfault 110746031
+pgmajfault 1269
+pgrefill 89901
+pgscan 353721
+pgsteal 324376
+pgactivate 372506
+pgdeactivate 68057
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1343940 kB
+Pss:             1343198 kB
+Pss_Anon:        1331420 kB
+Pss_File:          11778 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11000 kB
+Private_Dirty:   1331460 kB
+Referenced:      1218488 kB
+Anonymous:       1331420 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1338996 kB
+VmRSS:	 1338996 kB
+RssAnon:	 1330228 kB
+RssFile:	    8768 kB
+RssShmem:	       0 kB
+VmData:	 1824320 kB
+VmStk:	     132 kB
+VmPTE:	    3344 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 45
+=== sample 46 ts=1796119407 2026-12-01T10:03:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1544245248
+--- memory.max
+2147483648
+--- memory.stat
+anon 1364230144
+file 167448576
+kernel_stack 507904
+pagetables 3481600
+percpu 288
+sock 180224
+shmem 352256
+file_mapped 12529664
+file_dirty 77824
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1364221952
+active_anon 360448
+inactive_file 136441856
+active_file 30654464
+unevictable 0
+slab_reclaimable 5678152
+slab_unreclaimable 527504
+slab 6205656
+workingset_refault_anon 0
+workingset_refault_file 276288
+workingset_activate_anon 0
+workingset_activate_file 49476
+workingset_restore_anon 0
+workingset_restore_file 2786
+workingset_nodereclaim 0
+pgfault 110837877
+pgmajfault 1290
+pgrefill 90088
+pgscan 354811
+pgsteal 325140
+pgactivate 373049
+pgdeactivate 68203
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1344408 kB
+Pss:             1343191 kB
+Pss_Anon:        1331948 kB
+Pss_File:          11243 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1960 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10480 kB
+Private_Dirty:   1331968 kB
+Referenced:      1218160 kB
+Anonymous:       1331948 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1339516 kB
+VmRSS:	 1339516 kB
+RssAnon:	 1330808 kB
+RssFile:	    8708 kB
+RssShmem:	       0 kB
+VmData:	 1824832 kB
+VmStk:	     132 kB
+VmPTE:	    3344 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 46
+=== sample 47 ts=1796119707 2026-12-01T10:08:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1538355200
+--- memory.max
+2147483648
+--- memory.stat
+anon 1364824064
+file 163340288
+kernel_stack 507904
+pagetables 3452928
+percpu 144
+sock 155648
+shmem 352256
+file_mapped 12382208
+file_dirty 331776
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1364819968
+active_anon 356352
+inactive_file 134889472
+active_file 28098560
+unevictable 0
+slab_reclaimable 5530784
+slab_unreclaimable 503048
+slab 6033832
+workingset_refault_anon 0
+workingset_refault_file 276336
+workingset_activate_anon 0
+workingset_activate_file 49522
+workingset_restore_anon 0
+workingset_restore_file 2832
+workingset_nodereclaim 0
+pgfault 110932277
+pgmajfault 1300
+pgrefill 90098
+pgscan 354867
+pgsteal 325196
+pgactivate 373638
+pgdeactivate 68213
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1345128 kB
+Pss:             1344386 kB
+Pss_Anon:        1332604 kB
+Pss_File:          11782 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11008 kB
+Private_Dirty:   1332640 kB
+Referenced:      1219020 kB
+Anonymous:       1332604 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1340212 kB
+VmRSS:	 1340212 kB
+RssAnon:	 1331504 kB
+RssFile:	    8708 kB
+RssShmem:	       0 kB
+VmData:	 1825292 kB
+VmStk:	     132 kB
+VmPTE:	    3344 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 47
+=== sample 48 ts=1796120007 2026-12-01T10:13:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1540603904
+--- memory.max
+2147483648
+--- memory.stat
+anon 1365278720
+file 165122048
+kernel_stack 507904
+pagetables 3457024
+percpu 144
+sock 147456
+shmem 352256
+file_mapped 12382208
+file_dirty 159744
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1365274624
+active_anon 356352
+inactive_file 135888896
+active_file 28880896
+unevictable 0
+slab_reclaimable 5582640
+slab_unreclaimable 449520
+slab 6032160
+workingset_refault_anon 0
+workingset_refault_file 276377
+workingset_activate_anon 0
+workingset_activate_file 49563
+workingset_restore_anon 0
+workingset_restore_file 2873
+workingset_nodereclaim 0
+pgfault 111024803
+pgmajfault 1303
+pgrefill 90103
+pgscan 354899
+pgsteal 325228
+pgactivate 373809
+pgdeactivate 68218
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1345572 kB
+Pss:             1344830 kB
+Pss_Anon:        1333048 kB
+Pss_File:          11782 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11024 kB
+Private_Dirty:   1333068 kB
+Referenced:      1219616 kB
+Anonymous:       1333048 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1340576 kB
+VmRSS:	 1340576 kB
+RssAnon:	 1331868 kB
+RssFile:	    8708 kB
+RssShmem:	       0 kB
+VmData:	 1825972 kB
+VmStk:	     132 kB
+VmPTE:	    3348 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 48
+=== sample 49 ts=1796120307 2026-12-01T10:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1542053888
+--- memory.max
+2147483648
+--- memory.stat
+anon 1366142976
+file 165683200
+kernel_stack 507904
+pagetables 3461120
+percpu 144
+sock 155648
+shmem 352256
+file_mapped 12382208
+file_dirty 270336
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1366138880
+active_anon 356352
+inactive_file 135622656
+active_file 29708288
+unevictable 0
+slab_reclaimable 5599168
+slab_unreclaimable 449264
+slab 6048432
+workingset_refault_anon 0
+workingset_refault_file 276417
+workingset_activate_anon 0
+workingset_activate_file 49603
+workingset_restore_anon 0
+workingset_restore_file 2913
+workingset_nodereclaim 0
+pgfault 111118069
+pgmajfault 1308
+pgrefill 90108
+pgscan 354939
+pgsteal 325268
+pgactivate 374006
+pgdeactivate 68223
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1346424 kB
+Pss:             1345682 kB
+Pss_Anon:        1333900 kB
+Pss_File:          11782 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     11008 kB
+Private_Dirty:   1333936 kB
+Referenced:      1220584 kB
+Anonymous:       1333900 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1341372 kB
+VmRSS:	 1341372 kB
+RssAnon:	 1332664 kB
+RssFile:	    8708 kB
+RssShmem:	       0 kB
+VmData:	 1826772 kB
+VmStk:	     132 kB
+VmPTE:	    3352 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 49
+=== sample 50 ts=1796120607 2026-12-01T10:23:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1545375744
+--- memory.max
+2147483648
+--- memory.stat
+anon 1367314432
+file 167563264
+kernel_stack 507904
+pagetables 3461120
+percpu 144
+sock 229376
+shmem 352256
+file_mapped 12320768
+file_dirty 368640
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1367310336
+active_anon 356352
+inactive_file 136159232
+active_file 31051776
+unevictable 0
+slab_reclaimable 5685520
+slab_unreclaimable 449264
+slab 6134784
+workingset_refault_anon 0
+workingset_refault_file 276472
+workingset_activate_anon 0
+workingset_activate_file 49656
+workingset_restore_anon 0
+workingset_restore_file 2966
+workingset_nodereclaim 0
+pgfault 111210427
+pgmajfault 1323
+pgrefill 90215
+pgscan 355477
+pgsteal 325731
+pgactivate 374395
+pgdeactivate 68330
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1347500 kB
+Pss:             1346758 kB
+Pss_Anon:        1335036 kB
+Pss_File:          11722 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10944 kB
+Private_Dirty:   1335076 kB
+Referenced:      1221396 kB
+Anonymous:       1335036 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1342548 kB
+VmRSS:	 1342548 kB
+RssAnon:	 1333900 kB
+RssFile:	    8648 kB
+RssShmem:	       0 kB
+VmData:	 1827112 kB
+VmStk:	     132 kB
+VmPTE:	    3352 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 50
+=== sample 51 ts=1796120907 2026-12-01T10:28:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1546997760
+--- memory.max
+2147483648
+--- memory.stat
+anon 1367699456
+file 168960000
+kernel_stack 507904
+pagetables 3465216
+percpu 144
+sock 126976
+shmem 352256
+file_mapped 12320768
+file_dirty 282624
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1367695360
+active_anon 356352
+inactive_file 136990720
+active_file 31617024
+unevictable 0
+slab_reclaimable 5732128
+slab_unreclaimable 449808
+slab 6181936
+workingset_refault_anon 0
+workingset_refault_file 276474
+workingset_activate_anon 0
+workingset_activate_file 49658
+workingset_restore_anon 0
+workingset_restore_file 2968
+workingset_nodereclaim 0
+pgfault 111304346
+pgmajfault 1325
+pgrefill 90224
+pgscan 355533
+pgsteal 325787
+pgactivate 374554
+pgdeactivate 68339
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1347876 kB
+Pss:             1347134 kB
+Pss_Anon:        1335412 kB
+Pss_File:          11722 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10944 kB
+Private_Dirty:   1335452 kB
+Referenced:      1221908 kB
+Anonymous:       1335412 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1342856 kB
+VmRSS:	 1342856 kB
+RssAnon:	 1334208 kB
+RssFile:	    8648 kB
+RssShmem:	       0 kB
+VmData:	 1827772 kB
+VmStk:	     132 kB
+VmPTE:	    3356 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 51
+=== sample 52 ts=1796121207 2026-12-01T10:33:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1542660096
+--- memory.max
+2147483648
+--- memory.stat
+anon 1368182784
+file 164282368
+kernel_stack 507904
+pagetables 3465216
+percpu 144
+sock 143360
+shmem 352256
+file_mapped 12304384
+file_dirty 49152
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1368178688
+active_anon 356352
+inactive_file 135352320
+active_file 28577792
+unevictable 0
+slab_reclaimable 5621032
+slab_unreclaimable 449264
+slab 6070296
+workingset_refault_anon 0
+workingset_refault_file 276502
+workingset_activate_anon 0
+workingset_activate_file 49685
+workingset_restore_anon 0
+workingset_restore_file 2994
+workingset_nodereclaim 0
+pgfault 111397186
+pgmajfault 1325
+pgrefill 90308
+pgscan 355936
+pgsteal 326190
+pgactivate 375112
+pgdeactivate 68423
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1348320 kB
+Pss:             1347578 kB
+Pss_Anon:        1335884 kB
+Pss_File:          11694 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10944 kB
+Private_Dirty:   1335896 kB
+Referenced:      1222440 kB
+Anonymous:       1335884 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1343608 kB
+VmRSS:	 1343608 kB
+RssAnon:	 1334924 kB
+RssFile:	    8684 kB
+RssShmem:	       0 kB
+VmData:	 1828260 kB
+VmStk:	     132 kB
+VmPTE:	    3356 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 52
+=== sample 53 ts=1796121507 2026-12-01T10:38:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1546248192
+--- memory.max
+2147483648
+--- memory.stat
+anon 1368559616
+file 167366656
+kernel_stack 507904
+pagetables 3465216
+percpu 144
+sock 126976
+shmem 352256
+file_mapped 12267520
+file_dirty 49152
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1368555520
+active_anon 356352
+inactive_file 137789440
+active_file 29224960
+unevictable 0
+slab_reclaimable 5716424
+slab_unreclaimable 449808
+slab 6166232
+workingset_refault_anon 0
+workingset_refault_file 276502
+workingset_activate_anon 0
+workingset_activate_file 49685
+workingset_restore_anon 0
+workingset_restore_file 2994
+workingset_nodereclaim 0
+pgfault 111492557
+pgmajfault 1325
+pgrefill 90334
+pgscan 356089
+pgsteal 326338
+pgactivate 375302
+pgdeactivate 68446
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1348652 kB
+Pss:             1347910 kB
+Pss_Anon:        1336252 kB
+Pss_File:          11658 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10904 kB
+Private_Dirty:   1336268 kB
+Referenced:      1222456 kB
+Anonymous:       1336252 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1343852 kB
+VmRSS:	 1343836 kB
+RssAnon:	 1335188 kB
+RssFile:	    8648 kB
+RssShmem:	       0 kB
+VmData:	 1829216 kB
+VmStk:	     132 kB
+VmPTE:	    3356 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 53
+=== sample 54 ts=1796121807 2026-12-01T10:43:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1547116544
+--- memory.max
+2147483648
+--- memory.stat
+anon 1368973312
+file 167829504
+kernel_stack 507904
+pagetables 3465216
+percpu 144
+sock 102400
+shmem 352256
+file_mapped 12132352
+file_dirty 258048
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1368969216
+active_anon 356352
+inactive_file 137555968
+active_file 29921280
+unevictable 0
+slab_reclaimable 5735736
+slab_unreclaimable 449264
+slab 6185000
+workingset_refault_anon 0
+workingset_refault_file 276510
+workingset_activate_anon 0
+workingset_activate_file 49693
+workingset_restore_anon 0
+workingset_restore_file 3001
+workingset_nodereclaim 0
+pgfault 111589628
+pgmajfault 1325
+pgrefill 90370
+pgscan 356353
+pgsteal 326602
+pgactivate 375512
+pgdeactivate 68482
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1348924 kB
+Pss:             1348182 kB
+Pss_Anon:        1336656 kB
+Pss_File:          11526 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10748 kB
+Private_Dirty:   1336696 kB
+Referenced:      1222832 kB
+Anonymous:       1336656 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1344096 kB
+VmRSS:	 1344096 kB
+RssAnon:	 1335580 kB
+RssFile:	    8516 kB
+RssShmem:	       0 kB
+VmData:	 1829364 kB
+VmStk:	     132 kB
+VmPTE:	    3356 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 54
+=== sample 55 ts=1796122107 2026-12-01T10:48:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1550548992
+--- memory.max
+2147483648
+--- memory.stat
+anon 1369341952
+file 170758144
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 139264
+shmem 352256
+file_mapped 12128256
+file_dirty 307200
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1369337856
+active_anon 356352
+inactive_file 139718656
+active_file 30687232
+unevictable 0
+slab_reclaimable 5824664
+slab_unreclaimable 449944
+slab 6274608
+workingset_refault_anon 0
+workingset_refault_file 276510
+workingset_activate_anon 0
+workingset_activate_file 49693
+workingset_restore_anon 0
+workingset_restore_file 3001
+workingset_nodereclaim 0
+pgfault 111682859
+pgmajfault 1325
+pgrefill 90413
+pgscan 356594
+pgsteal 326843
+pgactivate 375744
+pgdeactivate 68522
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1349280 kB
+Pss:             1348538 kB
+Pss_Anon:        1337016 kB
+Pss_File:          11522 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10748 kB
+Private_Dirty:   1337052 kB
+Referenced:      1223284 kB
+Anonymous:       1337016 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1344412 kB
+VmRSS:	 1344412 kB
+RssAnon:	 1335900 kB
+RssFile:	    8512 kB
+RssShmem:	       0 kB
+VmData:	 1829968 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 55
+=== sample 56 ts=1796122407 2026-12-01T10:53:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1550467072
+--- memory.max
+2147483648
+--- memory.stat
+anon 1369853952
+file 170291200
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 20480
+shmem 352256
+file_mapped 12124160
+file_dirty 393216
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1369849856
+active_anon 356352
+inactive_file 138637312
+active_file 31301632
+unevictable 0
+slab_reclaimable 5815704
+slab_unreclaimable 449264
+slab 6264968
+workingset_refault_anon 0
+workingset_refault_file 276514
+workingset_activate_anon 0
+workingset_activate_file 49697
+workingset_restore_anon 0
+workingset_restore_file 3005
+workingset_nodereclaim 0
+pgfault 111777179
+pgmajfault 1325
+pgrefill 90527
+pgscan 357174
+pgsteal 327423
+pgactivate 375952
+pgdeactivate 68551
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1349776 kB
+Pss:             1349034 kB
+Pss_Anon:        1337516 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10740 kB
+Private_Dirty:   1337556 kB
+Referenced:      1223484 kB
+Anonymous:       1337516 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1344980 kB
+VmRSS:	 1344980 kB
+RssAnon:	 1336472 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1830324 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 56
+=== sample 57 ts=1796122707 2026-12-01T10:58:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1546334208
+--- memory.max
+2147483648
+--- memory.stat
+anon 1370378240
+file 165691392
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 90112
+shmem 352256
+file_mapped 12124160
+file_dirty 114688
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1370374144
+active_anon 356352
+inactive_file 137089024
+active_file 28250112
+unevictable 0
+slab_reclaimable 5681104
+slab_unreclaimable 449808
+slab 6130912
+workingset_refault_anon 0
+workingset_refault_file 276514
+workingset_activate_anon 0
+workingset_activate_file 49697
+workingset_restore_anon 0
+workingset_restore_file 3005
+workingset_nodereclaim 0
+pgfault 111872675
+pgmajfault 1325
+pgrefill 90558
+pgscan 357327
+pgsteal 327576
+pgactivate 376473
+pgdeactivate 68580
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1350288 kB
+Pss:             1349546 kB
+Pss_Anon:        1338028 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10768 kB
+Private_Dirty:   1338040 kB
+Referenced:      1224080 kB
+Anonymous:       1338028 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1345168 kB
+VmRSS:	 1345168 kB
+RssAnon:	 1336660 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1830820 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 57
+=== sample 58 ts=1796123007 2026-12-01T11:03:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1551851520
+--- memory.max
+2147483648
+--- memory.stat
+anon 1371095040
+file 170340352
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 110592
+shmem 352256
+file_mapped 12124160
+file_dirty 176128
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1371090944
+active_anon 356352
+inactive_file 140894208
+active_file 29093888
+unevictable 0
+slab_reclaimable 5817984
+slab_unreclaimable 449536
+slab 6267520
+workingset_refault_anon 0
+workingset_refault_file 276522
+workingset_activate_anon 0
+workingset_activate_file 49705
+workingset_restore_anon 0
+workingset_restore_file 3013
+workingset_nodereclaim 0
+pgfault 111969122
+pgmajfault 1330
+pgrefill 90559
+pgscan 357335
+pgsteal 327584
+pgactivate 376678
+pgdeactivate 68581
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1350988 kB
+Pss:             1350246 kB
+Pss_Anon:        1338728 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10736 kB
+Private_Dirty:   1338772 kB
+Referenced:      1224952 kB
+Anonymous:       1338728 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1345960 kB
+VmRSS:	 1345960 kB
+RssAnon:	 1337452 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1831920 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 58
+=== sample 59 ts=1796123307 2026-12-01T11:08:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1549012992
+--- memory.max
+2147483648
+--- memory.stat
+anon 1371787264
+file 166854656
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 184320
+shmem 352256
+file_mapped 12124160
+file_dirty 143360
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1371783168
+active_anon 356352
+inactive_file 136712192
+active_file 29790208
+unevictable 0
+slab_reclaimable 5717344
+slab_unreclaimable 449808
+slab 6167152
+workingset_refault_anon 0
+workingset_refault_file 276522
+workingset_activate_anon 0
+workingset_activate_file 49705
+workingset_restore_anon 0
+workingset_restore_file 3013
+workingset_nodereclaim 0
+pgfault 112064624
+pgmajfault 1330
+pgrefill 90609
+pgscan 357628
+pgsteal 327877
+pgactivate 376922
+pgdeactivate 68613
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1351664 kB
+Pss:             1350922 kB
+Pss_Anon:        1339404 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10744 kB
+Private_Dirty:   1339440 kB
+Referenced:      1225488 kB
+Anonymous:       1339404 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1346808 kB
+VmRSS:	 1346808 kB
+RssAnon:	 1338300 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1832332 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 59
+=== sample 60 ts=1796123607 2026-12-01T11:13:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1551998976
+--- memory.max
+2147483648
+--- memory.stat
+anon 1372610560
+file 168960000
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 159744
+shmem 352256
+file_mapped 12124160
+file_dirty 196608
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1372606464
+active_anon 356352
+inactive_file 137695232
+active_file 30912512
+unevictable 0
+slab_reclaimable 5780832
+slab_unreclaimable 449264
+slab 6230096
+workingset_refault_anon 0
+workingset_refault_file 276522
+workingset_activate_anon 0
+workingset_activate_file 49705
+workingset_restore_anon 0
+workingset_restore_file 3013
+workingset_nodereclaim 0
+pgfault 112157867
+pgmajfault 1330
+pgrefill 90648
+pgscan 357837
+pgsteal 328086
+pgactivate 377205
+pgdeactivate 68617
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1352468 kB
+Pss:             1351726 kB
+Pss_Anon:        1340208 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10744 kB
+Private_Dirty:   1340244 kB
+Referenced:      1226240 kB
+Anonymous:       1340208 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1347460 kB
+VmRSS:	 1347460 kB
+RssAnon:	 1338952 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1832628 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 60
+=== sample 61 ts=1796123907 2026-12-01T11:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1556250624
+--- memory.max
+2147483648
+--- memory.stat
+anon 1373360128
+file 172249088
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 147456
+shmem 352256
+file_mapped 12124160
+file_dirty 212992
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1373356032
+active_anon 356352
+inactive_file 140480512
+active_file 31416320
+unevictable 0
+slab_reclaimable 5881904
+slab_unreclaimable 450336
+slab 6332240
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112251223
+pgmajfault 1331
+pgrefill 90721
+pgscan 358220
+pgsteal 328469
+pgactivate 377344
+pgdeactivate 68633
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1353200 kB
+Pss:             1352458 kB
+Pss_Anon:        1340940 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10744 kB
+Private_Dirty:   1340976 kB
+Referenced:      1226692 kB
+Anonymous:       1340940 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1348104 kB
+VmRSS:	 1348104 kB
+RssAnon:	 1339596 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1833708 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 61
+=== sample 62 ts=1796124207 2026-12-01T11:23:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1551609856
+--- memory.max
+2147483648
+--- memory.stat
+anon 1375993856
+file 164888576
+kernel_stack 507904
+pagetables 3575808
+percpu 288
+sock 176128
+shmem 352256
+file_mapped 12177408
+file_dirty 1007616
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1375973376
+active_anon 356352
+inactive_file 135905280
+active_file 28631040
+unevictable 0
+slab_reclaimable 5691872
+slab_unreclaimable 504568
+slab 6196440
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112346098
+pgmajfault 1331
+pgrefill 90737
+pgscan 358324
+pgsteal 328573
+pgactivate 377919
+pgdeactivate 68647
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1353800 kB
+Pss:             1353058 kB
+Pss_Anon:        1341540 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10728 kB
+Private_Dirty:   1341592 kB
+Referenced:      1227340 kB
+Anonymous:       1341540 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1348860 kB
+VmRSS:	 1348860 kB
+RssAnon:	 1340352 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1834104 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 62
+=== sample 63 ts=1796124507 2026-12-01T11:28:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1554284544
+--- memory.max
+2147483648
+--- memory.stat
+anon 1374769152
+file 168919040
+kernel_stack 507904
+pagetables 3473408
+percpu 144
+sock 196608
+shmem 352256
+file_mapped 12124160
+file_dirty 266240
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1374765056
+active_anon 356352
+inactive_file 138866688
+active_file 29700096
+unevictable 0
+slab_reclaimable 5786904
+slab_unreclaimable 449808
+slab 6236712
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112440112
+pgmajfault 1331
+pgrefill 90749
+pgscan 358396
+pgsteal 328645
+pgactivate 378186
+pgdeactivate 68650
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1354576 kB
+Pss:             1353834 kB
+Pss_Anon:        1342316 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10744 kB
+Private_Dirty:   1342352 kB
+Referenced:      1228260 kB
+Anonymous:       1342316 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1349460 kB
+VmRSS:	 1349460 kB
+RssAnon:	 1340952 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1834388 kB
+VmStk:	     132 kB
+VmPTE:	    3364 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 63
+=== sample 64 ts=1796124807 2026-12-01T11:33:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1555984384
+--- memory.max
+2147483648
+--- memory.stat
+anon 1375383552
+file 170168320
+kernel_stack 507904
+pagetables 3477504
+percpu 144
+sock 118784
+shmem 352256
+file_mapped 12124160
+file_dirty 0
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1375379456
+active_anon 356352
+inactive_file 139657216
+active_file 30158848
+unevictable 0
+slab_reclaimable 5824616
+slab_unreclaimable 449264
+slab 6273880
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112535177
+pgmajfault 1331
+pgrefill 90762
+pgscan 358492
+pgsteal 328741
+pgactivate 378304
+pgdeactivate 68651
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1355176 kB
+Pss:             1354434 kB
+Pss_Anon:        1342916 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10780 kB
+Private_Dirty:   1342916 kB
+Referenced:      1228872 kB
+Anonymous:       1342916 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1350192 kB
+VmRSS:	 1350192 kB
+RssAnon:	 1341684 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1834984 kB
+VmStk:	     132 kB
+VmPTE:	    3368 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 64
+=== sample 65 ts=1796125107 2026-12-01T11:38:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1556271104
+--- memory.max
+2147483648
+--- memory.stat
+anon 1375870976
+file 169938944
+kernel_stack 507904
+pagetables 3477504
+percpu 144
+sock 159744
+shmem 352256
+file_mapped 12124160
+file_dirty 16384
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1375862784
+active_anon 356352
+inactive_file 138784768
+active_file 30797824
+unevictable 0
+slab_reclaimable 5819416
+slab_unreclaimable 449808
+slab 6269224
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112630947
+pgmajfault 1331
+pgrefill 90790
+pgscan 358661
+pgsteal 328910
+pgactivate 378487
+pgdeactivate 68651
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1355652 kB
+Pss:             1354910 kB
+Pss_Anon:        1343392 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10776 kB
+Private_Dirty:   1343396 kB
+Referenced:      1229376 kB
+Anonymous:       1343392 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1350688 kB
+VmRSS:	 1350688 kB
+RssAnon:	 1342180 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1835584 kB
+VmStk:	     132 kB
+VmPTE:	    3368 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 65
+=== sample 66 ts=1796125407 2026-12-01T11:43:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1559646208
+--- memory.max
+2147483648
+--- memory.stat
+anon 1376432128
+file 172699648
+kernel_stack 507904
+pagetables 3477504
+percpu 144
+sock 139264
+shmem 352256
+file_mapped 12124160
+file_dirty 425984
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1376428032
+active_anon 356352
+inactive_file 141086720
+active_file 31260672
+unevictable 0
+slab_reclaimable 5902856
+slab_unreclaimable 449264
+slab 6352120
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112724747
+pgmajfault 1331
+pgrefill 90830
+pgscan 358880
+pgsteal 329129
+pgactivate 378608
+pgdeactivate 68655
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1356200 kB
+Pss:             1355458 kB
+Pss_Anon:        1343940 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10740 kB
+Private_Dirty:   1343980 kB
+Referenced:      1229904 kB
+Anonymous:       1343940 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1351332 kB
+VmRSS:	 1351332 kB
+RssAnon:	 1342824 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1836216 kB
+VmStk:	     132 kB
+VmPTE:	    3368 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 66
+=== sample 67 ts=1796125707 2026-12-01T11:48:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1560645632
+--- memory.max
+2147483648
+--- memory.stat
+anon 1377062912
+file 172998656
+kernel_stack 507904
+pagetables 3477504
+percpu 144
+sock 180224
+shmem 352256
+file_mapped 12124160
+file_dirty 397312
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1377058816
+active_anon 356352
+inactive_file 140922880
+active_file 31723520
+unevictable 0
+slab_reclaimable 5915032
+slab_unreclaimable 449808
+slab 6364840
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112820892
+pgmajfault 1331
+pgrefill 90903
+pgscan 359265
+pgsteal 329514
+pgactivate 378754
+pgdeactivate 68676
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1356816 kB
+Pss:             1356074 kB
+Pss_Anon:        1344556 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10740 kB
+Private_Dirty:   1344596 kB
+Referenced:      1230532 kB
+Anonymous:       1344556 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1351728 kB
+VmRSS:	 1351728 kB
+RssAnon:	 1343220 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1836728 kB
+VmStk:	     132 kB
+VmPTE:	    3368 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 67
+=== sample 68 ts=1796126007 2026-12-01T11:53:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1555386368
+--- memory.max
+2147483648
+--- memory.stat
+anon 1377783808
+file 167215104
+kernel_stack 507904
+pagetables 3481600
+percpu 144
+sock 139264
+shmem 352256
+file_mapped 12124160
+file_dirty 61440
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1377779712
+active_anon 356352
+inactive_file 137687040
+active_file 29175808
+unevictable 0
+slab_reclaimable 5748208
+slab_unreclaimable 449808
+slab 6198016
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 112917049
+pgmajfault 1331
+pgrefill 90983
+pgscan 359714
+pgsteal 329963
+pgactivate 379534
+pgdeactivate 68697
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1357520 kB
+Pss:             1356778 kB
+Pss_Anon:        1345260 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10768 kB
+Private_Dirty:   1345272 kB
+Referenced:      1231212 kB
+Anonymous:       1345260 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1352444 kB
+VmRSS:	 1352444 kB
+RssAnon:	 1343936 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1837644 kB
+VmStk:	     132 kB
+VmPTE:	    3372 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 68
+=== sample 69 ts=1796126307 2026-12-01T11:58:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1556697088
+--- memory.max
+2147483648
+--- memory.stat
+anon 1378193408
+file 168079360
+kernel_stack 507904
+pagetables 3481600
+percpu 144
+sock 155648
+shmem 352256
+file_mapped 12124160
+file_dirty 184320
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1378189312
+active_anon 356352
+inactive_file 138108928
+active_file 29618176
+unevictable 0
+slab_reclaimable 5774800
+slab_unreclaimable 449264
+slab 6224064
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 113012406
+pgmajfault 1331
+pgrefill 90992
+pgscan 359770
+pgsteal 330019
+pgactivate 379661
+pgdeactivate 68706
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1357920 kB
+Pss:             1357178 kB
+Pss_Anon:        1345660 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10744 kB
+Private_Dirty:   1345696 kB
+Referenced:      1231744 kB
+Anonymous:       1345660 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1352824 kB
+VmRSS:	 1352824 kB
+RssAnon:	 1344316 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1838008 kB
+VmStk:	     132 kB
+VmPTE:	    3372 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 69
+=== sample 70 ts=1796126607 2026-12-01T12:03:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1558728704
+--- memory.max
+2147483648
+--- memory.stat
+anon 1378664448
+file 169611264
+kernel_stack 507904
+pagetables 3485696
+percpu 144
+sock 118784
+shmem 352256
+file_mapped 12124160
+file_dirty 262144
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1378660352
+active_anon 356352
+inactive_file 139026432
+active_file 30232576
+unevictable 0
+slab_reclaimable 5823792
+slab_unreclaimable 450080
+slab 6273872
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 113106851
+pgmajfault 1331
+pgrefill 91070
+pgscan 360189
+pgsteal 330438
+pgactivate 379816
+pgdeactivate 68706
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1358380 kB
+Pss:             1357638 kB
+Pss_Anon:        1346120 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10744 kB
+Private_Dirty:   1346156 kB
+Referenced:      1232216 kB
+Anonymous:       1346120 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1353300 kB
+VmRSS:	 1353300 kB
+RssAnon:	 1344792 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1839296 kB
+VmStk:	     132 kB
+VmPTE:	    3376 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 70
+=== sample 71 ts=1796126907 2026-12-01T12:08:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1562193920
+--- memory.max
+2147483648
+--- memory.stat
+anon 1379164160
+file 172486656
+kernel_stack 507904
+pagetables 3489792
+percpu 144
+sock 122880
+shmem 352256
+file_mapped 12124160
+file_dirty 45056
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1379160064
+active_anon 356352
+inactive_file 141484032
+active_file 30650368
+unevictable 0
+slab_reclaimable 5912480
+slab_unreclaimable 449944
+slab 6362424
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 113198210
+pgmajfault 1331
+pgrefill 91146
+pgscan 360596
+pgsteal 330845
+pgactivate 379965
+pgdeactivate 68750
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1358868 kB
+Pss:             1358126 kB
+Pss_Anon:        1346608 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10764 kB
+Private_Dirty:   1346624 kB
+Referenced:      1232828 kB
+Anonymous:       1346608 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1353692 kB
+VmRSS:	 1353692 kB
+RssAnon:	 1345184 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1840004 kB
+VmStk:	     132 kB
+VmPTE:	    3380 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 71
+=== sample 72 ts=1796127207 2026-12-01T12:13:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+1558810624
+--- memory.max
+2147483648
+--- memory.stat
+anon 1379786752
+file 168607744
+kernel_stack 507904
+pagetables 3489792
+percpu 144
+sock 110592
+shmem 352256
+file_mapped 12124160
+file_dirty 208896
+file_writeback 0
+swapcached 0
+anon_thp 530579456
+file_thp 0
+shmem_thp 0
+inactive_anon 1379782656
+active_anon 356352
+inactive_file 137117696
+active_file 31137792
+unevictable 0
+slab_reclaimable 5803456
+slab_unreclaimable 449264
+slab 6252720
+workingset_refault_anon 0
+workingset_refault_file 276523
+workingset_activate_anon 0
+workingset_activate_file 49706
+workingset_restore_anon 0
+workingset_restore_file 3014
+workingset_nodereclaim 0
+pgfault 113290372
+pgmajfault 1331
+pgrefill 91264
+pgscan 361192
+pgsteal 331441
+pgactivate 380223
+pgdeactivate 68849
+pglazyfree 0
+pglazyfreed 0
+thp_fault_alloc 253
+thp_collapse_alloc 0
+--- smaps_rollup
+Rss:             1359476 kB
+Pss:             1358734 kB
+Pss_Anon:        1347216 kB
+Pss_File:          11518 kB
+Pss_Shmem:             0 kB
+Shared_Clean:       1480 kB
+Shared_Dirty:          0 kB
+Private_Clean:     10760 kB
+Private_Dirty:   1347236 kB
+Referenced:      1232856 kB
+Anonymous:       1347216 kB
+LazyFree:              0 kB
+AnonHugePages:    518144 kB
+ShmemPmdMapped:        0 kB
+FilePmdMapped:         0 kB
+Shared_Hugetlb:        0 kB
+Private_Hugetlb:       0 kB
+Swap:                  0 kB
+SwapPss:               0 kB
+Locked:                0 kB
+--- status
+VmPeak:	 3366488 kB
+VmSize:	 3301032 kB
+VmHWM:	 1354368 kB
+VmRSS:	 1354368 kB
+RssAnon:	 1345860 kB
+RssFile:	    8508 kB
+RssShmem:	       0 kB
+VmData:	 1840416 kB
+VmStk:	     132 kB
+VmPTE:	    3380 kB
+VmSwap:	       0 kB
+Threads:	30
+=== end 72
