@@ -1,0 +1,92 @@
+# memattr report | 2026-12-01T12:19:15Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git d94b310cc281a957704cdb7921f2530d3ab76914
+live window run-01: start 1796105892, last sample 1796127207 -> Prometheus export 1796105400..1796127300
+$ /usr/bin/python3 -I memattr/export_history.py --out memattr/data/live/run-01/prom --start 1796105400 --end 1796127300
+memory_current.csv.gz: pft_resources_memory_current_bytes rows=148 labels=0 postfiatd=74@1796105400..1796127300 postfiatd-sentry=74@1796105400..1796127300
+memory_max.csv.gz: pft_resources_memory_max_bytes rows=148 labels=0 postfiatd=74@1796105400..1796127300 postfiatd-sentry=74@1796105400..1796127300
+memory_stat.csv.gz: pft_resources_memory_stat_bytes rows=740 labels=5 postfiatd=370@1796105400..1796127300 postfiatd-sentry=370@1796105400..1796127300
+uptime.csv.gz: pft_internals_node_uptime_seconds rows=148 labels=0 postfiatd=74@1796105400..1796127300 postfiatd-sentry=74@1796105400..1796127300
+objects.csv.gz: pft_internals_objects rows=2945 labels=23 postfiatd=1479@1796105400..1796127300 postfiatd-sentry=1466@1796105400..1796127300
+cache_size.csv.gz: pft_internals_cache_size rows=592 labels=4 postfiatd=296@1796105400..1796127300 postfiatd-sentry=296@1796105400..1796127300
+db_bytes.csv.gz: pft_internals_db_bytes rows=444 labels=3 postfiatd=222@1796105400..1796127300 postfiatd-sentry=222@1796105400..1796127300
+peers.csv.gz: pft_statewatch_peers rows=148 labels=0 postfiatd=74@1796105400..1796127300 postfiatd-sentry=74@1796105400..1796127300
+export 1796105400..1796127300 (2026-12-01T06:10:00Z..2026-12-01T12:15:00Z, 6.1 h, step 300 s) -> memattr/data/live/run-01/prom
+(exit 0)
+$ bash -c cd\ memattr/data/live/run-01/prom\ \&\&\ sha256sum\ -c\ SHA256SUMS
+cache_size.csv.gz: OK
+db_bytes.csv.gz: OK
+memory_current.csv.gz: OK
+memory_max.csv.gz: OK
+memory_stat.csv.gz: OK
+objects.csv.gz: OK
+peers.csv.gz: OK
+uptime.csv.gz: OK
+RANGE.json: OK
+(exit 0)
+$ analyze memattr memattr/data/live/run-01
+history validator 2026-11-14T19:18Z n=1532 UNTRACKED-HEAP (S_hi -0.1 vs 0.5 * A 168.0, rho -0.01 (need >= 0.6))
+history validator 2026-11-21T01:44Z n=14 INSUFFICIENT-DATA (n 14 < 144)
+history validator 2026-11-21T08:53Z n=805 UNTRACKED-HEAP (S_hi -0.4 vs 0.5 * A 167.6, rho -0.15 (need >= 0.6))
+history validator 2026-11-24T09:59Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history validator 2026-11-24T11:22Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history validator 2026-11-24T14:48Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history validator 2026-11-24T16:08Z n=1826 UNTRACKED-HEAP (S_hi -0.3 vs 0.5 * A 173.4, rho -0.17 (need >= 0.6))
+history sentry 2026-11-14T19:17Z n=1295 UNTRACKED-HEAP (S_hi 0.1 vs 0.5 * A 174.1, rho 0.07 (need >= 0.6))
+history sentry 2026-11-20T05:57Z n=1109 UNTRACKED-HEAP (S_hi -0.7 vs 0.5 * A 166.3, rho -0.29 (need >= 0.6))
+history sentry 2026-11-24T08:24Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T11:14Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T11:17Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T13:34Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T13:42Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T14:44Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T14:47Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T16:06Z n=525 UNTRACKED-HEAP (S_hi -3.7 vs 0.5 * A 176.1, rho -0.54 (need >= 0.6))
+history sentry 2026-11-26T17:54Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T17:55Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T18:19Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T18:21Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T18:48Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T21:45Z n=44 INSUFFICIENT-DATA (n 44 < 144)
+history sentry 2026-11-27T07:27Z n=1066 UNTRACKED-HEAP (S_hi -0.3 vs 0.5 * A 170.5, rho -0.17 (need >= 0.6))
+live validator 2026-11-24T16:08Z n=72 UNTRACKED-HEAP (S_hi -5.2 vs 0.5 * A 172.9, rho -0.17 (need >= 0.6))
+live sentry 2026-11-27T07:25Z n=72 UNTRACKED-HEAP (S_hi 0.4 vs 0.5 * A 167.8, rho 0.08 (need >= 0.6))
+(exit 0)
+$ unshare -rn bash -c $'ip -o link | wc -l; analyze () \n{ \n    "$PY" -I -u memattr/analyze_memattr.py --history memattr/data/history --live "$2" --report "$1/REPORT.md" --json "$1/results.json"\n}; PY=/usr/bin/python3; analyze ~/.cache/tmp.OS2WMq2uFp memattr/data/live/run-01'
+1
+history validator 2026-11-14T19:18Z n=1532 UNTRACKED-HEAP (S_hi -0.1 vs 0.5 * A 168.0, rho -0.01 (need >= 0.6))
+history validator 2026-11-21T01:44Z n=14 INSUFFICIENT-DATA (n 14 < 144)
+history validator 2026-11-21T08:53Z n=805 UNTRACKED-HEAP (S_hi -0.4 vs 0.5 * A 167.6, rho -0.15 (need >= 0.6))
+history validator 2026-11-24T09:59Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history validator 2026-11-24T11:22Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history validator 2026-11-24T14:48Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history validator 2026-11-24T16:08Z n=1826 UNTRACKED-HEAP (S_hi -0.3 vs 0.5 * A 173.4, rho -0.17 (need >= 0.6))
+history sentry 2026-11-14T19:17Z n=1295 UNTRACKED-HEAP (S_hi 0.1 vs 0.5 * A 174.1, rho 0.07 (need >= 0.6))
+history sentry 2026-11-20T05:57Z n=1109 UNTRACKED-HEAP (S_hi -0.7 vs 0.5 * A 166.3, rho -0.29 (need >= 0.6))
+history sentry 2026-11-24T08:24Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T11:14Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T11:17Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T13:34Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T13:42Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T14:44Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T14:47Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-24T16:06Z n=525 UNTRACKED-HEAP (S_hi -3.7 vs 0.5 * A 176.1, rho -0.54 (need >= 0.6))
+history sentry 2026-11-26T17:54Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T17:55Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T18:19Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T18:21Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T18:48Z n=0 INSUFFICIENT-DATA (n 0 < 144)
+history sentry 2026-11-26T21:45Z n=44 INSUFFICIENT-DATA (n 44 < 144)
+history sentry 2026-11-27T07:27Z n=1066 UNTRACKED-HEAP (S_hi -0.3 vs 0.5 * A 170.5, rho -0.17 (need >= 0.6))
+live validator 2026-11-24T16:08Z n=72 UNTRACKED-HEAP (S_hi -5.2 vs 0.5 * A 172.9, rho -0.17 (need >= 0.6))
+live sentry 2026-11-27T07:25Z n=72 UNTRACKED-HEAP (S_hi 0.4 vs 0.5 * A 167.8, rho 0.08 (need >= 0.6))
+(exit 0)
+$ cmp memattr/REPORT.md ~/.cache/tmp.OS2WMq2uFp/REPORT.md
+(exit 0)
+$ cmp memattr/results.json ~/.cache/tmp.OS2WMq2uFp/results.json
+(exit 0)
+$ sha256sum memattr/REPORT.md ~/.cache/tmp.OS2WMq2uFp/REPORT.md memattr/results.json ~/.cache/tmp.OS2WMq2uFp/results.json
+baa157c89633f8a02bbab9c47486375e8bd55acf567822fe8a1e67dedf5512fb  memattr/REPORT.md
+baa157c89633f8a02bbab9c47486375e8bd55acf567822fe8a1e67dedf5512fb  ~/.cache/tmp.OS2WMq2uFp/REPORT.md
+73a9d4a0a5c45cb730d2ae035d735bf8f86cfac842ca4329b58b1d395ecc012c  memattr/results.json
+73a9d4a0a5c45cb730d2ae035d735bf8f86cfac842ca4329b58b1d395ecc012c  ~/.cache/tmp.OS2WMq2uFp/results.json
+(exit 0)
+2026-12-01T12:19:39Z report: 0 check(s) failed -> PASS

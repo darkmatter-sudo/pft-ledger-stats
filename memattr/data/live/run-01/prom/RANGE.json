@@ -1,0 +1,152 @@
+{
+ "end": 1796127300,
+ "files": {
+  "cache_size.csv.gz": {
+   "csv_sha256": "d092daee9845de2aa18c160436cc2165d004e2859465945a2b95791bc96845fa",
+   "labels": 4,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 296
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 296
+    }
+   },
+   "query": "pft_internals_cache_size",
+   "rows": 592
+  },
+  "db_bytes.csv.gz": {
+   "csv_sha256": "9a4b3412cbc3382fb437a864cdecb3ca2d1206854aabcc2efa089bb06baad9aa",
+   "labels": 3,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 222
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 222
+    }
+   },
+   "query": "pft_internals_db_bytes",
+   "rows": 444
+  },
+  "memory_current.csv.gz": {
+   "csv_sha256": "6e02e8e9214489fca6c35b6b4f294d4ed4273a7492f102ad719a3cdffa8cbfdc",
+   "labels": 0,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    }
+   },
+   "query": "pft_resources_memory_current_bytes",
+   "rows": 148
+  },
+  "memory_max.csv.gz": {
+   "csv_sha256": "41f0f218ac7779a413f26e5b0fa9e2eabf0c2d65ac6f2841fab589f1decdcf77",
+   "labels": 0,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    }
+   },
+   "query": "pft_resources_memory_max_bytes",
+   "rows": 148
+  },
+  "memory_stat.csv.gz": {
+   "csv_sha256": "d329038678d3f74588596dcd924cdce6fcba787d062c55b4e8fc7fe9f8db6a8c",
+   "labels": 5,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 370
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 370
+    }
+   },
+   "query": "pft_resources_memory_stat_bytes",
+   "rows": 740
+  },
+  "objects.csv.gz": {
+   "csv_sha256": "867c35d7abe488b304835fdb0e83d158362304031a95439610781e70ee500571",
+   "labels": 23,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 1479
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 1466
+    }
+   },
+   "query": "pft_internals_objects",
+   "rows": 2945
+  },
+  "peers.csv.gz": {
+   "csv_sha256": "0fbff80160a2139769617d7ef51bbe0aa9ca243bfc57f32f5a277a167cab29cc",
+   "labels": 0,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    }
+   },
+   "query": "pft_statewatch_peers",
+   "rows": 148
+  },
+  "uptime.csv.gz": {
+   "csv_sha256": "1e79e38d9ffc7f3908fa7e067c1a788b7bfa622beaaf791a3695f5170b31b269",
+   "labels": 0,
+   "per_container": {
+    "postfiatd": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    },
+    "postfiatd-sentry": {
+     "first": 1796105400,
+     "last": 1796127300,
+     "rows": 74
+    }
+   },
+   "query": "pft_internals_node_uptime_seconds",
+   "rows": 148
+  }
+ },
+ "retention_s": 1296000,
+ "start": 1796105400,
+ "step": 300
+}

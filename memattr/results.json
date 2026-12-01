@@ -1,0 +1,629 @@
+{
+ "history": {
+  "sentry": [
+   {
+    "A": 174.113978251278,
+    "FK": 6.31664368668355,
+    "G": 180.68636818910258,
+    "S_hi": 0.0808470679111168,
+    "S_lo": 0.017132302989130436,
+    "class": "UNTRACKED-HEAP",
+    "first": 1794765900,
+    "last": 1795154100,
+    "n": 1295,
+    "rho": 0.06558047062137892,
+    "samples": 1295,
+    "start": 1794683876.0,
+    "top_types": [
+     [
+      "HashRouter::Entry",
+      0.05854668674698795
+     ],
+     [
+      "STObject",
+      0.019990808823529414
+     ],
+     [
+      "STValidation",
+      0.01797279792746114
+     ],
+     [
+      "SHAMapItem",
+      0.014423076923076924
+     ],
+     [
+      "STBitString<256>",
+      0.0078125
+     ]
+    ],
+    "why": "S_hi 0.1 vs 0.5 * A 174.1, rho 0.07 (need >= 0.6)"
+   },
+   {
+    "A": 166.28350515463916,
+    "FK": -18.53483606557377,
+    "G": 148.0255681818182,
+    "S_hi": -0.6537083353742164,
+    "S_lo": -0.058582305908203125,
+    "class": "UNTRACKED-HEAP",
+    "first": 1795154400,
+    "last": 1795508400,
+    "n": 1109,
+    "rho": -0.2917034393535817,
+    "samples": 1181,
+    "start": 1795154230.0,
+    "top_types": [
+     [
+      "HashRouter::Entry",
+      0.005144817073170732
+     ],
+     [
+      "AcceptedLedger",
+      0.0
+     ],
+     [
+      "AcceptedLedgerTx",
+      0.0
+     ],
+     [
+      "InboundLedger",
+      0.0
+     ],
+     [
+      "Ledger",
+      0.0
+     ]
+    ],
+    "why": "S_hi -0.7 vs 0.5 * A 166.3, rho -0.29 (need >= 0.6)"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795508700,
+    "last": 1795518600,
+    "n": 0,
+    "rho": null,
+    "samples": 34,
+    "start": 1795508699,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795518900,
+    "last": 1795518900,
+    "n": 0,
+    "rho": null,
+    "samples": 1,
+    "start": 1795518899,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795519200,
+    "last": 1795527000,
+    "n": 0,
+    "rho": null,
+    "samples": 27,
+    "start": 1795519032.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795527300,
+    "last": 1795527600,
+    "n": 0,
+    "rho": null,
+    "samples": 2,
+    "start": 1795527299,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795527900,
+    "last": 1795531200,
+    "n": 0,
+    "rho": null,
+    "samples": 12,
+    "start": 1795527753.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795531500,
+    "last": 1795531500,
+    "n": 0,
+    "rho": null,
+    "samples": 1,
+    "start": 1795531499,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795531800,
+    "last": 1795536300,
+    "n": 0,
+    "rho": null,
+    "samples": 16,
+    "start": 1795531639.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": 176.07211538461536,
+    "FK": 17.111842105263158,
+    "G": 192.8025,
+    "S_hi": -3.6713889585722477,
+    "S_lo": -0.368206787109375,
+    "class": "UNTRACKED-HEAP",
+    "first": 1795536600,
+    "last": 1795715400,
+    "n": 525,
+    "rho": -0.5383723582022715,
+    "samples": 597,
+    "start": 1795536392.0,
+    "top_types": [
+     [
+      "Transaction",
+      0.002976190476190476
+     ],
+     [
+      "STTx",
+      0.0009566326530612245
+     ],
+     [
+      "STInteger<unsigned short>",
+      0.00010102370689655172
+     ],
+     [
+      "AcceptedLedger",
+      0.0
+     ],
+     [
+      "AcceptedLedgerTx",
+      0.0
+     ]
+    ],
+    "why": "S_hi -3.7 vs 0.5 * A 176.1, rho -0.54 (need >= 0.6)"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795715700,
+    "last": 1795715700,
+    "n": 0,
+    "rho": null,
+    "samples": 1,
+    "start": 1795715699,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795716000,
+    "last": 1795716900,
+    "n": 0,
+    "rho": null,
+    "samples": 4,
+    "start": 1795715717.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795717200,
+    "last": 1795717200,
+    "n": 0,
+    "rho": null,
+    "samples": 1,
+    "start": 1795717199,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795717500,
+    "last": 1795718700,
+    "n": 0,
+    "rho": null,
+    "samples": 5,
+    "start": 1795717292.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795719000,
+    "last": 1795729500,
+    "n": 0,
+    "rho": null,
+    "samples": 36,
+    "start": 1795718934.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795729800,
+    "last": 1795764300,
+    "n": 44,
+    "rho": null,
+    "samples": 116,
+    "start": 1795729547.0,
+    "top_types": [],
+    "why": "n 44 < 144"
+   },
+   {
+    "A": 170.49061883976344,
+    "FK": -2.7543592436974786,
+    "G": 168.43787650602408,
+    "S_hi": -0.33234264638378413,
+    "S_lo": -0.037267481319784856,
+    "class": "UNTRACKED-HEAP",
+    "first": 1795764600,
+    "last": 1796105700,
+    "n": 1066,
+    "rho": -0.17271968743133176,
+    "samples": 1138,
+    "start": 1795764420.0,
+    "top_types": [
+     [
+      "Ledger",
+      0.025263269864907987
+     ],
+     [
+      "STAmount",
+      0.0007174744897959183
+     ],
+     [
+      "STAccount",
+      0.0006893382352941177
+     ],
+     [
+      "AcceptedLedger",
+      0.0
+     ],
+     [
+      "AcceptedLedgerTx",
+      0.0
+     ]
+    ],
+    "why": "S_hi -0.3 vs 0.5 * A 170.5, rho -0.17 (need >= 0.6)"
+   }
+  ],
+  "validator": [
+   {
+    "A": 167.9544979079498,
+    "FK": -7.778716216216217,
+    "G": 159.23794157608697,
+    "S_hi": -0.05629478017571385,
+    "S_lo": -0.004871942402705854,
+    "class": "UNTRACKED-HEAP",
+    "first": 1794765900,
+    "last": 1795225200,
+    "n": 1532,
+    "rho": -0.014122835483869348,
+    "samples": 1532,
+    "start": 1794683925.0,
+    "top_types": [
+     [
+      "SHAMapItem",
+      0.01860408560311284
+     ],
+     [
+      "HashRouter::Entry",
+      0.009551824343118794
+     ],
+     [
+      "SHAMapAccountStateLeafNode",
+      0.0022300606343283584
+     ],
+     [
+      "STInteger<unsigned short>",
+      3.467099286903613e-05
+     ],
+     [
+      "AcceptedLedger",
+      0.0
+     ]
+    ],
+    "why": "S_hi -0.1 vs 0.5 * A 168.0, rho -0.01 (need >= 0.6)"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795225500,
+    "last": 1795251000,
+    "n": 14,
+    "rho": null,
+    "samples": 86,
+    "start": 1795225443.0,
+    "top_types": [],
+    "why": "n 14 < 144"
+   },
+   {
+    "A": 167.63795022758757,
+    "FK": -12.180178571428572,
+    "G": 155.50182383274702,
+    "S_hi": -0.3931359868730007,
+    "S_lo": -0.038932346696753974,
+    "class": "UNTRACKED-HEAP",
+    "first": 1795251300,
+    "last": 1795514100,
+    "n": 805,
+    "rho": -0.14942099766254927,
+    "samples": 877,
+    "start": 1795251180.0,
+    "top_types": [
+     [
+      "SHAMapItem",
+      0.0855856979571102
+     ],
+     [
+      "SHAMapInnerNode",
+      0.06083740438505957
+     ],
+     [
+      "HashRouter::Entry",
+      0.03755765740787417
+     ],
+     [
+      "Ledger",
+      0.03539853811347024
+     ],
+     [
+      "SHAMapAccountStateLeafNode",
+      0.01052641803257891
+     ]
+    ],
+    "why": "S_hi -0.4 vs 0.5 * A 167.6, rho -0.15 (need >= 0.6)"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795514400,
+    "last": 1795519200,
+    "n": 0,
+    "rho": null,
+    "samples": 17,
+    "start": 1795514375.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795519500,
+    "last": 1795531500,
+    "n": 0,
+    "rho": null,
+    "samples": 41,
+    "start": 1795519355.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": null,
+    "FK": null,
+    "G": null,
+    "S_hi": null,
+    "S_lo": null,
+    "class": "INSUFFICIENT-DATA",
+    "first": 1795531800,
+    "last": 1795536300,
+    "n": 0,
+    "rho": null,
+    "samples": 16,
+    "start": 1795531718.0,
+    "top_types": [],
+    "why": "n 0 < 144"
+   },
+   {
+    "A": 173.4470802919708,
+    "FK": -6.254567307692308,
+    "G": 166.41926910299003,
+    "S_hi": -0.3142382358988003,
+    "S_lo": -0.036489906793908226,
+    "class": "UNTRACKED-HEAP",
+    "first": 1795536600,
+    "last": 1796105700,
+    "n": 1826,
+    "rho": -0.1710702392849429,
+    "samples": 1898,
+    "start": 1795536517.0,
+    "top_types": [
+     [
+      "Ledger",
+      0.02408026755852843
+     ],
+     [
+      "SHAMapInnerNode",
+      0.0035895923576732673
+     ],
+     [
+      "SHAMapTxPlusMetaLeafNode",
+      0.0002522421524663677
+     ],
+     [
+      "STAmount",
+      0.0002305327868852459
+     ],
+     [
+      "STAccount",
+      0.00021146616541353383
+     ]
+    ],
+    "why": "S_hi -0.3 vs 0.5 * A 173.4, rho -0.17 (need >= 0.6)"
+   }
+  ]
+ },
+ "live": {
+  "sentry": [
+   {
+    "A": 167.76557942286323,
+    "FK": 151.23489201444812,
+    "G": 319.1819438518399,
+    "S_hi": 0.4053571907161235,
+    "S_lo": 0.016595137746710526,
+    "class": "UNTRACKED-HEAP",
+    "first": 1796105907,
+    "last": 1796127207,
+    "n": 72,
+    "process_anon_share": [
+     0.9974753410731785,
+     0.9998251479459406,
+     0.999832099564958
+    ],
+    "rho": 0.07749694514116663,
+    "samples": 72,
+    "start": 1795764334,
+    "top_types": [
+     [
+      "Ledger",
+      0.8153846153846154
+     ],
+     [
+      "AcceptedLedger",
+      0.0
+     ],
+     [
+      "InboundLedger",
+      0.0
+     ],
+     [
+      "SHAMapTxLeafNode",
+      0.0
+     ],
+     [
+      "SHAMapTxPlusMetaLeafNode",
+      0.0
+     ]
+    ],
+    "why": "S_hi 0.4 vs 0.5 * A 167.8, rho 0.08 (need >= 0.6)"
+   }
+  ],
+  "validator": [
+   {
+    "A": 172.86458333333331,
+    "FK": 118.22530673412567,
+    "G": 293.0625,
+    "S_hi": -5.165036910849369,
+    "S_lo": -0.2870901007401316,
+    "class": "UNTRACKED-HEAP",
+    "first": 1796105905,
+    "last": 1796127205,
+    "n": 72,
+    "process_anon_share": [
+     0.9990737217468825,
+     0.9998773766344404,
+     0.9998788252426153
+    ],
+    "rho": -0.165509035950865,
+    "samples": 72,
+    "start": 1795536495,
+    "top_types": [
+     [
+      "SHAMapItem",
+      0.12487555998008959
+     ],
+     [
+      "SHAMapAccountStateLeafNode",
+      0.018075619103773585
+     ],
+     [
+      "AcceptedLedger",
+      0.0
+     ],
+     [
+      "STArray",
+      0.0
+     ],
+     [
+      "SHAMapTxPlusMetaLeafNode",
+      -0.002704326923076923
+     ]
+    ],
+    "why": "S_hi -5.2 vs 0.5 * A 172.9, rho -0.17 (need >= 0.6)"
+   }
+  ]
+ }
+}
