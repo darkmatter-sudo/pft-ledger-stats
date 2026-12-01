@@ -1,0 +1,101 @@
+# memattr start run-01 | 2026-12-01T06:18:09Z | Ubuntu 22.04.5 LTS | Python 3.10.12 | git efb06a1a55725986332c5d7ab52070e9a61f7818
+$ bash -c git\ status\ --short\ \|\ wc\ -l\ \|\ grep\ -qx\ 0\ \&\&\ echo\ \'work\ tree\ clean\'
+work tree clean
+(exit 0)
+window start epoch: 1796105892
+== before: container IDs + StartedAt
+$ bash -c sudo\ docker\ inspect\ -f\ \'\{\{.Name\}\}\ \{\{.Id\}\}\ \{\{.State.StartedAt\}\}\ restarts=\{\{.RestartCount\}\}\'\ postfiatd\ \|\ tee\ memattr/data/live/run-01/containers-before.validator
+/postfiatd d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 2026-11-24T16:08:15.907959686Z restarts=0
+(exit 0)
+$ bash -c ssh\ -o\ BatchMode=yes\ relay\ \"docker\ inspect\ -f\ \'\{\{.Name\}\}\ \{\{.Id\}\}\ \{\{.State.StartedAt\}\}\ restarts=\{\{.RestartCount\}\}\'\ postfiatd-sentry\"\ \</dev/null\ \|\ tee\ memattr/data/live/run-01/containers-before.sentry
+/postfiatd-sentry 923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e 2026-11-27T07:25:34.425256078Z restarts=0
+(exit 0)
+== deploy git archive efb06a1a55725986332c5d7ab52070e9a61f7818 to both hosts (root-owned code, data dir owned by the sampler's uid)
+$ bash -c git\ archive\ efb06a1a55725986332c5d7ab52070e9a61f7818\ memattr\ runguard/check_runguard.py\ \|\ sudo\ sh\ -c\ \'set\ -e\;\ install\ -d\ -m\ 755\ /var/lib/pft-memattr/run-01\ /var/lib/pft-memattr/run-01/code\;\ install\ -d\ -o\ 1001\ -g\ 1001\ -m\ 755\ /var/lib/pft-memattr/run-01/data\;\ tar\ -x\ --no-same-owner\ -C\ /var/lib/pft-memattr/run-01/code\;\ chown\ -R\ root:root\ /var/lib/pft-memattr/run-01/code\;\ chmod\ -R\ a+rX\,go-w\ /var/lib/pft-memattr/run-01/code\'
+(exit 0)
+$ bash -c git\ archive\ efb06a1a55725986332c5d7ab52070e9a61f7818\ memattr\ runguard/check_runguard.py\ \|\ ssh\ -o\ BatchMode=yes\ relay\ \'set\ -e\;\ install\ -d\ -m\ 755\ /var/lib/pft-memattr/run-01\ /var/lib/pft-memattr/run-01/code\;\ install\ -d\ -o\ nobody\ -g\ nogroup\ -m\ 755\ /var/lib/pft-memattr/run-01/data\;\ tar\ -x\ --no-same-owner\ -C\ /var/lib/pft-memattr/run-01/code\;\ chown\ -R\ root:root\ /var/lib/pft-memattr/run-01/code\;\ chmod\ -R\ a+rX\,go-w\ /var/lib/pft-memattr/run-01/code\'
+(exit 0)
+$ bash -c \(cd\ /var/lib/pft-memattr/run-01/code\ \&\&\ sha256sum\ memattr/sample_live.sh\ runguard/check_runguard.py\)\ \|\ tee\ memattr/data/live/run-01/deploy-sha256.validator
+a2701ed9ec14830d681e4db4de2277c27bf60ed02ce65c6ea2c2709723b13caa  memattr/sample_live.sh
+19b7627b3b737ce50e84f5df079a22916349178a10c67df7dcc21c729162e221  runguard/check_runguard.py
+(exit 0)
+$ bash -c ssh\ -o\ BatchMode=yes\ relay\ \'cd\ /var/lib/pft-memattr/run-01/code\ \&\&\ sha256sum\ memattr/sample_live.sh\ runguard/check_runguard.py\'\ \</dev/null\ \|\ tee\ memattr/data/live/run-01/deploy-sha256.sentry
+a2701ed9ec14830d681e4db4de2277c27bf60ed02ce65c6ea2c2709723b13caa  memattr/sample_live.sh
+19b7627b3b737ce50e84f5df079a22916349178a10c67df7dcc21c729162e221  runguard/check_runguard.py
+(exit 0)
+$ bash -c sha256sum\ memattr/sample_live.sh\ runguard/check_runguard.py\ \|\ diff\ -\ memattr/data/live/run-01/deploy-sha256.validator\ \&\&\ diff\ memattr/data/live/run-01/deploy-sha256.validator\ memattr/data/live/run-01/deploy-sha256.sentry\ \&\&\ echo\ \'deployed\ =\ HEAD\ on\ both\ hosts\ \(2/2\ sha256\)\'
+deployed = HEAD on both hosts (2/2 sha256)
+(exit 0)
+== runguard: no root unit may execute code a non-root user can change
+$ /usr/bin/python3 -I runguard/check_runguard.py static memattr/run_window.sh
+OK static: 1 file(s), 2 systemd-run line(s), 0 finding(s)
+(exit 0)
+$ /usr/bin/python3 -I /var/lib/pft-memattr/run-01/code/runguard/check_runguard.py live --path /var/lib/pft-memattr/run-01/code
+OK live: 1 path(s), 28 entr(y/ies) incl. parents checked (owner uid in [0], no group/other write, no symlink), 0 finding(s)
+(exit 0)
+$ R /usr/bin/python3\ -I\ /var/lib/pft-memattr/run-01/code/runguard/check_runguard.py\ live\ --path\ /var/lib/pft-memattr/run-01/code
+OK live: 1 path(s), 28 entr(y/ies) incl. parents checked (owner uid in [0], no group/other write, no symlink), 0 finding(s)
+(exit 0)
+== start both samplers (6 h, every 300 s)
+$ sudo systemd-run --collect --quiet --unit memattr-window-01 -p Nice=10 -p ProtectSystem=strict -p ProtectHome=yes -p PrivateTmp=yes -p NoNewPrivileges=yes -p ReadWritePaths=/var/lib/pft-memattr/run-01/data --setenv=RUN_UID=1001 --setenv=RUN_GID=1001 --setenv=CONTAINER=postfiatd bash /var/lib/pft-memattr/run-01/code/memattr/sample_live.sh /var/lib/pft-memattr/run-01/data validator 6 300
+(exit 0)
+$ R systemd-run\ --collect\ --quiet\ --unit\ memattr-window-01\ -p\ Nice=10\ -p\ ProtectSystem=strict\ -p\ ProtectHome=yes\ -p\ PrivateTmp=yes\ -p\ NoNewPrivileges=yes\ -p\ ReadWritePaths=/var/lib/pft-memattr/run-01/data\ --setenv=RUN_UID=65534\ --setenv=RUN_GID=65534\ --setenv=CONTAINER=postfiatd-sentry\ bash\ /var/lib/pft-memattr/run-01/code/memattr/sample_live.sh\ /var/lib/pft-memattr/run-01/data\ sentry\ 6\ 300
+(exit 0)
+$ bash -c systemctl\ is-active\ memattr-window-01\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \'systemctl\ is-active\ memattr-window-01\'\ \</dev/null
+active
+active
+(exit 0)
+$ bash -c cat\ /var/lib/pft-memattr/run-01/data/collect.log\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \'cat\ /var/lib/pft-memattr/run-01/data/collect.log\'\ \</dev/null
+2026-12-01T06:18:25Z start host=validator container=postfiatd hours=6 interval=300 end=1796127505
+2026-12-01T06:18:27Z start host=sentry container=postfiatd-sentry hours=6 interval=300 end=1796127507
+(exit 0)
+$ bash -c grep\ -c\ \'\^===\ end\'\ /var/lib/pft-memattr/run-01/data/samples.txt\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \"grep\ -c\ \'\^===\ end\'\ /var/lib/pft-memattr/run-01/data/samples.txt\"\ \</dev/null
+1
+1
+(exit 0)
+$ bash -c head\ -n\ 3\ /var/lib/pft-memattr/run-01/data/samples.txt\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \'head\ -n\ 3\ /var/lib/pft-memattr/run-01/data/samples.txt\'\ \</dev/null
+=== sample 1 ts=1796105905 2026-12-01T06:18:25Z host=validator
+container_id=d658ad69a7a8af86db3ed05635909c0dd32c1da85d15bd6cd6e1b8b13c453267 started_at=2026-11-24T16:08:15.907959686Z pid=3987318
+--- memory.current
+=== sample 1 ts=1796105907 2026-12-01T06:18:27Z host=sentry
+container_id=923fcdc30430224fde8fb159bcdd1f4b925b6a5067761cfc1010e9839148db6e started_at=2026-11-27T07:25:34.425256078Z pid=1585
+--- memory.current
+(exit 0)
+$ bash -c grep\ -cE\ \'\^\(No\ such\ file\|cat:\|tail:\|grep:\)\'\ /var/lib/pft-memattr/run-01/data/samples.txt\ \|\ grep\ -qx\ 0\ \&\&\ ssh\ -o\ BatchMode=yes\ relay\ \"grep\ -cE\ \'\^\(No\ such\ file\|cat:\|tail:\|grep:\)\'\ /var/lib/pft-memattr/run-01/data/samples.txt\"\ \</dev/null\ \|\ grep\ -qx\ 0\ \&\&\ echo\ \'first\ samples:\ 0\ read\ errors\ on\ both\ hosts\'
+first samples: 0 read errors on both hosts
+(exit 0)
+== unit sandbox (both hosts)
+$ systemctl show -p User -p NoNewPrivileges -p ProtectSystem -p ProtectHome -p PrivateTmp -p ReadWritePaths memattr-window-01
+User=
+ReadWritePaths=/var/lib/pft-memattr/run-01/data
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+(exit 0)
+$ R systemctl\ show\ -p\ User\ -p\ NoNewPrivileges\ -p\ ProtectSystem\ -p\ ProtectHome\ -p\ PrivateTmp\ -p\ ReadWritePaths\ memattr-window-01
+User=
+ReadWritePaths=/var/lib/pft-memattr/run-01/data
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+(exit 0)
+== pft-privesc audit while both root units are active (exec chain of every root unit)
+$ bash -c systemctl\ show\ -p\ ExecStart\ --value\ memattr-window-01\ \|\ grep\ -o\ \'argv\\\[\\\]=\[\^\;\]\*\'
+argv[]=/usr/bin/bash /var/lib/pft-memattr/run-01/code/memattr/sample_live.sh /var/lib/pft-memattr/run-01/data validator 6 300 
+(exit 0)
+$ R systemctl\ show\ -p\ ExecStart\ --value\ memattr-window-01\ \|\ grep\ -o\ \'argv\\\[\\\]=\[\^\;\]\*\'
+argv[]=/usr/bin/bash /var/lib/pft-memattr/run-01/code/memattr/sample_live.sh /var/lib/pft-memattr/run-01/data sentry 6 300 
+(exit 0)
+$ bash -c systemctl\ is-active\ memattr-window-01\ \&\&\ \{\ a=\$\(sudo\ pft-privesc\ audit\)\ \|\|\ :\;\ printf\ \'%s\\n\'\ \"\$a\"\ \|\ grep\ -E\ \'PE-EXEC\|\^RESULT\'\;\ printf\ \'%s\\n\'\ \"\$a\"\ \|\ grep\ -q\ \'\^PASS\ PE-EXEC-OK\'\;\ \}
+active
+PASS PE-EXEC-OK           units+cron: 710 exec/unit/cron paths of root units and cron checked
+RESULT: PASS - 0 fail, 0 warn, 0 fixable by apply, 0 errors -> exit 0
+(exit 0)
+$ R systemctl\ is-active\ memattr-window-01\ \&\&\ \{\ a=\$\(pft-privesc\ audit\)\ \|\|\ :\;\ printf\ \'%s\\n\'\ \"\$a\"\ \|\ grep\ -E\ \'PE-EXEC\|\^RESULT\'\;\ printf\ \'%s\\n\'\ \"\$a\"\ \|\ grep\ -q\ \'\^PASS\ PE-EXEC-OK\'\;\ \}
+active
+PASS PE-EXEC-OK           units+cron: 574 exec/unit/cron paths of root units and cron checked
+RESULT: PASS - 0 fail, 0 warn, 0 fixable by apply, 0 errors -> exit 0
+(exit 0)
+2026-12-01T06:19:25Z start run-01: 0 check(s) failed -> PASS
