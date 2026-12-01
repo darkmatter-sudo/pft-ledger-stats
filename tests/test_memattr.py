@@ -179,7 +179,20 @@ def test_tracked_when_objects_follow_anon(hist):
 
 
 def test_tracked_needs_rho_too(hist):
-    # same slope but shuffled in time order (rho low) -> not TRACKED
+    # transformation: SHAMapInnerNode count := anon / 1100 plus a period-3 offset (0, +X, -X) far larger
+    # than the epoch's anon range: the slope still matches A, but the ranks follow the offset (rho < 0.6)
+    h, _ = hist
+    fit = epoch_fit(h, V, "2026-11-24T16:08Z")
+    anon = h[V]["stat:anon"]
+    x = 20 * (anon[fit[-1]] - anon[fit[0]]) / 1100
+    obj = {t: {"SHAMapInnerNode": anon[t] / 1100 + (0, x, -x)[i % 3]} for i, t in enumerate(fit)}
+    r = am.classify(fit, h[V]["memory_current"], anon, fk_of(h, V), obj, am.MIN_N_HISTORY)
+    assert r["S_hi"] >= am.TRACKED_SHARE * r["A"] and r["rho"] < am.TRACKED_RHO
+    assert r["class"] == "UNTRACKED-HEAP"
+
+
+def test_tracked_rotated_series_is_not_tracked(hist):
+    # rotated halves (a drop in the middle): neither slope nor rank order follow anon
     h, _ = hist
     fit = epoch_fit(h, V, "2026-11-24T16:08Z")
     anon = h[V]["stat:anon"]
@@ -221,10 +234,11 @@ def test_no_growth_on_flat_series(hist):
 
 def test_insufficient_data_short_epoch(hist):
     h, obj = hist
-    fit = epoch_fit(h, V, "2026-11-24T16:08Z")[: am.MIN_N_HISTORY - 1]
+    # README: history needs n >= 144 (12 h of 5-min samples); literal on purpose
+    fit = epoch_fit(h, V, "2026-11-24T16:08Z")[:143]
     r = am.classify(fit, h[V]["memory_current"], h[V]["stat:anon"], fk_of(h, V), obj[V], am.MIN_N_HISTORY)
     assert r["class"] == "INSUFFICIENT-DATA" and r["G"] is None
-    fit = epoch_fit(h, V, "2026-11-24T16:08Z")[: am.MIN_N_HISTORY]
+    fit = epoch_fit(h, V, "2026-11-24T16:08Z")[:144]
     r = am.classify(fit, h[V]["memory_current"], h[V]["stat:anon"], fk_of(h, V), obj[V], am.MIN_N_HISTORY)
     assert r["class"] != "INSUFFICIENT-DATA"
 
@@ -240,6 +254,14 @@ def test_insufficient_data_without_object_counts(hist):
     fit = epoch_fit(h, V, "2026-11-24T16:08Z")
     r = am.classify(fit, h[V]["memory_current"], h[V]["stat:anon"], fk_of(h, V), {}, am.MIN_N_HISTORY)
     assert r["class"] == "INSUFFICIENT-DATA" and "object counts" in r["why"]
+
+
+def test_live_minimum_is_60(hist):
+    h, obj = hist
+    fit = epoch_fit(h, V, "2026-11-24T16:08Z")
+    args = (h[V]["memory_current"], h[V]["stat:anon"], fk_of(h, V), obj[V], am.MIN_N_LIVE)
+    assert am.classify(fit[:59], *args)["class"] == "INSUFFICIENT-DATA"
+    assert am.classify(fit[:60], *args)["class"] != "INSUFFICIENT-DATA"
 
 
 def test_bounds_table():
