@@ -1,0 +1,21 @@
+rewardflow local rebuild - 2026-12-03T08:15:57Z - HEAD e7db32384a2078066da1fcdae7d8ddd3b55bda61
+data/rewardflow/data.jsonl is gitignored (rewardflow/README.md, Privacy); it exists only on the collecting host.
+
+$ git check-ignore -v data/rewardflow/data.jsonl
+.gitignore:18:data/rewardflow/	data/rewardflow/data.jsonl
+
+$ wc -l data/rewardflow/data.jsonl; sha256sum data/rewardflow/data.jsonl rewardflow/analyze_rewardflow.py rewardflow/report/REPORT.md
+85 data/rewardflow/data.jsonl
+6e419ba823066f1228d9b8386d53dda357cbf4f89ce212af3bc010b27a0c171b  data/rewardflow/data.jsonl
+1a0abb5ef7a9877a39ba2ba522d6b0a06039dd4eadf96ff51dfa55179fb62255  rewardflow/analyze_rewardflow.py
+c44f887af7919b6c734a3eaf748c164f395d8fe2948b5214d3345faf3bee4761  rewardflow/report/REPORT.md
+
+$ unshare -rn $PY rewardflow/analyze_rewardflow.py data/rewardflow/data.jsonl --out-dir <tmp>/out
+payments=82 pft=25158.150003 recipients=12 failed=0 partial=0 -> <tmp>/out/REPORT.md
+(exit 0)
+
+$ sha256sum <tmp>/out/REPORT.md; cmp <tmp>/out/REPORT.md rewardflow/report/REPORT.md
+c44f887af7919b6c734a3eaf748c164f395d8fe2948b5214d3345faf3bee4761  <tmp>/out/REPORT.md
+REPORT.md byte-identical
+
+RESULT exit 0

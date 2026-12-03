@@ -1,0 +1,70 @@
+reprocheck run 01-baseline - 2026-12-03T07:58:35Z
+HEAD c682e59df992f72068276a3ca0491f8921ea355f
+  working tree: 0 changed/untracked path(s)
+PY: python 3.10.12 | matplotlib 3.10.9 | ruff 0.17.1 | shellcheck 0.8.0
+tracked REPORT.md files: 30 | manifest rows: 30
+  dd584697364d45b92717620158ef968b3b6e248139284c3b1d775eb160b0aa1f  reprocheck/check_repro.py
+  9f02d0c97f685e04de52486af98f654a804b315802109d463e142d4d2927b6a6  reprocheck/manifest.tsv
+  9d690036cd4a609becf0251c4e65e771070958252152c4b0901e19653b93e6d1  reprocheck/record.sh
+
+$ python3 -I reprocheck/check_repro.py --python $PY --no-net require --tsv logs/reprocheck/01-baseline-status.tsv --md logs/reprocheck/01-baseline-status.md
+PASS          A  REPORT.md  [3.9s] byte-identical (sha256 + cmp)
+PASS          A  acctchurn/REPORT.md  [2.3s] byte-identical (sha256 + cmp)
+PASS          A  acctflags/REPORT.md  [3.9s] byte-identical (sha256 + cmp)
+PASS          A  dormancy/report/REPORT.md  [6.1s] byte-identical (sha256 + cmp)
+PASS          A  dunl/report/REPORT.md  [1.4s] byte-identical (sha256 + cmp)
+PASS          A  endpoints/report/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  govern/report/REPORT.md  [4.1s] byte-identical (sha256 + cmp)
+B_OK          B  growth/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes growth/REPORT.md (analyze_growth.py/charts_growth.py emit growth.json, hourly.csv, sizing.csv and PNGs only); its figures are quoted from growth/data/final/growth.json, which the CMD rebuilds byte-identically (analyze_growth.py --check prints IDENTICAL) and SHA256SUMS pins
+PASS          A  hashverify/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  issued/report/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  keyposture/REPORT.md  [2.6s] byte-identical (sha256 + cmp)
+PASS          A  memattr/REPORT.md  [10.9s] byte-identical (sha256 + cmp)
+PASS          A  nftflow/REPORT.md  [0.1s] byte-identical (sha256 + cmp)
+MISSING_INPUT A  nunl/report/REPORT.md  [0.0s] data/nunl/final/nunl.jsonl exists but is not tracked (not a committed input)
+B_OK          B  objlife/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes objlife/REPORT.md (added by hand in d252c53, citing committed files by line); its numbers come from objlife/data/analysis.json and transitions.csv, which the CMD rebuilds byte-identically from the committed A/B/tx data and SHA256SUMS pins
+PASS          A  payflow/REPORT.md  [2.8s] byte-identical (sha256 + cmp)
+MISSING_INPUT A  rewardflow/report/REPORT.md  [0.0s] data/rewardflow/data.jsonl exists but is not tracked (not a committed input)
+PASS          A  roundtime/REPORT.md  [0.8s] byte-identical (sha256 + cmp)
+PASS          A  senders/REPORT.md  [8.2s] byte-identical (sha256 + cmp)
+PASS          A  skiplist/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  state/report/REPORT.md  [0.4s] byte-identical (sha256 + cmp)
+PASS          A  statereplay/REPORT.md  [2.6s] byte-identical (sha256 + cmp)
+DRIFT         A  txflow/report/REPORT.md  [4.6s] first differing line 1 (committed 40 lines, rebuilt 40)
+PASS          A  txhygiene/report/REPORT.md  [96.6s] byte-identical (sha256 + cmp)
+PASS          A  txmix/report/REPORT.md  [0.9s] byte-identical (sha256 + cmp)
+B_OK          B  valdomain/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes valdomain/REPORT.md (verify_valdomain.py writes only report/results.json, table.md, validators.csv); those three files, which carry its figures, rebuild byte-identically offline with the CMD from the committed valdomain/data/run-01 and are pinned here
+PASS          A  validators/report/REPORT.md  [86.6s] byte-identical (sha256 + cmp)
+PASS          A  valsig/report/REPORT.md  [536.5s] byte-identical (sha256 + cmp)
+PASS          A  vhsaudit/report/REPORT.md  [90.7s] byte-identical (sha256 + cmp)
+MISSING_INPUT A  vlatency/report/REPORT.md  [0.0s] data/vlatency/vl.jsonl exists but is not tracked (not a committed input)
+SUMMARY reports=30 A_pass=23 B_ok=3 open=4 (DRIFT=1 MISSING_INPUT=3)
+(exit 1)
+
+$ $PY -m pytest -q -p no:cacheprovider --basetemp <tmp> reprocheck/tests
+...................                                                      [100%]
+19 passed in 7.55s
+(exit 0)
+
+$ ruff check --no-cache reprocheck
+All checks passed!
+(exit 0)
+
+$ shellcheck reprocheck/record.sh reprocheck/fresh-clone.sh
+(exit 0)
+
+pft-pubscan sha256 d1076084c61c355f7e3214cfbe9b3df5abcd8ce48609721514c32b0fd370e944
+$ pft-pubscan --summary tree --repo . --rev HEAD
+count public-ip          0
+count host-name          0
+count user-name          0
+count home-path          0
+count ntfy               0
+count validator-token    0
+count secret-key         0
+count utc-offset         0
+count redaction-padding  0
+RESULT: CLEAN - 0 finding(s) in 1216 file(s) skipped: binary=131 size=11 -> exit 0
+(exit 0)
+
+RECORD 01-baseline exit 1
