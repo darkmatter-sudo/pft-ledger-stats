@@ -7,7 +7,8 @@
 #   PY       interpreter with matplotlib for the analyzers (default: .venv/bin/python of this checkout)
 #   PUBSCAN  pft-pubscan executable (default: pft-pubscan on PATH), from darkmatter-sudo/postfiat-validator-installer
 # Offline: every rebuild runs under `unshare -rn` (--no-net require). Writes the status TSV/Markdown to
-# logs/reprocheck/LABEL-status.{tsv,md}. Printed paths are repo-relative; $HOME is shown as ~.
+# logs/reprocheck/LABEL-status.{tsv,md}. Printed paths are repo-relative, the interpreter is shown as $PY and
+# $HOME as ~.
 # Exit: the checker's exit code, or 1 when any --full step fails.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
@@ -25,7 +26,7 @@ export TZ=UTC LC_ALL=C.UTF-8
 mkdir -p logs/reprocheck
 # the echoed command shows the checkout as "." and $HOME as "~" (no local path or user name in published logs)
 step() {
-  local shown="$*"; shown="${shown//$PWD/.}"; shown="${shown//$HOME/\~}"
+  local shown="$*"; shown="${shown//$PY/\$PY}"; shown="${shown//$PWD/.}"; shown="${shown//$HOME/\~}"
   echo; echo "\$ $shown"; "$@"; local rc=$?; echo "(exit $rc)"; return "$rc"
 }
 
@@ -42,7 +43,8 @@ rc=$?
 
 if [ "$full" = 1 ]; then
   bt="$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/reprocheck-pytest-XXXXXX")"
-  echo; echo "\$ $PY -m pytest -q -p no:cacheprovider --basetemp <tmp> reprocheck/tests" | sed "s#$HOME#~#g; s#$PWD#.#g"
+  echo; echo "\$ \$PY -m pytest -q -p no:cacheprovider --basetemp <tmp> reprocheck/tests"
+  # the checkout path is replaced before $HOME, or a checkout under $HOME would print as ~/<path>
   "$PY" -m pytest -q -p no:cacheprovider --basetemp "$bt/t" reprocheck/tests 2>&1 | sed "s#$bt#<tmp>#g; s#$PWD#.#g; s#$HOME#~#g"
   prc=${PIPESTATUS[0]}; echo "(exit $prc)"; [ "$prc" = 0 ] || rc=1
   rm -rf "$bt"
