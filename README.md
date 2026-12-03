@@ -31,6 +31,7 @@ window to plain CSV/JSONL, so the report can be rebuilt and audited later from c
 | `skiplist/` | LedgerHashes skip-list verifier: recent list at 50 seeded ledgers + T and every long page at T, each entry checked against the recomputed header hash on your own node and the public RPC (HASH_MISMATCH / SEQ_RULE / DISAGREE / KEYLET, bounded OUT_OF_HISTORY), tamper controls, byte-identical offline replay, see [`skiplist/README.md`](skiplist/README.md) |
 | `vhsaudit/` | public VHS `agreement_1h` scores recomputed from your own node's validation stream over a 12 h window of 73 polls: every (poll, validator) row classified match / within-tolerance / mismatch / not-observed, plus UNL flag vs the VL, signing keys vs manifests and current-ledger checks, see [`vhsaudit/README.md`](vhsaudit/README.md) |
 | `runguard/` | root transient units must not execute user-writable code: static scan of `systemd-run` lines (root unit + program/script under $HOME, ~, /home, /tmp, /var/tmp, /dev/shm, /run/user, relative or unresolved) and a live owner/write/symlink check of deployed code and every parent; guards `roundtime/run_window.sh`, which now deploys root-owned code under /var/lib on both hosts, see [`runguard/README.md`](runguard/README.md) |
+| `reprocheck/` | offline reproducibility audit of every published `REPORT.md`: class A reports are rebuilt from hash-pinned committed inputs with no network and compared byte-for-byte, class B reports must state why they cannot be, see [`reprocheck/README.md`](reprocheck/README.md) |
 
 ## Requirements
 
