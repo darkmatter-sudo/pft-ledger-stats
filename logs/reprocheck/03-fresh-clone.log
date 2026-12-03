@@ -1,0 +1,91 @@
+reprocheck fresh clone - 2026-12-03T08:55:49Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 1403b208a736f2fb63d76dab24643e51c7f25da6
+
+$ GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git repo
+$ git checkout -q 1403b208a736f2fb63d76dab24643e51c7f25da6
+HEAD 1403b208a736f2fb63d76dab24643e51c7f25da6 | darkmatter-sudo <344289502+darkmatter-sudo@users.noreply.github.com> reprocheck: recorded 02-final log (open=0, 25 A byte-identical, 5 B, pytest/ruff/shellcheck/pft-pubscan clean)
+
+$ sha256sum reprocheck/*.py reprocheck/*.sh reprocheck/manifest.tsv reprocheck/tests/*.py
+dd584697364d45b92717620158ef968b3b6e248139284c3b1d775eb160b0aa1f  reprocheck/check_repro.py
+010401cbc8db8cbadc6538cfe78836ec00f15af40752f8d54a49a0d89c8cd29a  reprocheck/fresh-clone.sh
+14f38a96d24cdb144a89c10979a18b746076f7f77ac0962badf9e154daf22027  reprocheck/record.sh
+adbb68bdf4bdb7e3e2e015928965ee6f3a2f2124177cb58408580804184e7c32  reprocheck/rewardflow-local.sh
+76d431dcf06c9fefcc9fb8dcd1ccb3697e7f605f381ed101406b5a0ddc58375c  reprocheck/manifest.tsv
+259d5e4b24805f6ef00e4f1dffc9eeafc3bce320a02711cb8247c77c12b8b5de  reprocheck/tests/test_reprocheck.py
+
+reprocheck run 03-fresh-clone - 2026-12-03T08:56:07Z
+HEAD 1403b208a736f2fb63d76dab24643e51c7f25da6
+  working tree: 0 changed/untracked path(s)
+PY: python 3.10.12 | matplotlib 3.10.9 | ruff 0.17.1 | shellcheck 0.8.0
+tracked REPORT.md files: 30 | manifest rows: 30
+  dd584697364d45b92717620158ef968b3b6e248139284c3b1d775eb160b0aa1f  reprocheck/check_repro.py
+  76d431dcf06c9fefcc9fb8dcd1ccb3697e7f605f381ed101406b5a0ddc58375c  reprocheck/manifest.tsv
+  14f38a96d24cdb144a89c10979a18b746076f7f77ac0962badf9e154daf22027  reprocheck/record.sh
+
+$ python3 -I reprocheck/check_repro.py --python $PY --no-net require --tsv logs/reprocheck/03-fresh-clone-status.tsv --md logs/reprocheck/03-fresh-clone-status.md
+PASS          A  REPORT.md  [2.9s] byte-identical (sha256 + cmp)
+PASS          A  acctchurn/REPORT.md  [1.7s] byte-identical (sha256 + cmp)
+PASS          A  acctflags/REPORT.md  [3.1s] byte-identical (sha256 + cmp)
+PASS          A  dormancy/report/REPORT.md  [4.4s] byte-identical (sha256 + cmp)
+PASS          A  dunl/report/REPORT.md  [1.4s] byte-identical (sha256 + cmp)
+PASS          A  endpoints/report/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  govern/report/REPORT.md  [3.6s] byte-identical (sha256 + cmp)
+B_OK          B  growth/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes growth/REPORT.md (analyze_growth.py/charts_growth.py emit growth.json, hourly.csv, sizing.csv and PNGs only); its figures are quoted from growth/data/final/growth.json, which the CMD rebuilds byte-identically (analyze_growth.py --check prints IDENTICAL) and SHA256SUMS pins
+PASS          A  hashverify/REPORT.md  [0.3s] byte-identical (sha256 + cmp)
+PASS          A  issued/report/REPORT.md  [0.1s] byte-identical (sha256 + cmp)
+PASS          A  keyposture/REPORT.md  [1.0s] byte-identical (sha256 + cmp)
+PASS          A  memattr/REPORT.md  [9.2s] byte-identical (sha256 + cmp)
+PASS          A  nftflow/REPORT.md  [0.1s] byte-identical (sha256 + cmp)
+PASS          A  nunl/report/REPORT.md  [4.5s] byte-identical (sha256 + cmp)
+B_OK          B  objlife/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes objlife/REPORT.md (added by hand in d252c53, citing committed files by line); its numbers come from objlife/data/analysis.json and transitions.csv, which the CMD rebuilds byte-identically from the committed A/B/tx data and SHA256SUMS pins
+PASS          A  payflow/REPORT.md  [2.6s] byte-identical (sha256 + cmp)
+B_OK          B  rewardflow/report/REPORT.md  [0.0s] input deliberately not committed: data/rewardflow/data.jsonl (85 lines, sha256 6e419ba823066f1228d9b8386d53dda357cbf4f89ce212af3bc010b27a0c171b) holds full recipient addresses and rewardflow/README.md (Privacy) publishes 6-character prefixes only; logs/reprocheck/rewardflow-local-rebuild.log shows the analyzer rebuilding REPORT.md byte-identically from that local file, and run5-collect.log pins the public-RPC range 7400054-7467925 it came from
+PASS          A  roundtime/REPORT.md  [0.7s] byte-identical (sha256 + cmp)
+PASS          A  senders/REPORT.md  [7.4s] byte-identical (sha256 + cmp)
+PASS          A  skiplist/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  state/report/REPORT.md  [0.4s] byte-identical (sha256 + cmp)
+PASS          A  statereplay/REPORT.md  [2.1s] byte-identical (sha256 + cmp)
+PASS          A  txflow/report/REPORT.md  [5.3s] byte-identical (sha256 + cmp)
+PASS          A  txhygiene/report/REPORT.md  [68.2s] byte-identical (sha256 + cmp)
+PASS          A  txmix/report/REPORT.md  [0.8s] byte-identical (sha256 + cmp)
+B_OK          B  valdomain/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes valdomain/REPORT.md (verify_valdomain.py writes only report/results.json, table.md, validators.csv); those three files, which carry its figures, rebuild byte-identically offline with the CMD from the committed valdomain/data/run-01 and are pinned here
+PASS          A  validators/report/REPORT.md  [80.8s] byte-identical (sha256 + cmp)
+PASS          A  valsig/report/REPORT.md  [639.6s] byte-identical (sha256 + cmp)
+PASS          A  vhsaudit/report/REPORT.md  [114.1s] byte-identical (sha256 + cmp)
+B_OK          B  vlatency/report/REPORT.md  [0.0s] assembled at publish time: lines 1-32 are a hand-prepended header (report time, host clock offset at that moment, verbatim collector log and raw excerpt) that no script writes; lines 33-138 are analyze_vlatency.py output and rebuild byte-identically with the CMD from the committed vlatency/data/vl.jsonl.gz (unpacked sha256 dcdad806... = report line 19 and logs/analyze.log line 3), checked in logs/reprocheck/02-final.log
+SUMMARY reports=30 A_pass=25 B_ok=5 open=0
+(exit 0)
+
+$ $PY -m pytest -q -p no:cacheprovider --basetemp <tmp> reprocheck/tests
+...................                                                      [100%]
+19 passed in 10.53s
+(exit 0)
+
+$ zcat vlatency/data/vl.jsonl.gz > <tmp>/vl.jsonl; unshare -rn $PY vlatency/analyze_vlatency.py <tmp>/vl.jsonl --report <tmp>/out --charts --title "vlatency report: 7h window on <redacted-host>"; tail -n +33 vlatency/report/REPORT.md | cmp - <tmp>/out/REPORT.md
+unpacked vl.jsonl sha256 dcdad80643c0c79b60530ad96f32aaaa7ed8e300e23ca68cec1aa01ff63f4018 lines 516928
+vlatency/report/REPORT.md lines 33-138 byte-identical to the analyzer output
+(exit 0)
+
+$ ruff check --no-cache reprocheck
+All checks passed!
+(exit 0)
+
+$ shellcheck reprocheck/record.sh reprocheck/fresh-clone.sh reprocheck/rewardflow-local.sh
+(exit 0)
+
+pft-pubscan sha256 d1076084c61c355f7e3214cfbe9b3df5abcd8ce48609721514c32b0fd370e944
+$ pft-pubscan --summary tree --repo . --rev HEAD
+count public-ip          0
+count host-name          0
+count user-name          0
+count home-path          0
+count ntfy               0
+count validator-token    0
+count secret-key         0
+count utc-offset         0
+count redaction-padding  0
+RESULT: CLEAN - 0 finding(s) in 1226 file(s) skipped: binary=133 size=12 -> exit 0
+(exit 0)
+
+RECORD 03-fresh-clone exit 0
+
+FRESH CLONE 1403b208a736f2fb63d76dab24643e51c7f25da6 exit 0
