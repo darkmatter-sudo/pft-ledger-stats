@@ -51,6 +51,19 @@ bash vlatency/check.sh
 bash vlatency/resume_drill.sh data/vlatency-drill-1
 ```
 
+The published window's `vl.jsonl` is committed as `vlatency/data/vl.jsonl.gz` (added 2026-12-03 by
+`reprocheck/`; `gzip -9 -n`, unpacked sha256 `dcdad80643c0c79b60530ad96f32aaaa7ed8e300e23ca68cec1aa01ff63f4018`,
+516928 lines, as in `logs/analyze.log` line 3). `report/REPORT.md` lines 1-32 (report time, clock offset at that
+moment, collector log, raw excerpt) were prepended by hand at publish time; lines 33-138 are the analyzer output
+and rebuild byte-identically offline:
+
+```sh
+mkdir -p ~/.cache/vlatency && zcat vlatency/data/vl.jsonl.gz > ~/.cache/vlatency/vl.jsonl
+.venv/bin/python vlatency/analyze_vlatency.py ~/.cache/vlatency/vl.jsonl --report ~/.cache/vlatency/report --charts \
+  --title "vlatency report: 7h window on <redacted-host>"
+tail -n +33 vlatency/report/REPORT.md | cmp - ~/.cache/vlatency/report/REPORT.md && echo byte-identical
+```
+
 ## Method
 
 `vl.jsonl` events: `session` (each start: resumed?, last ledger, torn bytes cut, bad lines),

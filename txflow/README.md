@@ -90,9 +90,14 @@ The dataset is published as `data/txflow/flow-24h.jsonl.gz` (byte-identical to t
 after `zcat`). To reproduce the report:
 
 ```sh
-zcat data/txflow/flow-24h.jsonl.gz > /tmp/flow.jsonl
-.venv/bin/python txflow/analyze_flow.py /tmp/flow.jsonl --report /tmp/txflow-report --charts
+mkdir -p ~/.cache/txflow && zcat data/txflow/flow-24h.jsonl.gz > ~/.cache/txflow/flow.jsonl
+.venv/bin/python txflow/analyze_flow.py ~/.cache/txflow/flow.jsonl --report ~/.cache/txflow/report --charts \
+  --title "txflow 24h report 2026-10-25T00:17:19Z -> 2026-10-26T00:17:19Z"
+cmp ~/.cache/txflow/report/REPORT.md txflow/report/REPORT.md && echo byte-identical
 ```
+
+`--title` must match the published run (`txflow/logs/analyze-2.log` line 3); without it line 1 reads `# txflow report`
+and the rebuild differs by that one line. `reprocheck/` re-runs this rebuild offline (see `reprocheck/README.md`).
 
 Logs: `logs/collect-24h.log` (collector), `logs/post-window.log` (unit state and event counts after the
 window), `logs/analyze-1.log` / `analyze-2.log` (first run, then a re-run after a chart fix: the all-zero

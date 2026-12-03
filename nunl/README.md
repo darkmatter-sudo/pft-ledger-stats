@@ -112,6 +112,21 @@ bash nunl/negative_control.sh data/nunl/final/nunl.jsonl                        
 bash nunl/check.sh
 ```
 
+### Rebuild the published report from committed data
+
+The three analyzer inputs of the published run are committed under `nunl/data/` (added 2026-12-03 by
+`reprocheck/`; before that they were only on the collecting host): `nunl.jsonl.gz` and `vl.jsonl.gz`
+(`gzip -9 -n`; unpacked sha256 `61a579be63fa36f891eefdcf0d4a32290997aea98963fc90fc008690f7fdeeee` and
+`5cef751b7657d2fcb42cc2981390ba959058fa26f2a8cffd84f7ac243649a0f9`, 235 and 228234 lines as in
+`logs/18-digests-final.log`) and `unl-start.json`. No network needed:
+
+```bash
+mkdir -p ~/.cache/nunl && zcat nunl/data/nunl.jsonl.gz > ~/.cache/nunl/nunl.jsonl && zcat nunl/data/vl.jsonl.gz > ~/.cache/nunl/vl.jsonl
+python3 nunl/analyze_nunl.py --hist ~/.cache/nunl/nunl.jsonl --vals ~/.cache/nunl/vl.jsonl \
+  --unl nunl/data/unl-start.json --out ~/.cache/nunl/report
+cmp ~/.cache/nunl/report/REPORT.md nunl/report/REPORT.md && echo byte-identical
+```
+
 ## Results (published run, 2026-10-28)
 
 Full report: [`report/REPORT.md`](report/REPORT.md) (`summary.json`, `risk.csv` next to it).

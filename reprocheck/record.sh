@@ -2,7 +2,8 @@
 # record.sh: one recorded reprocheck run for the published logs. Run from anywhere inside the checkout.
 # Usage: bash reprocheck/record.sh LABEL [--full]
 #   LABEL   name printed in the header and the last line (e.g. 01-baseline)
-#   --full  also run pytest (reprocheck/tests), ruff check, shellcheck on this script and pft-pubscan on HEAD
+#   --full  also run pytest (reprocheck/tests), the vlatency analyzer-part rebuild (class B row), ruff check, the
+#           shell linter on reprocheck/*.sh and pft-pubscan on HEAD
 # Environment:
 #   PY       interpreter with matplotlib for the analyzers (default: .venv/bin/python of this checkout)
 #   PUBSCAN  pft-pubscan executable (default: pft-pubscan on PATH), from darkmatter-sudo/postfiat-validator-installer
@@ -48,8 +49,23 @@ if [ "$full" = 1 ]; then
   "$PY" -m pytest -q -p no:cacheprovider --basetemp "$bt/t" reprocheck/tests 2>&1 | sed "s#$bt#<tmp>#g; s#$PWD#.#g; s#$HOME#~#g"
   prc=${PIPESTATUS[0]}; echo "(exit $prc)"; [ "$prc" = 0 ] || rc=1
   rm -rf "$bt"
+  # vlatency (class B): lines 1-32 of its REPORT.md were prepended by hand; the analyzer part must still rebuild
+  vt="$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/reprocheck-vlatency-XXXXXX")"
+  echo; echo "\$ zcat vlatency/data/vl.jsonl.gz > <tmp>/vl.jsonl; unshare -rn \$PY vlatency/analyze_vlatency.py <tmp>/vl.jsonl --report <tmp>/out --charts --title \"vlatency report: 7h window on <redacted-host>\"; tail -n +33 vlatency/report/REPORT.md | cmp - <tmp>/out/REPORT.md"
+  zcat vlatency/data/vl.jsonl.gz > "$vt/vl.jsonl"
+  echo "unpacked vl.jsonl sha256 $(sha256sum < "$vt/vl.jsonl" | cut -d' ' -f1) lines $(wc -l < "$vt/vl.jsonl")"
+  MPLCONFIGDIR="$vt/mpl" unshare -rn "$PY" vlatency/analyze_vlatency.py "$vt/vl.jsonl" --report "$vt/out" --charts \
+    --title "vlatency report: 7h window on <redacted-host>" > /dev/null 2>&1
+  prc=$?
+  if [ "$prc" = 0 ] && tail -n +33 vlatency/report/REPORT.md | cmp - "$vt/out/REPORT.md"; then
+    echo "vlatency/report/REPORT.md lines 33-$(wc -l < vlatency/report/REPORT.md) byte-identical to the analyzer output"
+    echo "(exit 0)"
+  else
+    echo "vlatency analyzer part DIFFERS or analyzer failed (analyzer exit $prc)"; echo "(exit 1)"; rc=1
+  fi
+  rm -rf "$vt"
   step ruff check --no-cache reprocheck || rc=1
-  step shellcheck reprocheck/record.sh reprocheck/fresh-clone.sh || rc=1
+  step shellcheck reprocheck/record.sh reprocheck/fresh-clone.sh reprocheck/rewardflow-local.sh || rc=1
   echo; echo "pft-pubscan sha256 $(sha256sum "$(command -v "$PUBSCAN")" | cut -d' ' -f1)"
   echo "\$ pft-pubscan --summary tree --repo . --rev HEAD"
   "$PUBSCAN" --summary tree --repo . --rev HEAD; prc=$?; echo "(exit $prc)"; [ "$prc" = 0 ] || rc=1
