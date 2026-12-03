@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# record.sh: one recorded reprocheck run for the published logs. Run from anywhere inside the checkout.
+# Usage: bash reprocheck/record.sh LABEL [--full]
+#   LABEL   name printed in the header and the last line (e.g. 01-baseline)
+#   --full  also run pytest (reprocheck/tests), ruff check, shellcheck on this script and pft-pubscan on HEAD
+# Environment:
+#   PY       interpreter with matplotlib for the analyzers (default: .venv/bin/python of this checkout)
+#   PUBSCAN  pft-pubscan executable (default: pft-pubscan on PATH), from darkmatter-sudo/postfiat-validator-installer
+# Offline: every rebuild runs under `unshare -rn` (--no-net require). Writes the status TSV/Markdown to
+# logs/reprocheck/LABEL-status.{tsv,md}. Printed paths are repo-relative; $HOME is shown as ~.
+# Exit: the checker's exit code, or 1 when any --full step fails.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 2
+label="${1:?usage: bash reprocheck/record.sh LABEL [--full]}"; shift
+full=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --full) full=1; shift ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+PY="${PY:-$PWD/.venv/bin/python}"
+PUBSCAN="${PUBSCAN:-pft-pubscan}"
+export TZ=UTC LC_ALL=C.UTF-8
+mkdir -p logs/reprocheck
+# the echoed command shows the checkout as "." and $HOME as "~" (no local path or user name in published logs)
+step() {
+  local shown="$*"; shown="${shown//$PWD/.}"; shown="${shown//$HOME/\~}"
+  echo; echo "\$ $shown"; "$@"; local rc=$?; echo "(exit $rc)"; return "$rc"
+}
+
+echo "reprocheck run $label - $(date -u +%FT%TZ)"
+echo "HEAD $(git rev-parse HEAD)"
+echo "  working tree: $(git status --porcelain | wc -l) changed/untracked path(s)"; git status --porcelain | sed 's/^/    /'
+echo "PY: python $("$PY" -c 'import platform; print(platform.python_version())') | matplotlib $("$PY" -c 'import matplotlib; print(matplotlib.__version__)') | $(ruff --version) | $(shellcheck --version | sed -n 's/^version: /shellcheck /p')"
+echo "tracked REPORT.md files: $(git ls-files | grep -c -E '(^|/)REPORT\.md$') | manifest rows: $(($(grep -c . reprocheck/manifest.tsv) - 1))"
+sha256sum reprocheck/check_repro.py reprocheck/manifest.tsv reprocheck/record.sh | sed 's/^/  /'
+
+step python3 -I reprocheck/check_repro.py --python "$PY" --no-net require \
+  --tsv "logs/reprocheck/$label-status.tsv" --md "logs/reprocheck/$label-status.md"
+rc=$?
+
+if [ "$full" = 1 ]; then
+  bt="$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/reprocheck-pytest-XXXXXX")"
+  echo; echo "\$ $PY -m pytest -q -p no:cacheprovider --basetemp <tmp> reprocheck/tests" | sed "s#$HOME#~#g; s#$PWD#.#g"
+  "$PY" -m pytest -q -p no:cacheprovider --basetemp "$bt/t" reprocheck/tests 2>&1 | sed "s#$bt#<tmp>#g; s#$PWD#.#g; s#$HOME#~#g"
+  prc=${PIPESTATUS[0]}; echo "(exit $prc)"; [ "$prc" = 0 ] || rc=1
+  rm -rf "$bt"
+  step ruff check --no-cache reprocheck || rc=1
+  step shellcheck reprocheck/record.sh reprocheck/fresh-clone.sh || rc=1
+  echo; echo "pft-pubscan sha256 $(sha256sum "$(command -v "$PUBSCAN")" | cut -d' ' -f1)"
+  echo "\$ pft-pubscan --summary tree --repo . --rev HEAD"
+  "$PUBSCAN" --summary tree --repo . --rev HEAD; prc=$?; echo "(exit $prc)"; [ "$prc" = 0 ] || rc=1
+fi
+echo; echo "RECORD $label exit $rc"
+exit "$rc"
