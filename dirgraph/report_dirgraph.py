@@ -67,15 +67,18 @@ def render(s, viol, ctl, xc):
     ]
     if s["below_reserve_accounts"]:
         out += [
-            "Investigated: each of these accounts holds less than its reserve by at most a few hundred drops. "
-            "Transaction fees may be paid out of the reserve (only transfers out are capped), so an account "
-            "funded with exactly its reserve that then sends any transaction ends a few drops below it. "
-            "No account is short by more than its fees could explain:",
+            f"Investigated: each of these accounts is short of its reserve by at most "
+            f"{max(n - b for _, b, _, n in s['below_reserve_accounts'])} drops. Transaction fees may be paid out of "
+            "the reserve (only transfers out are capped by it), so an account funded with exactly its reserve that "
+            "then sends transactions ends a few drops below it; the shortfalls are consistent with that (not "
+            "checked against each account's transaction history).",
             "",
             "| account | balance PFT | OwnerCount | reserve PFT | short by drops |",
             "|---|---|---|---|---|",
         ]
-        out += [f"| `{a}` | {pft(b)} | {oc} | {pft(n)} | {n - b} |" for a, b, oc, n in s["below_reserve_accounts"]]
+        out += [
+            f"| `{a}` | {pft(b)} | {oc} | {pft(n)} | {n - b} |" for a, b, oc, n in s["below_reserve_accounts"]
+        ]
         out.append("")
     out += ["## Violations", ""]
     if viol:
@@ -132,7 +135,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     with open(os.path.join(a.run, "violations.csv"), encoding="utf-8") as fh:
         viol = list(csv.DictReader(fh))
-    text = render(load(a.run, "summary.json"), viol, load(a.run, "controls.json"), load(a.run, "crosscheck.json"))
+    text = render(
+        load(a.run, "summary.json"), viol, load(a.run, "controls.json"), load(a.run, "crosscheck.json")
+    )
     with open(a.out, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(f"REPORT {a.out} lines={text.count(chr(10))}")

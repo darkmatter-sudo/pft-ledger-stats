@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.." || exit 1
 D=dirgraph
 OUT=$D/data/live-$N
 LOGS=$D/logs
+pre=$(git status --porcelain) # before this run writes its own logs into the tree
 mkdir -p "$LOGS"
 fails=0
 step=""
@@ -34,7 +35,7 @@ if [ -e "$OUT" ]; then
 	exit 2
 fi
 begin 01-snapshot
-x test -z "$(git status --porcelain)"
+x test -z "$pre"
 x sudo postfiat-health
 x sh -c 'sudo pft-integrity verify | tail -1'
 x "$PY" statehash/collect_statehash.py snapshot --out "$OUT/raw" --rate 1.0

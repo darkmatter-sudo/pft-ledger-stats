@@ -282,18 +282,20 @@ def run_one(rows, pinned_root, name, defs):
     }
 
 
+def plain(v):
+    if isinstance(v, bytes):
+        return lg.h(v)
+    if isinstance(v, list):
+        return [plain(i) for i in v]
+    if isinstance(v, dict):
+        return {k: plain(i) for k, i in v.items()}
+    return v
+
+
 def show(o):
     if o is None:
         return "(absent)"
-    return json.dumps(
-        {k: lg.h(v) if isinstance(v, bytes) else v for k, v in o.items() if k != "NFTokens"},
-        default=lambda z: (
-            [lg.h(i) if isinstance(i, bytes) else i for i in z]
-            if isinstance(z, list)
-            else {a: lg.h(b) for a, b in z.items()}
-        ),
-        sort_keys=True,
-    )
+    return json.dumps({k: plain(v) for k, v in o.items() if k != "NFTokens"}, sort_keys=True)
 
 
 def verdict(name, ok):

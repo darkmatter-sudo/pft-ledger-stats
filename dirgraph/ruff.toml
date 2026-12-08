@@ -7,3 +7,7 @@ select = ["E", "F", "W", "B", "I"]
 [lint.isort]
 known-first-party = ["lib_dirgraph", "audit_dirgraph", "controls_dirgraph", "pack_dirgraph", "crosscheck_dirgraph", "report_dirgraph", "collect_statehash", "lib_statehash"]
 
+
+[lint.per-file-ignores]
+# report prose lines are rendered markdown and kept unwrapped
+"report_dirgraph.py" = ["E501"]
