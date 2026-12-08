@@ -115,6 +115,14 @@ from a second server **at the same parent ledger hash**; they are listed per led
 (`state_fallback` in the record, `fallback` in `ledgers.csv`) and counted in the report. The
 transactions themselves always come from the `--source` node.
 
+## Published run
+
+[`REPORT.md`](REPORT.md): window 1, 500 consecutive validated ledgers 8724544-8725043 from our own
+node, 189 transactions, fails=0, 27/27 controls. Raw logs in [`logs/`](logs/):
+`01-fixtures.log` (standalone fixtures rebuilt, all 27 submitted txs applied), `02-checks.log`
+(pytest, ruff, shellcheck), `03-window.log` (record, verify, byte-identical offline re-verify,
+controls, SHA256SUMS), `04-report.log`; the fresh public clone transcript is `05-fresh-clone.log`.
+
 ## Limits
 
 * Authorization follows postfiatd's `checkSingleSign` (with `fixMasterKeyAsRegularKey`) and

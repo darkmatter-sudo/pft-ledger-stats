@@ -1,0 +1,54 @@
+# txsig fixtures  | 2026-12-08T11:06:04Z | Ubuntu 22.04.5 LTS | git b94121cf3930760204ee77b5918279ae156bfd32
+$ sudo txsig/standalone/standalone.sh up
+standalone up: agtipft/postfiatd:testnet-light-latest sha256:cc139becfe5033fe9dadcbe94124a030d8d0c4c31de50ea01b18ba0bb638d97e on 127.0.0.1:15005
+(exit 0)
+$ .venv/bin/python -u txsig/standalone/make_fixtures.py --url http://127.0.0.1:15005 --out tests/fixtures/txsig
+SUBMIT genesis      fund ed_master                           B526FCA6FE237B3D8155A6D9B9F6B84AA09B65B29EF009157B282B2B476136CF tesSUCCESS
+SUBMIT genesis      fund secp_master                         FF43F70EE7E99C86DAFF260313FF1C6723BBF63502EDEFC54AB632C71CC90566 tesSUCCESS
+SUBMIT genesis      fund reg_acct                            5E8A73DDF032D8D70D7DD72B78FF5360C7A327066E00CB45BDE203A47E0DDA3B tesSUCCESS
+SUBMIT genesis      fund ms_acct                             54238FDE7857D02B2DF0422578C8781A5DDB877A03ADCC8A0B4C0B078BF6EFA2 tesSUCCESS
+SUBMIT genesis      fund signer_ed                           357CC1465C20D357C32B5A5953E678C45ED0A62A3F9BFB106096D9092F24A76F tesSUCCESS
+SUBMIT genesis      fund signer_secp                         72848A47E3564F8E5625A5DA1D8B9C79433339196949B6651F8448226A2EFF2C tesSUCCESS
+SUBMIT genesis      fund signer_reg                          DE99DED2594A6AD4002AE28F01C7E9134684E8DE85D05C261B2EA6E80AB74903 tesSUCCESS
+SUBMIT genesis      fund same_led                            E7127F43ACFD31BA62FC94C2883067C91CE16AF7CD2158B6AB4A2AB68CC22D51 tesSUCCESS
+SUBMIT genesis      fund nomaster                            32627C0317793B1A85F9DB04FAA42847E50ACD0972B1EC5737816AE4EF2ED6BA tesSUCCESS
+SUBMIT genesis      fund same_led_ms                         A704DFC3FBA5A89B3449A704D40B04F98DDA9933863DEB4148133098861BEA79 tesSUCCESS
+SUBMIT genesis      fund outsider                            62135D06900F911E77366E0022725B1DD8613AB3AC595BDAD9D5DE671F5030FD tesSUCCESS
+CLOSE  ledger 3
+SUBMIT reg_acct     SetRegularKey -> reg_key                 5983FFE4C3F82AC4C7E18097636E4C9BBF76A3757A90ECCDCB0328B1671B5DD5 tesSUCCESS
+SUBMIT signer_reg   SetRegularKey -> signer_reg_key          60BB1E3E87D12819BFC1D7EBAF9B435158ADC4471427422B78C970011E4A9F97 tesSUCCESS
+SUBMIT nomaster     SetRegularKey -> nomaster_key            2FC0081FE646E88574657B4907F74972140A3BA35D47A2B15700DD4B64F93595 tesSUCCESS
+SUBMIT ms_acct      SignerListSet quorum 3 (1,2,1,1)         7E1528A36E0BCC73A38776B903503B1CB77135AF6A0BEEAE2223F2F6025F7670 tesSUCCESS
+CLOSE  ledger 4
+SUBMIT nomaster     AccountSet asfDisableMaster (master key) CD01518BE9D83D827DCFE8AB30933D30F3F79D4A4618FFE1523CE5C07BA1DE0A tesSUCCESS
+SUBMIT ed_master    Payment, Ed25519 master                  A73FCFA83B3C8936A0F99C1A9FD18F8B863FAEA5F68FF09DB820BFAD5D9594F6 tesSUCCESS
+SUBMIT secp_master  Payment, secp256k1 master                6DF396ADB3BF2E5C4BD7FC54D493B3410D86BA8AA22C421B54D0253F9FB8FBDF tesSUCCESS
+SUBMIT reg_acct     Payment, secp256k1 regular key           4C749E1A6A18BBEE40F6D0D145FE87CF30BB20E3D26D0762DCCEFCCD78F31FAF tesSUCCESS
+SUBMIT ms_acct      Payment, multisign ed+secp weight 3/3    88A280AE6D584FA89824A565ED6EB2AEFF024D1143D2E615F5E883D669D6A302 tesSUCCESS
+SUBMIT same_led     SetRegularKey -> same_led_key (same ledger) 34CE52D54D4DAA2318231A85D1928A86CB9CC4BC01E9817C9CA53F76209714B5 tesSUCCESS
+SUBMIT same_led     Payment, regular key set earlier in ledger 7A31A6B2238D4457FAD044DEFB550C7FADFC8130217429B9B3CF34509D55EBF7 tesSUCCESS
+SUBMIT same_led_ms  SignerListSet quorum 1 (same ledger)     6F1108FA4BC65AF22905B1407A94009C7A783BFB74B4438FE57EEE17F58FD6B4 tesSUCCESS
+SUBMIT same_led_ms  Payment, multisign, list set earlier in ledger 9512116CFF3EC9A30741D0A84F10F07C7DDB3404A0539A7E84D66E8D088E51B1 tesSUCCESS
+CLOSE  ledger 5
+SUBMIT nomaster     Payment, regular key, master disabled    4DC97B91B3D70A90C19F8CA960883FF3AA7A9B7B49EAD11C0F82FFA92C27EF57 tesSUCCESS
+SUBMIT ms_acct      AccountSet, multisign secp+phantom+regular E40A245D5B23914A31F71BE7C8F4964BC669F5B17B2445F7766504C74F5B315D tesSUCCESS
+CLOSE  ledger 6
+OFFLINE ms_acct      listed signer, rotated-out regular key   77C794E97D647321990492BEB4FF8529812171EF82AA115E9B3D8BED19991DBB expect=quorum_not_met,signer_key_not_authorized
+SUBMIT signer_reg   SetRegularKey -> signer_reg_key2         F98C601052471C5D25B0E9B56A7D97FB235DE82D193F675066A850298887B54D tesSUCCESS
+CLOSE  ledger 7
+APPLIED all 27 submitted txs tesSUCCESS in ledgers 3-7
+OFFLINE ed_master    signed by another account's master key   E21A816630AB7AF357EB316A46D96C077FEFD1E3154F06480AFF2F3F36DF7B15 expect=key_not_authorized
+OFFLINE nomaster     signed by a disabled master key          F373C25B7E2F9CF95D5591E3F99DDB77DC9C06DF10EC7DB4D97FE1445AEA7EC0 expect=master_disabled
+OFFLINE reg_acct     neither master nor regular key           E38AA6C13CD8F30F69BC2360B6F2A6EF44E91885D9D2EA20715B3B07E03385A8 expect=key_not_authorized
+OFFLINE ms_acct      multisign weight 2 < quorum 3            88458DB83BD60428A1D04742B671B72472383377E7805C42DE4A13D934E94795 expect=quorum_not_met
+OFFLINE ms_acct      multisign with an unlisted signer        863739862806BD4D990BFD793C629B87F8A94EB9C88A78F357747E18FBECD3E7 expect=quorum_not_met,signer_not_in_list
+OFFLINE ed_master    multisign on an account without a SignerList F6FD1977C4602D33EC552CFB442A1497CCCF6914D88A85327A3DD5E9E4D4C253 expect=no_signer_list
+FIXTURES ledgers=3-7 submitted=9 unsubmitted=7
+(exit 0)
+$ .venv/bin/python -u txsig/verify_txsig.py --source http://127.0.0.1:15005 --range 3-7 --record tests/fixtures/txsig/standalone.jsonl.gz --out /tmp/tmp.rDsrHTNTRG
+SUMMARY ledgers=5 range=3-7 consecutive=True txs=27 pass=27 sigs_verified=30 classes={"multi": 3, "single": 24} keys={"ed25519": 7, "ed25519+secp256k1": 2, "secp256k1": 18} auth={"master": 21, "regular": 3, "signer_list": 3} noncanonical=0 fails=0
+(exit 0)
+$ sudo txsig/standalone/standalone.sh down
+standalone removed
+(exit 0)
+fails=0

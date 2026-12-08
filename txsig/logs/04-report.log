@@ -1,0 +1,5 @@
+# txsig report 1 | 2026-12-08T11:06:48Z | Ubuntu 22.04.5 LTS | git b94121cf3930760204ee77b5918279ae156bfd32
+$ .venv/bin/python txsig/report_txsig.py --run txsig/data/window-1 --out txsig/REPORT.md
+wrote txsig/REPORT.md: txs=189 fails=0 controls=27
+(exit 0)
+fails=0

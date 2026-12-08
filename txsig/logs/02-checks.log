@@ -1,0 +1,14 @@
+# txsig checks  | 2026-12-08T11:06:10Z | Ubuntu 22.04.5 LTS | git b94121cf3930760204ee77b5918279ae156bfd32
+$ .venv/bin/python -m pytest -q tests/test_txsig.py
+..........................                                               [100%]
+26 passed in 5.34s
+(exit 0)
+$ ruff check txsig tests/test_txsig.py
+All checks passed!
+(exit 0)
+$ ruff format --check txsig tests/test_txsig.py
+7 files already formatted
+(exit 0)
+$ shellcheck txsig/run_txsig.sh txsig/fresh_clone.sh txsig/standalone/standalone.sh
+(exit 0)
+fails=0

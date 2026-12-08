@@ -1,0 +1,52 @@
+# txsig window 1 | 2026-12-08T11:06:20Z | Ubuntu 22.04.5 LTS | git b94121cf3930760204ee77b5918279ae156bfd32
+own node complete_ledgers=8724174-8725045 validated=8725045 -> window 8724544-8725043 (500 ledgers; parent state read at 8724543-8725042)
+$ .venv/bin/python -u txsig/verify_txsig.py --source http://127.0.0.1:5005 --fallback https://rpc.testnet.postfiat.org --range 8724544-8725043 --record txsig/data/window-1/record.jsonl.gz --out txsig/data/window-1
+SUMMARY ledgers=500 range=8724544-8725043 consecutive=True txs=189 pass=189 sigs_verified=189 classes={"single": 189} keys={"ed25519": 189} auth={"master": 189} noncanonical=0 fails=0
+(exit 0)
+$ .venv/bin/python -u txsig/verify_txsig.py --offline txsig/data/window-1/record.jsonl.gz --out txsig/data/window-1/offline
+SUMMARY ledgers=500 range=8724544-8725043 consecutive=True txs=189 pass=189 sigs_verified=189 classes={"single": 189} keys={"ed25519": 189} auth={"master": 189} noncanonical=0 fails=0
+(exit 0)
+$ cmp txsig/data/window-1/txsig.csv txsig/data/window-1/offline/txsig.csv
+(exit 0)
+$ cmp txsig/data/window-1/ledgers.csv txsig/data/window-1/offline/ledgers.csv
+(exit 0)
+$ .venv/bin/python -u txsig/controls.py --standalone tests/fixtures/txsig/standalone.jsonl.gz --unsubmitted tests/fixtures/txsig/unsubmitted.jsonl --window txsig/data/window-1/record.jsonl.gz
+CLEAN standalone ledgers=5 txs=27 fails=0
+CLEAN window1 ledgers=500 txs=189 fails=0
+CONTROL standalone:ed25519:signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:ed25519:body_altered_fee expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:ed25519:key_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL standalone:ed25519:account_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL standalone:ed25519:truncated_blob expected=hash_mismatch,parse_error got=hash_mismatch,parse_error ok
+CONTROL standalone:ed25519:state_master_disabled expected=master_disabled got=master_disabled ok
+CONTROL standalone:secp256k1:signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:secp256k1:body_altered_fee expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:secp256k1:key_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL standalone:secp256k1:truncated_blob expected=hash_mismatch,parse_error got=hash_mismatch,parse_error ok
+CONTROL standalone:secp256k1:state_master_disabled expected=master_disabled got=master_disabled ok
+CONTROL standalone:secp256k1:high_s_same_signature expected=hash_mismatch,noncanonical_sig got=hash_mismatch,noncanonical_sig ok
+CONTROL standalone:multi:signer_signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:multi:signer_weight_lowered expected=quorum_not_met got=quorum_not_met ok
+CONTROL standalone:multi:quorum_raised expected=quorum_not_met got=quorum_not_met ok
+CONTROL window1:ed25519:signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL window1:ed25519:body_altered_fee expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL window1:ed25519:key_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL window1:ed25519:truncated_blob expected=hash_mismatch,parse_error got=hash_mismatch,parse_error ok
+CONTROL window1:ed25519:state_master_disabled expected=master_disabled got=master_disabled ok
+CONTROL unsubmitted:listed signer, rotated-out regular key expected=quorum_not_met,signer_key_not_authorized got=quorum_not_met,signer_key_not_authorized ok
+CONTROL unsubmitted:signed by another account's master key expected=key_not_authorized got=key_not_authorized ok
+CONTROL unsubmitted:signed by a disabled master key expected=master_disabled got=master_disabled ok
+CONTROL unsubmitted:neither master nor regular key expected=key_not_authorized got=key_not_authorized ok
+CONTROL unsubmitted:multisign weight 2 < quorum 3 expected=quorum_not_met got=quorum_not_met ok
+CONTROL unsubmitted:multisign with an unlisted signer expected=quorum_not_met,signer_not_in_list got=quorum_not_met,signer_not_in_list ok
+CONTROL unsubmitted:multisign on an account without a SignerList expected=no_signer_list got=no_signer_list ok
+CONTROLS n=27 ok=27 fails=0
+(exit 0)
+$ sh -c cd "$1" && sha256sum record.jsonl.gz txsig.csv ledgers.csv summary.json controls.txt >SHA256SUMS && cat SHA256SUMS _ txsig/data/window-1
+bd13b332a5289a5feb3ef30a1508e59a3e2bb8626cc28fd61bd88bfb8ed788df  record.jsonl.gz
+890311d6e5464dad307e6b5564c82f8197b2b76913eacd8ed41907494b10f0b0  txsig.csv
+a0ddd092062042da3eb3684d8b268c17f07f8aaa5fe326dcefa5f4d1374a23cd  ledgers.csv
+6c568a59898f87ae4735dcc9bdedbf8a3eb385dafa6d8aa051e3b92f48452ef3  summary.json
+83107b564904a04a97d3e04479b174c6f2774ab8a457ea7dc3e4df8163abc688  controls.txt
+(exit 0)
+fails=0

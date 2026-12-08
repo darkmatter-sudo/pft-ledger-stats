@@ -1,0 +1,40 @@
+{
+ "by_auth": {
+  "master": 189
+ },
+ "by_auth_state": {
+  "intra_ledger": 6,
+  "parent": 183
+ },
+ "by_class": {
+  "single": 189
+ },
+ "by_key_type": {
+  "ed25519": 189
+ },
+ "by_tx_type": {
+  "NFTokenBurn": 21,
+  "NFTokenMint": 16,
+  "Payment": 152
+ },
+ "canonical_required_ledgers": 500,
+ "consecutive": true,
+ "fail": 0,
+ "failures": [],
+ "fallback_rpc_calls": 0,
+ "first": 8724544,
+ "last": 8725043,
+ "ledgers": 500,
+ "ledgers_with_txs": 106,
+ "noncanonical_high_s": 0,
+ "pass": 189,
+ "reasons": {},
+ "rpc_calls": 1689,
+ "rpc_retries": 0,
+ "secp256k1_low_s": 0,
+ "set_mismatch_ledgers": [],
+ "signatures_verified": 189,
+ "state_fallback_entries": 0,
+ "state_fallback_ledgers": [],
+ "txs": 189
+}

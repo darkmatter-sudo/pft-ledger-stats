@@ -1,0 +1,32 @@
+$ .venv/bin/python -u txsig/controls.py --standalone tests/fixtures/txsig/standalone.jsonl.gz --unsubmitted tests/fixtures/txsig/unsubmitted.jsonl --window txsig/data/window-1/record.jsonl.gz
+CLEAN standalone ledgers=5 txs=27 fails=0
+CLEAN window1 ledgers=500 txs=189 fails=0
+CONTROL standalone:ed25519:signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:ed25519:body_altered_fee expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:ed25519:key_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL standalone:ed25519:account_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL standalone:ed25519:truncated_blob expected=hash_mismatch,parse_error got=hash_mismatch,parse_error ok
+CONTROL standalone:ed25519:state_master_disabled expected=master_disabled got=master_disabled ok
+CONTROL standalone:secp256k1:signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:secp256k1:body_altered_fee expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:secp256k1:key_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL standalone:secp256k1:truncated_blob expected=hash_mismatch,parse_error got=hash_mismatch,parse_error ok
+CONTROL standalone:secp256k1:state_master_disabled expected=master_disabled got=master_disabled ok
+CONTROL standalone:secp256k1:high_s_same_signature expected=hash_mismatch,noncanonical_sig got=hash_mismatch,noncanonical_sig ok
+CONTROL standalone:multi:signer_signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL standalone:multi:signer_weight_lowered expected=quorum_not_met got=quorum_not_met ok
+CONTROL standalone:multi:quorum_raised expected=quorum_not_met got=quorum_not_met ok
+CONTROL window1:ed25519:signature_altered expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL window1:ed25519:body_altered_fee expected=bad_signature,hash_mismatch got=bad_signature,hash_mismatch ok
+CONTROL window1:ed25519:key_altered expected=bad_signature,hash_mismatch,key_not_authorized got=bad_signature,hash_mismatch,key_not_authorized ok
+CONTROL window1:ed25519:truncated_blob expected=hash_mismatch,parse_error got=hash_mismatch,parse_error ok
+CONTROL window1:ed25519:state_master_disabled expected=master_disabled got=master_disabled ok
+CONTROL unsubmitted:listed signer, rotated-out regular key expected=quorum_not_met,signer_key_not_authorized got=quorum_not_met,signer_key_not_authorized ok
+CONTROL unsubmitted:signed by another account's master key expected=key_not_authorized got=key_not_authorized ok
+CONTROL unsubmitted:signed by a disabled master key expected=master_disabled got=master_disabled ok
+CONTROL unsubmitted:neither master nor regular key expected=key_not_authorized got=key_not_authorized ok
+CONTROL unsubmitted:multisign weight 2 < quorum 3 expected=quorum_not_met got=quorum_not_met ok
+CONTROL unsubmitted:multisign with an unlisted signer expected=quorum_not_met,signer_not_in_list got=quorum_not_met,signer_not_in_list ok
+CONTROL unsubmitted:multisign on an account without a SignerList expected=no_signer_list got=no_signer_list ok
+CONTROLS n=27 ok=27 fails=0
+(exit 0)
