@@ -1,0 +1,23 @@
+{
+ "account_hash": "CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480",
+ "files": {
+  "header.json": {
+   "rows": 1,
+   "sha256": "35c0f9a0e6ed220050565c5db637fc580cd202e3cabcbd7901ef4bb4e6f90b7e"
+  },
+  "public-header.json": {
+   "rows": 1,
+   "sha256": "3daf6ea39196488dcbb8154b530144a34e8d48aee71f6279dfb203dc6935641c"
+  },
+  "state.jsonl": {
+   "rows": 5601,
+   "sha256": "0ff68a0f1a904c7c2976a0b979a9f4a50bed7b7be8d67b79e4b3c164e088fa7f"
+  }
+ },
+ "format": "pft-statehash-snapshot/1",
+ "ledger_hash": "7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F",
+ "ledger_index": 8733764,
+ "objects": 5601,
+ "retries": 0,
+ "rpc_calls": 6
+}

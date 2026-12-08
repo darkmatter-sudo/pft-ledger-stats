@@ -1,0 +1,8 @@
+# dirgraph run 1 step 02-tests | 2026-12-08T18:26:06Z | commit 6d37a74c3c607f3bd27cfb53e66e1b6634a97130 | Python 3.10.12
+$ <py> -m pytest -q -p no:cacheprovider tests/test_dirgraph.py
+.................................                                        [100%]
+33 passed in 13.50s
+(exit 0)
+$ <py> -m ruff --version
+ruff 0.17.1
+(exit 0)

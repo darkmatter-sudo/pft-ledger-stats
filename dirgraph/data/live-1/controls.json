@@ -1,0 +1,221 @@
+[
+ {
+  "desc": "no mutation",
+  "expected": [],
+  "got": [],
+  "name": "baseline",
+  "ok": true,
+  "root_changed": false,
+  "target": null
+ },
+ {
+  "desc": "AccountRoot.Account replaced by an unrelated 20-byte id",
+  "expected": [
+   "account_keylet_mismatch"
+  ],
+  "got": [
+   "account_keylet_mismatch"
+  ],
+  "name": "account_keylet",
+  "ok": true,
+  "root_changed": true,
+  "target": "0017F0567F5CB306D2A1385F642A1472BC1FD1EAE8CD76A505B0D6B357D408A8"
+ },
+ {
+  "desc": "owner directory root: Owner set to another existing account",
+  "expected": [
+   "dir_keylet_mismatch"
+  ],
+  "got": [
+   "dir_keylet_mismatch"
+  ],
+  "name": "owner_dir_keylet",
+  "ok": true,
+  "root_changed": true,
+  "target": "2232C4D18B8CE02F3A2B790410840763525AB5D6C9AD1F1A6548520E03278827"
+ },
+ {
+  "desc": "book directory root: ExchangeRate + 1",
+  "expected": [
+   "dir_keylet_mismatch"
+  ],
+  "got": [
+   "dir_keylet_mismatch"
+  ],
+  "name": "book_rate",
+  "ok": true,
+  "root_changed": true,
+  "target": "A95FCD272FE7871168B72272414F316649650B386901AE6557071AFD498D0000"
+ },
+ {
+  "desc": "owner directory page: one non-existent index appended",
+  "expected": [
+   "member_missing"
+  ],
+  "got": [
+   "member_missing"
+  ],
+  "name": "member_missing",
+  "ok": true,
+  "root_changed": true,
+  "target": "2232C4D18B8CE02F3A2B790410840763525AB5D6C9AD1F1A6548520E03278827"
+ },
+ {
+  "desc": "owner directory page: its first entry appended again",
+  "expected": [
+   "duplicate_member"
+  ],
+  "got": [
+   "duplicate_member"
+  ],
+  "name": "duplicate_member",
+  "ok": true,
+  "root_changed": true,
+  "target": "2232C4D18B8CE02F3A2B790410840763525AB5D6C9AD1F1A6548520E03278827"
+ },
+ {
+  "desc": "NFT sell-offer directory: first entry removed (offer still points at page 0)",
+  "expected": [
+   "not_listed"
+  ],
+  "got": [
+   "not_listed"
+  ],
+  "name": "not_listed",
+  "ok": true,
+  "root_changed": true,
+  "target": "1BFDDE776EF1E8CB10A8D363E27DF2763EA0AD709C794E95745A7BD13236846D"
+ },
+ {
+  "desc": "Offer.OwnerNode 0 -> 1 (still listed on page 0 of its owner directory)",
+  "expected": [
+   "node_mismatch"
+  ],
+  "got": [
+   "node_mismatch"
+  ],
+  "name": "node_mismatch",
+  "ok": true,
+  "root_changed": true,
+  "target": "62F192541D1F1A1A6AD01352977265B40F4F1DE76DA58048038EF2777769798C"
+ },
+ {
+  "desc": "another account's Offer 62F192541D1F1A1A.. appended to this owner directory",
+  "expected": [
+   "member_unclaimed"
+  ],
+  "got": [
+   "member_unclaimed"
+  ],
+  "name": "member_unclaimed",
+  "ok": true,
+  "root_changed": true,
+  "target": "2232C4D18B8CE02F3A2B790410840763525AB5D6C9AD1F1A6548520E03278827"
+ },
+ {
+  "desc": "page 1 of the 2-page directory: IndexPrevious 0 -> 5",
+  "expected": [
+   "prev_mismatch"
+  ],
+  "got": [
+   "prev_mismatch"
+  ],
+  "name": "prev_mismatch",
+  "ok": true,
+  "root_changed": true,
+  "target": "14ACC1BE185121BA31BE42100B48B5E02A09C95A2BD214044F2240DFF653ED0C"
+ },
+ {
+  "desc": "root of the 2-page directory: IndexPrevious removed (reads as 0)",
+  "expected": [
+   "root_prev_mismatch"
+  ],
+  "got": [
+   "root_prev_mismatch"
+  ],
+  "name": "root_prev_mismatch",
+  "ok": true,
+  "root_changed": true,
+  "target": "6F3F35D019A057123B8950026ED2D30D936618967BDEE1E911AF52C7AD228DC5"
+ },
+ {
+  "desc": "page 1 of the 2-page directory deleted (its members still point at page 1)",
+  "expected": [
+   "not_listed",
+   "page_missing",
+   "root_prev_mismatch"
+  ],
+  "got": [
+   "not_listed",
+   "page_missing",
+   "root_prev_mismatch"
+  ],
+  "name": "page_missing",
+  "ok": true,
+  "root_changed": true,
+  "target": "14ACC1BE185121BA31BE42100B48B5E02A09C95A2BD214044F2240DFF653ED0C"
+ },
+ {
+  "desc": "unlinked empty page 7 added under an existing owner directory root",
+  "expected": [
+   "orphan_page"
+  ],
+  "got": [
+   "orphan_page"
+  ],
+  "name": "orphan_page",
+  "ok": true,
+  "root_changed": true,
+  "target": "C43720BAC518462DC8021AE04BDD3E97BDD29244EC95E5482F95FD6ED54DF3BA"
+ },
+ {
+  "desc": "page 1 of the 2-page directory: IndexNext points at itself",
+  "expected": [
+   "ring_cycle"
+  ],
+  "got": [
+   "ring_cycle"
+  ],
+  "name": "ring_cycle",
+  "ok": true,
+  "root_changed": true,
+  "target": "14ACC1BE185121BA31BE42100B48B5E02A09C95A2BD214044F2240DFF653ED0C"
+ },
+ {
+  "desc": "AccountRoot.OwnerCount + 1",
+  "expected": [
+   "owner_count_mismatch"
+  ],
+  "got": [
+   "owner_count_mismatch"
+  ],
+  "name": "owner_count",
+  "ok": true,
+  "root_changed": true,
+  "target": "00B9448B7A25BE9161962B661A04CA83890D7DF3F7AC68F6D416D854469C1D09"
+ },
+ {
+  "desc": "full 32-entry page: a 33rd (non-existent) entry appended",
+  "expected": [
+   "member_missing",
+   "page_overfull"
+  ],
+  "got": [
+   "member_missing",
+   "page_overfull"
+  ],
+  "name": "page_overfull",
+  "ok": true,
+  "root_changed": true,
+  "target": "6F3F35D019A057123B8950026ED2D30D936618967BDEE1E911AF52C7AD228DC5"
+ },
+ {
+  "desc": "LedgerHashes.LastLedgerSequence low bit flipped (outside the directory graph)",
+  "expected": [],
+  "got": [],
+  "name": "state_root_only",
+  "ok": true,
+  "root_changed": true,
+  "target": "00ED3BB04FF21C00366DB56DC3FCE1C165E9257C5BBBA487F75577CFEB620944"
+ }
+]

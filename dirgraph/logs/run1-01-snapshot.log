@@ -1,0 +1,67 @@
+# dirgraph run 1 step 01-snapshot | 2026-12-08T18:25:34Z | commit 6d37a74c3c607f3bd27cfb53e66e1b6634a97130 | Python 3.10.12
+$ test -z 
+(exit 0)
+$ sudo postfiat-health
+Post Fiat health check - 2026-12-08T18:25:34Z
+  [PASS] container postfiatd running
+  [PASS] admin port 5005 bound to 127.0.0.1
+  [PASS] admin port 6005 bound to 127.0.0.1
+  [PASS] admin port 6006 bound to 127.0.0.1
+  [PASS] admin port 50051 bound to 127.0.0.1
+  [PASS] peer port 2559 listening
+  [PASS] UFW active
+  [PASS] UFW rate limit on 2559
+  [PASS] DOCKER-USER rate limit on 2559
+  [PASS] RPC responding (server_state: full)
+  [INFO] build_version: 1.0.9 | peers: 18 | complete_ledgers: 8732878-8733756
+  [PASS] build matches foundation RPC (1.0.9)
+  [INFO] node full - add validator token (official guide steps 5-8) to start proposing
+
+RESULT: HEALTHY
+(exit 0)
+$ sh -c sudo pft-integrity verify | tail -1
+RESULT: PASS - 325 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ <py> statehash/collect_statehash.py snapshot --out dirgraph/data/live-1/raw --rate 1.0
+2026-12-08T18:26:02Z PIN ledger_index=8733764 ledger_hash=7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F account_hash=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480 close_time_iso=2026-12-08T18:26:00Z
+2026-12-08T18:26:05Z FULL objects=5601 pages=3
+2026-12-08T18:26:06Z PUBLIC {"account_hash":"CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480","fetched":"2026-12-08T18:26:05Z","ledger_hash":"7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F","ledger_index":8733764,"parent_hash":"91C94E453910A9495B1B31CF2CEF0F68AAFE1CE3A1736BE6B2897FA35E9A7B3E","source":"https://rpc.testnet.postfiat.org/","transaction_hash":"3014B640065F91B1B65530F917FFBD85A6BA710F15803181FB0C2C6712D89DF8","validated":true}
+2026-12-08T18:26:06Z FILE header.json rows=1 sha256=35c0f9a0e6ed220050565c5db637fc580cd202e3cabcbd7901ef4bb4e6f90b7e
+2026-12-08T18:26:06Z FILE public-header.json rows=1 sha256=3daf6ea39196488dcbb8154b530144a34e8d48aee71f6279dfb203dc6935641c
+2026-12-08T18:26:06Z FILE state.jsonl rows=5601 sha256=0ff68a0f1a904c7c2976a0b979a9f4a50bed7b7be8d67b79e4b3c164e088fa7f
+2026-12-08T18:26:06Z DONE ledger_index=8733764 objects=5601 rpc_calls=6 retries=0
+(exit 0)
+$ <py> dirgraph/pack_dirgraph.py dirgraph/data/live-1/raw dirgraph/data/live-1/snapshot
+PACKED dirgraph/data/live-1/snapshot pages=3 objects=5601
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ dirgraph/data/live-1/snapshot
+header.json: OK
+public-header.json: OK
+MANIFEST.json: OK
+pages.json: OK
+state.jsonl.gz: OK
+(exit 0)
+$ cat dirgraph/data/live-1/snapshot/pages.json
+{
+ "pages": [
+  {
+   "file": "full-0000.json",
+   "ledger_hash": "7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F",
+   "marker": true,
+   "objects": 2048
+  },
+  {
+   "file": "full-0001.json",
+   "ledger_hash": "7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F",
+   "marker": true,
+   "objects": 2048
+  },
+  {
+   "file": "full-0002.json",
+   "ledger_hash": "7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F",
+   "marker": false,
+   "objects": 1505
+  }
+ ]
+}
+(exit 0)

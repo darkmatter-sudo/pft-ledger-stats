@@ -1,0 +1,32 @@
+# dirgraph run 1 step 06-report | 2026-12-08T18:28:31Z | commit 6d37a74c3c607f3bd27cfb53e66e1b6634a97130 | Python 3.10.12
+$ <py> dirgraph/report_dirgraph.py dirgraph/data/live-1 --out dirgraph/REPORT.md
+REPORT dirgraph/REPORT.md lines=114
+(exit 0)
+$ sh -c sudo pft-integrity verify | tail -1
+RESULT: PASS - 325 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ sudo postfiat-health
+Post Fiat health check - 2026-12-08T18:28:51Z
+  [PASS] container postfiatd running
+  [PASS] admin port 5005 bound to 127.0.0.1
+  [PASS] admin port 6005 bound to 127.0.0.1
+  [PASS] admin port 6006 bound to 127.0.0.1
+  [PASS] admin port 50051 bound to 127.0.0.1
+  [PASS] peer port 2559 listening
+  [PASS] UFW active
+  [PASS] UFW rate limit on 2559
+  [PASS] DOCKER-USER rate limit on 2559
+  [PASS] RPC responding (server_state: full)
+  [INFO] build_version: 1.0.9 | peers: 18 | complete_ledgers: 8732878-8733820
+  [PASS] build matches foundation RPC (1.0.9)
+  [INFO] node full - add validator token (official guide steps 5-8) to start proposing
+
+RESULT: HEALTHY
+(exit 0)
+$ sh -c cd "$1" && sha256sum summary.json violations.csv controls.json crosscheck.json > SHA256SUMS && cat SHA256SUMS _ dirgraph/data/live-1
+ec87a6f05e37d57466a74f2a49fe20944f7c303eeaf5d259bb7ac5b8fb07bd6d  summary.json
+302f86ee8a1fea84fa7d0b036ccdf1d7b72b0a107ce67616ef9d08271c7178b2  violations.csv
+701053270c6527773b4757242e631d051f1b7dd377109d1f8379fc29a9337719  controls.json
+72eb681cceb63cee17a76c3bce10a2cdce1afd501527206736ab47642f6dabfa  crosscheck.json
+(exit 0)
+fails=0
