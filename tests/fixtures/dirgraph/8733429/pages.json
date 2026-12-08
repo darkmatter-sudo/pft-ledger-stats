@@ -1,0 +1,22 @@
+{
+ "pages": [
+  {
+   "file": "full-0000.json",
+   "ledger_hash": "0FB8E49E4CF0D894E2636C0B81E34E72002F91D36D2635BAACFFFE569E68D256",
+   "marker": true,
+   "objects": 2048
+  },
+  {
+   "file": "full-0001.json",
+   "ledger_hash": "0FB8E49E4CF0D894E2636C0B81E34E72002F91D36D2635BAACFFFE569E68D256",
+   "marker": true,
+   "objects": 2048
+  },
+  {
+   "file": "full-0002.json",
+   "ledger_hash": "0FB8E49E4CF0D894E2636C0B81E34E72002F91D36D2635BAACFFFE569E68D256",
+   "marker": false,
+   "objects": 1501
+  }
+ ]
+}

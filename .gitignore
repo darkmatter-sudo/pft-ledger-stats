@@ -35,3 +35,4 @@ data/statereplay/
 data/statehash/
 data/dunl/
 data/endpoints/
+dirgraph/data/*/raw/
