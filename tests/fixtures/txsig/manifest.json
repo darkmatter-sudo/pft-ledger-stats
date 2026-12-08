@@ -1,0 +1,183 @@
+{
+ "build": "1.0.9",
+ "expect": {
+  "35E072987858FFFFDC4CE61504C392AA660471A5FBB0B0F0332E4365C1CDBD81": {
+   "auth": "regular",
+   "auth_state": "parent",
+   "cls": "single",
+   "key_type": "secp256k1",
+   "note": "Payment, regular key, master disabled",
+   "role": "nomaster"
+  },
+  "4D922AF5B497A1E71EF1C73DDFC63AAFFDABDB69345FAC739528193CCFA5701C": {
+   "auth": "master",
+   "auth_state": "parent",
+   "cls": "single",
+   "key_type": "secp256k1",
+   "note": "Payment, secp256k1 master",
+   "role": "secp_master"
+  },
+  "692C08350DDA041C7FD11B44CFE9F16B8637883CACF945F486369A6643FA3A5D": {
+   "auth": "signer_list",
+   "auth_state": "parent",
+   "cls": "multi",
+   "key_type": "ed25519+secp256k1",
+   "note": "Payment, multisign ed+secp weight 3/3",
+   "quorum": 3,
+   "role": "ms_acct",
+   "weight": 3
+  },
+  "77BB5C03CB87F8CB1C1395CBC771F3418CB5465366A6A6DD44D5D17DAA72672C": {
+   "auth": "master",
+   "auth_state": "parent",
+   "cls": "single",
+   "key_type": "ed25519",
+   "note": "Payment, Ed25519 master",
+   "role": "ed_master"
+  },
+  "7AC12593B273C7BA6A1FFD6602697121F9A3AA67241BBFC9AC8E130FC0949A8E": {
+   "auth": "regular",
+   "auth_state": "intra_ledger",
+   "cls": "single",
+   "key_type": "ed25519",
+   "note": "Payment, regular key set earlier in ledger",
+   "role": "same_led"
+  },
+  "87CEF707896AC9E498FAEEC0598A1DB2A077C17303087BD5B1EC89BA8C8B84CE": {
+   "auth": "signer_list",
+   "auth_state": "parent",
+   "cls": "multi",
+   "key_type": "ed25519+secp256k1",
+   "note": "AccountSet, multisign secp+phantom+regular",
+   "quorum": 3,
+   "role": "ms_acct",
+   "weight": 4
+  },
+  "897819E6909D58996F02C6CCF6D0995FB14852626B8CB1B9763BE3761F5BB0AD": {
+   "auth": "master",
+   "auth_state": "parent",
+   "cls": "single",
+   "key_type": "ed25519",
+   "note": "AccountSet asfDisableMaster (master key)",
+   "role": "nomaster"
+  },
+  "92C0164F88E34219F88B36576C4056782419392D21E4D84858769AC116B067C2": {
+   "auth": "regular",
+   "auth_state": "parent",
+   "cls": "single",
+   "key_type": "secp256k1",
+   "note": "Payment, secp256k1 regular key",
+   "role": "reg_acct"
+  },
+  "F38CF368C7247E3D015E477B3AEF76E3FD71C36ABFFD9986ACA85EC89BDF41AF": {
+   "auth": "signer_list",
+   "auth_state": "intra_ledger+parent",
+   "cls": "multi",
+   "key_type": "ed25519",
+   "note": "Payment, multisign, list set earlier in ledger",
+   "quorum": 1,
+   "role": "same_led_ms",
+   "weight": 1
+  }
+ },
+ "first_ledger": 3,
+ "genesis": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh",
+ "last_ledger": 7,
+ "signer_list": {
+  "account": "rGjDZxq1cLXFKf8sqMK3JNRvCLqdzqbZbf",
+  "entries": {
+   "rBCtYRbtjp3GVcQ7QHW4zmBbARgabk8jpX": 1,
+   "rDhz5REBgBUNtvV2WnLerHnwAYES7Ebcoy": 2,
+   "rGZk6upPLyWaJ2D6ayGLSFUBeiz4MbdLND": 1,
+   "rHGWcNkCxmRBFhSb9h8dpuyoFkseGTA2fp": 1
+  },
+  "quorum": 3
+ },
+ "wallets": {
+  "ed_master": {
+   "address": "r4uW5RvTJyJNMzZoREwEDbmKCBBUMeaXb7",
+   "key_type": "ed25519",
+   "public_key": "ED18F46265E420FED09786585AF71B632B9F120E60F326C33FE5A4A736CCD11669"
+  },
+  "ms_acct": {
+   "address": "rGjDZxq1cLXFKf8sqMK3JNRvCLqdzqbZbf",
+   "key_type": "ed25519",
+   "public_key": "ED712442752918D43E7798AC7FD9AC855347629175B08ADC7D2A6A07E2C025D2B8"
+  },
+  "nomaster": {
+   "address": "rQKkFHwKHEXyrDrJwRLV9KHEGr8TyqKJvp",
+   "key_type": "ed25519",
+   "public_key": "ED0D0465808AD40564617CAF8FC617757A727B54017E22A4D65FF6DF51C5D1CF2C"
+  },
+  "nomaster_key": {
+   "address": "rM7ApnDaTPAYtJd45EyMmxgo17ZK7nar2y",
+   "key_type": "secp256k1",
+   "public_key": "032D3B4A785A8E0B451F31B1C8A96A1008876C2FE2578F6AF825020550A254EA7D"
+  },
+  "outsider": {
+   "address": "rNk55bX5QkQ1V8DEd1wq4Pgjex4SLVX7a4",
+   "key_type": "ed25519",
+   "public_key": "ED4DFF20E77FF79589504324360A55103E1855387E49B0D824BA74D80424A35576"
+  },
+  "reg_acct": {
+   "address": "rNUkc2sTu7vVvPyjkiBxgNZzYBiuKtjNCi",
+   "key_type": "ed25519",
+   "public_key": "ED863F28247F52E92A77C6101B5817C571BBFD4AF08D319CCC217370033119407C"
+  },
+  "reg_key": {
+   "address": "rN5dTFmz3wMd3o3sFcq7ZwZgNDCmS9279",
+   "key_type": "secp256k1",
+   "public_key": "03F4892189C23632F3AAECFA4147E44F5689EC41E5D27C7CE9ED9A72195FE747FD"
+  },
+  "same_led": {
+   "address": "r3fC4C4fh8gt3MXQydiQv1rvXXcnHSv8vp",
+   "key_type": "secp256k1",
+   "public_key": "02C1CD3CA731761B55367314D7F5559CEE69FB7C7304338DFCABE2867D0FE32714"
+  },
+  "same_led_key": {
+   "address": "r44ovN3t8TndKoSNr6nYZRadfYVD5Q7hVX",
+   "key_type": "ed25519",
+   "public_key": "ED6545F01D67317A8697F1830B454B90A5171603B408B939EC7BD9169FED725AF5"
+  },
+  "same_led_ms": {
+   "address": "rhSG7LMDA157JXrLucHkf8sv5CT3ME5PxN",
+   "key_type": "secp256k1",
+   "public_key": "03494DE159E5211251FF348E9855346D5707D2BE12756166B63C43A3BB97A182C5"
+  },
+  "secp_master": {
+   "address": "rpN3eoRjhC97Wy9V9mRqNkh6JZcR8Uerd7",
+   "key_type": "secp256k1",
+   "public_key": "0324683EE248126E1E609ECC1EC350B26EAEB4BCF405B39CCD92D447A243FCD609"
+  },
+  "signer_ed": {
+   "address": "rHGWcNkCxmRBFhSb9h8dpuyoFkseGTA2fp",
+   "key_type": "ed25519",
+   "public_key": "EDBD0AA56EC3151DDCD5725069FD875570EE4EDA555E26BA3A8D0E58A9A9349764"
+  },
+  "signer_phantom": {
+   "address": "rGZk6upPLyWaJ2D6ayGLSFUBeiz4MbdLND",
+   "key_type": "ed25519",
+   "public_key": "EDC845637EAAF537A3FFF032DF7255B602D46EA0D93E39D3ACB6FBBBF623106863"
+  },
+  "signer_reg": {
+   "address": "rBCtYRbtjp3GVcQ7QHW4zmBbARgabk8jpX",
+   "key_type": "secp256k1",
+   "public_key": "02A342CE530228D4FE147F6DEEBFF57E8643BAC0BAFD0D2D718557F5CC826AA9AA"
+  },
+  "signer_reg_key": {
+   "address": "rabSjBB32xFZqkWe1eNgrhfnk6ji8ZkXdy",
+   "key_type": "ed25519",
+   "public_key": "EDEA1D1D3C9BE26A139F88F4D16452BA0233A9E286990D553D6C16E3F7D4EAE96A"
+  },
+  "signer_reg_key2": {
+   "address": "r9dSxhX2kiP18WT1eugaYoTwXUkrxfmRTc",
+   "key_type": "ed25519",
+   "public_key": "EDF59038C0EE7B4C2B0637880669EF498F1D531ED28D748E877A361520A901AC1D"
+  },
+  "signer_secp": {
+   "address": "rDhz5REBgBUNtvV2WnLerHnwAYES7Ebcoy",
+   "key_type": "secp256k1",
+   "public_key": "0221028D9F5598AD1BD56C7C03152AD145D55B034F5560DCBB5487857D9C89CB92"
+  }
+ }
+}
