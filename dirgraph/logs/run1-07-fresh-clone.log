@@ -1,0 +1,87 @@
+# dirgraph fresh clone | 2026-12-08T18:30:22Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ env GIT_TERMINAL_PROMPT=0 git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/repo
+(exit 0)
+$ git -c advice.detachedHead=false checkout -q 6b20087210578fd9139a3c9bd61aa6f70797c291
+(exit 0)
+$ git rev-parse HEAD
+6b20087210578fd9139a3c9bd61aa6f70797c291
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ dirgraph/data/live-1/snapshot
+header.json: OK
+public-header.json: OK
+MANIFEST.json: OK
+pages.json: OK
+state.jsonl.gz: OK
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ dirgraph/data/live-1
+summary.json: OK
+violations.csv: OK
+controls.json: OK
+crosscheck.json: OK
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ tests/fixtures/dirgraph/8733429
+header.json: OK
+public-header.json: OK
+MANIFEST.json: OK
+pages.json: OK
+state.jsonl.gz: OK
+(exit 0)
+$ <py> -m pytest --version
+pytest 9.1.1
+(exit 0)
+$ <py> -m pytest -q -p no:cacheprovider tests/test_dirgraph.py
+.................................                                        [100%]
+33 passed in 15.76s
+(exit 0)
+$ <py> dirgraph/audit_dirgraph.py dirgraph/data/live-1/snapshot --out <tmp>/re
+CHECK pin ok ledger_index=8733764 ledger_hash=7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F
+CHECK paged_eq_unique ok pages=3 paged=5601 unique=5601 rows=5601 manifest=5601
+CHECK state_sha256 ok state.jsonl sha256=0ff68a0f1a904c7c2976a0b979a9f4a50bed7b7be8d67b79e4b3c164e088fa7f
+CHECK account_hash_recomputed ok recomputed=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480 header=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480
+CHECK public_header ok public https://rpc.testnet.postfiat.org/ validated=True ledger_hash=7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F account_hash=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480
+STAT objects=5601
+STAT accounts=5066
+STAT directories=51
+STAT directory_pages=52
+STAT entries=104
+STAT by_kind={"book": 3, "nft_buys": 2, "nft_sells": 40, "owner": 6}
+STAT pages_per_dir={"1": 50, "2": 1}
+STAT entries_per_page={"1": 45, "2": 3, "4": 1, "8": 1, "9": 1, "32": 1}
+STAT owner_count_total=346
+STAT owner_count_computed=346
+STAT accounts_with_owner_count=153
+STAT below_reserve=5
+LARGEST 6F3F35D019A057123B8950026ED2D30D936618967BDEE1E911AF52C7AD228DC5 kind=owner pages=2 entries=41
+LARGEST 8B1BFD81BC88232A3DF6DB78450FE4A73CBDDB2D120870D0A2C5B6AF27EC927C kind=owner pages=1 entries=8
+LARGEST C6CFB2A3F31B61CDD1AFFA974F67CB9F993DB69FC08D9448BD7FC676CBC07AE8 kind=owner pages=1 entries=4
+LARGEST FFB532466300BE1800AA1C0FACFAF1E108FDC3513DD03BD98F70132633331DD1 kind=nft_sells pages=1 entries=2
+LARGEST 45A0F282859D9F3C1EF325C7A480CEB1850D801C4AF50494903BF0889CACEA0A kind=nft_sells pages=1 entries=2
+RESULT integrity_fail=0 violations=0
+(exit 0)
+$ cmp dirgraph/data/live-1/summary.json <tmp>/re/summary.json
+(exit 0)
+$ cmp dirgraph/data/live-1/violations.csv <tmp>/re/violations.csv
+(exit 0)
+$ <py> dirgraph/controls_dirgraph.py dirgraph/data/live-1/snapshot --json <tmp>/re/controls.json
+CONTROL baseline expected=- got=- root_changed=False -> CLEAN
+CONTROL account_keylet expected=account_keylet_mismatch got=account_keylet_mismatch root_changed=True -> DETECTED
+CONTROL owner_dir_keylet expected=dir_keylet_mismatch got=dir_keylet_mismatch root_changed=True -> DETECTED
+CONTROL book_rate expected=dir_keylet_mismatch got=dir_keylet_mismatch root_changed=True -> DETECTED
+CONTROL member_missing expected=member_missing got=member_missing root_changed=True -> DETECTED
+CONTROL duplicate_member expected=duplicate_member got=duplicate_member root_changed=True -> DETECTED
+CONTROL not_listed expected=not_listed got=not_listed root_changed=True -> DETECTED
+CONTROL node_mismatch expected=node_mismatch got=node_mismatch root_changed=True -> DETECTED
+CONTROL member_unclaimed expected=member_unclaimed got=member_unclaimed root_changed=True -> DETECTED
+CONTROL prev_mismatch expected=prev_mismatch got=prev_mismatch root_changed=True -> DETECTED
+CONTROL root_prev_mismatch expected=root_prev_mismatch got=root_prev_mismatch root_changed=True -> DETECTED
+CONTROL page_missing expected=not_listed,page_missing,root_prev_mismatch got=not_listed,page_missing,root_prev_mismatch root_changed=True -> DETECTED
+CONTROL orphan_page expected=orphan_page got=orphan_page root_changed=True -> DETECTED
+CONTROL ring_cycle expected=ring_cycle got=ring_cycle root_changed=True -> DETECTED
+CONTROL owner_count expected=owner_count_mismatch got=owner_count_mismatch root_changed=True -> DETECTED
+CONTROL page_overfull expected=member_missing,page_overfull got=member_missing,page_overfull root_changed=True -> DETECTED
+CONTROL state_root_only expected=- got=- root_changed=True -> DETECTED
+controls=17 ok=17 failed=0
+(exit 0)
+$ cmp dirgraph/data/live-1/controls.json <tmp>/re/controls.json
+(exit 0)
+fails=0
