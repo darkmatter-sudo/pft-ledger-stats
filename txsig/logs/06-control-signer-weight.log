@@ -1,0 +1,55 @@
+# txsig control_one | 2026-12-08T11:40:01Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ env GIT_TERMINAL_PROMPT=0 git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git repo
+(exit 0)
+$ git -c advice.detachedHead=false checkout -q fe764e9ea6de00d97f2767ae031c1389aa9e3153
+(exit 0)
+$ git rev-parse HEAD
+fe764e9ea6de00d97f2767ae031c1389aa9e3153
+(exit 0)
+$ git show -s --format=helper commit %H a84e77078a54f53d84ad686746c6f18ac9999b85
+helper commit a84e77078a54f53d84ad686746c6f18ac9999b85
+(exit 0)
+$ sh -c git show 'a84e77078a54f53d84ad686746c6f18ac9999b85:txsig/control_one.py' > ../control_one.py
+(exit 0)
+$ sha256sum txsig/controls.py txsig/lib_txsig.py txsig/verify_txsig.py tests/fixtures/txsig/standalone.jsonl.gz ../control_one.py
+e3fe2c9af1543262717a0732a2615342eb9e5d7bd6e27a8851c66ca189485d8f  txsig/controls.py
+6c035637619b2b87a43978a5d70df58667c0e2758e47e074f67afbf6b11f0969  txsig/lib_txsig.py
+00313d6a55e01efaf3aa4add83e42b4443c363d09e237dad430d839589c8e619  txsig/verify_txsig.py
+e6512216505244bdcafba7d320f0478bffa0796842b52168059822d16d672a0c  tests/fixtures/txsig/standalone.jsonl.gz
+07a00de5e10cca3f7d7dae11d1696de8ee5c124f6a546b90032716b614800b5b  ../control_one.py
+(exit 0)
+$ out=$(python3 -I txsig/controls.py --standalone tests/fixtures/txsig/standalone.jsonl.gz --unsubmitted tests/fixtures/txsig/unsubmitted.jsonl --window txsig/data/window-1/record.jsonl.gz); rc=$?
+$ grep -E 'signer_weight_lowered|^CONTROLS' <<<"$out"
+CONTROL standalone:multi:signer_weight_lowered expected=quorum_not_met got=quorum_not_met ok
+CONTROLS n=27 ok=27 fails=0
+(controls.py exit 0)
+$ python3 -I ../control_one.py --txsig-dir txsig --standalone tests/fixtures/txsig/standalone.jsonl.gz --name signer_weight_lowered
+controls.py = txsig/controls.py
+fixture ledger_index=5 ledger_hash=708CAAF40D8259C9581ACFF152969831DD9E893AA064CF06BCB5A58FEEC90C32
+fixture tx_hash=88A280AE6D584FA89824A565ED6EB2AEFF024D1143D2E615F5E883D669D6A302
+tx account=rpgRHDqmLgxHDezkZANjNm6VVAtUwW9bQf signers=2
+  signer account=r3JrhHcrEXeuM7btKr1Na1uzqXvCXxaP5t key=037400BC61A77031C493B0A1BCBED4297DA4F496A07C21E9BE27506D44F8CF4C25
+  signer account=r357MEknM6p8jpAAqzKYjUJakTHsW36HJj key=ED11EE63C0549176EFE1D37579F35FDFE557EAC657CC0962B16C952DEF79CC1303
+parent SignerList keylet=3076D7E73826EDBB95EB7499ED84B20FAC6CA2630E6D65843CA5674084CA875D quorum=3
+  entry account=r3JrhHcrEXeuM7btKr1Na1uzqXvCXxaP5t weight=2
+  entry account=r357MEknM6p8jpAAqzKYjUJakTHsW36HJj weight=1
+  entry account=r9fxHXCnvHN8Evsdq1M6CEve8PXffptNB6 weight=1
+  entry account=rNcUdsQi55ksytb5bWefn5rfQMec9NmJbi weight=1
+before: signed weight=3 quorum=3
+mutation: lower weight of r3JrhHcrEXeuM7btKr1Na1uzqXvCXxaP5t by 1 in the parent SignerList
+  entry account=r3JrhHcrEXeuM7btKr1Na1uzqXvCXxaP5t weight=1
+  entry account=r357MEknM6p8jpAAqzKYjUJakTHsW36HJj weight=1
+  entry account=r9fxHXCnvHN8Evsdq1M6CEve8PXffptNB6 weight=1
+  entry account=rNcUdsQi55ksytb5bWefn5rfQMec9NmJbi weight=1
+after: signed weight=2 quorum=3
+clean reasons for 88A280AE6D584FA89824A565ED6EB2AEFF024D1143D2E615F5E883D669D6A302: {}
+mutated reasons for 88A280AE6D584FA89824A565ED6EB2AEFF024D1143D2E615F5E883D669D6A302: {quorum_not_met}
+CONTROL standalone:multi:signer_weight_lowered expected=quorum_not_met got=quorum_not_met ok
+CHECK ok clean tx has no reasons
+CHECK ok mutated reasons == {quorum_not_met}
+CHECK ok no generic parse/signature/hash/key reason
+CHECK ok signed weight below quorum after mutation
+CHECK ok controls_for() agrees
+RESULT control=signer_weight_lowered tx_hash=88A280AE6D584FA89824A565ED6EB2AEFF024D1143D2E615F5E883D669D6A302 reasons={quorum_not_met} fails=0 ok
+(exit 0)
+fails=0
