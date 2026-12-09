@@ -1,0 +1,47 @@
+# exitattr verification: log signature check | log 05 | 2026-12-09T18:09:03Z | pin 7ad13cf30b6ece71403360e28a837443c7f3f98a | Python 3.10.12
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp> && git -C <tmp> checkout -q 7ad13cf30b6ece71403360e28a837443c7f3f98a
+HEAD 7ad13cf30b6ece71403360e28a837443c7f3f98a
+$ cd exitattr/data/raw && sha256sum -c ../SHA256SUMS
+counter_runs.csv: OK
+windows.json: OK
+slices.jsonl: OK
+logs.jsonl: OK
+meta.json: OK
+rc=0
+$ sha256sum 05-signature-check.py  (committed next to this log)
+dcc0d0be707aee3a6a810a236492b505a3d61a04ced7a55abf5e976b25548d3c  05-signature-check.py
+$ cd exitattr && python3 -I 05-signature-check.py
+== events: 23 windows, 5 log-covered (status ok)
+val-20261209T061730Z-0     logs.jsonl:L11  STATE->syncing  stall_ms=4518  switchedLedger=True  signature=True
+sen-20261208T223100Z-0     logs.jsonl:L20  STATE->syncing  stall_ms=1830  switchedLedger=True  signature=True
+sen-20261209T002200Z-0     logs.jsonl:L21  STATE->syncing  stall_ms=4250  switchedLedger=True  signature=True
+sen-20261209T052300Z-0     logs.jsonl:L22  STATE->syncing  stall_ms=3785  switchedLedger=True  signature=True
+sen-20261209T160300Z-0     logs.jsonl:L23  STATE->syncing  stall_ms=8241  switchedLedger=True  signature=True
+SIGNATURE events: 5/5 log-covered (stall>=1000ms: 5, stall>=3000ms: 4, switchedLedger: 5, non-full STATE in window: 5)
+== controls: 230 windows, 24 log-covered (status ok)
+val-20261124T090018Z-0-c01 logs.jsonl:L25  STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261125T055130Z-0-c03 logs.jsonl:L67  STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261125T055130Z-0-c05 logs.jsonl:L69  STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261125T055130Z-0-c06 logs.jsonl:L70  STATE->None     stall_ms=0     switchedLedger=False signature=False
+sen-20261125T063101Z-0-c07 logs.jsonl:L81  STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261125T164830Z-0-c03 logs.jsonl:L87  STATE->None     stall_ms=2463  switchedLedger=False signature=False
+val-20261125T164830Z-0-c07 logs.jsonl:L91  STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261125T164830Z-0-c08 logs.jsonl:L92  STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261126T132530Z-0-c01 logs.jsonl:L115 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261126T132530Z-0-c06 logs.jsonl:L120 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T015030Z-0-c06 logs.jsonl:L160 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T015030Z-0-c07 logs.jsonl:L161 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T130030Z-0-c02 logs.jsonl:L166 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T130030Z-0-c03 logs.jsonl:L167 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T130030Z-0-c04 logs.jsonl:L168 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T161730Z-0-c04 logs.jsonl:L178 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T161730Z-0-c06 logs.jsonl:L180 STATE->None     stall_ms=1837  switchedLedger=False signature=False
+val-20261129T181730Z-0-c00 logs.jsonl:L184 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261129T181730Z-0-c08 logs.jsonl:L192 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261206T043130Z-0-c03 logs.jsonl:L197 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261206T043130Z-0-c06 logs.jsonl:L200 STATE->None     stall_ms=0     switchedLedger=False signature=False
+sen-20261209T002200Z-0-c05 logs.jsonl:L219 STATE->None     stall_ms=1226  switchedLedger=False signature=False
+sen-20261209T052300Z-0-c00 logs.jsonl:L224 STATE->None     stall_ms=0     switchedLedger=False signature=False
+val-20261209T061730Z-0-c09 logs.jsonl:L243 STATE->None     stall_ms=0     switchedLedger=False signature=False
+SIGNATURE controls: 0/24 log-covered (stall>=1000ms: 3, stall>=3000ms: 0, switchedLedger: 0, non-full STATE in window: 0)
+rc=0
