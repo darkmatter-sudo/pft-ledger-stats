@@ -138,7 +138,8 @@ cargo_step head "$(tgt head)" clippy clippy -j 2 --locked --workspace --all-targ
 check "clippy --workspace --all-targets -D warnings exit 0 at head" [ "$rc" = 0 ]
 
 echo "## 5. postfiat-node tests (all targets, --no-fail-fast) at head; each head failure re-run isolated at head and base"
-cargo_step head "$(tgt head)" suite-head test --locked -p postfiat-node --no-fail-fast -- --test-threads 2
+# 1 build job: with 2, run 01 had rustc for the lib test target OOM-killed in the 4 GB container
+L1V2_JOBS=1 cargo_step head "$(tgt head)" suite-head test --locked -p postfiat-node --no-fail-fast -- --test-threads 2
 echo "# head suite exit=$?"
 python3 -I - "$WORK/suite-head.txt" "$OUT/suite-head-failed.txt" <<'EOF'
 import re, sys
@@ -157,9 +158,12 @@ for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
 failed = sorted(set(failed))
 open(sys.argv[2], "w").write("".join(f"{t}\t{n}\n" for t, n in failed))
 print(f"# head totals: passed={p} failed={f} ignored={i}")
+open(sys.argv[2] + ".totals", "w").write(f"{p} {f} {i}\n")
 for t, n in failed:
     print(f"#   head FAILED [{t}] {n}")
 EOF
+# shellcheck disable=SC2016  # awk program, not a shell expansion
+check "the head suite compiled and ran tests (passed > 0)" awk '$1 > 0 { ok = 1 } END { exit !ok }' "$OUT/suite-head-failed.txt.totals"
 check "the PR test passed inside the head suite" grep -q "^test .*$TEST \.\.\. ok$" "$WORK/suite-head.txt"
 : > "$OUT/isolated-reruns.tsv"
 while IFS=$'\t' read -r target name; do
