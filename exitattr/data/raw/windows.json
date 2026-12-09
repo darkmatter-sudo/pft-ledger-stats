@@ -1,0 +1,1687 @@
+{
+ "controls": [
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c00",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796332083
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c01",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796654249
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c02",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796615705
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c03",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796234133
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c04",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1795673188
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c05",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796508202
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c06",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796550888
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c07",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1796554230
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c08",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1795869297
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0-c09",
+   "of": "val-20261124T090018Z-0",
+   "t_obs": 1795542450
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c00",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1796721193
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c01",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1795660726
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c02",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1796597029
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c03",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1795856838
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c04",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1796274178
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c05",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1795735757
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c06",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1795522939
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c07",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1796022953
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c08",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1795669087
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0-c09",
+   "of": "sen-20261124T191748Z-0",
+   "t_obs": 1796462521
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c00",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1795748727
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c01",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1796097949
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c02",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1796555478
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c03",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1795851548
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c04",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1796405722
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c05",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1796699114
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c06",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1796661268
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c07",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1795985938
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c08",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1795925342
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0-c09",
+   "of": "sen-20261125T020800Z-0",
+   "t_obs": 1796613881
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c00",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796115096
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c01",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796472116
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c02",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1795591766
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c03",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796249929
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c04",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796466909
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c05",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796731990
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c06",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796236579
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c07",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1795974090
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c08",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1795592820
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0-c09",
+   "of": "sen-20261125T021100Z-0",
+   "t_obs": 1796601240
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c00",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796397274
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c01",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796121217
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c02",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796344322
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c03",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796745378
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c04",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1795568397
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c05",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796777962
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c06",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796819998
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c07",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1795654845
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c08",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796536795
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0-c09",
+   "of": "val-20261125T055130Z-0",
+   "t_obs": 1796069692
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c00",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795762283
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c01",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795832885
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c02",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795995970
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c03",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795708780
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c04",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795645258
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c05",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1796409075
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c06",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795846090
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c07",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1796804582
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c08",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1796725367
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0-c09",
+   "of": "sen-20261125T063101Z-0",
+   "t_obs": 1795921573
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c00",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796162622
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c01",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796445723
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c02",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796201175
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c03",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796789881
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c04",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796132709
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c05",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1795728464
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c06",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796109624
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c07",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796664310
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c08",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1796665478
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0-c09",
+   "of": "val-20261125T164830Z-0",
+   "t_obs": 1795505209
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c00",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1796117651
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c01",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1796629202
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c02",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1795696227
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c03",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1796679493
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c04",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1796514284
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c05",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1796415893
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c06",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1795788327
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c07",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1796449582
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c08",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1795933983
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0-c09",
+   "of": "sen-20261126T042500Z-0",
+   "t_obs": 1795730283
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c00",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1795772861
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c01",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1796310258
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c02",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1796599211
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c03",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1795786325
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c04",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1796567723
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c05",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1795492476
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c06",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1795954027
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c07",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1796005651
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c08",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1795828538
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0-c09",
+   "of": "sen-20261126T073200Z-0",
+   "t_obs": 1796671553
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c00",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1795598506
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c01",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796743677
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c02",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796088429
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c03",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1795690536
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c04",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796365553
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c05",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796500251
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c06",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796649839
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c07",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796341807
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c08",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1796627786
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0-c09",
+   "of": "val-20261126T132530Z-0",
+   "t_obs": 1795610075
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c00",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1796186444
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c01",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1796373303
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c02",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1796428650
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c03",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1795497929
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c04",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1795554651
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c05",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1796074978
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c06",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1795876265
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c07",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1795739035
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c08",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1795814000
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0-c09",
+   "of": "sen-20261126T141800Z-0",
+   "t_obs": 1795724785
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c00",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796277270
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c01",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796297706
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c02",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796178286
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c03",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796111330
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c04",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1795637509
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c05",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796477353
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c06",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796033109
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c07",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1796172097
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c08",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1795681097
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0-c09",
+   "of": "sen-20261127T081800Z-0",
+   "t_obs": 1795682887
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c00",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1796145651
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c01",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1795758501
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c02",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1796317016
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c03",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1796465190
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c04",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1796243768
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c05",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1795807839
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c06",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1796270083
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c07",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1796299034
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c08",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1795806757
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0-c09",
+   "of": "val-20261128T230030Z-0",
+   "t_obs": 1795778847
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c00",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1796290443
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c01",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1795809845
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c02",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1795630221
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c03",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1795821512
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c04",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1796029448
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c05",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1796473245
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c06",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1796827445
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c07",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1796713079
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c08",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1795481541
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0-c09",
+   "of": "val-20261129T015030Z-0",
+   "t_obs": 1796620380
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c00",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1795929654
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c01",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796410544
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c02",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796693003
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c03",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796682101
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c04",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796689279
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c05",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796043875
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c06",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796626733
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c07",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1795841405
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c08",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1796183203
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0-c09",
+   "of": "val-20261129T130030Z-0",
+   "t_obs": 1795865804
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c00",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796319284
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c01",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796624375
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c02",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796055645
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c03",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1795835501
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c04",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796677258
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c05",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796439903
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c06",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796787329
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c07",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1796324637
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c08",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1795931103
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0-c09",
+   "of": "val-20261129T161730Z-0",
+   "t_obs": 1795628837
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c00",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1796734456
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c01",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1795503045
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c02",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1796424037
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c03",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1795756085
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c04",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1796198818
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c05",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1795970973
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c06",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1795913966
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c07",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1795692225
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c08",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1796739939
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0-c09",
+   "of": "val-20261129T181730Z-0",
+   "t_obs": 1796176999
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c00",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1796436609
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c01",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1796091913
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c02",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1795731576
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c03",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1796762464
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c04",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1796139284
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c05",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1795533637
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c06",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1796657306
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c07",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1795683895
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c08",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1796387478
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0-c09",
+   "of": "val-20261206T043130Z-0",
+   "t_obs": 1795879317
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c00",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1795886238
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c01",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1795815583
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c02",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1796322397
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c03",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1796490194
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c04",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1795606768
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c05",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1795947717
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c06",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1796348957
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c07",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1796307601
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c08",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1796084858
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0-c09",
+   "of": "sen-20261208T223100Z-0",
+   "t_obs": 1795847703
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c00",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796112954
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c01",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796698006
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c02",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796546748
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c03",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796493244
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c04",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796216433
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c05",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796801616
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c06",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796591267
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c07",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796646230
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c08",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1795998651
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0-c09",
+   "of": "sen-20261209T002200Z-0",
+   "t_obs": 1796267064
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c00",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796791200
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c01",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796378053
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c02",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796690735
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c03",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796342769
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c04",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1795616752
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c05",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1795579472
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c06",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796431186
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c07",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796021403
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c08",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796515611
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0-c09",
+   "of": "sen-20261209T052300Z-0",
+   "t_obs": 1796420468
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c00",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1795493587
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c01",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1795935229
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c02",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796621963
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c03",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796329415
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c04",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1795603934
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c05",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796089953
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c06",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796571262
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c07",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796545181
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c08",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796509654
+  },
+  {
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0-c09",
+   "of": "val-20261209T061730Z-0",
+   "t_obs": 1796669420
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c00",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796548474
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c01",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796272100
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c02",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796096832
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c03",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796159491
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c04",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1795892680
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c05",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796539916
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c06",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796167967
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c07",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796125015
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c08",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796667896
+  },
+  {
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0-c09",
+   "of": "sen-20261209T160300Z-0",
+   "t_obs": 1796082875
+  }
+ ],
+ "events": [
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261124T090018Z-0",
+   "multi": 1,
+   "t_obs": 1795510818,
+   "t_prev": 1795510804
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261125T055130Z-0",
+   "multi": 1,
+   "t_obs": 1795585890,
+   "t_prev": 1795585875
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261125T164830Z-0",
+   "multi": 1,
+   "t_obs": 1795625310,
+   "t_prev": 1795625295
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261126T132530Z-0",
+   "multi": 1,
+   "t_obs": 1795699530,
+   "t_prev": 1795699515
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261128T230030Z-0",
+   "multi": 1,
+   "t_obs": 1795906830,
+   "t_prev": 1795906816
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261129T015030Z-0",
+   "multi": 1,
+   "t_obs": 1795917030,
+   "t_prev": 1795917015
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261129T130030Z-0",
+   "multi": 1,
+   "t_obs": 1795957230,
+   "t_prev": 1795957215
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261129T161730Z-0",
+   "multi": 1,
+   "t_obs": 1795969050,
+   "t_prev": 1795969035
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261129T181730Z-0",
+   "multi": 1,
+   "t_obs": 1795976250,
+   "t_prev": 1795976235
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261206T043130Z-0",
+   "multi": 1,
+   "t_obs": 1796531490,
+   "t_prev": 1796531475
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd",
+   "id": "val-20261209T061730Z-0",
+   "multi": 1,
+   "t_obs": 1796797050,
+   "t_prev": 1796797035
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261124T191748Z-0",
+   "multi": 1,
+   "t_obs": 1795547868,
+   "t_prev": 1795547853
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T020800Z-0",
+   "multi": 1,
+   "t_obs": 1795572480,
+   "t_prev": 1795572465
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T021100Z-0",
+   "multi": 1,
+   "t_obs": 1795572660,
+   "t_prev": 1795572645
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261125T063101Z-0",
+   "multi": 1,
+   "t_obs": 1795588261,
+   "t_prev": 1795588245
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T042500Z-0",
+   "multi": 1,
+   "t_obs": 1795667100,
+   "t_prev": 1795667085
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T073200Z-0",
+   "multi": 1,
+   "t_obs": 1795678320,
+   "t_prev": 1795678305
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261126T141800Z-0",
+   "multi": 1,
+   "t_obs": 1795702680,
+   "t_prev": 1795702665
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261127T081800Z-0",
+   "multi": 1,
+   "t_obs": 1795767480,
+   "t_prev": 1795767465
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261208T223100Z-0",
+   "multi": 1,
+   "t_obs": 1796769060,
+   "t_prev": 1796769045
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T002200Z-0",
+   "multi": 1,
+   "t_obs": 1796775720,
+   "t_prev": 1796775705
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T052300Z-0",
+   "multi": 1,
+   "t_obs": 1796793780,
+   "t_prev": 1796793765
+  },
+  {
+   "across_gap": false,
+   "after_reset": false,
+   "container": "postfiatd-sentry",
+   "id": "sen-20261209T160300Z-0",
+   "multi": 1,
+   "t_obs": 1796832180,
+   "t_prev": 1796832165
+  }
+ ],
+ "gaps": [
+  {
+   "container": "postfiatd",
+   "from": 1795531683,
+   "to": 1795531758
+  },
+  {
+   "container": "postfiatd",
+   "from": 1795536483,
+   "to": 1795536558
+  },
+  {
+   "container": "postfiatd",
+   "from": 1796152275,
+   "to": 1796152350
+  },
+  {
+   "container": "postfiatd",
+   "from": 1796253195,
+   "to": 1796253270
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1795508613,
+   "to": 1795508688
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1795527633,
+   "to": 1795527708
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1795717185,
+   "to": 1795717260
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1796210985,
+   "to": 1796211060
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1796211165,
+   "to": 1796211240
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1796230305,
+   "to": 1796230380
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1796255745,
+   "to": 1796255820
+  },
+  {
+   "container": "postfiatd-sentry",
+   "from": 1796737305,
+   "to": 1796737380
+  }
+ ],
+ "resets": [
+  {
+   "after": 0,
+   "before": 3,
+   "container": "postfiatd",
+   "t": 1795514358
+  },
+  {
+   "after": 0,
+   "before": 8,
+   "container": "postfiatd",
+   "t": 1796152350
+  },
+  {
+   "after": 0,
+   "before": 4,
+   "container": "postfiatd-sentry",
+   "t": 1795508688
+  },
+  {
+   "after": 0,
+   "before": 7,
+   "container": "postfiatd-sentry",
+   "t": 1795715700
+  },
+  {
+   "after": 0,
+   "before": 1,
+   "container": "postfiatd-sentry",
+   "t": 1796190781
+  }
+ ]
+}

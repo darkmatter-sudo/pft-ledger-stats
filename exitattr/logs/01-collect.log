@@ -1,0 +1,80 @@
+# exitattr step collect | log 01 | 2026-12-09T16:58:49Z | commit b0b9f3964c03f43840a5dd8df20a4f3af5f31874 | Python 3.10.12
+# tree: 0 changed paths under exitattr (logs excluded)
+$ test -z "$(git status --porcelain -- exitattr/*.py exitattr/*.sh)" && echo 'code tree clean'
+code tree clean
+(exit 0)
+$ sudo -n postfiat-health | tail -3
+  [INFO] node full - add validator token (official guide steps 5-8) to start proposing
+
+RESULT: HEALTHY
+(exit 0)
+$ sudo -n docker inspect -f 'validator postfiatd StartedAt={{.State.StartedAt}} RestartCount={{.RestartCount}}' postfiatd
+validator postfiatd StartedAt=2026-12-03T00:10:46.403186101Z RestartCount=0
+(exit 0)
+$ ssh -o BatchMode=yes relay "sudo -n docker inspect -f 'sentry postfiatd-sentry StartedAt={{.State.StartedAt}} RestartCount={{.RestartCount}}' postfiatd-sentry"
+sentry postfiatd-sentry StartedAt=2026-12-08T13:41:33.073578831Z RestartCount=0
+(exit 0)
+$ sudo -n pft-integrity verify | sed -n '1p;$p'
+pft-integrity verify - 2026-12-09T16:59:22Z
+RESULT: PASS - 322 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ ssh -o BatchMode=yes relay 'sudo -n pft-integrity verify' | sed -n '1p;$p'
+pft-integrity verify - 2026-12-09T16:59:49Z
+RESULT: PASS - 191 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ topic_msgs 1796835529   # operator ntfy topics (2 topics, names not printed), messages since 2026-12-09T16:58:49Z
+operator_ntfy_messages=0
+$ test ! -e exitattr/data/raw || { echo 'data/raw exists'; false; }
+(exit 0)
+$ python3 -u exitattr/collect_exitattr.py --start 2026-11-24T00:00:00Z --end 2026-12-09T16:45:00Z --out exitattr/data/raw
+collector: window 2026-11-24T00:00:00Z .. 2026-12-09T16:45:00Z, prometheus retention 15d
+counter postfiatd: 90389 raw samples 2026-11-24T00:00:03Z .. 2026-12-09T16:44:45Z, 17 runs
+counter postfiatd-sentry: 90373 raw samples 2026-11-24T00:00:03Z .. 2026-12-09T16:44:45Z, 23 runs
+reconcile postfiatd: segments [(2, 3), (0, 8), (0, 2)] increments 11 events 11 OK
+reconcile postfiatd-sentry: segments [(4, 4), (0, 7), (0, 1), (0, 4)] increments 12 events 12 OK
+events 23, resets 5, gaps 12, controls 230
+slices 0/253
+slices 50/253
+slices 100/253
+slices 150/253
+slices 200/253
+slices 250/253
+slices 253/253 done
+earliest retained log line postfiatd: 2026-12-07T09:49:59Z
+earliest retained log line postfiatd-sentry: 2026-12-08T13:41:33Z
+logs: {"log_missing": 224, "ok": 29}
+collector: done
+(exit 0)
+$ cd exitattr/data/raw && sha256sum counter_runs.csv windows.json slices.jsonl logs.jsonl meta.json | tee ../SHA256SUMS && wc -lc counter_runs.csv windows.json slices.jsonl logs.jsonl meta.json
+656af6a48293aac48d15d07b611c323b4197b2751aff8d0bf80f385201ef9c22  counter_runs.csv
+7a6c2651aae6c6851b8f86bfbef10e707d9fe662215f6e1225661fd0d1d64a0f  windows.json
+99ced92513765f78c1460b9d5a5849e70b3641da28caf094ab06044a14e2dce6  slices.jsonl
+54180bce7c39fd0cdf07172bdba0a15341e0a76fa1f4a482c8ef3399ff7997ba  logs.jsonl
+c6077270afdc505113eb79629d968a487cf5e36781d3b5697799217db3e2b203  meta.json
+     41    1746 counter_runs.csv
+   1687   37785 windows.json
+    253 7586610 slices.jsonl
+    253  279960 logs.jsonl
+     33     925 meta.json
+   2267 7907026 total
+(exit 0)
+$ n=$(cat exitattr/data/raw/*.json* exitattr/data/raw/*.csv | grep -cE '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b|\bn[1-9A-HJ-NP-Za-km-z]{50,52}\b|<host>|<host>|<user>|/home/'); echo "redaction grep hits=$n"; test "$n" = 0
+redaction grep hits=0
+(exit 0)
+$ sudo -n docker inspect -f 'validator postfiatd StartedAt={{.State.StartedAt}} RestartCount={{.RestartCount}}' postfiatd
+validator postfiatd StartedAt=2026-12-03T00:10:46.403186101Z RestartCount=0
+(exit 0)
+$ ssh -o BatchMode=yes relay "sudo -n docker inspect -f 'sentry postfiatd-sentry StartedAt={{.State.StartedAt}} RestartCount={{.RestartCount}}' postfiatd-sentry"
+sentry postfiatd-sentry StartedAt=2026-12-08T13:41:33.073578831Z RestartCount=0
+(exit 0)
+$ sudo -n pft-integrity verify | sed -n '1p;$p'
+pft-integrity verify - 2026-12-09T17:06:51Z
+RESULT: PASS - 322 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ ssh -o BatchMode=yes relay 'sudo -n pft-integrity verify' | sed -n '1p;$p'
+pft-integrity verify - 2026-12-09T17:07:11Z
+RESULT: PASS - 191 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ topic_msgs 1796835529   # operator ntfy topics (2 topics, names not printed), messages since 2026-12-09T16:58:49Z
+operator_ntfy_messages=0
+RESULT: PASS | 2026-12-09T17:07:13Z

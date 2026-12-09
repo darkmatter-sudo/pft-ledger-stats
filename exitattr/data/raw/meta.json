@@ -1,0 +1,33 @@
+{
+ "collected_at": 1796835982,
+ "controls_per_event": 10,
+ "earliest_log": {
+  "postfiatd": 1796636999,
+  "postfiatd-sentry": 1796737293
+ },
+ "first_sample": {
+  "postfiatd": 1795478403,
+  "postfiatd-sentry": 1795478403
+ },
+ "metrics": [
+  "pft_statewatch_full_exits_total",
+  "pft_statewatch_collect_timestamp_seconds",
+  "pft_statewatch_up",
+  "pft_statewatch_peers",
+  "pft_statewatch_peer_disconnects_total",
+  "pft_statewatch_peer_disconnects_resources_total",
+  "pft_statewatch_io_latency_ms",
+  "pft_statewatch_state_duration_seconds_total",
+  "pft_statewatch_node_uptime_seconds",
+  "pft_resources_collect_timestamp_seconds",
+  "pft_resources_up",
+  "pft_resources_cpu_usage_seconds_total",
+  "pft_resources_cpu_throttled_periods_total",
+  "pft_resources_pressure_stall_seconds_total"
+ ],
+ "prometheus_retention": "15d",
+ "seed": "exitattr-v1",
+ "step_s": 15,
+ "window_end": 1796834700,
+ "window_start": 1795478400
+}
