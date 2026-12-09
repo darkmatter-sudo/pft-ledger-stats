@@ -1,0 +1,44 @@
+# exitattr step checks | log 02 | 2026-12-09T17:38:33Z | commit 7ad13cf30b6ece71403360e28a837443c7f3f98a | Python 3.10.12
+$ bash exitattr/checks.sh
+$ sh -c cd data/raw && sha256sum -c ../SHA256SUMS
+counter_runs.csv: OK
+windows.json: OK
+slices.jsonl: OK
+logs.jsonl: OK
+meta.json: OK
+(exit 0)
+$ sha256sum -c SHA256SUMS.outputs
+data/results.json: OK
+REPORT.md: OK
+charts/timeline.svg: OK
+charts/features.svg: OK
+(exit 0)
+$ ruff check .
+All checks passed!
+(exit 0)
+$ ruff format --check .
+7 files already formatted
+(exit 0)
+$ shellcheck run_exitattr.sh checks.sh fresh_clone.sh
+(exit 0)
+$ python3 -m pytest -q -p no:cacheprovider tests
+...................                                                      [100%]
+19 passed in 2.37s
+(exit 0)
+$ python3 report_exitattr.py --data data --out /tmp/tmp.ofVkRlkTiY --results /tmp/tmp.ofVkRlkTiY/results.json
+reconcile postfiatd: counter increments 11 = events 11 OK
+reconcile postfiatd-sentry: counter increments 12 = events 12 OK
+rederived == windows.json: {'events': True, 'resets': True, 'gaps': True, 'controls': True}
+classes: {'network-wide': 0, 'io-stall': 0, 'cpu-pressure': 0, 'peer-loss': 0, 'unattributed': 23}
+shuffle: {'shuffles': 1000, 'mean': 0.025, 'max': 2, 'observed': 0, 'p_ge_observed': 1.0}
+(exit 0)
+$ diff -u REPORT.md /tmp/tmp.ofVkRlkTiY/REPORT.md
+(exit 0)
+$ diff -u charts/timeline.svg /tmp/tmp.ofVkRlkTiY/charts/timeline.svg
+(exit 0)
+$ diff -u charts/features.svg /tmp/tmp.ofVkRlkTiY/charts/features.svg
+(exit 0)
+$ diff -u data/results.json /tmp/tmp.ofVkRlkTiY/results.json
+(exit 0)
+CHECKS: PASS
+(exit 0)

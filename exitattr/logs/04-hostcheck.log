@@ -1,0 +1,19 @@
+# exitattr step hostcheck | log 04 | 2026-12-09T17:39:06Z | commit 7ad13cf30b6ece71403360e28a837443c7f3f98a | Python 3.10.12
+# tree: 0 changed paths under exitattr (logs excluded)
+$ sudo -n docker inspect -f 'validator postfiatd StartedAt={{.State.StartedAt}} RestartCount={{.RestartCount}}' postfiatd
+validator postfiatd StartedAt=2026-12-03T00:10:46.403186101Z RestartCount=0
+(exit 0)
+$ ssh -o BatchMode=yes relay "sudo -n docker inspect -f 'sentry postfiatd-sentry StartedAt={{.State.StartedAt}} RestartCount={{.RestartCount}}' postfiatd-sentry"
+sentry postfiatd-sentry StartedAt=2026-12-08T13:41:33.073578831Z RestartCount=0
+(exit 0)
+$ sudo -n pft-integrity verify | sed -n '1p;$p'
+pft-integrity verify - 2026-12-09T17:39:32Z
+RESULT: PASS - 322 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ ssh -o BatchMode=yes relay 'sudo -n pft-integrity verify' | sed -n '1p;$p'
+pft-integrity verify - 2026-12-09T17:39:51Z
+RESULT: PASS - 191 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ topic_msgs 1796837913   # operator ntfy topics (2 topics, names not printed), messages since 2026-12-09T17:38:33Z
+operator_ntfy_messages=0
+RESULT: PASS | 2026-12-09T17:39:53Z

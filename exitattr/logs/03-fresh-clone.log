@@ -1,0 +1,55 @@
+# exitattr step fresh-clone | log 03 | 2026-12-09T17:38:38Z | pin 7ad13cf30b6ece71403360e28a837443c7f3f98a | Python 3.10.12
+$ bash exitattr/fresh_clone.sh 7ad13cf30b6ece71403360e28a837443c7f3f98a
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp> && git -C <tmp> checkout -q 7ad13cf30b6ece71403360e28a837443c7f3f98a
+HEAD 7ad13cf30b6ece71403360e28a837443c7f3f98a
+$ sha256sum exitattr/*.py exitattr/*.sh
+9445685ecc3b005d4efd9d400736c75da5e72089cbb41e4c97aecd22f75496a3  exitattr/analyze_exitattr.py
+ffc6749913c7193a21fa7701db73d1bd38815ec721514813dccc17d5e963568f  exitattr/collect_exitattr.py
+0c180d85c3f4dd1f894c976c83decf48e1e461b88b9fe34bd724ca745f5b4f3c  exitattr/lib_exitattr.py
+d285f0583a402480e03f8c8921cab5e6519eee2f4fca333ae9afce4711b5bbc1  exitattr/report_exitattr.py
+983c8e2d4512e581b7341cb03b6059f6db848a72f009c413845de61ba8288107  exitattr/checks.sh
+dfb396a16bc48b2f2bd500b5b8a7c91c353b7cc70edf939cd6e3871b463f3d5e  exitattr/fresh_clone.sh
+b8e4235cc75f83bbe3e389cf2467a733f5e87796fabb741cdb45ecfa077b856b  exitattr/run_exitattr.sh
+13e92f1a3b5abf11b9a61cd7c4fbb70498402260d7fb17915adf9fa51f5c94b3  exitattr/tests/test_exitattr.py
+$ sh -c cd data/raw && sha256sum -c ../SHA256SUMS
+counter_runs.csv: OK
+windows.json: OK
+slices.jsonl: OK
+logs.jsonl: OK
+meta.json: OK
+(exit 0)
+$ sha256sum -c SHA256SUMS.outputs
+data/results.json: OK
+REPORT.md: OK
+charts/timeline.svg: OK
+charts/features.svg: OK
+(exit 0)
+$ ruff check .
+All checks passed!
+(exit 0)
+$ ruff format --check .
+7 files already formatted
+(exit 0)
+$ shellcheck run_exitattr.sh checks.sh fresh_clone.sh
+(exit 0)
+$ python3 -m pytest -q -p no:cacheprovider tests
+...................                                                      [100%]
+19 passed in 2.20s
+(exit 0)
+$ python3 report_exitattr.py --data data --out /tmp/tmp.XeBrM2UQzk --results /tmp/tmp.XeBrM2UQzk/results.json
+reconcile postfiatd: counter increments 11 = events 11 OK
+reconcile postfiatd-sentry: counter increments 12 = events 12 OK
+rederived == windows.json: {'events': True, 'resets': True, 'gaps': True, 'controls': True}
+classes: {'network-wide': 0, 'io-stall': 0, 'cpu-pressure': 0, 'peer-loss': 0, 'unattributed': 23}
+shuffle: {'shuffles': 1000, 'mean': 0.025, 'max': 2, 'observed': 0, 'p_ge_observed': 1.0}
+(exit 0)
+$ diff -u REPORT.md /tmp/tmp.XeBrM2UQzk/REPORT.md
+(exit 0)
+$ diff -u charts/timeline.svg /tmp/tmp.XeBrM2UQzk/charts/timeline.svg
+(exit 0)
+$ diff -u charts/features.svg /tmp/tmp.XeBrM2UQzk/charts/features.svg
+(exit 0)
+$ diff -u data/results.json /tmp/tmp.XeBrM2UQzk/results.json
+(exit 0)
+CHECKS: PASS
+(exit 0)
