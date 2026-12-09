@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 190" font-family="sans-serif" font-size="12">
+<rect width="900" height="190" fill="#fcfcfb"/>
+<text x="10" y="20" fill="#0b0b0b" font-size="14">Full exits per node, 2026-11-24 .. 2026-12-09T16:45 (UTC)</text>
+<line x1="140.3" x2="140.3" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="140.3" y="178" fill="#52514e" text-anchor="middle">11-25</text>
+<line x1="190.7" x2="190.7" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="241.0" x2="241.0" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="241.0" y="178" fill="#52514e" text-anchor="middle">11-27</text>
+<line x1="291.3" x2="291.3" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="341.6" x2="341.6" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="341.6" y="178" fill="#52514e" text-anchor="middle">11-29</text>
+<line x1="392.0" x2="392.0" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="442.3" x2="442.3" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="442.3" y="178" fill="#52514e" text-anchor="middle">12-01</text>
+<line x1="492.6" x2="492.6" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="542.9" x2="542.9" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="542.9" y="178" fill="#52514e" text-anchor="middle">12-03</text>
+<line x1="593.3" x2="593.3" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="643.6" x2="643.6" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="643.6" y="178" fill="#52514e" text-anchor="middle">12-05</text>
+<line x1="693.9" x2="693.9" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="744.2" x2="744.2" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="744.2" y="178" fill="#52514e" text-anchor="middle">12-07</text>
+<line x1="794.6" x2="794.6" y1="40" y2="160" stroke="#e4e3df"/>
+<line x1="844.9" x2="844.9" y1="40" y2="160" stroke="#e4e3df"/>
+<text x="844.9" y="178" fill="#52514e" text-anchor="middle">12-09</text>
+<rect x="764.8" y="58" width="115.2" height="24" fill="#2a78d6" opacity="0.10"><title>validator log retained from 2026-12-07T09:49:59Z</title></rect>
+<line x1="90" x2="880" y1="70" y2="70" stroke="#e4e3df"/>
+<text x="82" y="74" fill="#0b0b0b" text-anchor="end">validator</text>
+<circle cx="108.9" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261124T090018Z-0 2026-11-24T09:00:18Z class=unattributed</title></circle>
+<circle cx="152.6" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261125T055130Z-0 2026-11-25T05:51:30Z class=unattributed</title></circle>
+<circle cx="175.6" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261125T164830Z-0 2026-11-25T16:48:30Z class=unattributed</title></circle>
+<circle cx="218.8" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261126T132530Z-0 2026-11-26T13:25:30Z class=unattributed</title></circle>
+<circle cx="339.5" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261128T230030Z-0 2026-11-28T23:00:30Z class=unattributed</title></circle>
+<circle cx="345.5" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261129T015030Z-0 2026-11-29T01:50:30Z class=unattributed</title></circle>
+<circle cx="368.9" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261129T130030Z-0 2026-11-29T13:00:30Z class=unattributed</title></circle>
+<circle cx="375.8" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261129T161730Z-0 2026-11-29T16:17:30Z class=unattributed</title></circle>
+<circle cx="380.0" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261129T181730Z-0 2026-11-29T18:17:30Z class=unattributed</title></circle>
+<circle cx="703.4" cy="70" r="5" fill="#fcfcfb" stroke="#2a78d6" stroke-width="2"><title>val-20261206T043130Z-0 2026-12-06T04:31:30Z class=unattributed</title></circle>
+<circle cx="858.1" cy="70" r="5" fill="#2a78d6" stroke="#2a78d6" stroke-width="2"><title>val-20261209T061730Z-0 2026-12-09T06:17:30Z class=unattributed</title></circle>
+<rect x="823.3" y="118" width="56.7" height="24" fill="#eb6834" opacity="0.10"><title>sentry log retained from 2026-12-08T13:41:33Z</title></rect>
+<line x1="90" x2="880" y1="130" y2="130" stroke="#e4e3df"/>
+<text x="82" y="134" fill="#0b0b0b" text-anchor="end">sentry</text>
+<circle cx="130.5" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261124T191748Z-0 2026-11-24T19:17:48Z class=unattributed</title></circle>
+<circle cx="144.8" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261125T020800Z-0 2026-11-25T02:08:00Z class=unattributed</title></circle>
+<circle cx="144.9" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261125T021100Z-0 2026-11-25T02:11:00Z class=unattributed</title></circle>
+<circle cx="154.0" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261125T063101Z-0 2026-11-25T06:31:01Z class=unattributed</title></circle>
+<circle cx="199.9" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261126T042500Z-0 2026-11-26T04:25:00Z class=unattributed</title></circle>
+<circle cx="206.4" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261126T073200Z-0 2026-11-26T07:32:00Z class=unattributed</title></circle>
+<circle cx="220.6" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261126T141800Z-0 2026-11-26T14:18:00Z class=unattributed</title></circle>
+<circle cx="258.4" cy="130" r="5" fill="#fcfcfb" stroke="#eb6834" stroke-width="2"><title>sen-20261127T081800Z-0 2026-11-27T08:18:00Z class=unattributed</title></circle>
+<circle cx="841.8" cy="130" r="5" fill="#eb6834" stroke="#eb6834" stroke-width="2"><title>sen-20261208T223100Z-0 2026-12-08T22:31:00Z class=unattributed</title></circle>
+<circle cx="845.6" cy="130" r="5" fill="#eb6834" stroke="#eb6834" stroke-width="2"><title>sen-20261209T002200Z-0 2026-12-09T00:22:00Z class=unattributed</title></circle>
+<circle cx="856.2" cy="130" r="5" fill="#eb6834" stroke="#eb6834" stroke-width="2"><title>sen-20261209T052300Z-0 2026-12-09T05:23:00Z class=unattributed</title></circle>
+<circle cx="878.5" cy="130" r="5" fill="#eb6834" stroke="#eb6834" stroke-width="2"><title>sen-20261209T160300Z-0 2026-12-09T16:03:00Z class=unattributed</title></circle>
+<text x="90" y="32" fill="#52514e">filled = node log retained (shaded band); hollow = log_missing</text>
+</svg>
