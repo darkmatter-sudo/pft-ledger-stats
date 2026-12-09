@@ -1,0 +1,12 @@
+line-length = 110
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "I"]
+
+[lint.isort]
+known-first-party = ["lib_exitattr", "collect_exitattr", "report_exitattr"]
+
+[lint.per-file-ignores]
+"collect_exitattr.py" = ["E501"]
+"report_exitattr.py" = ["E501"]
