@@ -55,7 +55,7 @@ cargo_step() { # cargo_step <tree> <target-name> <log-name> <cargo args...>
 ntest() { # ntest <label> <target-name> <exe-relpath> <expect-rc> <args...>: test exe in a --network none container
   local label=$1 t=$2 exe=$3 want=$4 rc; shift 4
   echo "\$ [container --network none, target dir read-only] /target/$exe $*"
-  timeout -k 10 1800 docker run --rm --network none --cpus 2 --memory 3g --memory-swap 3g \
+  timeout -k 10 3600 docker run --rm --network none --cpus 2 --memory 4g --memory-swap 4g \
     --user "$(id -u):$(id -g)" -e HOME=/tmp -e TMPDIR=/tmp --tmpfs /tmp:exec,size=1g \
     -v "$HOME/.cache/$t:/target:ro" "$IMG" "/target/$exe" "$@" > "$WORK/t-$label.txt" 2>&1
   rc=$?
@@ -137,43 +137,101 @@ check "rustfmt: no 'Diff in' lines" [ "$(grep -c '^Diff in' "$WORK/fmt.txt")" = 
 cargo_step head "$(tgt head)" clippy clippy -j 2 --locked --workspace --all-targets -- -D warnings; rc=$?
 check "clippy --workspace --all-targets -D warnings exit 0 at head" [ "$rc" = 0 ]
 
-echo "## 5. postfiat-node tests (all targets, --no-fail-fast) at head; each head failure re-run isolated at head and base"
-# 1 build job: with 2, run 01 had rustc for the lib test target OOM-killed in the 4 GB container
-L1V2_JOBS=1 cargo_step head "$(tgt head)" suite-head test --locked -p postfiat-node --no-fail-fast -- --test-threads 2
-echo "# head suite exit=$?"
-python3 -I - "$WORK/suite-head.txt" "$OUT/suite-head-failed.txt" <<'EOF'
+echo "## 5. postfiat-node tests at head (lib in fresh-process chunks; bins, integration and doc tests via cargo); each head failure re-run isolated at head and base"
+# 1 build job: with 2, run 01 had rustc for the lib test target OOM-killed in the 4 GB container.
+# The lib tests run in chunks, each a fresh test process: in run 02 one process for all 1084 lib tests was OOM-killed
+# (4.1 GB RSS) after ~3 h and 557 tests, while the test then running stayed under 140 MB alone for 33 min (dev check).
+L1V2_JOBS=1 cargo_step head "$(tgt head)" suite-head test --locked -p postfiat-node --no-fail-fast --bins --test '*' -- --test-threads 2
+SUITE_RC=$?; echo "# head suite (bins + integration tests) exit=$SUITE_RC"
+L1V2_JOBS=1 cargo_step head "$(tgt head)" suite-head-doc test --locked -p postfiat-node --doc
+DOC_RC=$?; echo "# head doc tests exit=$DOC_RC"
+rc_ok() { local r; for r; do [ "$r" = 0 ] || [ "$r" = 101 ] || return 1; done; }  # 101 = test failures, not a kill
+check "cargo finished the bins + integration and doc test runs (exit 0, or 101 = test failures)" rc_ok "$SUITE_RC" "$DOC_RC"
+LIBEXE=$(lib_exe norun-head)
+echo "\$ [container --network none] /target/$LIBEXE --list --format terse"
+docker run --rm --network none --cpus 2 --memory 4g --memory-swap 4g --user "$(id -u):$(id -g)" -e HOME=/tmp \
+  -v "$HOME/.cache/$(tgt head):/target:ro" "$IMG" "/target/$LIBEXE" --list --format terse 2>/dev/null \
+  | sed -n 's/: test$//p' > "$OUT/lib-tests.txt"
+NLIB=$(wc -l < "$OUT/lib-tests.txt"); echo "# lib tests listed: $NLIB"
+check "lib test list is not empty" [ "$NLIB" -gt 0 ]
+CHUNKS=11
+split -n r/$CHUNKS -d -a 2 "$OUT/lib-tests.txt" "$WORK/libchunk-"
+: > "$OUT/lib-chunks.tsv"
+for c in "$WORK"/libchunk-*; do
+  k=${c##*-}; n=$(wc -l < "$c"); t0=$(date +%s)
+  echo "\$ [container --network none, 4 GB, fresh process] /target/$LIBEXE <$n names of chunk $k> --exact --test-threads 2"
+  mapfile -t chunk_names < "$c"
+  timeout -k 10 21600 docker run --rm --network none --cpus 2 --memory 4g --memory-swap 4g \
+    --user "$(id -u):$(id -g)" -e HOME=/tmp -e TMPDIR=/tmp --tmpfs /tmp:exec,size=1g \
+    -v "$HOME/.cache/$(tgt head):/target:ro" "$IMG" "/target/$LIBEXE" "${chunk_names[@]}" --exact --test-threads 2 \
+    > "$WORK/suite-lib-$k.txt" 2>&1
+  rc=$?
+  grep -E '^test .* \.\.\. FAILED$|^test result:' "$WORK/suite-lib-$k.txt" | tail -n 5
+  echo "# chunk $k: $n tests exit=$rc seconds=$(( $(date +%s) - t0 ))"
+  printf '%s\t%s\t%s\n' "$k" "$n" "$rc" >> "$OUT/lib-chunks.tsv"
+done
+cat "$WORK"/suite-lib-*.txt > "$WORK/suite-lib.txt"
+# shellcheck disable=SC2016  # awk program, not a shell expansion
+check "every lib chunk exited 0 or 101 (no OOM kill or timeout)" awk -F'\t' '$3 != 0 && $3 != 101 { bad++ } END { exit !(NR > 0 && bad == 0) }' "$OUT/lib-chunks.tsv"
+# shellcheck disable=SC2016  # awk program, not a shell expansion
+check "bins + integration + doc tests: every test binary ran to the end (no signal, no exit other than 101)" awk '
+  /\(signal: / { bad++ } /process didn.t exit successfully/ && !/\(exit status: 101\)/ { bad++ } /^error: could not compile/ { bad++ }
+  /^test result: / { t++ } END { exit !(t > 0 && bad == 0) }' "$WORK/suite-head.txt" "$WORK/suite-head-doc.txt"
+python3 -I - "$OUT/suite-head-failed.txt" "$NLIB" "$WORK/suite-head.txt" "$WORK/suite-head-doc.txt" "$WORK"/suite-lib-*.txt <<'EOF'
 import re, sys
+# some tests re-run the test binary as a child for one test; the child prints its own summary line
+# ('1 passed; ... N filtered out') before the parent's; those child lines are not counted
 p = f = i = 0
-target, failed = "?", []
-for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
-    m = re.match(r"\s+Running (?:unittests )?(\S+)", line)
+failed, lib_seen = [], 0
+for name in sys.argv[3:]:
+  lib = "/suite-lib-" in name
+  target = "src/lib.rs" if lib else "?"
+  last = None
+  for line in open(name, encoding="utf-8", errors="replace"):
+    m = re.match(r"\s+(?:Running (?:unittests )?(\S+)|(Doc-tests) \S+)", line)
     if m:
-        target = m[1]
-    m = re.match(r"test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", line)
-    if m:
+        target = m[1] or m[2]
+    m = re.match(r"test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored; \d+ measured; (\d+) filtered out", line)
+    if m and not (sum(map(int, m.groups()[:3])) == 1 and int(m[4]) > 0):
         p, f, i = p + int(m[1]), f + int(m[2]), i + int(m[3])
+        last = m
     m = re.match(r"test (\S+) \.\.\. FAILED$", line)
     if m:
         failed.append((target, m[1]))
+  if lib and last:
+    lib_seen += sum(map(int, last.groups()[:3]))
 failed = sorted(set(failed))
-open(sys.argv[2], "w").write("".join(f"{t}\t{n}\n" for t, n in failed))
-print(f"# head totals: passed={p} failed={f} ignored={i}")
-open(sys.argv[2] + ".totals", "w").write(f"{p} {f} {i}\n")
+open(sys.argv[1], "w").write("".join(f"{t}\t{n}\n" for t, n in failed))
+print(f"# head totals (lib chunks + bins + integration + doc): passed={p} failed={f} ignored={i}")
+print(f"# lib tests listed={sys.argv[2]} reported by the chunk summaries={lib_seen}")
+open(sys.argv[1] + ".totals", "w").write(f"{p} {f} {i} {lib_seen}\n")
 for t, n in failed:
     print(f"#   head FAILED [{t}] {n}")
 EOF
 # shellcheck disable=SC2016  # awk program, not a shell expansion
+check "every listed lib test ran (chunk summaries add up to the list)" awk -v n="$NLIB" '$4 == n && n > 0 { ok = 1 } END { exit !ok }' "$OUT/suite-head-failed.txt.totals"
+# shellcheck disable=SC2016  # awk program, not a shell expansion
 check "the head suite compiled and ran tests (passed > 0)" awk '$1 > 0 { ok = 1 } END { exit !ok }' "$OUT/suite-head-failed.txt.totals"
-check "the PR test passed inside the head suite" grep -q "^test .*$TEST \.\.\. ok$" "$WORK/suite-head.txt"
+check "the PR test passed inside the head lib suite" grep -q "^test .*$TEST \.\.\. ok$" "$WORK/suite-lib.txt"
 : > "$OUT/isolated-reruns.tsv"
 while IFS=$'\t' read -r target name; do
-  if [ "$target" != src/lib.rs ]; then echo "CHECK FAIL head failure outside src/lib.rs not compared: $name"; FAILS=$((FAILS + 1)); continue; fi
+  case $target in
+    src/lib.rs) sel=(--lib) ;;
+    src/main.rs) sel=(--bin postfiat-node) ;;
+    *) echo "CHECK FAIL head failure outside src/lib.rs and src/main.rs not compared: $name"; FAILS=$((FAILS + 1)); continue ;;
+  esac
   for v in head base; do
-    exe=$(lib_exe norun-head); [ "$v" = base ] && exe=$(lib_exe norun-red)
+    tree="head"; [ "$v" = base ] && tree="red"
+    nr="norun-$tree-${target//\//_}"
+    if [ ! -f "$WORK/$nr.txt" ]; then
+      L1V2_JOBS=1 cargo_step "$tree" "$(tgt "$v")" "$nr" test --locked -p postfiat-node "${sel[@]}" --no-run < /dev/null || FAILS=$((FAILS + 1))
+    fi
+    exe=$(sed -n "s|.*Executable unittests $target (/target/\(.*\))\$|\1|p" "$WORK/$nr.txt" | head -1)
     passed=0
     for k in 1 2 3; do
       ntest "iso-$v-$k" "$(tgt "$v")" "$exe" any "$name" --exact --test-threads 1
-      if grep -q '^test result: ok. 1 passed; 0 failed' "$WORK/t-iso-$v-$k.txt"; then passed=$((passed + 1)); fi
+      # last summary line = the test binary's own (child re-runs of the binary print earlier ones)
+      if grep '^test result: ' "$WORK/t-iso-$v-$k.txt" | tail -n 1 | grep -q '^test result: ok. 1 passed; 0 failed'; then passed=$((passed + 1)); fi
     done
     echo "# isolated $v: $name passed $passed/3"
     printf '%s\t%s\t%s/3\n' "$name" "$v" "$passed" >> "$OUT/isolated-reruns.tsv"
