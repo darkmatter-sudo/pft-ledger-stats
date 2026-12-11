@@ -1,0 +1,68 @@
+pr659-reveal-pruning fresh clone - 2026-12-11T07:47:42Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 9ca696c4b053f3952516b322ec334fd7ee8c268b
+## 1. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 9ca696c4b053f3952516b322ec334fd7ee8c268b
+CHECK ok   HEAD = 9ca696c4b053f3952516b322ec334fd7ee8c268b
+$ (cd reviews/pr659-reveal-pruning && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+fresh-clone.sh: OK
+l1v2-cargo.sh: OK
+logs/02-review-run.log: OK
+mutate.py: OK
+review-run.sh: OK
+tests/pr659_attack_parent.rs: OK
+tests/pr659_review_tests.rs: OK
+tests/pr659_setup.rs: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## 2. #376 attack test from the cloned tests/, anonymous postfiatl1v2 clone, empty target dirs
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+--- red: a7927494730d42e81c1fbded3461f0d4f2268e9b + tests/pr659_setup.rs tests/pr659_attack_parent.rs
+CHECK ok   red: HEAD = a7927494730d42e81c1fbded3461f0d4f2268e9b
+CHECK ok   red: include anchor found once in crates/execution/src/fastpay_recovery_v2_tests.rs
+$ git -C <tmp>/red diff --stat; git -C <tmp>/red status --short
+ crates/execution/src/fastpay_recovery_v2_tests.rs | 1 +
+ 1 file changed, 1 insertion(+)
+ M crates/execution/src/fastpay_recovery_v2_tests.rs
+?? crates/execution/src/pr659_attack_parent.rs
+?? crates/execution/src/pr659_setup.rs
+$ reviews/pr659-reveal-pruning/l1v2-cargo.sh <tmp>/red <empty target> test -p postfiat-execution --lib owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_halts_new_reveals -- --exact --nocapture
+running 1 test
+PR659 parent: reveals=4096 fences=4096 new reveal at 102 -> ResourceLimitExceeded
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_halts_new_reveals ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 363 filtered out; finished in 2.52s
+# exit=0 seconds=321
+CHECK ok   red: 1 passed, 0 failed
+--- green: 134378772d7c3fbeac00d19799a1099af4ea8ce6 + tests/pr659_setup.rs tests/pr659_review_tests.rs
+CHECK ok   green: HEAD = 134378772d7c3fbeac00d19799a1099af4ea8ce6
+CHECK ok   green: include anchor found once in crates/execution/src/fastpay_recovery_v2_tests.rs
+$ git -C <tmp>/green diff --stat; git -C <tmp>/green status --short
+ crates/execution/src/fastpay_recovery_v2_tests.rs | 1 +
+ 1 file changed, 1 insertion(+)
+ M crates/execution/src/fastpay_recovery_v2_tests.rs
+?? crates/execution/src/pr659_review_tests.rs
+?? crates/execution/src/pr659_setup.rs
+$ reviews/pr659-reveal-pruning/l1v2-cargo.sh <tmp>/green <empty target> test -p postfiat-execution --lib owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_recovers_after_activation -- --exact --nocapture
+running 1 test
+PR659 merge: after activation at 102 reveals=1 fences=0 new reveal accepted
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_recovers_after_activation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 371 filtered out; finished in 3.48s
+# exit=0 seconds=341
+CHECK ok   green: 1 passed, 0 failed
+CHECK ok   red: full table (4096 reveals, 4096 decided fences) refuses the new reveal
+CHECK ok   green: after activation the table is pruned and the new reveal accepted
+## 3. raw URLs pinned to 9ca696c4b053f3952516b322ec334fd7ee8c268b (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/.gitignore
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/l1v2-cargo.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/logs/02-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/mutate.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/tests/pr659_attack_parent.rs
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/tests/pr659_review_tests.rs
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/9ca696c4b053f3952516b322ec334fd7ee8c268b/reviews/pr659-reveal-pruning/tests/pr659_setup.rs
+# raw URLs checked: 11
+
+FRESH CLONE 9ca696c4b053f3952516b322ec334fd7ee8c268b failures=0
