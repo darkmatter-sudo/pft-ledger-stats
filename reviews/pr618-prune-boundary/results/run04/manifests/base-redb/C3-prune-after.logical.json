@@ -1,0 +1,26 @@
+{
+ "history_status": {
+  "archived_batch_count": 5,
+  "block_log_verified": true,
+  "block_tip_hash": "39c90aec9d1a4e41301c653b291daed27c80758aebab96cd5eeb3fa342db22162ebf1eadb59af2a2a343270c50857ee3",
+  "current_height": 7,
+  "ordered_batch_count": 7,
+  "partial_history_ready": true,
+  "receipt_count": 5
+ },
+ "status": {
+  "block_height": 7,
+  "block_tip_hash": "39c90aec9d1a4e41301c653b291daed27c80758aebab96cd5eeb3fa342db22162ebf1eadb59af2a2a343270c50857ee3",
+  "state_root": "879032f720eeed479a8d77b558cfc001844afa9d6e4daaa48c9a3856e11db251fd25653178cb38847d5935f8ff77d206"
+ },
+ "storage": {
+  "backend": "redb",
+  "finalized_block_hash": "39c90aec9d1a4e41301c653b291daed27c80758aebab96cd5eeb3fa342db22162ebf1eadb59af2a2a343270c50857ee3",
+  "finalized_height": 7,
+  "finalized_state_root": "879032f720eeed479a8d77b558cfc001844afa9d6e4daaa48c9a3856e11db251fd25653178cb38847d5935f8ff77d206",
+  "generation": "generation-00000001",
+  "ordered_batch_count": 7,
+  "ordered_history_accumulator": "380f3324bca3a40cf9fe45a31b4dd763ce3bdbdc579e97a31915018d2ec5db5e4e966b8da08796b799bbf9f457c76e6f",
+  "transactional_active": false
+ }
+}

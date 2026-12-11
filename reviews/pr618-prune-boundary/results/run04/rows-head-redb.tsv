@@ -1,0 +1,12 @@
+label	backend	case	command	up_to	exit	prune_allowed	eligible_block_count	refusal_reasons	error	diff
+head	redb	C1	history-prune-plan	0	0	false	0	["prune height 0 removes no block: local history already starts after height 0"]	-	redb-close-only
+head	redb	C1	history-prune	0	1	-	-	-	error: history-prune failed: history prune refused: prune height 0 removes no block: local history already starts after height 0	redb-close-only
+head	redb	C2	history-prune-plan	7	0	false	6	["requested prune height 7 exceeds computed safe boundary 6"]	-	redb-close-only
+head	redb	C2	history-prune	7	1	-	-	-	error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6	redb-close-only
+head	redb	C3	history-prune-plan	2	0	true	2	[]	-	redb-close-only
+head	redb	C3	history-prune	2	0	-	-	-	-	-
+head	redb	C4	history-prune-plan	2	0	false	0	["prune height 2 removes no block: local history already starts after height 2"]	-	redb-close-only
+head	redb	C4	history-prune	2	1	-	-	-	error: history-prune failed: history prune refused: prune height 2 removes no block: local history already starts after height 2	redb-close-only
+head	redb	C5	history-prune-plan	1	0	false	0	["prune height 1 removes no block: local history already starts after height 2"]	-	redb-close-only
+head	redb	C5	history-prune	1	1	-	-	-	error: history-prune failed: history prune refused: prune height 1 removes no block: local history already starts after height 2	redb-close-only
+head	redb	C6	history-prune-plan	3	0	true	1	[]	-	redb-close-only

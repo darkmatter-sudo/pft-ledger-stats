@@ -1,0 +1,26 @@
+{
+ "history_status": {
+  "archived_batch_count": 7,
+  "block_log_verified": true,
+  "block_tip_hash": "a0900101e806d3374b84d4aac8ea235f863f4fabe7419327eb7ade395d5dc27dcd255a0761725f4d72a7339a1ce8f4c1",
+  "current_height": 7,
+  "ordered_batch_count": 7,
+  "partial_history_ready": true,
+  "receipt_count": 7
+ },
+ "status": {
+  "block_height": 7,
+  "block_tip_hash": "a0900101e806d3374b84d4aac8ea235f863f4fabe7419327eb7ade395d5dc27dcd255a0761725f4d72a7339a1ce8f4c1",
+  "state_root": "3c32763337c67484315761fa71355ee9ff2438604127c4a95bed6222963ede6e256ec09971a28a2777e9f392a35ac88b"
+ },
+ "storage": {
+  "backend": "filesystem",
+  "finalized_block_hash": "a0900101e806d3374b84d4aac8ea235f863f4fabe7419327eb7ade395d5dc27dcd255a0761725f4d72a7339a1ce8f4c1",
+  "finalized_height": 7,
+  "finalized_state_root": "3c32763337c67484315761fa71355ee9ff2438604127c4a95bed6222963ede6e256ec09971a28a2777e9f392a35ac88b",
+  "generation": "legacy",
+  "ordered_batch_count": 7,
+  "ordered_history_accumulator": "2f307f8bb5fe5c88197088de0f21c5bc475be1d11617b45cae4cb8c3d1123cf467c0f8bb3195ba8ca29c6f8754d36f37",
+  "transactional_active": false
+ }
+}

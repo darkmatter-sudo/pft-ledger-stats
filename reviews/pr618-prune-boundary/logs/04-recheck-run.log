@@ -1,0 +1,1201 @@
+# task_b0bb PR #618 review run 04 (recheck) start 2026-12-10T13:05:37Z
+# script sha256 97be5e8fbad993b67a6c2cca5ac1cca4b0160a9448753c04c25a7f449e5e6776 recheck-run.sh
+# script sha256 acbf64a358cb18e0df82c50f53cd520b3d1312a6c01cd93fd338250ee82ce6c7 review-run.sh
+# script sha256 bf7e43dd8a4352a5ab19d79d708a0bcb9bab12bda8e53228481a6296f53c406f l1v2-cargo.sh
+# script sha256 ed0bbeddfddb467a7e588c50bef784a497b60e668602984c417cf8089af42f38 scenario.sh
+# script sha256 d9ec1c172a9973208e08d4414f3d5433710535c7325319ca411a6d6ec6cd2c61 manifest.py
+# script sha256 789e9e01fb70b5bd7d659546a1674ad48b73bbe7866facf53ea13e5defde6553 logical.py
+# script sha256 9c604cc900135a3aed03b0f44c94d3b93cb31d1bbbae0fec2a5dc14d086f77a7 rpcq.py
+# script sha256 60a70af78d640a0e5829b297d837f7b6d260df91db78e600a6b885be0d8983bb tables.py
+# script sha256 6253e01a210649bb833b2b5ecf9f8af38697c52a8be09e6d22cfef5cf2d45747 resolve_tests.py
+$ uname -srm
+Linux 5.15.0-204-generic x86_64
+# exit=0
+$ nproc
+4
+# exit=0
+$ docker image inspect -f \{\{.Id\}\} rust:1.95.0-bookworm
+sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+# exit=0
+## 1. live-node guard (before); run 03 trees, executables and inputs
+# live node containers (before): read-only docker inspect (no exec, stop or restart)
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-10T05:45:51.657792938Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-10T04:45:18.206129449Z restarts=0 running=true
+CHECK ok   head tree at 95585e65a7ac66bee97a1cdccc902396844e668a, clean
+CHECK ok   base tree at 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e, clean
+CHECK ok   red tree = base + only the PR test file, modified
+CHECK ok   red tree: test file == head blob
+# head postfiat-node sha256 5346aa5777892490b0ba883dab052492608a580ea43291cacfb85d43f0194ea6
+# base postfiat-node sha256 8e7524a2d74f100c63cd7c8df7fd314cc057296af069e75317531b80f9d942b1
+# head src/lib.rs test exe debug/deps/postfiat_node-4b7b6cebdd5d786a sha256 780611095f044dfc20349597b60935da37953554f3ca7f019cb9c0f9999ca8b0
+# head src/main.rs test exe debug/deps/postfiat_node-71dc4f9d1d382900 sha256 491b71320dd9fadf76f035ef2ce969e6cbbe9364b115958ac8ce0badb7b3c394
+# base src/lib.rs test exe debug/deps/postfiat_node-4b7b6cebdd5d786a sha256 7bc319da7495f7d437d4d0494c5293fb607923f05640fa0d711c5acea2cad4ff
+$ cat run03/lib-chunks.tsv   (chunk, tests, exit)
+00	99	101
+01	99	101
+02	99	101
+03	99	101
+04	99	101
+05	99	101
+06	98	101
+07	98	137
+08	98	101
+09	98	101
+10	98	101
+# run 03 head failures: 86; chunk 07 un-run lib tests: 14
+#        59 src/lib.rs
+#        21 src/main.rs
+#         4 tests/b23_facility_offer_finality.rs
+#         1 tests/fastpay_default_rpc.rs
+#         1 tests/private_actions_gateway.rs
+# run 03 head failure causes (first panic line after each 'panicked at', counted):
+     18 called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+     12 called `Result::unwrap()` on an `Err` value: Custom { kind: NotFound, error: "failed to stat governance agent statement 
+      8 feed fixture: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+      4 transport listen timeout
+      4 the view-0 proposer's timeout vote names its prepare QC
+      3 view-1 round still running
+      3 round still running
+      2 seed height-2 workdir: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+      2 certified round: "peer certified batch round certificate failed: insufficient block votes: got 2, need 5"
+      2 called `Result::unwrap()` on an `Err` value: Custom { kind: NotFound, error: "failed to stat governance ruleset `/src/cr
+      1 view 1 cannot carry block B: TransportPeerCertifiedBatchRoundReport { schema: "postfiat-transport-peer-certified-batch-r
+      1 validators [5] did not reach height 25: [(5, 16)]
+CHECK ok   chunk 07 un-run tests are in the lib list and not in run 03 results
+CHECK ok   recheck list is not empty
+## 2. head: every run 03 failure + the un-run chunk 07 tests, with the tree mounted
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <25 names> --exact --test-threads 2
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 1059 filtered out; finished in 3.79s
+# head-src_lib.rs-00: exit=0 seconds=5
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <25 names> --exact --test-threads 2
+test tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows ... FAILED
+# head-src_lib.rs-01: exit=137 seconds=6200
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <23 names> --exact --test-threads 2
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 1061 filtered out; finished in 3604.56s
+# head-src_lib.rs-02: exit=0 seconds=3607
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <21 names> --exact --test-threads 1
+test pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend ... FAILED
+test pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop ... FAILED
+test pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history ... FAILED
+test quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing ... FAILED
+test transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block ... FAILED
+test transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies ... FAILED
+test transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1 ... FAILED
+test transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height ... FAILED
+test transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields ... FAILED
+test transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable ... FAILED
+test transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block ... FAILED
+test transport_batch_payload_tests::v2_vote_record_keeps_a_late_prepare_reply_once_and_a_silent_peer_as_no_answer ... FAILED
+test transport_batch_payload_tests::v2_vote_record_keeps_a_rejected_prepare_reply_as_an_invalid_vote_response ... FAILED
+test transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block ... FAILED
+test result: FAILED. 7 passed; 14 failed; 0 ignored; 0 measured; 432 filtered out; finished in 6391.42s
+thread 'pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend' (7) panicked at crates/node/src/main_parts/tests/private_action_six_validator_tests.rs:673:14:
+certified round: "peer certified batch round certificate failed: insufficient block votes: got 1, need 5"
+
+thread 'pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop' (338) panicked at crates/node/src/main_parts/tests/pq_payment_local_chain_tests.rs:920:14:
+cannot run the Go cross-check verifier: set GO_BIN to a Go 1.25.1 binary or put go on PATH: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history stdout ----
+thread 'pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history' (414) panicked at crates/node/src/main_parts/tests/private_action_six_validator_tests.rs:673:14:
+certified round: "peer certified batch round certificate failed: insufficient block votes: got 2, need 5"
+
+---- quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing stdout ----
+thread 'quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing' (1385) panicked at crates/node/src/main_parts/tests/quorum_delivery_six_validator_tests.rs:1310:43:
+lagging job with an unknown file: gate refused: certified delivery: block 2 is held by 1 of 6 validators, below the quorum of 5; 6 delivery job(s) still owed (0 set aside); refusing a new proposal
+
+---- transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block stdout ----
+thread 'transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block' (1727) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4552:10:
+view 1 cannot carry block B: TransportPeerCertifiedBatchRoundReport { schema: "postfiat-transport-peer-certified-batch-round-v1", from: "validator-0", topology_id: "927813e36d15e3e6bdbb13ae8075933b180f8066f938a20cdbd0815ecd9f3dbd4ce825067e1
+
+---- transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies stdout ----
+thread 'transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies' (1794) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:3598:9:
+17
+
+---- transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1 stdout ----
+thread 'transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1' (1947) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4639:14:
+the view-0 proposer's timeout vote names its prepare QC
+
+---- transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height stdout ----
+thread 'transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height' (1987) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:5276:9:
+recovery took 34.477095433s
+
+---- transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields stdout ----
+thread 'transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields' (2139) panicked at crates/node/src/main_parts/tests/block_clock_late_vote_tests.rs:530:9:
+assertion `left == right` failed
+  left: Some(1796923747070)
+ right: Some(1796923737054)
+thread 'transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable' (2222) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4374:14:
+view-1 round still running
+
+---- transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block stdout ----
+thread 'transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block' (2270) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:5046:10:
+# head-src_main.rs-00: exit=101 seconds=6392
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/b23_facility_offer_finality-be9e67f010924c5e <4 names> --exact --test-threads 1
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 140.77s
+# head-tests_b23_facility_offer_finality.rs-00: exit=0 seconds=142
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/fastpay_default_rpc-c2be900ce900055f <1 names> --exact --test-threads 1
+test parameterless_public_reads_answer_over_rpc_serve_on_a_fresh_node ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 11.13s
+thread 'parameterless_public_reads_answer_over_rpc_serve_on_a_fresh_node' (7) panicked at crates/node/tests/fastpay_default_rpc.rs:114:10:
+read RPC response: Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" }
+
+# head-tests_fastpay_default_rpc.rs-00: exit=101 seconds=12
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/private_actions_gateway-6cb46c72344569e1 <1 names> --exact --test-threads 1
+test pq_gateway_and_legacy_routes_follow_validator_activation ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.03s
+thread 'pq_gateway_and_legacy_routes_follow_validator_activation' (8) panicked at crates/node/tests/private_actions_gateway.rs:1536:5:
+install wallet-proxy dependencies for the PQ merge test
+
+# head-tests_private_actions_gateway.rs-00: exit=101 seconds=1
+# head recheck: 100 tests -> FAILED 17, no result 1, ok 82
+#   head still no result [src/lib.rs] tests::asset_orchard_sound_circuits_cutover_tests::builders_batch_wrappers_and_real_proof_differential_switch_at_cutover_height
+#   head still FAILED [src/lib.rs] tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows
+#   head still FAILED [src/main.rs] pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend
+#   head still FAILED [src/main.rs] pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop
+#   head still FAILED [src/main.rs] pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history
+#   head still FAILED [src/main.rs] quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::v2_vote_record_keeps_a_late_prepare_reply_once_and_a_silent_peer_as_no_answer
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::v2_vote_record_keeps_a_rejected_prepare_reply_as_an_invalid_vote_response
+#   head still FAILED [src/main.rs] transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block
+#   head still FAILED [tests/fastpay_default_rpc.rs] parameterless_public_reads_answer_over_rpc_serve_on_a_fresh_node
+#   head still FAILED [tests/private_actions_gateway.rs] pq_gateway_and_legacy_routes_follow_validator_activation
+CHECK FAIL every recheck test printed a result at head
+CHECK ok   the PR test passed in run 03's head lib suite
+## 3. base: the tests still failing at head
+$ l1v2-cargo.sh red pr618-rec-20261210T031604Z-base test --locked -p postfiat-node --bin postfiat-node --no-run
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `test` profile [unoptimized] target(s) in 4m 36s
+  Executable unittests src/main.rs (/target/debug/deps/postfiat_node-71dc4f9d1d382900)
+# exit=0 seconds=279
+$ l1v2-cargo.sh red pr618-rec-20261210T031604Z-base test --locked -p postfiat-node --test fastpay_default_rpc --no-run
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `test` profile [unoptimized] target(s) in 4m 46s
+  Executable tests/fastpay_default_rpc.rs (/target/debug/deps/fastpay_default_rpc-c2be900ce900055f)
+# exit=0 seconds=288
+$ l1v2-cargo.sh red pr618-rec-20261210T031604Z-base test --locked -p postfiat-node --test private_actions_gateway --no-run
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `test` profile [unoptimized] target(s) in 4m 39s
+  Executable tests/private_actions_gateway.rs (/target/debug/deps/private_actions_gateway-6cb46c72344569e1)
+# exit=0 seconds=281
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <2 names> --exact --test-threads 2
+test tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows ... FAILED
+# base-src_lib.rs-00: exit=137 seconds=6314
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <14 names> --exact --test-threads 1
+test pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop ... FAILED
+test pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history ... FAILED
+test quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing ... FAILED
+test transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies ... FAILED
+test transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height ... FAILED
+test transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields ... FAILED
+test transport_batch_payload_tests::v2_vote_record_keeps_a_late_prepare_reply_once_and_a_silent_peer_as_no_answer ... FAILED
+test transport_batch_payload_tests::v2_vote_record_keeps_a_rejected_prepare_reply_as_an_invalid_vote_response ... FAILED
+test result: FAILED. 6 passed; 8 failed; 0 ignored; 0 measured; 439 filtered out; finished in 4707.02s
+thread 'pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop' (274) panicked at crates/node/src/main_parts/tests/pq_payment_local_chain_tests.rs:920:14:
+cannot run the Go cross-check verifier: set GO_BIN to a Go 1.25.1 binary or put go on PATH: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+thread 'pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history' (350) panicked at crates/node/src/main_parts/tests/private_action_six_validator_tests.rs:673:14:
+certified round: "peer certified batch round certificate failed: insufficient block votes: got 1, need 5"
+
+---- quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing stdout ----
+thread 'quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing' (544) panicked at crates/node/src/main_parts/tests/quorum_delivery_six_validator_tests.rs:1310:43:
+lagging job with an unknown file: gate refused: certified delivery: block 2 is held by 2 of 6 validators, below the quorum of 5; 6 delivery job(s) still owed (0 set aside); refusing a new proposal
+
+---- transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies stdout ----
+thread 'transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies' (766) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:3598:9:
+17
+
+---- transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height stdout ----
+thread 'transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height' (1005) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:5276:9:
+recovery took 30.030893103s
+
+---- transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields stdout ----
+thread 'transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields' (1060) panicked at crates/node/src/main_parts/tests/block_clock_late_vote_tests.rs:530:9:
+assertion `left == right` failed
+  left: Some(1796935927625)
+ right: Some(1796935920117)
+thread 'transport_batch_payload_tests::v2_vote_record_keeps_a_late_prepare_reply_once_and_a_silent_peer_as_no_answer' (1222) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:3787:14:
+round still running
+
+---- transport_batch_payload_tests::v2_vote_record_keeps_a_rejected_prepare_reply_as_an_invalid_vote_response stdout ----
+thread 'transport_batch_payload_tests::v2_vote_record_keeps_a_rejected_prepare_reply_as_an_invalid_vote_response' (1304) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:3868:14:
+round still running
+
+
+# base-src_main.rs-00: exit=101 seconds=4709
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/fastpay_default_rpc-c2be900ce900055f <1 names> --exact --test-threads 1
+test parameterless_public_reads_answer_over_rpc_serve_on_a_fresh_node ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 11.44s
+thread 'parameterless_public_reads_answer_over_rpc_serve_on_a_fresh_node' (8) panicked at crates/node/tests/fastpay_default_rpc.rs:114:10:
+read RPC response: Os { code: 11, kind: WouldBlock, message: "Resource temporarily unavailable" }
+
+# base-tests_fastpay_default_rpc.rs-00: exit=101 seconds=13
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/private_actions_gateway-6cb46c72344569e1 <1 names> --exact --test-threads 1
+test pq_gateway_and_legacy_routes_follow_validator_activation ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+thread 'pq_gateway_and_legacy_routes_follow_validator_activation' (6) panicked at crates/node/tests/private_actions_gateway.rs:1536:5:
+install wallet-proxy dependencies for the PQ merge test
+
+# base-tests_private_actions_gateway.rs-00: exit=101 seconds=0
+# tests failing at head and passing at base: 6
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 1926.97s
+# iso-head-2: exit=0 seconds=1928
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 1919.66s
+# iso-head-3: exit=0 seconds=1921
+# head: pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend passed 2/3
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 1917.97s
+thread 'pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend' (7) panicked at crates/node/src/main_parts/tests/private_action_six_validator_tests.rs:673:14:
+certified round: "peer certified batch round certificate failed: insufficient block votes: got 2, need 5"
+
+# iso-base-2: exit=101 seconds=1919
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 1944.18s
+thread 'pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend' (6) panicked at crates/node/src/main_parts/tests/private_action_six_validator_tests.rs:673:14:
+certified round: "peer certified batch round certificate failed: insufficient block votes: got 1, need 5"
+
+# iso-base-3: exit=101 seconds=1946
+# base: pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend passed 1/3
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 57.39s
+# iso-head-2: exit=0 seconds=58
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 57.77s
+# iso-head-3: exit=0 seconds=59
+# head: transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block passed 2/3
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 56.78s
+# iso-base-2: exit=0 seconds=57
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 52.89s
+# iso-base-3: exit=0 seconds=54
+# base: transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block passed 3/3
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 51.02s
+# iso-head-2: exit=0 seconds=52
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 52.07s
+# iso-head-3: exit=0 seconds=53
+# head: transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1 passed 2/3
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 50.70s
+# iso-base-2: exit=0 seconds=51
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 51.55s
+# iso-base-3: exit=0 seconds=53
+# base: transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1 passed 3/3
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 43.06s
+# iso-head-2: exit=0 seconds=44
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 43.08s
+# iso-head-3: exit=0 seconds=44
+# head: transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable passed 2/3
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 41.32s
+# iso-base-2: exit=0 seconds=42
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 43.67s
+thread 'transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable' (7) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4374:14:
+view-1 round still running
+
+# iso-base-3: exit=101 seconds=45
+# base: transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable passed 2/3
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 24.97s
+# iso-head-2: exit=0 seconds=29
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 18.84s
+thread 'transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block' (7) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:5046:10:
+the view-1 proposer must refuse block B: TransportBlockProposalResponseEnvelope { schema: "postfiat-transport-block-proposal-response-v1", topology_id: "00ea1c99635ff3a29ee0047b8bcdd99183fae42ea47c6ed8e417c4169240cc8b30def8c49fe8ebc164d0c9b
+
+# iso-head-3: exit=101 seconds=19
+# head: transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block passed 1/3
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 22.89s
+# iso-base-2: exit=0 seconds=24
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 23.47s
+# iso-base-3: exit=0 seconds=25
+# base: transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block passed 3/3
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 69.23s
+thread 'transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block' (7) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4454:49:
+view 1 cannot carry block B: TransportPeerCertifiedBatchRoundReport { schema: "postfiat-transport-peer-certified-batch-round-v1", from: "validator-2", topology_id: "c424bf4efb8c042a5b77def648ea013803182a6218d03f65e5b2d53c231455e95aa2ca5d111
+
+# iso-head-2: exit=101 seconds=70
+$ [container --network none, 4 GB, fresh process, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 452 filtered out; finished in 62.97s
+# iso-head-3: exit=0 seconds=65
+# head: transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block passed 1/3
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 60.90s
+thread 'transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block' (7) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4452:14:
+view-1 round still running
+
+# iso-base-2: exit=101 seconds=61
+$ [container --network none, 4 GB, fresh process, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-71dc4f9d1d382900 <1 names> --exact --test-threads 1
+test transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 452 filtered out; finished in 62.49s
+thread 'transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block' (7) panicked at crates/node/src/main_parts/tests/transport_batch_payload_tests.rs:4452:14:
+view-1 round still running
+
+# iso-base-3: exit=101 seconds=63
+# base: transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block passed 1/3
+CHECK ok   no PR regression: no test is 0/3 at head and 3/3 at base
+## 4. lib coverage: run 03 chunks + this run
+# lib tests listed 1084: ok 1025, FAILED 1, ignored 57, no result 1
+# (result source: run 04 for 72 tests, run 03 for the rest)
+CHECK FAIL every listed lib test has a result (run 03 or run 04)
+## 5. real CLI scenarios: file + redb backends x base + head
+$ [container --network none, binary + this folder read-only] scenario.sh base file
+[base/file] # scenario base/file start 2026-12-10T23:21:18Z
+[base/file] block 1 accepted=True
+[base/file] block 2 accepted=True
+[base/file] block 3 accepted=True
+[base/file] block 4 accepted=True
+[base/file] block 5 accepted=True
+[base/file] block 6 accepted=True
+[base/file] block 7 accepted=True
+[base/file] # status after 7 transfer blocks:
+[base/file]   block_height=7 tip=7a04918cb01354efb641dd61ad2ae25eab098d086a5ab80bb09917460f3d47f72ff7e76fd9ab0504c3e4be9226e1e4b5 state_root=2ca112d1342ae1b1951763ea
+[base/file]   storage backend=filesystem backend_version=legacy generation=legacy transactional_active=False finalized_height=7
+[base/file] CHECK ok   tip height 7 after 7 transfer blocks
+[base/file] CHECK ok   status reports storage backend filesystem
+[base/file] # redb files in data dir: 0
+[base/file] CHECK ok   no redb store (filesystem backend)
+[base/file] ## R0 control: a plain read-only status call, hashed the same way
+[base/file] # R0 status before/after diff: empty
+[base/file] CHECK ok   R0: status alone leaves the filesystem data dir byte-identical
+[base/file] ## cases
+[base/file] # handoff 1-2 created: 3277cc51168562eb
+[base/file] # handoff 1-7 created: bec4f58addca0c84
+[base/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file] # data-dir manifest 33 files, before/after diff: empty
+[base/file]   requested_prune_up_to_height: 0
+[base/file]   computed_prune_up_to_height: 6
+[base/file]   eligible_block_count: 0
+[base/file]   prune_allowed: true
+[base/file]   refusal_reasons: []
+[base/file] $ postfiat-node history-prune --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=1
+[base/file] # data-dir manifest 33 files, before/after diff: empty
+[base/file]   stderr: error: history-prune failed: checkpoint boundary block is missing from local history
+[base/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file] # data-dir manifest 33 files, before/after diff: empty
+[base/file]   requested_prune_up_to_height: 7
+[base/file]   computed_prune_up_to_height: 6
+[base/file]   eligible_block_count: 6
+[base/file]   prune_allowed: false
+[base/file]   refusal_reasons: ["requested prune height 7 exceeds computed safe boundary 6"]
+[base/file] $ postfiat-node history-prune --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=1
+[base/file] # data-dir manifest 33 files, before/after diff: empty
+[base/file]   stderr: error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6
+[base/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file] # data-dir manifest 33 files, before/after diff: empty
+[base/file]   requested_prune_up_to_height: 2
+[base/file]   computed_prune_up_to_height: 6
+[base/file]   eligible_block_count: 2
+[base/file]   prune_allowed: true
+[base/file]   refusal_reasons: []
+[base/file] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file]   pruned: true
+[base/file]   pruned_block_count: 2
+[base/file] # history-status after real prune: current_height=7 receipt_count=5 block_log_verified=True
+[base/file] CHECK ok   logical digest control: the real prune changed it
+[base/file]     3c3
+[base/file]     <   "archived_batch_count": 7,
+[base/file]     ---
+[base/file]     >   "archived_batch_count": 5,
+[base/file]     9c9
+[base/file]     <   "receipt_count": 7
+[base/file]     ---
+[base/file]     >   "receipt_count": 5
+[base/file] # handoff 3-3 created: 8fe68193e45335b9
+[base/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file] # data-dir manifest 29 files, before/after diff: empty
+[base/file]   requested_prune_up_to_height: 2
+[base/file]   computed_prune_up_to_height: 6
+[base/file]   eligible_block_count: 0
+[base/file]   prune_allowed: true
+[base/file]   refusal_reasons: []
+[base/file] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=1
+[base/file] # data-dir manifest 29 files, before/after diff: empty
+[base/file]   stderr: error: history-prune failed: history prune would not remove any blocks
+[base/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file] # data-dir manifest 29 files, before/after diff: empty
+[base/file]   requested_prune_up_to_height: 1
+[base/file]   computed_prune_up_to_height: 6
+[base/file]   eligible_block_count: 0
+[base/file]   prune_allowed: true
+[base/file]   refusal_reasons: []
+[base/file] $ postfiat-node history-prune --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=1
+[base/file] # data-dir manifest 29 files, before/after diff: empty
+[base/file]   stderr: error: history-prune failed: history prune boundary is older than the existing checkpoint
+[base/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 3 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/file] # exit=0
+[base/file] # data-dir manifest 29 files, before/after diff: empty
+[base/file]   requested_prune_up_to_height: 3
+[base/file]   computed_prune_up_to_height: 6
+[base/file]   eligible_block_count: 1
+[base/file]   prune_allowed: true
+[base/file]   refusal_reasons: []
+[base/file] ## post-refusal startup: rpc-serve on the same data dir, status + ledger over its socket
+[base/file] # offline status after all calls: block_height=7 tip=7a04918cb01354efb641dd61 (same as before C1: True)
+[base/file] $ postfiat-node rpc-serve --unsafe-devnet-json-storage --data-dir data --bind-host 127.0.0.1 --port 27618 --max-requests 2 &
+[base/file] CHECK ok   rpc-serve wrote its ready file
+[base/file] served status: ok=True block_height=7 block_tip_hash=7a04918cb01354efb641dd61ad2ae25eab098d086a5ab80bb09917460f3d47f72ff7e76fd9ab0504c3e4be9226e1e4b5
+[base/file] served ledger: ok=True ledger_index=7 ledger_hash=7a04918cb01354efb641dd61ad2ae25eab098d086a5ab80bb09917460f3d47f72ff7e76fd9ab0504c3e4be9226e1e4b5
+[base/file] served tip matches pre-refusal tip: True
+[base/file] # rpcq exit=0
+[base/file] CHECK ok   served status + ledger at the pre-refusal tip (height 7)
+[base/file] # rpc-serve exit=0 after --max-requests 2
+[base/file] # scenario base/file end 2026-12-10T23:22:59Z fails=0
+# scenario base/file exit=0
+$ [container --network none, binary + this folder read-only] scenario.sh base redb
+[base/redb] # scenario base/redb start 2026-12-10T23:23:02Z
+[base/redb] block 1 accepted=True
+[base/redb] $ postfiat-node storage-rebuild-transactional --offline-confirmed --data-dir data --output-dir data/transactional-generation-v1 --expected-tip <tip h1> --expected-state-root <root h1>
+[base/redb] # exit=0
+[base/redb] block 2 accepted=True
+[base/redb] block 3 accepted=True
+[base/redb] block 4 accepted=True
+[base/redb] block 5 accepted=True
+[base/redb] block 6 accepted=True
+[base/redb] block 7 accepted=True
+[base/redb] # status after 7 transfer blocks:
+[base/redb]   block_height=7 tip=39c90aec9d1a4e41301c653b291daed27c80758aebab96cd5eeb3fa342db22162ebf1eadb59af2a2a343270c50857ee3 state_root=879032f720eeed479a8d77b5
+[base/redb]   storage backend=redb backend_version=4.2.0 generation=generation-00000001 transactional_active=False finalized_height=7
+[base/redb] CHECK ok   tip height 7 after 7 transfer blocks
+[base/redb] CHECK ok   status reports storage backend redb
+[base/redb] # redb files in data dir: 1
+[base/redb] CHECK ok   redb store present
+[base/redb] ## R0 control: a plain read-only status call, hashed the same way
+[base/redb]     37c37
+[base/redb]     < 88d2abbcd67033231603786dfdcdb550ad97c181415f68cadccbb37b6ef05dfb     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > bdc83923d9e0ecc032f2da70c1cfef05fa9e3c40b581afe3e54beef288abbd7f     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # R0 status before/after diff: redb-close-only
+[base/redb] CHECK ok   R0: status alone changes only the .redb bytes (redb close)
+[base/redb] ## cases
+[base/redb] # handoff 1-2 created: 64ed4329fa0b74fe
+[base/redb] # handoff 1-7 created: 5849594cd0a9a347
+[base/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]     37c37
+[base/redb]     < 9794a198e03bc0f5ff8a6fa0dcc5f77cd08fff17660cae585ca32eb3f372ede0     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > 06f50c1f795bcf3d31f3558a9370b4838256d617c5e74379fda775ed4eaad3a8     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[base/redb]   requested_prune_up_to_height: 0
+[base/redb]   computed_prune_up_to_height: 6
+[base/redb]   eligible_block_count: 0
+[base/redb]   prune_allowed: true
+[base/redb]   refusal_reasons: []
+[base/redb] $ postfiat-node history-prune --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=1
+[base/redb]     37c37
+[base/redb]     < 1e26c2fb550869b9a8b2a6f5853c1de0ccdf83a797835149817f3b75107a4c3d     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > 1caac3d40d8f08f9e7788e576b90bbc0a82cd3aa7fcca4b5f1586386d440743a     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[base/redb]   stderr: error: history-prune failed: checkpoint boundary block is missing from local history
+[base/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]     37c37
+[base/redb]     < 3fe23f4d5b0353775c897e3f1df88de5c23fa6679f69c0d204fca805be2fc3e2     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > 991ed9cc41d75ebbca3bc6408a590c47a27b85ef1802e91d4d6b14e6825d9232     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[base/redb]   requested_prune_up_to_height: 7
+[base/redb]   computed_prune_up_to_height: 6
+[base/redb]   eligible_block_count: 6
+[base/redb]   prune_allowed: false
+[base/redb]   refusal_reasons: ["requested prune height 7 exceeds computed safe boundary 6"]
+[base/redb] $ postfiat-node history-prune --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=1
+[base/redb]     37c37
+[base/redb]     < 377f500de747d717311dc2e24eb7b2ea38a352d1f0af8b48165874a64776a45a     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > 718b4c88ec123f85c560f3ff9698f7ba0e66b7ff34c5fe5229b86f005fe1cf54     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[base/redb]   stderr: error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6
+[base/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]     37c37
+[base/redb]     < 947f00422b115a533f827b3e4fe92ffb231d674b849a061e8d742032c8e0aeb6     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > cb8233ac09367f7a32253f64f662559653e1ec144d68599cc01b1fbbeb8cb432     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[base/redb]   requested_prune_up_to_height: 2
+[base/redb]   computed_prune_up_to_height: 6
+[base/redb]   eligible_block_count: 2
+[base/redb]   prune_allowed: true
+[base/redb]   refusal_reasons: []
+[base/redb] # redb sha256 before real prune: 6939efb54e9e60da
+[base/redb] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]   pruned: true
+[base/redb]   pruned_block_count: 2
+[base/redb] # redb sha256 after real prune:  1c5b67f617e2dc85
+[base/redb] # history-status after real prune: current_height=7 receipt_count=5 block_log_verified=True
+[base/redb] CHECK ok   logical digest control: the real prune changed it
+[base/redb]     3c3
+[base/redb]     <   "archived_batch_count": 7,
+[base/redb]     ---
+[base/redb]     >   "archived_batch_count": 5,
+[base/redb]     9c9
+[base/redb]     <   "receipt_count": 7
+[base/redb]     ---
+[base/redb]     >   "receipt_count": 5
+[base/redb] # handoff 3-3 created: 0fd3463d1fd4b637
+[base/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]     33c33
+[base/redb]     < 74f452c79a81693ad08f1981cbe31d23565000d0d0533495ee626fc9b64a7521     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > b419255e6782b1f272dd9116dfa2d1da9fbbb18bceb06e8ca852a68d02b1c01f     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[base/redb]   requested_prune_up_to_height: 2
+[base/redb]   computed_prune_up_to_height: 6
+[base/redb]   eligible_block_count: 0
+[base/redb]   prune_allowed: true
+[base/redb]   refusal_reasons: []
+[base/redb] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=1
+[base/redb]     33c33
+[base/redb]     < 6459b102b861a583ac4651c96962390813354f3b5bf4053a08c215dc1f6ef97a     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > a9d35d621905bcdf679c7dcf98ed9bcf0a133653898f195b34bc6177e126d9f4     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[base/redb]   stderr: error: history-prune failed: history prune would not remove any blocks
+[base/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]     33c33
+[base/redb]     < c17e8f918ad9b49831d98a9a364deb084acf3eb1a5dcd71be1ed34bc4f070a86     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > 7c683140371957a20b44a7c8cec477336ff9f6b109ed31b8d99e18d2959d0397     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[base/redb]   requested_prune_up_to_height: 1
+[base/redb]   computed_prune_up_to_height: 6
+[base/redb]   eligible_block_count: 0
+[base/redb]   prune_allowed: true
+[base/redb]   refusal_reasons: []
+[base/redb] $ postfiat-node history-prune --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=1
+[base/redb]     33c33
+[base/redb]     < 250996e0100397f9510ac4c5a18f519e3e68d544d39c8832e427052eb66c0c2d     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > ddae51239302fc13a78fa70d95a10a6749bca415ac396164feea2f2ff589ea14     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[base/redb]   stderr: error: history-prune failed: history prune boundary is older than the existing checkpoint
+[base/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 3 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[base/redb] # exit=0
+[base/redb]     33c33
+[base/redb]     < 678cd62660573995814ce68a6bcfdb897dd1de4e3e62a8b8efe4092e557d0a87     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb]     ---
+[base/redb]     > e26a403cfe2f42de40a9b4c95dfbaf4477cc3fe1bb131d27ca01cbe79444e6c8     626688  transactional-generation-v1/postfiat-state-v1.redb
+[base/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[base/redb]   requested_prune_up_to_height: 3
+[base/redb]   computed_prune_up_to_height: 6
+[base/redb]   eligible_block_count: 1
+[base/redb]   prune_allowed: true
+[base/redb]   refusal_reasons: []
+[base/redb] ## post-refusal startup: rpc-serve on the same data dir, status + ledger over its socket
+[base/redb] # offline status after all calls: block_height=7 tip=39c90aec9d1a4e41301c653b (same as before C1: True)
+[base/redb] $ postfiat-node rpc-serve --unsafe-devnet-json-storage --data-dir data --bind-host 127.0.0.1 --port 27618 --max-requests 2 &
+[base/redb] CHECK ok   rpc-serve wrote its ready file
+[base/redb] served status: ok=True block_height=7 block_tip_hash=39c90aec9d1a4e41301c653b291daed27c80758aebab96cd5eeb3fa342db22162ebf1eadb59af2a2a343270c50857ee3
+[base/redb] served ledger: ok=True ledger_index=7 ledger_hash=39c90aec9d1a4e41301c653b291daed27c80758aebab96cd5eeb3fa342db22162ebf1eadb59af2a2a343270c50857ee3
+[base/redb] served tip matches pre-refusal tip: True
+[base/redb] # rpcq exit=0
+[base/redb] CHECK ok   served status + ledger at the pre-refusal tip (height 7)
+[base/redb] # rpc-serve exit=0 after --max-requests 2
+[base/redb] # scenario base/redb end 2026-12-10T23:25:29Z fails=0
+# scenario base/redb exit=0
+$ [container --network none, binary + this folder read-only] scenario.sh head file
+[head/file] # scenario head/file start 2026-12-10T23:25:30Z
+[head/file] block 1 accepted=True
+[head/file] block 2 accepted=True
+[head/file] block 3 accepted=True
+[head/file] block 4 accepted=True
+[head/file] block 5 accepted=True
+[head/file] block 6 accepted=True
+[head/file] block 7 accepted=True
+[head/file] # status after 7 transfer blocks:
+[head/file]   block_height=7 tip=a0900101e806d3374b84d4aac8ea235f863f4fabe7419327eb7ade395d5dc27dcd255a0761725f4d72a7339a1ce8f4c1 state_root=3c32763337c67484315761fa
+[head/file]   storage backend=filesystem backend_version=legacy generation=legacy transactional_active=False finalized_height=7
+[head/file] CHECK ok   tip height 7 after 7 transfer blocks
+[head/file] CHECK ok   status reports storage backend filesystem
+[head/file] # redb files in data dir: 0
+[head/file] CHECK ok   no redb store (filesystem backend)
+[head/file] ## R0 control: a plain read-only status call, hashed the same way
+[head/file] # R0 status before/after diff: empty
+[head/file] CHECK ok   R0: status alone leaves the filesystem data dir byte-identical
+[head/file] ## cases
+[head/file] # handoff 1-2 created: ff80ac32e86127e8
+[head/file] # handoff 1-7 created: 8647c0602589aaf2
+[head/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file] # data-dir manifest 33 files, before/after diff: empty
+[head/file]   requested_prune_up_to_height: 0
+[head/file]   computed_prune_up_to_height: 6
+[head/file]   eligible_block_count: 0
+[head/file]   prune_allowed: false
+[head/file]   refusal_reasons: ["prune height 0 removes no block: local history already starts after height 0"]
+[head/file] $ postfiat-node history-prune --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=1
+[head/file] # data-dir manifest 33 files, before/after diff: empty
+[head/file]   stderr: error: history-prune failed: history prune refused: prune height 0 removes no block: local history already starts after height 0
+[head/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file] # data-dir manifest 33 files, before/after diff: empty
+[head/file]   requested_prune_up_to_height: 7
+[head/file]   computed_prune_up_to_height: 6
+[head/file]   eligible_block_count: 6
+[head/file]   prune_allowed: false
+[head/file]   refusal_reasons: ["requested prune height 7 exceeds computed safe boundary 6"]
+[head/file] $ postfiat-node history-prune --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=1
+[head/file] # data-dir manifest 33 files, before/after diff: empty
+[head/file]   stderr: error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6
+[head/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file] # data-dir manifest 33 files, before/after diff: empty
+[head/file]   requested_prune_up_to_height: 2
+[head/file]   computed_prune_up_to_height: 6
+[head/file]   eligible_block_count: 2
+[head/file]   prune_allowed: true
+[head/file]   refusal_reasons: []
+[head/file] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file]   pruned: true
+[head/file]   pruned_block_count: 2
+[head/file] # history-status after real prune: current_height=7 receipt_count=5 block_log_verified=True
+[head/file] CHECK ok   logical digest control: the real prune changed it
+[head/file]     3c3
+[head/file]     <   "archived_batch_count": 7,
+[head/file]     ---
+[head/file]     >   "archived_batch_count": 5,
+[head/file]     9c9
+[head/file]     <   "receipt_count": 7
+[head/file]     ---
+[head/file]     >   "receipt_count": 5
+[head/file] # handoff 3-3 created: 7960e0396b101bf7
+[head/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file] # data-dir manifest 29 files, before/after diff: empty
+[head/file]   requested_prune_up_to_height: 2
+[head/file]   computed_prune_up_to_height: 6
+[head/file]   eligible_block_count: 0
+[head/file]   prune_allowed: false
+[head/file]   refusal_reasons: ["prune height 2 removes no block: local history already starts after height 2"]
+[head/file] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=1
+[head/file] # data-dir manifest 29 files, before/after diff: empty
+[head/file]   stderr: error: history-prune failed: history prune refused: prune height 2 removes no block: local history already starts after height 2
+[head/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file] # data-dir manifest 29 files, before/after diff: empty
+[head/file]   requested_prune_up_to_height: 1
+[head/file]   computed_prune_up_to_height: 6
+[head/file]   eligible_block_count: 0
+[head/file]   prune_allowed: false
+[head/file]   refusal_reasons: ["prune height 1 removes no block: local history already starts after height 2"]
+[head/file] $ postfiat-node history-prune --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=1
+[head/file] # data-dir manifest 29 files, before/after diff: empty
+[head/file]   stderr: error: history-prune failed: history prune refused: prune height 1 removes no block: local history already starts after height 2
+[head/file] $ postfiat-node history-prune-plan --data-dir data --up-to-height 3 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/file] # exit=0
+[head/file] # data-dir manifest 29 files, before/after diff: empty
+[head/file]   requested_prune_up_to_height: 3
+[head/file]   computed_prune_up_to_height: 6
+[head/file]   eligible_block_count: 1
+[head/file]   prune_allowed: true
+[head/file]   refusal_reasons: []
+[head/file] ## post-refusal startup: rpc-serve on the same data dir, status + ledger over its socket
+[head/file] # offline status after all calls: block_height=7 tip=a0900101e806d3374b84d4aa (same as before C1: True)
+[head/file] $ postfiat-node rpc-serve --unsafe-devnet-json-storage --data-dir data --bind-host 127.0.0.1 --port 27618 --max-requests 2 &
+[head/file] CHECK ok   rpc-serve wrote its ready file
+[head/file] served status: ok=True block_height=7 block_tip_hash=a0900101e806d3374b84d4aac8ea235f863f4fabe7419327eb7ade395d5dc27dcd255a0761725f4d72a7339a1ce8f4c1
+[head/file] served ledger: ok=True ledger_index=7 ledger_hash=a0900101e806d3374b84d4aac8ea235f863f4fabe7419327eb7ade395d5dc27dcd255a0761725f4d72a7339a1ce8f4c1
+[head/file] served tip matches pre-refusal tip: True
+[head/file] # rpcq exit=0
+[head/file] CHECK ok   served status + ledger at the pre-refusal tip (height 7)
+[head/file] # rpc-serve exit=0 after --max-requests 2
+[head/file] # scenario head/file end 2026-12-10T23:27:09Z fails=0
+# scenario head/file exit=0
+$ [container --network none, binary + this folder read-only] scenario.sh head redb
+[head/redb] # scenario head/redb start 2026-12-10T23:27:10Z
+[head/redb] block 1 accepted=True
+[head/redb] $ postfiat-node storage-rebuild-transactional --offline-confirmed --data-dir data --output-dir data/transactional-generation-v1 --expected-tip <tip h1> --expected-state-root <root h1>
+[head/redb] # exit=0
+[head/redb] block 2 accepted=True
+[head/redb] block 3 accepted=True
+[head/redb] block 4 accepted=True
+[head/redb] block 5 accepted=True
+[head/redb] block 6 accepted=True
+[head/redb] block 7 accepted=True
+[head/redb] # status after 7 transfer blocks:
+[head/redb]   block_height=7 tip=ede9e792f50cf9b6f77bd4fa68bfac214f8fbe4f3346d3bd61dd64d6ae64739ed771158c4a7c11aad04641ef0f6dbcea state_root=a20dd3239c75f1b9dcc582b2
+[head/redb]   storage backend=redb backend_version=4.2.0 generation=generation-00000001 transactional_active=False finalized_height=7
+[head/redb] CHECK ok   tip height 7 after 7 transfer blocks
+[head/redb] CHECK ok   status reports storage backend redb
+[head/redb] # redb files in data dir: 1
+[head/redb] CHECK ok   redb store present
+[head/redb] ## R0 control: a plain read-only status call, hashed the same way
+[head/redb]     37c37
+[head/redb]     < ad75c72cb7d2ec9dc62f6b54823d06c597207a717870b83acfbe92ce65ff3ff1     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > ce5e9560548891cda40ca79d5f9a625be2fbc671b2fd1e0848181893fa251a0d     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # R0 status before/after diff: redb-close-only
+[head/redb] CHECK ok   R0: status alone changes only the .redb bytes (redb close)
+[head/redb] ## cases
+[head/redb] # handoff 1-2 created: 8d5da29bb447bc2c
+[head/redb] # handoff 1-7 created: 8f5f07cb561d11b1
+[head/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]     37c37
+[head/redb]     < 3ce47f551392f96f3cba69f44f026c449a7475e1ab5f7d2d35b894c8c98838d4     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > fae5a9e02b98df1a8c2e3424b3e57a19163b7f795113a6d241b03ef10036fd52     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[head/redb]   requested_prune_up_to_height: 0
+[head/redb]   computed_prune_up_to_height: 6
+[head/redb]   eligible_block_count: 0
+[head/redb]   prune_allowed: false
+[head/redb]   refusal_reasons: ["prune height 0 removes no block: local history already starts after height 0"]
+[head/redb] $ postfiat-node history-prune --data-dir data --up-to-height 0 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=1
+[head/redb]     37c37
+[head/redb]     < fc8b4415521cf82a1fdbdff335f70875a3006480f1cb321508f6937c177736d6     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 53896952a2af61b62bc9243a3073e99b83f147755ae812e203dc1b5877bf705f     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[head/redb]   stderr: error: history-prune failed: history prune refused: prune height 0 removes no block: local history already starts after height 0
+[head/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]     37c37
+[head/redb]     < fc5e2097239fa5dba9ccd534f0c39ad3e6aa443619658f481c0ed5e0db9b1bf8     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 91dfce481e5ac8746aef8abf449e0dcc7b537a88481c8601c26337a45d6a4b81     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[head/redb]   requested_prune_up_to_height: 7
+[head/redb]   computed_prune_up_to_height: 6
+[head/redb]   eligible_block_count: 6
+[head/redb]   prune_allowed: false
+[head/redb]   refusal_reasons: ["requested prune height 7 exceeds computed safe boundary 6"]
+[head/redb] $ postfiat-node history-prune --data-dir data --up-to-height 7 --archive-handoff-file handoff-1-7.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=1
+[head/redb]     37c37
+[head/redb]     < 15c3042f46829b1795b12f0461f7b8366769fa594421eea70f7b3d9264b2b2fb     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 7c12659e1fdc6b56a2eba2ecbeedbc8b3d2a5d43048cb4798370101700fa8133     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[head/redb]   stderr: error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6
+[head/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]     37c37
+[head/redb]     < 3e1a1fae0d72d6d851fd44086550da89dc8bb2c3806a363cd2433911f65a3833     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 25ef85b0846d0abd69cf922b61a58019014e72803df1f2f8198a76c82b3c4d88     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 41 files, before/after diff: redb-close-only
+[head/redb]   requested_prune_up_to_height: 2
+[head/redb]   computed_prune_up_to_height: 6
+[head/redb]   eligible_block_count: 2
+[head/redb]   prune_allowed: true
+[head/redb]   refusal_reasons: []
+[head/redb] # redb sha256 before real prune: c5a26e27589cf8e9
+[head/redb] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-1-2.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]   pruned: true
+[head/redb]   pruned_block_count: 2
+[head/redb] # redb sha256 after real prune:  05ff4aec8fe42938
+[head/redb] # history-status after real prune: current_height=7 receipt_count=5 block_log_verified=True
+[head/redb] CHECK ok   logical digest control: the real prune changed it
+[head/redb]     3c3
+[head/redb]     <   "archived_batch_count": 7,
+[head/redb]     ---
+[head/redb]     >   "archived_batch_count": 5,
+[head/redb]     9c9
+[head/redb]     <   "receipt_count": 7
+[head/redb]     ---
+[head/redb]     >   "receipt_count": 5
+[head/redb] # handoff 3-3 created: 32845783fbfc63db
+[head/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]     33c33
+[head/redb]     < d2f587e7e172a4f6ebd50510aafef59fee4597047af74a40c3f9d5faf34c36da     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 39f4b85d248b9996bdb3aad55649f6da6098eb64fc889461ed955e9be33387c1     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[head/redb]   requested_prune_up_to_height: 2
+[head/redb]   computed_prune_up_to_height: 6
+[head/redb]   eligible_block_count: 0
+[head/redb]   prune_allowed: false
+[head/redb]   refusal_reasons: ["prune height 2 removes no block: local history already starts after height 2"]
+[head/redb] $ postfiat-node history-prune --data-dir data --up-to-height 2 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=1
+[head/redb]     33c33
+[head/redb]     < d3440797c7a2e399eb96649f657e72c0efd80ee02539c0d247c5acb46cd00251     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > c7c506a8fbbba1ad2d9b9cfc80397bce73871af003bc88e3b69aaa42995d84a9     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[head/redb]   stderr: error: history-prune failed: history prune refused: prune height 2 removes no block: local history already starts after height 2
+[head/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]     33c33
+[head/redb]     < 39bc2aaf338765c4f4a7df9dff014ed64bb0cd78fda361b34cd87ccb605e97cb     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 8d770278c36082ce604daedbcb4d71a9b5f22301c88d50f6aab64b4cfdf73356     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[head/redb]   requested_prune_up_to_height: 1
+[head/redb]   computed_prune_up_to_height: 6
+[head/redb]   eligible_block_count: 0
+[head/redb]   prune_allowed: false
+[head/redb]   refusal_reasons: ["prune height 1 removes no block: local history already starts after height 2"]
+[head/redb] $ postfiat-node history-prune --data-dir data --up-to-height 1 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=1
+[head/redb]     33c33
+[head/redb]     < c420033c500effa8307c11f5670c83076a1e938a84c115570b2185e4c72675b9     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 24c7afbba0d885af87944d7b01d80cca268d1ea8952d14fb9bc8489c94cb2078     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[head/redb]   stderr: error: history-prune failed: history prune refused: prune height 1 removes no block: local history already starts after height 2
+[head/redb] $ postfiat-node history-prune-plan --data-dir data --up-to-height 3 --archive-handoff-file handoff-3-3.json --retain-recent-blocks 1 --minimum-replay-window-blocks 1
+[head/redb] # exit=0
+[head/redb]     33c33
+[head/redb]     < 23d94ae38f0304fcb5c1b8ef62669e714174d26f70f4ec61539e8cac49267692     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb]     ---
+[head/redb]     > 5c25a2b2860e0ae56dc3e6120b7f99b0c43595caf21ef4617374b1444d57fe25     626688  transactional-generation-v1/postfiat-state-v1.redb
+[head/redb] # data-dir manifest 37 files, before/after diff: redb-close-only
+[head/redb]   requested_prune_up_to_height: 3
+[head/redb]   computed_prune_up_to_height: 6
+[head/redb]   eligible_block_count: 1
+[head/redb]   prune_allowed: true
+[head/redb]   refusal_reasons: []
+[head/redb] ## post-refusal startup: rpc-serve on the same data dir, status + ledger over its socket
+[head/redb] # offline status after all calls: block_height=7 tip=ede9e792f50cf9b6f77bd4fa (same as before C1: True)
+[head/redb] $ postfiat-node rpc-serve --unsafe-devnet-json-storage --data-dir data --bind-host 127.0.0.1 --port 27618 --max-requests 2 &
+[head/redb] CHECK ok   rpc-serve wrote its ready file
+[head/redb] served status: ok=True block_height=7 block_tip_hash=ede9e792f50cf9b6f77bd4fa68bfac214f8fbe4f3346d3bd61dd64d6ae64739ed771158c4a7c11aad04641ef0f6dbcea
+[head/redb] served ledger: ok=True ledger_index=7 ledger_hash=ede9e792f50cf9b6f77bd4fa68bfac214f8fbe4f3346d3bd61dd64d6ae64739ed771158c4a7c11aad04641ef0f6dbcea
+[head/redb] served tip matches pre-refusal tip: True
+[head/redb] # rpcq exit=0
+[head/redb] CHECK ok   served status + ledger at the pre-refusal tip (height 7)
+[head/redb] # rpc-serve exit=0 after --max-requests 2
+[head/redb] # scenario head/redb end 2026-12-10T23:29:45Z fails=0
+# scenario head/redb exit=0
+$ tables.py rows-*.tsv > results.md
+| case | command | file base | file head | redb base | redb head |
+|---|---|---|---|---|---|
+| C1 boundary 0, never pruned | plan | exit 0, allowed **true**, eligible 0, diff empty | exit 0, allowed **false**, eligible 0, diff empty | exit 0, allowed **true**, eligible 0, diff redb-close-only | exit 0, allowed **false**, eligible 0, diff redb-close-only |
+| C1 boundary 0, never pruned | prune | exit 1, diff empty | exit 1, diff empty | exit 1, diff redb-close-only | exit 1, diff redb-close-only |
+| C2 above retention (7 > 6) | plan | exit 0, allowed **false**, eligible 6, diff empty | exit 0, allowed **false**, eligible 6, diff empty | exit 0, allowed **false**, eligible 6, diff redb-close-only | exit 0, allowed **false**, eligible 6, diff redb-close-only |
+| C2 above retention (7 > 6) | prune | exit 1, diff empty | exit 1, diff empty | exit 1, diff redb-close-only | exit 1, diff redb-close-only |
+| C3 valid positive (2) | plan | exit 0, allowed **true**, eligible 2, diff empty | exit 0, allowed **true**, eligible 2, diff empty | exit 0, allowed **true**, eligible 2, diff redb-close-only | exit 0, allowed **true**, eligible 2, diff redb-close-only |
+| C3 valid positive (2) | prune | exit 0 | exit 0 | exit 0 | exit 0 |
+| C4 equal to checkpoint (2) | plan | exit 0, allowed **true**, eligible 0, diff empty | exit 0, allowed **false**, eligible 0, diff empty | exit 0, allowed **true**, eligible 0, diff redb-close-only | exit 0, allowed **false**, eligible 0, diff redb-close-only |
+| C4 equal to checkpoint (2) | prune | exit 1, diff empty | exit 1, diff empty | exit 1, diff redb-close-only | exit 1, diff redb-close-only |
+| C5 below checkpoint (1) | plan | exit 0, allowed **true**, eligible 0, diff empty | exit 0, allowed **false**, eligible 0, diff empty | exit 0, allowed **true**, eligible 0, diff redb-close-only | exit 0, allowed **false**, eligible 0, diff redb-close-only |
+| C5 below checkpoint (1) | prune | exit 1, diff empty | exit 1, diff empty | exit 1, diff redb-close-only | exit 1, diff redb-close-only |
+| C6 checkpoint + 1 (3) | plan | exit 0, allowed **true**, eligible 1, diff empty | exit 0, allowed **true**, eligible 1, diff empty | exit 0, allowed **true**, eligible 1, diff redb-close-only | exit 0, allowed **true**, eligible 1, diff redb-close-only |
+
+Refusal reasons (plan) and errors (prune) per label; one line when both backends agree:
+
+- C1 history-prune-plan base: reasons `[]` error `-`
+- C1 history-prune-plan head: reasons `["prune height 0 removes no block: local history already starts after height 0"]` error `-`
+- C1 history-prune base: reasons `-` error `error: history-prune failed: checkpoint boundary block is missing from local history`
+- C1 history-prune head: reasons `-` error `error: history-prune failed: history prune refused: prune height 0 removes no block: local history already starts after height 0`
+- C2 history-prune-plan base: reasons `["requested prune height 7 exceeds computed safe boundary 6"]` error `-`
+- C2 history-prune-plan head: reasons `["requested prune height 7 exceeds computed safe boundary 6"]` error `-`
+- C2 history-prune base: reasons `-` error `error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6`
+- C2 history-prune head: reasons `-` error `error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6`
+- C3 history-prune-plan base: reasons `[]` error `-`
+- C3 history-prune-plan head: reasons `[]` error `-`
+- C3 history-prune base: reasons `-` error `-`
+- C3 history-prune head: reasons `-` error `-`
+- C4 history-prune-plan base: reasons `[]` error `-`
+- C4 history-prune-plan head: reasons `["prune height 2 removes no block: local history already starts after height 2"]` error `-`
+- C4 history-prune base: reasons `-` error `error: history-prune failed: history prune would not remove any blocks`
+- C4 history-prune head: reasons `-` error `error: history-prune failed: history prune refused: prune height 2 removes no block: local history already starts after height 2`
+- C5 history-prune-plan base: reasons `[]` error `-`
+- C5 history-prune-plan head: reasons `["prune height 1 removes no block: local history already starts after height 2"]` error `-`
+- C5 history-prune base: reasons `-` error `error: history-prune failed: history prune boundary is older than the existing checkpoint`
+- C5 history-prune head: reasons `-` error `error: history-prune failed: history prune refused: prune height 1 removes no block: local history already starts after height 2`
+- C6 history-prune-plan base: reasons `[]` error `-`
+- C6 history-prune-plan head: reasons `[]` error `-`
+
+CHECK ok   C1 history-prune-plan file base
+CHECK ok   C1 history-prune-plan file head
+CHECK ok   C1 history-prune-plan redb base
+CHECK ok   C1 history-prune-plan redb head
+CHECK ok   C1 history-prune file base
+CHECK ok   C1 history-prune file head
+CHECK ok   C1 history-prune redb base
+CHECK ok   C1 history-prune redb head
+CHECK ok   C2 history-prune-plan file base
+CHECK ok   C2 history-prune-plan file head
+CHECK ok   C2 history-prune-plan redb base
+CHECK ok   C2 history-prune-plan redb head
+CHECK ok   C2 history-prune file base
+CHECK ok   C2 history-prune file head
+CHECK ok   C2 history-prune redb base
+CHECK ok   C2 history-prune redb head
+CHECK ok   C3 history-prune-plan file base
+CHECK ok   C3 history-prune-plan file head
+CHECK ok   C3 history-prune-plan redb base
+CHECK ok   C3 history-prune-plan redb head
+CHECK ok   C3 history-prune file base
+CHECK ok   C3 history-prune file head
+CHECK ok   C3 history-prune redb base
+CHECK ok   C3 history-prune redb head
+CHECK ok   C4 history-prune-plan file base
+CHECK ok   C4 history-prune-plan file head
+CHECK ok   C4 history-prune-plan redb base
+CHECK ok   C4 history-prune-plan redb head
+CHECK ok   C4 history-prune file base
+CHECK ok   C4 history-prune file head
+CHECK ok   C4 history-prune redb base
+CHECK ok   C4 history-prune redb head
+CHECK ok   C5 history-prune-plan file base
+CHECK ok   C5 history-prune-plan file head
+CHECK ok   C5 history-prune-plan redb base
+CHECK ok   C5 history-prune-plan redb head
+CHECK ok   C5 history-prune file base
+CHECK ok   C5 history-prune file head
+CHECK ok   C5 history-prune redb base
+CHECK ok   C5 history-prune redb head
+CHECK ok   C6 history-prune-plan file base
+CHECK ok   C6 history-prune-plan file head
+CHECK ok   C6 history-prune-plan redb base
+CHECK ok   C6 history-prune-plan redb head
+UNEXPECTED 0
+# exit=0
+CHECK ok   tables.py: UNEXPECTED 0
+## 6. merge compatibility: #615 and #618 onto pinned main 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23, both orders
+$ git -C ~/.cache/pr618rec.kcNo3b/src fetch -q origin
+# exit=0
+CHECK ok   pinned main 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23 is on origin/main
+$ git -C ~/.cache/pr618rec.kcNo3b/src worktree add -q -b order-615-then-618 ~/.cache/pr618rc.LbraKE/order-615-then-618 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23
+# exit=0
+$ git -C ~/.cache/pr618rc.LbraKE/order-615-then-618 -c user.name=pr618-review -c user.email=review@invalid merge --no-ff --no-edit -q 3c49574efe7392d74994e65df52bd11ae8d2230a
+Auto-merging crates/node/src/lifecycle_queries.rs
+# exit=0
+$ git merge --no-ff --no-edit 95585e65a7ac66bee97a1cdccc902396844e668a
+Auto-merging crates/node/src/tests/governance_history_manifest_tests.rs
+CONFLICT (content): Merge conflict in crates/node/src/tests/governance_history_manifest_tests.rs
+Automatic merge failed; fix conflicts and then commit the result.
+# exit=1 (conflict expected)
+# conflicted files: crates/node/src/tests/governance_history_manifest_tests.rs; conflict markers: 3
+CHECK ok   order-615-then-618: only crates/node/src/tests/governance_history_manifest_tests.rs conflicts
+$ resolve_tests.py <crates/node/src/tests/governance_history_manifest_tests.rs at 3c49574efe7392d74994e65df52bd11ae8d2230a-merged HEAD> <crates/node/src/tests/governance_history_manifest_tests.rs at 95585e65a7ac66bee97a1cdccc902396844e668a> history_prune_plan_refuses_a_boundary_that_removes_no_block crates/node/src/tests/governance_history_manifest_tests.rs
+resolve: inserting history_prune_plan_refuses_a_boundary_that_removes_no_block (93 lines)
+resolve: inserted before history_prune_recover_completes_pending_prune_after_checkpoint_write
+# exit=0
+$ git -C ~/.cache/pr618rc.LbraKE/order-615-then-618 add crates/node/src/tests/governance_history_manifest_tests.rs
+# exit=0
+$ git -C ~/.cache/pr618rc.LbraKE/order-615-then-618 -c user.name=pr618-review -c user.email=review@invalid commit -q --no-edit
+# exit=0
+CHECK ok   order-615-then-618: test fn history_prune_plan_refuses_a_boundary_that_removes_no_block present once
+CHECK ok   order-615-then-618: test fn metrics_burned_fee_total_keeps_pruned_burns_after_history_prune present once
+CHECK ok   order-615-then-618: test fn metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending present once
+CHECK ok   order-615-then-618: no conflict markers left
+# order-615-then-618: diff --stat main..merge
+ crates/node/src/history.rs                         |   9 +
+ crates/node/src/lifecycle_queries.rs               |  38 ++-
+ .../src/tests/governance_history_manifest_tests.rs | 288 +++++++++++++++++++++
+ 3 files changed, 330 insertions(+), 5 deletions(-)
+$ git -C ~/.cache/pr618rec.kcNo3b/src worktree add -q -b order-618-then-615 ~/.cache/pr618rc.LbraKE/order-618-then-615 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23
+# exit=0
+$ git -C ~/.cache/pr618rc.LbraKE/order-618-then-615 -c user.name=pr618-review -c user.email=review@invalid merge --no-ff --no-edit -q 95585e65a7ac66bee97a1cdccc902396844e668a
+# exit=0
+$ git merge --no-ff --no-edit 3c49574efe7392d74994e65df52bd11ae8d2230a
+Auto-merging crates/node/src/lifecycle_queries.rs
+Auto-merging crates/node/src/tests/governance_history_manifest_tests.rs
+CONFLICT (content): Merge conflict in crates/node/src/tests/governance_history_manifest_tests.rs
+Automatic merge failed; fix conflicts and then commit the result.
+# exit=1 (conflict expected)
+# conflicted files: crates/node/src/tests/governance_history_manifest_tests.rs; conflict markers: 3
+CHECK ok   order-618-then-615: only crates/node/src/tests/governance_history_manifest_tests.rs conflicts
+$ resolve_tests.py <crates/node/src/tests/governance_history_manifest_tests.rs at 95585e65a7ac66bee97a1cdccc902396844e668a-merged HEAD> <crates/node/src/tests/governance_history_manifest_tests.rs at 3c49574efe7392d74994e65df52bd11ae8d2230a> metrics_burned_fee_total_keeps_pruned_burns_after_history_prune,metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending crates/node/src/tests/governance_history_manifest_tests.rs
+resolve: inserting metrics_burned_fee_total_keeps_pruned_burns_after_history_prune (82 lines)
+resolve: inserting metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending (113 lines)
+resolve: inserted before history_prune_recover_completes_pending_prune_after_checkpoint_write
+# exit=0
+$ git -C ~/.cache/pr618rc.LbraKE/order-618-then-615 add crates/node/src/tests/governance_history_manifest_tests.rs
+# exit=0
+$ git -C ~/.cache/pr618rc.LbraKE/order-618-then-615 -c user.name=pr618-review -c user.email=review@invalid commit -q --no-edit
+# exit=0
+CHECK ok   order-618-then-615: test fn history_prune_plan_refuses_a_boundary_that_removes_no_block present once
+CHECK ok   order-618-then-615: test fn metrics_burned_fee_total_keeps_pruned_burns_after_history_prune present once
+CHECK ok   order-618-then-615: test fn metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending present once
+CHECK ok   order-618-then-615: no conflict markers left
+# order-618-then-615: diff --stat main..merge
+ crates/node/src/history.rs                         |   9 +
+ crates/node/src/lifecycle_queries.rs               |  38 ++-
+ .../src/tests/governance_history_manifest_tests.rs | 288 +++++++++++++++++++++
+ 3 files changed, 330 insertions(+), 5 deletions(-)
+$ git diff --stat order-615-then-618 order-618-then-615   (must differ only in test order)
+ .../src/tests/governance_history_manifest_tests.rs | 186 ++++++++++-----------
+ 1 file changed, 93 insertions(+), 93 deletions(-)
+CHECK ok   both orders: identical trees outside crates/node/src/tests/governance_history_manifest_tests.rs
+CHECK ok   both orders: same test file content up to fn order (sorted lines equal)
+$ l1v2-cargo.sh order-615-then-618 pr618-rec-20261210T031604Z-merge test --locked -p postfiat-node --lib --no-run   (1 job)
+   Compiling postfiat-pft-lane-proofs v0.1.0 (/src/crates/pft_lane_proofs)
+   Compiling postfiat-pftl-uniswap-proofs v0.1.0 (/src/crates/pftl_uniswap_proofs)
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+    Finished `test` profile [unoptimized] target(s) in 12m 45s
+  Executable unittests src/lib.rs (/target/debug/deps/postfiat_node-4b7b6cebdd5d786a)
+# exit=0 seconds=772
+$ [container --network none, order-615-then-618 tree at /src] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a history_prune_plan_refuses_a_boundary_that_removes_no_block metrics_burned_fee_total_keeps_pruned_burns_after_history_prune metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending --test-threads 1
+# exit=0
+test tests::history_prune_plan_refuses_a_boundary_that_removes_no_block ... ok
+test tests::metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending ... ok
+test tests::metrics_burned_fee_total_keeps_pruned_burns_after_history_prune ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1112 filtered out; finished in 33.19s
+CHECK ok   order-615-then-618: 3 passed, 0 failed
+$ l1v2-cargo.sh order-618-then-615 pr618-rec-20261210T031604Z-merge test --locked -p postfiat-node --lib --no-run   (1 job)
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `test` profile [unoptimized] target(s) in 4m 03s
+  Executable unittests src/lib.rs (/target/debug/deps/postfiat_node-4b7b6cebdd5d786a)
+# exit=0 seconds=245
+$ [container --network none, order-618-then-615 tree at /src] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a history_prune_plan_refuses_a_boundary_that_removes_no_block metrics_burned_fee_total_keeps_pruned_burns_after_history_prune metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending --test-threads 1
+# exit=0
+test tests::history_prune_plan_refuses_a_boundary_that_removes_no_block ... ok
+test tests::metrics_burned_fee_total_counts_each_burn_once_while_prune_is_pending ... ok
+test tests::metrics_burned_fee_total_keeps_pruned_burns_after_history_prune ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1112 filtered out; finished in 34.37s
+CHECK ok   order-618-then-615: 3 passed, 0 failed
+## 7. live-node guard (after), artifacts, cleanup
+# live node containers (after): read-only docker inspect (no exec, stop or restart)
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-10T05:45:51.657792938Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-10T04:45:18.206129449Z restarts=0 running=true
+CHECK ok   validator node container unchanged (id/started/restarts)
+CHECK ok   sentry node container unchanged (id/started/restarts)
+# artifacts in out-dir:
+./groups.tsv
+./lib-coverage.txt
+./manifests/base-file/C1-plan-after.logical.json
+./manifests/base-file/C1-plan-after.sha256
+./manifests/base-file/C1-plan-before.logical.json
+./manifests/base-file/C1-plan-before.sha256
+./manifests/base-file/C1-prune-after.logical.json
+./manifests/base-file/C1-prune-after.sha256
+./manifests/base-file/C1-prune-before.logical.json
+./manifests/base-file/C1-prune-before.sha256
+./manifests/base-file/C2-plan-after.logical.json
+./manifests/base-file/C2-plan-after.sha256
+./manifests/base-file/C2-plan-before.logical.json
+./manifests/base-file/C2-plan-before.sha256
+./manifests/base-file/C2-prune-after.logical.json
+./manifests/base-file/C2-prune-after.sha256
+./manifests/base-file/C2-prune-before.logical.json
+./manifests/base-file/C2-prune-before.sha256
+./manifests/base-file/C3-plan-after.logical.json
+./manifests/base-file/C3-plan-after.sha256
+./manifests/base-file/C3-plan-before.logical.json
+./manifests/base-file/C3-plan-before.sha256
+./manifests/base-file/C3-prune-after.logical.json
+./manifests/base-file/C4-plan-after.logical.json
+./manifests/base-file/C4-plan-after.sha256
+./manifests/base-file/C4-plan-before.logical.json
+./manifests/base-file/C4-plan-before.sha256
+./manifests/base-file/C4-prune-after.logical.json
+./manifests/base-file/C4-prune-after.sha256
+./manifests/base-file/C4-prune-before.logical.json
+./manifests/base-file/C4-prune-before.sha256
+./manifests/base-file/C5-plan-after.logical.json
+./manifests/base-file/C5-plan-after.sha256
+./manifests/base-file/C5-plan-before.logical.json
+./manifests/base-file/C5-plan-before.sha256
+./manifests/base-file/C5-prune-after.logical.json
+./manifests/base-file/C5-prune-after.sha256
+./manifests/base-file/C5-prune-before.logical.json
+./manifests/base-file/C5-prune-before.sha256
+./manifests/base-file/C6-plan-after.logical.json
+./manifests/base-file/C6-plan-after.sha256
+./manifests/base-file/C6-plan-before.logical.json
+./manifests/base-file/C6-plan-before.sha256
+./manifests/base-file/R0-status-after.logical.json
+./manifests/base-file/R0-status-after.sha256
+./manifests/base-file/R0-status-before.logical.json
+./manifests/base-file/R0-status-before.sha256
+./manifests/base-redb/C1-plan-after.logical.json
+./manifests/base-redb/C1-plan-after.sha256
+./manifests/base-redb/C1-plan-before.logical.json
+./manifests/base-redb/C1-plan-before.sha256
+./manifests/base-redb/C1-prune-after.logical.json
+./manifests/base-redb/C1-prune-after.sha256
+./manifests/base-redb/C1-prune-before.logical.json
+./manifests/base-redb/C1-prune-before.sha256
+./manifests/base-redb/C2-plan-after.logical.json
+./manifests/base-redb/C2-plan-after.sha256
+./manifests/base-redb/C2-plan-before.logical.json
+./manifests/base-redb/C2-plan-before.sha256
+./manifests/base-redb/C2-prune-after.logical.json
+./manifests/base-redb/C2-prune-after.sha256
+./manifests/base-redb/C2-prune-before.logical.json
+./manifests/base-redb/C2-prune-before.sha256
+./manifests/base-redb/C3-plan-after.logical.json
+./manifests/base-redb/C3-plan-after.sha256
+./manifests/base-redb/C3-plan-before.logical.json
+./manifests/base-redb/C3-plan-before.sha256
+./manifests/base-redb/C3-prune-after.logical.json
+./manifests/base-redb/C4-plan-after.logical.json
+./manifests/base-redb/C4-plan-after.sha256
+./manifests/base-redb/C4-plan-before.logical.json
+./manifests/base-redb/C4-plan-before.sha256
+./manifests/base-redb/C4-prune-after.logical.json
+./manifests/base-redb/C4-prune-after.sha256
+./manifests/base-redb/C4-prune-before.logical.json
+./manifests/base-redb/C4-prune-before.sha256
+./manifests/base-redb/C5-plan-after.logical.json
+./manifests/base-redb/C5-plan-after.sha256
+./manifests/base-redb/C5-plan-before.logical.json
+./manifests/base-redb/C5-plan-before.sha256
+./manifests/base-redb/C5-prune-after.logical.json
+./manifests/base-redb/C5-prune-after.sha256
+./manifests/base-redb/C5-prune-before.logical.json
+./manifests/base-redb/C5-prune-before.sha256
+./manifests/base-redb/C6-plan-after.logical.json
+./manifests/base-redb/C6-plan-after.sha256
+./manifests/base-redb/C6-plan-before.logical.json
+./manifests/base-redb/C6-plan-before.sha256
+./manifests/base-redb/R0-status-after.logical.json
+./manifests/base-redb/R0-status-after.sha256
+./manifests/base-redb/R0-status-before.logical.json
+./manifests/base-redb/R0-status-before.sha256
+./manifests/head-file/C1-plan-after.logical.json
+./manifests/head-file/C1-plan-after.sha256
+./manifests/head-file/C1-plan-before.logical.json
+./manifests/head-file/C1-plan-before.sha256
+./manifests/head-file/C1-prune-after.logical.json
+./manifests/head-file/C1-prune-after.sha256
+./manifests/head-file/C1-prune-before.logical.json
+./manifests/head-file/C1-prune-before.sha256
+# task_b0bb PR #618 review run 04 (recheck) end 2026-12-10T23:48:17Z fails=2

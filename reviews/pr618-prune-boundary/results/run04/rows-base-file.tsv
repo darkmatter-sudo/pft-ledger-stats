@@ -1,0 +1,12 @@
+label	backend	case	command	up_to	exit	prune_allowed	eligible_block_count	refusal_reasons	error	diff
+base	file	C1	history-prune-plan	0	0	true	0	[]	-	empty
+base	file	C1	history-prune	0	1	-	-	-	error: history-prune failed: checkpoint boundary block is missing from local history	empty
+base	file	C2	history-prune-plan	7	0	false	6	["requested prune height 7 exceeds computed safe boundary 6"]	-	empty
+base	file	C2	history-prune	7	1	-	-	-	error: history-prune failed: history prune refused: requested prune height 7 exceeds computed safe boundary 6	empty
+base	file	C3	history-prune-plan	2	0	true	2	[]	-	empty
+base	file	C3	history-prune	2	0	-	-	-	-	-
+base	file	C4	history-prune-plan	2	0	true	0	[]	-	empty
+base	file	C4	history-prune	2	1	-	-	-	error: history-prune failed: history prune would not remove any blocks	empty
+base	file	C5	history-prune-plan	1	0	true	0	[]	-	empty
+base	file	C5	history-prune	1	1	-	-	-	error: history-prune failed: history prune boundary is older than the existing checkpoint	empty
+base	file	C6	history-prune-plan	3	0	true	1	[]	-	empty

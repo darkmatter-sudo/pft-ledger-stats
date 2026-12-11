@@ -1,0 +1,536 @@
+# task_b0bb PR #618 review run start 2026-12-10T03:16:04Z
+# script sha256 acbf64a358cb18e0df82c50f53cd520b3d1312a6c01cd93fd338250ee82ce6c7 review-run.sh
+# script sha256 bf7e43dd8a4352a5ab19d79d708a0bcb9bab12bda8e53228481a6296f53c406f l1v2-cargo.sh
+# script sha256 ed0bbeddfddb467a7e588c50bef784a497b60e668602984c417cf8089af42f38 scenario.sh
+# script sha256 d9ec1c172a9973208e08d4414f3d5433710535c7325319ca411a6d6ec6cd2c61 manifest.py
+# script sha256 789e9e01fb70b5bd7d659546a1674ad48b73bbe7866facf53ea13e5defde6553 logical.py
+# script sha256 9c604cc900135a3aed03b0f44c94d3b93cb31d1bbbae0fec2a5dc14d086f77a7 rpcq.py
+# script sha256 60a70af78d640a0e5829b297d837f7b6d260df91db78e600a6b885be0d8983bb tables.py
+# script sha256 6253e01a210649bb833b2b5ecf9f8af38697c52a8be09e6d22cfef5cf2d45747 resolve_tests.py
+$ uname -srm
+Linux 5.15.0-204-generic x86_64
+# exit=0
+$ grep PRETTY_NAME /etc/os-release
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+# exit=0
+$ nproc
+4
+# exit=0
+$ docker image inspect -f \{\{.Id\}\} rust:1.95.0-bookworm
+sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+# exit=0
+## 1. live-node guard (before), anonymous clone, pins, PR state
+# live node containers (before): read-only docker inspect (no exec, stop or restart)
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-03T00:10:46.403186101Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-08T13:41:33.073578831Z restarts=0 running=true
+$ env GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q https://github.com/postfiatorg/postfiatl1v2.git ~/.cache/pr618rec.kcNo3b/src
+# exit=0
+$ git -C ~/.cache/pr618rec.kcNo3b/src fetch -q origin pull/618/head:pr618 pull/615/head:pr615
+# exit=0
+CHECK ok   PR #618 head = 95585e65a7ac66bee97a1cdccc902396844e668a
+CHECK ok   PR #615 head = 3c49574efe7392d74994e65df52bd11ae8d2230a
+CHECK ok   base 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e is on origin/main
+CHECK ok   pinned main 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23 is on origin/main
+CHECK ok   merge-base(#618 head, main) = 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe
+CHECK ok   merge-base 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe is an ancestor of base 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e
+# origin/main now = 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23; pinned main = 0dd4f06f2b6bb609ba9d0c18bbc31e171e539d23
+# anonymous api.github.com pulls/618: state=open merged=False head=95585e65a7ac66bee97a1cdccc902396844e668a base_ref=main base_sha=1a5246652895e5fc838dfa73c8b6d4f20e21aa8e updated=2026-12-08T21:56:38Z
+# anonymous api.github.com pulls/615: state=open merged=False head=3c49574efe7392d74994e65df52bd11ae8d2230a base_ref=main base_sha=8309c8e4a3d4a46c9292a51f98ac07675a4d875f updated=2026-12-08T20:10:04Z
+CHECK ok   PR #618 open, not merged, head unchanged
+$ git -C ~/.cache/pr618rec.kcNo3b/src log --format=%H\ %s 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe..95585e65a7ac66bee97a1cdccc902396844e668a
+95585e65a7ac66bee97a1cdccc902396844e668a Refuse a prune boundary that removes no block in history-prune-plan
+# exit=0
+$ git -C ~/.cache/pr618rec.kcNo3b/src diff --stat 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe 95585e65a7ac66bee97a1cdccc902396844e668a
+ crates/node/src/history.rs                         |  9 +++
+ .../src/tests/governance_history_manifest_tests.rs | 93 ++++++++++++++++++++++
+ 2 files changed, 102 insertions(+)
+# exit=0
+## 2. toolchain, trees, sealed builds
+$ git -C ~/.cache/pr618rec.kcNo3b/src worktree add -q --detach ~/.cache/pr618rec.kcNo3b/head 95585e65a7ac66bee97a1cdccc902396844e668a
+# exit=0
+$ git -C ~/.cache/pr618rec.kcNo3b/src worktree add -q --detach ~/.cache/pr618rec.kcNo3b/base 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e
+# exit=0
+$ git -C ~/.cache/pr618rec.kcNo3b/src worktree add -q --detach ~/.cache/pr618rec.kcNo3b/red 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e
+# exit=0
+$ cat ~/.cache/pr618rec.kcNo3b/head/rust-toolchain.toml
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+# exit=0
+CHECK ok   rust-toolchain.toml identical at base and head
+$ [container, mounted rustup home, cwd = head tree] rustc -Vv; cargo -V; cargo fmt --version; cargo clippy --version
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+clippy 0.1.95 (59807616e1 2026-04-14)
+# exit=0
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head build --locked -p postfiat-node --bin postfiat-node
+   Compiling postfiat-crypto-provider v0.1.0 (/src/crates/crypto_provider)
+   Compiling postfiat-types v0.1.0 (/src/crates/types)
+   Compiling postfiat-mempool-dag v0.1.0 (/src/crates/mempool_dag)
+   Compiling postfiat-ordering-fast v0.1.0 (/src/crates/ordering_fast)
+   Compiling postfiat-consensus-cobalt v0.1.0 (/src/crates/consensus_cobalt)
+   Compiling postfiat-pfusdc-proofs v0.1.0 (/src/crates/pfusdc_proofs)
+   Compiling postfiat-nav-reserve-protocol v0.1.0 (/src/crates/nav_reserve_protocol)
+   Compiling postfiat-bridge v0.1.0 (/src/crates/bridge)
+   Compiling postfiat-execution v0.1.0 (/src/crates/execution)
+   Compiling postfiat-proofs v0.1.0 (/src/crates/proofs)
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+   Compiling postfiat-privacy v0.1.0 (/src/crates/privacy)
+   Compiling postfiat-privacy-binius v0.1.0 (/src/crates/privacy_binius)
+   Compiling postfiat-rpc-sdk v0.1.0 (/src/crates/rpc_sdk)
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+   Compiling postfiat-privacy-orchard v0.1.0 (/src/crates/privacy_orchard)
+   Compiling postfiat-pftl-uniswap-proofs v0.1.0 (/src/crates/pftl_uniswap_proofs)
+   Compiling postfiat-pft-lane-proofs v0.1.0 (/src/crates/pft_lane_proofs)
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+    Finished `dev` profile [unoptimized] target(s) in 8m 24s
+# exit=0 seconds=509
+# head postfiat-node sha256 b6a1d97948f7ec48b341740c50591a35856f34d8d7aee3a67170a3465930d7ca
+$ l1v2-cargo.sh base pr618-rec-20261210T031604Z-base build --locked -p postfiat-node --bin postfiat-node
+   Compiling postfiat-crypto-provider v0.1.0 (/src/crates/crypto_provider)
+   Compiling postfiat-types v0.1.0 (/src/crates/types)
+   Compiling postfiat-mempool-dag v0.1.0 (/src/crates/mempool_dag)
+   Compiling postfiat-ordering-fast v0.1.0 (/src/crates/ordering_fast)
+   Compiling postfiat-consensus-cobalt v0.1.0 (/src/crates/consensus_cobalt)
+   Compiling postfiat-pfusdc-proofs v0.1.0 (/src/crates/pfusdc_proofs)
+   Compiling postfiat-bridge v0.1.0 (/src/crates/bridge)
+   Compiling postfiat-nav-reserve-protocol v0.1.0 (/src/crates/nav_reserve_protocol)
+   Compiling postfiat-execution v0.1.0 (/src/crates/execution)
+   Compiling postfiat-proofs v0.1.0 (/src/crates/proofs)
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+   Compiling postfiat-privacy v0.1.0 (/src/crates/privacy)
+   Compiling postfiat-rpc-sdk v0.1.0 (/src/crates/rpc_sdk)
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+   Compiling postfiat-privacy-binius v0.1.0 (/src/crates/privacy_binius)
+   Compiling postfiat-privacy-orchard v0.1.0 (/src/crates/privacy_orchard)
+   Compiling postfiat-pftl-uniswap-proofs v0.1.0 (/src/crates/pftl_uniswap_proofs)
+   Compiling postfiat-pft-lane-proofs v0.1.0 (/src/crates/pft_lane_proofs)
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+    Finished `dev` profile [unoptimized] target(s) in 8m 11s
+# exit=0 seconds=495
+# base postfiat-node sha256 8613ef06ac0852fef87947725f47f8034c3b0bfeee368c80532f390a2567f0c6
+## 3. RED/GREEN: the PR's test
+$ git -C red diff 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe 95585e65a7ac66bee97a1cdccc902396844e668a -- crates/node/src/tests/governance_history_manifest_tests.rs | git apply   (the PR's only test change, onto base)
+# exit=0
+$ git -C ~/.cache/pr618rec.kcNo3b/red diff --numstat
+93	0	crates/node/src/tests/governance_history_manifest_tests.rs
+# exit=0
+CHECK ok   red tree: the test file is the only change, pure addition (93/0)
+CHECK ok   red tree: test file == head blob
+CHECK ok   red tree: history.rs == base (fix absent)
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head test --locked -p postfiat-node --lib --no-run
+   Compiling postfiat-crypto-provider v0.1.0 (/src/crates/crypto_provider)
+   Compiling postfiat-types v0.1.0 (/src/crates/types)
+   Compiling postfiat-proofs v0.1.0 (/src/crates/proofs)
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+   Compiling postfiat-privacy-orchard v0.1.0 (/src/crates/privacy_orchard)
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+   Compiling postfiat-mempool-dag v0.1.0 (/src/crates/mempool_dag)
+   Compiling postfiat-ordering-fast v0.1.0 (/src/crates/ordering_fast)
+   Compiling postfiat-consensus-cobalt v0.1.0 (/src/crates/consensus_cobalt)
+   Compiling postfiat-pfusdc-proofs v0.1.0 (/src/crates/pfusdc_proofs)
+   Compiling postfiat-nav-reserve-protocol v0.1.0 (/src/crates/nav_reserve_protocol)
+   Compiling postfiat-bridge v0.1.0 (/src/crates/bridge)
+   Compiling postfiat-pftl-uniswap-proofs v0.1.0 (/src/crates/pftl_uniswap_proofs)
+   Compiling postfiat-pft-lane-proofs v0.1.0 (/src/crates/pft_lane_proofs)
+   Compiling postfiat-privacy v0.1.0 (/src/crates/privacy)
+   Compiling postfiat-privacy-binius v0.1.0 (/src/crates/privacy_binius)
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+   Compiling postfiat-execution v0.1.0 (/src/crates/execution)
+   Compiling postfiat-rpc-sdk v0.1.0 (/src/crates/rpc_sdk)
+    Finished `test` profile [unoptimized] target(s) in 5m 21s
+  Executable unittests src/lib.rs (/target/debug/deps/postfiat_node-4b7b6cebdd5d786a)
+# exit=0 seconds=327
+$ l1v2-cargo.sh red pr618-rec-20261210T031604Z-base test --locked -p postfiat-node --lib --no-run
+   Compiling postfiat-crypto-provider v0.1.0 (/src/crates/crypto_provider)
+   Compiling postfiat-types v0.1.0 (/src/crates/types)
+   Compiling postfiat-proofs v0.1.0 (/src/crates/proofs)
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+   Compiling postfiat-privacy-orchard v0.1.0 (/src/crates/privacy_orchard)
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+   Compiling postfiat-mempool-dag v0.1.0 (/src/crates/mempool_dag)
+   Compiling postfiat-ordering-fast v0.1.0 (/src/crates/ordering_fast)
+   Compiling postfiat-consensus-cobalt v0.1.0 (/src/crates/consensus_cobalt)
+   Compiling postfiat-pfusdc-proofs v0.1.0 (/src/crates/pfusdc_proofs)
+   Compiling postfiat-bridge v0.1.0 (/src/crates/bridge)
+   Compiling postfiat-nav-reserve-protocol v0.1.0 (/src/crates/nav_reserve_protocol)
+   Compiling postfiat-pft-lane-proofs v0.1.0 (/src/crates/pft_lane_proofs)
+   Compiling postfiat-pftl-uniswap-proofs v0.1.0 (/src/crates/pftl_uniswap_proofs)
+   Compiling postfiat-privacy-binius v0.1.0 (/src/crates/privacy_binius)
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+   Compiling postfiat-execution v0.1.0 (/src/crates/execution)
+   Compiling postfiat-rpc-sdk v0.1.0 (/src/crates/rpc_sdk)
+   Compiling postfiat-privacy v0.1.0 (/src/crates/privacy)
+    Finished `test` profile [unoptimized] target(s) in 5m 19s
+  Executable unittests src/lib.rs (/target/debug/deps/postfiat_node-4b7b6cebdd5d786a)
+# exit=0 seconds=322
+$ [container --network none, target dir read-only] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a history_prune_plan_refuses_a_boundary_that_removes_no_block --test-threads 1
+running 1 test
+test tests::history_prune_plan_refuses_a_boundary_that_removes_no_block ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1083 filtered out; finished in 14.78s
+# exit=0 (expected 0)
+CHECK ok   GREEN: head 1 passed, 0 failed
+$ [container --network none, target dir read-only] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a history_prune_plan_refuses_a_boundary_that_removes_no_block --test-threads 1
+running 1 test
+test tests::history_prune_plan_refuses_a_boundary_that_removes_no_block ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1083 filtered out; finished in 6.41s
+thread 'tests::history_prune_plan_refuses_a_boundary_that_removes_no_block' (7) panicked at crates/node/src/tests/governance_history_manifest_tests.rs:1331:13:
+height 0 removes no block: HistoryPrunePlanReport { schema: "postfiat-history-prune-plan-v1", dry_run: true, chain_id: "postfiat-history-prune-noop-boundary", genesis_hash: "2704aa27310c050050b7eb30193bc0b4a924b97d3970420a713aabc9038abf6a86fecac16c4d518e29d1eda5c7da52ed", protocol_version: 1, node_i
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+# exit=101 (expected 101)
+CHECK ok   RED: base+test 0 passed, 1 failed
+CHECK ok   RED fails at the FIRST plan (height 0: 'height 0 removes no block' assertion)
+## 4. rustfmt and workspace clippy at head
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head fmt --all -- --check
+Warning: can't set `empty_item_single_line = true`, unstable features are only available in nightly channel.
+Warning: can't set `struct_lit_single_line = true`, unstable features are only available in nightly channel.
+Warning: can't set `fn_single_line = true`, unstable features are only available in nightly channel.
+Warning: can't set `where_single_line = false`, unstable features are only available in nightly channel.
+Warning: can't set `imports_indent = Block`, unstable features are only available in nightly channel.
+Warning: can't set `imports_layout = Mixed`, unstable features are only available in nightly channel.
+Warning: can't set `imports_granularity = Preserve`, unstable features are only available in nightly channel.
+Warning: can't set `group_imports = Preserve`, unstable features are only available in nightly channel.
+Warning: can't set `reorder_impl_items = true`, unstable features are only available in nightly channel.
+Warning: can't set `type_punctuation_density = Wide`, unstable features are only available in nightly channel.
+Warning: can't set `space_before_colon = false`, unstable features are only available in nightly channel.
+Warning: can't set `space_after_colon = true`, unstable features are only available in nightly channel.
+Warning: can't set `spaces_around_ranges = false`, unstable features are only available in nightly channel.
+Warning: can't set `binop_separator = Front`, unstable features are only available in nightly channel.
+Warning: can't set `combine_control_expr = true`, unstable features are only available in nightly channel.
+Warning: can't set `overflow_delimited_expr = false`, unstable features are only available in nightly channel.
+Warning: can't set `struct_field_align_threshold = 0`, unstable features are only available in nightly channel.
+Warning: can't set `enum_discrim_align_threshold = 0`, unstable features are only available in nightly channel.
+Warning: can't set `match_arm_blocks = true`, unstable features are only available in nightly channel.
+Warning: can't set `force_multiline_blocks = false`, unstable features are only available in nightly channel.
+Warning: can't set `brace_style = SameLineWhere`, unstable features are only available in nightly channel.
+Warning: can't set `control_brace_style = AlwaysSameLine`, unstable features are only available in nightly channel.
+Warning: can't set `trailing_semicolon = true`, unstable features are only available in nightly channel.
+Warning: can't set `trailing_comma = Vertical`, unstable features are only available in nightly channel.
+Warning: can't set `blank_lines_upper_bound = 2`, unstable features are only available in nightly channel.
+Warning: can't set `blank_lines_lower_bound = 0`, unstable features are only available in nightly channel.
+Warning: can't set `version = One`, unstable features are only available in nightly channel.
+Warning: can't set `inline_attribute_width = 0`, unstable features are only available in nightly channel.
+Warning: can't set `format_generated_files = true`, unstable features are only available in nightly channel.
+Warning: can't set `condense_wildcard_suffixes = false`, unstable features are only available in nightly channel.
+Warning: can't set `color = Auto`, unstable features are only available in nightly channel.
+Warning: can't set `required_version = "1.7.1"`, unstable features are only available in nightly channel.
+Warning: can't set `unstable_features = false`, unstable features are only available in nightly channel.
+Warning: can't set `skip_children = false`, unstable features are only available in nightly channel.
+Warning: can't set `show_parse_errors = true`, unstable features are only available in nightly channel.
+Warning: can't set `error_on_line_overflow = false`, unstable features are only available in nightly channel.
+Warning: can't set `error_on_unformatted = false`, unstable features are only available in nightly channel.
+Warning: can't set `ignore = IgnoreList { path_set: {}, rustfmt_toml_path: "" }`, unstable features are only available in nightly channel.
+Warning: can't set `emit_mode = Files`, unstable features are only available in nightly channel.
+Warning: can't set `make_backup = false`, unstable features are only available in nightly channel.
+# exit=0 seconds=33
+CHECK ok   rustfmt --check exit 0
+CHECK ok   rustfmt: no 'Diff in' lines
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head clippy -j 2 --locked --workspace --all-targets -- -D warnings
+    Checking postfiat-crypto-provider v0.1.0 (/src/crates/crypto_provider)
+    Checking postfiat-types v0.1.0 (/src/crates/types)
+    Checking postfiat-bridge v0.1.0 (/src/crates/bridge)
+    Checking postfiat-nav-reserve-protocol v0.1.0 (/src/crates/nav_reserve_protocol)
+    Checking postfiat-execution v0.1.0 (/src/crates/execution)
+    Checking postfiat-mempool-dag v0.1.0 (/src/crates/mempool_dag)
+    Checking postfiat-consensus-cobalt v0.1.0 (/src/crates/consensus_cobalt)
+    Checking postfiat-rpc-sdk v0.1.0 (/src/crates/rpc_sdk)
+    Checking postfiat-ordering-fast v0.1.0 (/src/crates/ordering_fast)
+    Checking postfiat-storage v0.1.0 (/src/crates/storage)
+    Checking postfiat-privacy-binius v0.1.0 (/src/crates/privacy_binius)
+    Checking postfiat-proofs v0.1.0 (/src/crates/proofs)
+    Checking postfiat-privacy v0.1.0 (/src/crates/privacy)
+    Checking postfiat-pfusdc-proofs v0.1.0 (/src/crates/pfusdc_proofs)
+    Checking postfiat-privacy-orchard v0.1.0 (/src/crates/privacy_orchard)
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Checking postfiat-pftl-uniswap-proofs v0.1.0 (/src/crates/pftl_uniswap_proofs)
+    Checking postfiat-pft-lane-proofs v0.1.0 (/src/crates/pft_lane_proofs)
+    Checking postfiat-network v0.1.0 (/src/crates/network)
+    Checking postfiat-state-engine v0.1.0 (/src/crates/state_engine)
+   Compiling postfiat-bench v0.1.0 (/src/crates/bench_harness)
+    Checking postfiat-fastpay-prototype v0.1.0 (/src/crates/fastpay-prototype)
+    Checking postfiat-cobalt-decision-oracle v0.1.0 (/src/crates/cobalt_decision_oracle)
+    Checking postfiat-cobalt-adversarial-oracle v0.1.0 (/src/crates/cobalt_adversarial_oracle)
+    Checking postfiat-privacy-binius-wallet v0.1.0 (/src/crates/privacy_binius_wallet)
+    Checking postfiat-fastswap-model v0.1.0 (/src/crates/fastswap_model)
+    Checking postfiat-wallet-wasm v0.1.0 (/src/crates/wallet_wasm)
+    Checking postfiat-fuzz v0.1.0 (/src/crates/fuzz_harness)
+    Checking postfiat-cobalt-e3-harness v0.1.0 (/src/crates/cobalt_e3_harness)
+    Checking postfiat-cobalt-e2-harness v0.1.0 (/src/crates/cobalt_e2_harness)
+    Checking postfiat-cobalt-e1-harness v0.1.0 (/src/crates/cobalt_e1_harness)
+    Finished `dev` profile [unoptimized] target(s) in 8m 34s
+# exit=0 seconds=517
+CHECK ok   clippy --workspace --all-targets -D warnings exit 0 at head
+## 5. postfiat-node tests at head (lib in fresh-process chunks; bins, integration and doc tests via cargo); each head failure re-run isolated at head and base
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head test --locked -p postfiat-node --no-fail-fast --bins --test * -- --test-threads 2
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.27s
+
+     Running tests/validator_signer_process.rs (/target/debug/deps/validator_signer_process-adf7a531e384ed7b)
+
+running 3 tests
+test rpc_serve_under_another_user_signs_through_the_group_socket ... ignored, needs two OS users
+     Running tests/validator_signer_six_chain.rs (/target/debug/deps/validator_signer_six_chain-18fd25b5b1abd042)
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.55s
+
+
+running 4 tests
+test fastpay_vote_latency_on_key_file_validators ... ignored, latency comparison; starts 12 processes; run with --ignored --nocapture
+test moving_one_validator_to_its_signer_and_back_keeps_the_chain_going ... ignored, starts 19 processes; run with --ignored
+test six_signer_validators_complete_a_fastpay_payment_and_refuse_a_conflicting_order ... ignored, starts 18 processes; the signer needs a TMPDIR no other user can write; run with --ignored
+test six_validators_finalize_through_their_own_signer_processes ... ignored, starts 18 processes; the signer needs a TMPDIR no other user can write; run with --ignored
+
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/validator_signer_two_user_units_process.rs (/target/debug/deps/validator_signer_two_user_units_process-17184f6cf1c81254)
+
+running 3 tests
+test two_user_units_start_the_signer_rpc_and_transport_without_a_data_dir_key ... ignored, starts the signer, which needs a TMPDIR no other user can write; run with --ignored
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/wallet_test_vector_redaction.rs (/target/debug/deps/wallet_test_vector_redaction-beefca8ef4746e1e)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+error: 4 targets failed:
+    `-p postfiat-node --bin postfiat-node`
+    `-p postfiat-node --test b23_facility_offer_finality`
+    `-p postfiat-node --test fastpay_default_rpc`
+    `-p postfiat-node --test private_actions_gateway`
+# exit=101 seconds=12869
+# head suite (bins + integration tests) exit=101
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head test --locked -p postfiat-node --doc
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `test` profile [unoptimized] target(s) in 3m 51s
+   Doc-tests postfiat_node
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# exit=0 seconds=259
+# head doc tests exit=0
+CHECK ok   cargo finished the bins + integration and doc test runs (exit 0, or 101 = test failures)
+$ [container --network none] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a --list --format terse
+# lib tests listed: 1084
+CHECK ok   lib test list is not empty
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <99 names of chunk 00> --exact --test-threads 2
+test governance_agent_tests::governance_agent_gate_writes_redacted_report ... FAILED
+test tests::consensus_history::wan_devnet_legacy_nav_profile_id_replays_optional_field_schema ... FAILED
+test tests::snapshot_deployment::example_rpc_unit_matches_generator_accept_budget ... FAILED
+test validator_uptime::tests::served_rows_time_and_schema ... FAILED
+test result: FAILED. 89 passed; 5 failed; 5 ignored; 0 measured; 985 filtered out; finished in 417.30s
+# chunk 00: 99 tests exit=101 seconds=419
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <99 names of chunk 01> --exact --test-threads 2
+test governance_agent_tests::governance_agent_implementation_execution_rejects_scope_and_live_action_expansion ... FAILED
+test lifecycle_queries::b23_ingress_route_report::tests::b23_rpc_real_report_reaches_python_live_beacon_anchor ... FAILED
+test tests::consensus_history::wan_devnet_legacy_receipt_replay_accepts_tx_id_drift_only ... FAILED
+test validator_uptime::tests::the_python_signed_fixture_verifies_and_reads_the_same ... FAILED
+test result: FAILED. 88 passed; 5 failed; 6 ignored; 0 measured; 985 filtered out; finished in 352.41s
+# chunk 01: 99 tests exit=101 seconds=355
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <99 names of chunk 02> --exact --test-threads 2
+test governance_agent_tests::governance_agent_gate_10_5_records_compact_receipt_and_verifier_outcomes ... FAILED
+test governance_agent_tests::governance_agent_implementation_execution_verifies_authorized_work_item ... FAILED
+test validator_uptime::tests::the_python_signed_metric_v2_fixture_verifies ... FAILED
+test result: FAILED. 91 passed; 3 failed; 5 ignored; 0 measured; 985 filtered out; finished in 344.87s
+# chunk 02: 99 tests exit=101 seconds=347
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <99 names of chunk 03> --exact --test-threads 2
+test tests::pq_payment_activation::replay_rejects_preactivation_non_atomic_body_before_receipts ... FAILED
+test tests::snapshot_deployment::historical_external_certificate_applies_via_catch_up_replay_path ... FAILED
+test tests::vault_bridge_governed_route::solana_bridge::activation_is_disabled_by_default_and_refuses_early_execution ... FAILED
+test validator_uptime::tests::the_shared_freshness_vectors_read_the_same_here ... FAILED
+test result: FAILED. 89 passed; 6 failed; 4 ignored; 0 measured; 985 filtered out; finished in 1503.92s
+# chunk 03: 99 tests exit=101 seconds=1505
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <99 names of chunk 04> --exact --test-threads 2
+test tests::pq_payment_activation::two_tier_pq_pause_keeps_exits_open_and_emergency_freeze_auto_expires ... FAILED
+test tests::snapshot_deployment::historical_external_certificate_rejects_state_divergent_catch_up_without_mutation ... FAILED
+test tests::vault_bridge_governed_route::solana_bridge::governed_solana_revision_keeps_backing_and_retires_the_old_client ... FAILED
+test validator_uptime::tests::too_few_days_are_not_judged_and_the_credit_is_part_of_the_agreement ... FAILED
+test result: FAILED. 89 passed; 6 failed; 4 ignored; 0 measured; 985 filtered out; finished in 985.00s
+# chunk 04: 99 tests exit=101 seconds=986
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <99 names of chunk 05> --exact --test-threads 2
+test tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows ... FAILED
+test tests::pq_pool_state::pq_global_uniqueness_and_checked_public_flows_are_atomic ... FAILED
+test tests::snapshot_deployment::historical_external_certificate_rejects_wrong_local_parent_without_mutation ... FAILED
+test tests::vault_bridge_governed_route::solana_bridge::key_only_revision_inherits_the_proved_client ... FAILED
+test result: FAILED. 88 passed; 7 failed; 4 ignored; 0 measured; 985 filtered out; finished in 1787.73s
+# chunk 05: 99 tests exit=101 seconds=1790
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <98 names of chunk 06> --exact --test-threads 2
+test governance_agent_tests::governance_agent_policy_engine_rejects_malformed_rules_and_evidence ... FAILED
+test tests::pq_pool_state::pq_old_note_spends_after_two_real_depth_rollovers ... FAILED
+test tests::vault_bridge_governed_route::solana_bridge::real_groth16_credit_replay_and_handoff_converge_on_six_replicas ... FAILED
+test validator_uptime::tests::a_claim_must_follow_from_its_own_facts ... FAILED
+test result: FAILED. 87 passed; 5 failed; 6 ignored; 0 measured; 986 filtered out; finished in 5606.98s
+# chunk 06: 98 tests exit=101 seconds=5608
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <98 names of chunk 07> --exact --test-threads 2
+test governance_agent_tests::governance_agent_gate_7_5_writes_ruleset_compiler_report ... FAILED
+test governance_agent_tests::governance_agent_policy_interpreter_is_deterministic_on_frozen_evidence ... FAILED
+test tests::pq_payment_activation::candidate_height_and_limits_cover_every_batch_and_non_atomic_attempt ... FAILED
+test tests::pq_pool_state::pq_pair_window_and_historical_witness_match_the_reference ... FAILED
+test tests::vault_bridge_governed_route::solana_bridge::real_proof_refused_under_wrong_program_key_set_or_route_binding ... FAILED
+# chunk 07: 98 tests exit=137 seconds=5234
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <98 names of chunk 08> --exact --test-threads 2
+test tests::pq_pool_state::pq_spent_or_stale_payment_is_refused_before_its_proof_is_verified ... FAILED
+test tests::snapshot_deployment::pq_snapshot_rebuild_rejects_each_corrupt_component ... FAILED
+test tests::vault_bridge_governed_route::solana_bridge::separate_solana_clusters_keep_their_governed_clients ... FAILED
+test validator_top::tests::eligibility_panel_reads_only_a_feed_that_passed_every_check ... FAILED
+test result: FAILED. 83 passed; 9 failed; 6 ignored; 0 measured; 986 filtered out; finished in 766.36s
+# chunk 08: 98 tests exit=101 seconds=768
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <98 names of chunk 09> --exact --test-threads 2
+test governance_agent_tests::governance_agent_gate_8_5_records_cobalt_dry_run_without_registry_mutation ... FAILED
+test tests::pq_payment_activation::pq_failed_atomic_replay_uses_the_schedule_at_inclusion ... FAILED
+test tests::pq_reproves_reserve_one_statement_and_release_after_pause ... FAILED
+test validator_uptime::tests::first_active_date_agreement_respects_window_start ... FAILED
+test result: FAILED. 87 passed; 5 failed; 6 ignored; 0 measured; 986 filtered out; finished in 739.37s
+# chunk 09: 98 tests exit=101 seconds=740
+$ [container --network none, 4 GB, fresh process] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a <98 names of chunk 10> --exact --test-threads 2
+test governance_agent_tests::governance_agent_fixtures_validate_and_fail_closed ... FAILED
+test governance_agent_tests::governance_agent_gate_9_5_applies_guarded_update_and_rolls_back ... FAILED
+test validator_uptime::tests::one_wrong_observer_is_dropped_and_two_make_the_feed_indeterminate ... FAILED
+test result: FAILED. 92 passed; 3 failed; 3 ignored; 0 measured; 986 filtered out; finished in 380.41s
+# chunk 10: 98 tests exit=101 seconds=382
+CHECK FAIL every lib chunk exited 0 or 101 (no OOM kill or timeout)
+CHECK ok   bins + integration + doc tests: every test binary ran to the end (no signal, no exit other than 101)
+# head totals (lib chunks + bins + integration + doc): passed=1410 failed=81 ignored=94
+# lib tests listed=1084 reported by the chunk summaries=986
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_evidence_lineage_audit_rejects_report_drift
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_fixtures_validate_and_fail_closed
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_frozen_evidence_requires_validator_packet_root
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_10_1_measures_verifier_cost_on_postfiat_artifacts
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_10_5_records_compact_receipt_and_verifier_outcomes
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_14_keeps_tp_greater_than_one_out_of_admission
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_15_rejects_adversarial_governance_escalation
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_3_5_accepts_identical_ruleset_outputs
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_3_6_writes_timelock_report
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_7_5_writes_ruleset_compiler_report
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_7_6_compares_policy_to_direct_baseline
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_8_5_records_cobalt_dry_run_without_registry_mutation
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_9_5_applies_guarded_update_and_rolls_back
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_gate_writes_redacted_report
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_implementation_execution_rejects_scope_and_live_action_expansion
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_implementation_execution_verifies_authorized_work_item
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_implementation_rejects_unrestricted_wildcards
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_model_request_is_deterministic_and_json_only
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_model_request_writes_redacted_fixture
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_policy_engine_rejects_malformed_rules_and_evidence
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_policy_interpreter_is_deterministic_on_frozen_evidence
+#   head FAILED [src/lib.rs] governance_agent_tests::governance_agent_round_seed_changes_request_hash_and_fails_closed
+#   head FAILED [src/lib.rs] lifecycle_queries::b23_ingress_route_report::tests::b23_rpc_real_report_reaches_python_live_beacon_anchor
+#   head FAILED [src/lib.rs] rpc_http_edge::tests::method_list_is_sorted_and_is_the_inventory_read_only_posture
+#   head FAILED [src/lib.rs] tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows
+#   head FAILED [src/lib.rs] tests::consensus_history::wan_devnet_legacy_nav_profile_id_replays_optional_field_schema
+#   head FAILED [src/lib.rs] tests::consensus_history::wan_devnet_legacy_receipt_replay_accepts_tx_id_drift_only
+#   head FAILED [src/lib.rs] tests::genesis_external_lane_tests::init_from_lane_genesis_file_matches_the_in_code_lane_genesis
+#   head FAILED [src/lib.rs] tests::pq_payment_activation::candidate_height_and_limits_cover_every_batch_and_non_atomic_attempt
+#   head FAILED [src/lib.rs] tests::pq_payment_activation::pq_base_history_non_atomic_issued_shield
+#   head FAILED [src/lib.rs] tests::pq_payment_activation::pq_failed_atomic_replay_uses_the_schedule_at_inclusion
+#   head FAILED [src/lib.rs] tests::pq_payment_activation::replay_rejects_preactivation_non_atomic_body_before_receipts
+#   head FAILED [src/lib.rs] tests::pq_payment_activation::two_tier_pq_pause_keeps_exits_open_and_emergency_freeze_auto_expires
+#   head FAILED [src/lib.rs] tests::pq_pool_state::pq_global_uniqueness_and_checked_public_flows_are_atomic
+#   head FAILED [src/lib.rs] tests::pq_pool_state::pq_old_note_spends_after_two_real_depth_rollovers
+#   head FAILED [src/lib.rs] tests::pq_pool_state::pq_pair_window_and_historical_witness_match_the_reference
+#   head FAILED [src/lib.rs] tests::pq_pool_state::pq_spent_or_stale_payment_is_refused_before_its_proof_is_verified
+#   head FAILED [src/lib.rs] tests::pq_reproves_reserve_one_statement_and_release_after_pause
+#   head FAILED [src/lib.rs] tests::snapshot_deployment::example_rpc_unit_matches_generator_accept_budget
+#   head FAILED [src/lib.rs] tests::snapshot_deployment::historical_external_certificate_applies_via_catch_up_replay_path
+#   head FAILED [src/lib.rs] tests::snapshot_deployment::historical_external_certificate_rejects_state_divergent_catch_up_without_mutation
+#   head FAILED [src/lib.rs] tests::snapshot_deployment::historical_external_certificate_rejects_wrong_local_parent_without_mutation
+#   head FAILED [src/lib.rs] tests::snapshot_deployment::pq_snapshot_rebuild_rejects_each_corrupt_component
+#   head FAILED [src/lib.rs] tests::vault_bridge_governed_route::solana_bridge::activation_is_disabled_by_default_and_refuses_early_execution
+#   head FAILED [src/lib.rs] tests::vault_bridge_governed_route::solana_bridge::governed_solana_revision_keeps_backing_and_retires_the_old_client
+#   head FAILED [src/lib.rs] tests::vault_bridge_governed_route::solana_bridge::key_only_revision_inherits_the_proved_client
+#   head FAILED [src/lib.rs] tests::vault_bridge_governed_route::solana_bridge::real_groth16_credit_replay_and_handoff_converge_on_six_replicas
+#   head FAILED [src/lib.rs] tests::vault_bridge_governed_route::solana_bridge::real_proof_refused_under_wrong_program_key_set_or_route_binding
+#   head FAILED [src/lib.rs] tests::vault_bridge_governed_route::solana_bridge::separate_solana_clusters_keep_their_governed_clients
+#   head FAILED [src/lib.rs] validator_top::tests::eligibility_panel_reads_only_a_feed_that_passed_every_check
+#   head FAILED [src/lib.rs] validator_uptime::tests::a_claim_must_follow_from_its_own_facts
+#   head FAILED [src/lib.rs] validator_uptime::tests::first_active_date_agreement_respects_window_start
+#   head FAILED [src/lib.rs] validator_uptime::tests::one_wrong_observer_is_dropped_and_two_make_the_feed_indeterminate
+#   head FAILED [src/lib.rs] validator_uptime::tests::served_rows_time_and_schema
+#   head FAILED [src/lib.rs] validator_uptime::tests::the_python_signed_fixture_verifies_and_reads_the_same
+#   head FAILED [src/lib.rs] validator_uptime::tests::the_python_signed_metric_v2_fixture_verifies
+#   head FAILED [src/lib.rs] validator_uptime::tests::the_shared_freshness_vectors_read_the_same_here
+#   head FAILED [src/lib.rs] validator_uptime::tests::too_few_days_are_not_judged_and_the_credit_is_part_of_the_agreement
+#   head FAILED [src/main.rs] pq_payment_local_chain_tests::pq_activation_rejects_direct_votes_then_finalizes_one_spend
+#   head FAILED [src/main.rs] pq_payment_local_chain_tests::pq_funded_pair_survives_journal_recovery_snapshot_and_genesis_replay
+#   head FAILED [src/main.rs] pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop
+#   head FAILED [src/main.rs] pq_payment_rehearsal_tests::six_validators_pause_reopen_and_replay_the_full_history
+#   head FAILED [src/main.rs] quorum_delivery_six_validator_tests::a_validator_back_after_a_long_absence_pulls_what_it_missed_and_votes_again
+#   head FAILED [src/main.rs] quorum_delivery_six_validator_tests::set_aside_and_stale_deliveries_never_stop_a_node_proposing
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_carried_qc_is_stored_only_after_its_vote_or_certificate_verifies
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_carried_qc_that_does_not_verify_is_ignored_when_the_receiver_holds_the_named_qc
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_forwarded_view_1_proposal_must_carry_the_prepare_qc_block
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_peer_refusing_past_the_retry_budget_is_asked_until_the_deadline_and_the_round_certifies
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_peer_still_preparing_is_asked_for_its_precommit_once_its_prepare_vote_lands
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_prepare_qc_held_only_by_the_view_0_proposer_still_finishes_at_view_1
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_proposer_that_signed_and_failed_does_not_wedge_its_height
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_timeout_certificate_carries_every_qc_its_votes_name
+#   head FAILED [src/main.rs] transport_batch_payload_tests::a_view_change_on_a_block_clock_chain_re_proposes_the_locked_block_with_its_fields
+#   head FAILED [src/main.rs] transport_batch_payload_tests::split_and_abandoned_recoveries_leave_the_height_recoverable
+#   head FAILED [src/main.rs] transport_batch_payload_tests::the_forwarded_handler_refuses_a_view_1_proposal_without_the_prepare_qc_block
+#   head FAILED [src/main.rs] transport_batch_payload_tests::v2_vote_record_keeps_a_late_prepare_reply_once_and_a_silent_peer_as_no_answer
+#   head FAILED [src/main.rs] transport_batch_payload_tests::v2_vote_record_keeps_a_rejected_prepare_reply_as_an_invalid_vote_response
+#   head FAILED [src/main.rs] transport_batch_payload_tests::view_1_after_a_view_0_prepare_qc_must_carry_that_block
+#   head FAILED [src/main.rs] validator_loop::tests::voter_refuses_oversized_fresh_batch_and_exempts_precommit_and_high_qc_reproposal
+#   head FAILED [tests/b23_facility_offer_finality.rs] b23_rpc_serve_finality_only_receipt_read_and_offer_rate_limit
+#   head FAILED [tests/b23_facility_offer_finality.rs] b23_rpc_serve_offer_create_cancel_finality_returns_literal_receipts
+#   head FAILED [tests/b23_facility_offer_finality.rs] b23_rpc_serve_offer_finality_requires_finality_flag
+#   head FAILED [tests/b23_facility_offer_finality.rs] b23_rpc_serve_rejected_offer_has_false_receipt_and_no_commit
+#   head FAILED [tests/fastpay_default_rpc.rs] parameterless_public_reads_answer_over_rpc_serve_on_a_fresh_node
+#   head FAILED [tests/private_actions_gateway.rs] pq_gateway_and_legacy_routes_follow_validator_activation
+CHECK FAIL every listed lib test ran (chunk summaries add up to the list)
+CHECK ok   the head suite compiled and ran tests (passed > 0)
+CHECK ok   the PR test passed inside the head lib suite
+$ l1v2-cargo.sh head pr618-rec-20261210T031604Z-head test --locked -p postfiat-node --lib --no-run
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `test` profile [unoptimized] target(s) in 4m 37s
+  Executable unittests src/lib.rs (/target/debug/deps/postfiat_node-4b7b6cebdd5d786a)
+# exit=0 seconds=279
+$ [container --network none, target dir read-only] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes --exact --test-threads 1
+running 1 test
+test governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1083 filtered out; finished in 0.00s
+thread 'governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes' (7) panicked at crates/node/src/governance_agent_parts/tests.rs:418:10:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotFound, error: "failed to read governance agent comparison dir `/src/crates/node/../../docs/governance/agent/fixtures/comparison`: No such file or directory (os error 2)" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+# exit=101 (expected any)
+$ [container --network none, target dir read-only] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes --exact --test-threads 1
+running 1 test
+test governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1083 filtered out; finished in 0.00s
+thread 'governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes' (6) panicked at crates/node/src/governance_agent_parts/tests.rs:418:10:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotFound, error: "failed to read governance agent comparison dir `/src/crates/node/../../docs/governance/agent/fixtures/comparison`: No such file or directory (os error 2)" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+# exit=101 (expected any)
+$ [container --network none, target dir read-only] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes --exact --test-threads 1
+running 1 test
+test governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1083 filtered out; finished in 0.00s
+thread 'governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes' (6) panicked at crates/node/src/governance_agent_parts/tests.rs:418:10:
+called `Result::unwrap()` on an `Err` value: Custom { kind: NotFound, error: "failed to read governance agent comparison dir `/src/crates/node/../../docs/governance/agent/fixtures/comparison`: No such file or directory (os error 2)" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+# exit=101 (expected any)
+# isolated head: governance_agent_tests::governance_agent_comparison_fixtures_cover_gate_7_6_classes passed 0/3
+$ l1v2-cargo.sh red pr618-rec-20261210T031604Z-base test --locked -p postfiat-node --lib --no-run

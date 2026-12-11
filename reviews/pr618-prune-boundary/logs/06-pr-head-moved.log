@@ -1,0 +1,29 @@
+# start 2026-12-11T01:09:02Z
+# old head 95585e65a7ac66bee97a1cdccc902396844e668a
+# new head 8002d76f977dd02626bc68b4ba0c6cc8d26c0828
+$ git log -1 --format=%H parents=%P committer=%cI %s 8002d76f977dd02626bc68b4ba0c6cc8d26c0828
+8002d76f977dd02626bc68b4ba0c6cc8d26c0828 parents=95585e65a7ac66bee97a1cdccc902396844e668a 249777ac4dadf33c12a6c35d8adcc9502af59464 committer=2026-12-10T15:20:50-05:00 Merge main into fix/prune-plan-refuses-noop-boundary
+# rc=0
+# merge-base(old head, main@new^2) 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe
+# merge-base(new head, new^2) 249777ac4dadf33c12a6c35d8adcc9502af59464
+## PR delta files (old) vs (new), relative to the main parent
+ 2 files changed, 102 insertions(+)
+ 2 files changed, 102 insertions(+)
+## history.rs delta identical?
+old 098e29a6c3d774d10e932d0b61dcb589cf17892491b87bff453788128e57670b  -
+new 098e29a6c3d774d10e932d0b61dcb589cf17892491b87bff453788128e57670b  -
+CHECK ok   history.rs +/- lines identical
+## test file delta identical?
+old df472adcb50e33416649a476518db01ef5f358a2d34c081a3f1765696acc679a  -
+new df472adcb50e33416649a476518db01ef5f358a2d34c081a3f1765696acc679a  -
+CHECK ok   test file +/- lines identical
+## range-diff
+$ git range-diff 4b82ac9662672bccc05c8e47d7bc4920f0b1dffe..95585e65a7ac66bee97a1cdccc902396844e668a 8002d76f977dd02626bc68b4ba0c6cc8d26c0828^2..8002d76f977dd02626bc68b4ba0c6cc8d26c0828 --no-color
+1:  95585e65a = 1:  95585e65a Refuse a prune boundary that removes no block in history-prune-plan
+# rc=0
+## both tests present at new head
+$ git grep -n -e fn metrics_burned_fee_total_keeps_pruned_burns_after_history_prune -e fn history_prune_plan_refuses_a_boundary_that_removes_no_block 8002d76f977dd02626bc68b4ba0c6cc8d26c0828 -- crates/node/src/tests/governance_history_manifest_tests.rs
+8002d76f977dd02626bc68b4ba0c6cc8d26c0828:crates/node/src/tests/governance_history_manifest_tests.rs:1278:    fn metrics_burned_fee_total_keeps_pruned_burns_after_history_prune() {
+8002d76f977dd02626bc68b4ba0c6cc8d26c0828:crates/node/src/tests/governance_history_manifest_tests.rs:1473:    fn history_prune_plan_refuses_a_boundary_that_removes_no_block() {
+# rc=0
+# end 2026-12-11T01:09:03Z

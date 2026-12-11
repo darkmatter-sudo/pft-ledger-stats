@@ -1,0 +1,41 @@
+# task_b0bb PR #618 review run 05 (supplementary) start 2026-12-11T00:10:21Z
+# script sha256 8b4570e07ba2368db0ff00123ae331be287932a3de5a5a53c7a85bf8b8a0e776 supp-run.sh
+## 1. live-node guard (before): read-only docker inspect
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-10T05:45:51.657792938Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-10T04:45:18.206129449Z restarts=0 running=true
+## 2. inputs
+# head tree 95585e65a7ac66bee97a1cdccc902396844e668a, porcelain lines 0
+# base tree 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e, porcelain lines 0
+# red tree 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e, porcelain lines 1
+CHECK ok   head tree at 95585e65a7ac66bee97a1cdccc902396844e668a, clean
+CHECK ok   red tree at 1a5246652895e5fc838dfa73c8b6d4f20e21aa8e
+CHECK ok   the test file is identical at base and head
+# files changed base..head:
+#   crates/node/src/history.rs
+#   crates/node/src/tests/governance_history_manifest_tests.rs
+#   crates/pfusdc_proofs/src/lib.rs
+#   crates/pfusdc_proofs/src/tests.rs
+#   docs/handoffs/2026-12-08___dravlic__six_validators_on_six_machines_the_bridge_proofs_merged_and_a_recovery_filing_for_25_validators.md
+#   docs/status/OPEN-SOURCE-PROOF-PUBLIC-INPUT-INVENTORY-20260716.json
+#   programs/pft-lane-export/README.md
+#   programs/pft-lane-export/elf/pft-lane-export-program
+#   programs/pft-lane-export/program-info.json
+#   programs/pft-lane-export/releases.json
+# head lib test exe sha256 780611095f044dfc20349597b60935da37953554f3ca7f019cb9c0f9999ca8b0
+# base lib test exe sha256 7bc319da7495f7d437d4d0494c5293fb607923f05640fa0d711c5acea2cad4ff
+## 3. the test alone, 1 thread, fresh process, 4 GB, head then red tree
+$ [container pr618sp-head --network none, --cpus 2, --memory 4g --memory-swap 4g, head tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a tests::asset_orchard_sound_circuits_cutover_tests::builders_batch_wrappers_and_real_proof_differential_switch_at_cutover_height --exact --test-threads 1
+test tests::asset_orchard_sound_circuits_cutover_tests::builders_batch_wrappers_and_real_proof_differential_switch_at_cutover_height ... 
+# head: exit=137 OOMKilled=true seconds=6151 memory samples=1909 peak sampled=3.988GiB
+$ [container pr618sp-base --network none, --cpus 2, --memory 4g --memory-swap 4g, red tree at /src, cwd /src/crates/node, disk /tmp] /target/debug/deps/postfiat_node-4b7b6cebdd5d786a tests::asset_orchard_sound_circuits_cutover_tests::builders_batch_wrappers_and_real_proof_differential_switch_at_cutover_height --exact --test-threads 1
+test tests::asset_orchard_sound_circuits_cutover_tests::builders_batch_wrappers_and_real_proof_differential_switch_at_cutover_height ... 
+# base: exit=137 OOMKilled=true seconds=5328 memory samples=1686 peak sampled=3.518GiB
+## 4. verdict
+head	137	true	0
+base	137	true	0
+CHECK ok   head and base end the same way alone (exit + OOMKilled): head '137 true' base '137 true'
+## 5. live-node guard (after)
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-10T05:45:51.657792938Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-10T04:45:18.206129449Z restarts=0 running=true
+CHECK ok   validator and sentry node containers unchanged (id/started/restarts)
+# task_b0bb PR #618 review run 05 (supplementary) end 2026-12-11T03:21:50Z fails=0
