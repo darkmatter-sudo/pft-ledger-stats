@@ -1,0 +1,313 @@
+# task_e654 PR #659 verification run start 2026-12-11T07:10:20Z
+# script sha256 03a84011c71e758f33bf05b770a6a760c193ba89ce54df97ea9f050f119892f3 review-run.sh
+# script sha256 bf7e43dd8a4352a5ab19d79d708a0bcb9bab12bda8e53228481a6296f53c406f l1v2-cargo.sh
+# script sha256 b91dc6332b6e18b85b4ea71e43c2540c205a3797ecc95248f041e7e5ea9c1119 mutate.py
+# script sha256 88ef4eba8fb897c761dc7c65b5af5480b34593d02078b233a95d797a88167585 tests/pr659_setup.rs
+# script sha256 822231259141ee6622b494b858b3771c8780039695fa26b57f11865589c76f45 tests/pr659_attack_parent.rs
+# script sha256 f391ee40ab1e9440456648a13384fac73bacb1ff6f3277a31b9ed1d86acfc86c tests/pr659_review_tests.rs
+$ nproc
+4
+# exit=0
+## 0. live-node guard (before)
+# live node containers (before): read-only docker inspect (no exec, stop or restart)
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-10T05:45:51.657792938Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-10T04:45:18.206129449Z restarts=0 running=true
+## 1. anonymous clone, commits, toolchain, per-suite counts
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <work>/l1v2
+$ git -C <work>/l1v2 rev-list --parents -n 1 134378772d7c3fbeac00d19799a1099af4ea8ce6
+134378772d7c3fbeac00d19799a1099af4ea8ce6 a7927494730d42e81c1fbded3461f0d4f2268e9b
+CHECK ok   merge 134378772d7c3fbeac00d19799a1099af4ea8ce6 has exactly one parent = a7927494730d42e81c1fbded3461f0d4f2268e9b
+CHECK ok   merge is an ancestor of origin/main
+$ git -C <work>/l1v2 log -1 --format='%H %s' 134378772d7c3fbeac00d19799a1099af4ea8ce6
+134378772d7c3fbeac00d19799a1099af4ea8ce6 fix(fastpay): add governed deterministic pruning for version fences (65,536 halt) and recovery reveals (4,096 halt) (#659)
+$ git -C <work>/l1v2 diff --stat a7927494730d42e81c1fbded3461f0d4f2268e9b 134378772d7c3fbeac00d19799a1099af4ea8ce6 -- crates/execution crates/types/src/fastpay_recovery_types.rs
+ crates/execution/src/fastpay_pruning_tests.rs      | 265 +++++++++++++++++++++
+ crates/execution/src/fastpay_recovery_v2_tests.rs  |   2 +
+ .../execution/src/issued_asset_ledger_helpers.rs   |   1 +
+ crates/execution/src/owned_transfer.rs             |  31 ++-
+ crates/execution/src/owned_transfer_recovery.rs    |  85 +++++++
+ crates/types/src/fastpay_recovery_types.rs         |   3 +
+ 6 files changed, 382 insertions(+), 5 deletions(-)
+$ cat <work>/parent/rust-toolchain.toml
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+$ [rust container, /src = parent] rustc -V; cargo -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ cat <work>/merge/rust-toolchain.toml
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+$ [rust container, /src = merge] rustc -V; cargo -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CHECK ok   rust-toolchain.toml channel 1.95.0 at both commits
+CHECK ok   rustc 1.95.0 at both commits
+CHECK ok   rustc identical at both commits
+CHECK ok   fastpay_pruning_tests.rs does not exist at the parent (added by #659)
+--- side=parent suite=owned_transfer (-p postfiat-execution, filter 'owned_transfer')
+$ l1v2-cargo.sh <work>/parent pr659-rec-20261211T071020Z-parent test -p postfiat-execution --lib -- owned_transfer
+running 47 tests
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 37.25s
+# exit=0 seconds=376
+COUNTS side=parent commit=a7927494730d42e81c1fbded3461f0d4f2268e9b suite=owned_transfer passed=47 failed=0 ignored=0
+CHECK ok   parent owned_transfer: failed=0
+CHECK ok   parent owned_transfer: passed > 0
+--- side=parent suite=fastpay_pruning (-p postfiat-execution, filter 'recovery_v2::fastpay_pruning::')
+$ l1v2-cargo.sh <work>/parent pr659-rec-20261211T071020Z-parent test -p postfiat-execution --lib -- recovery_v2::fastpay_pruning::
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 363 filtered out; finished in 0.00s
+# exit=0 seconds=3
+COUNTS side=parent commit=a7927494730d42e81c1fbded3461f0d4f2268e9b suite=fastpay_pruning passed=0 failed=0 ignored=0
+CHECK ok   parent fastpay_pruning: failed=0
+CHECK ok   parent fastpay_pruning: 0 tests (suite added by #659)
+--- side=parent suite=fastpay_recovery_v2 (-p postfiat-execution, filter 'recovery_v2::')
+$ l1v2-cargo.sh <work>/parent pr659-rec-20261211T071020Z-parent test -p postfiat-execution --lib -- recovery_v2::
+running 9 tests
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 354 filtered out; finished in 8.36s
+# exit=0 seconds=10
+COUNTS side=parent commit=a7927494730d42e81c1fbded3461f0d4f2268e9b suite=fastpay_recovery_v2 passed=9 failed=0 ignored=0
+CHECK ok   parent fastpay_recovery_v2: failed=0
+CHECK ok   parent fastpay_recovery_v2: passed > 0
+--- side=parent suite=types_fastpay (-p postfiat-types, filter 'fastpay')
+$ l1v2-cargo.sh <work>/parent pr659-rec-20261211T071020Z-parent test -p postfiat-types -- fastpay
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 288 filtered out; finished in 2.96s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0 seconds=236
+COUNTS side=parent commit=a7927494730d42e81c1fbded3461f0d4f2268e9b suite=types_fastpay passed=27 failed=0 ignored=0
+CHECK ok   parent types_fastpay: failed=0
+CHECK ok   parent types_fastpay: passed > 0
+--- side=merge suite=owned_transfer (-p postfiat-execution, filter 'owned_transfer')
+$ l1v2-cargo.sh <work>/merge pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- owned_transfer
+running 51 tests
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 316 filtered out; finished in 31.87s
+# exit=0 seconds=362
+COUNTS side=merge commit=134378772d7c3fbeac00d19799a1099af4ea8ce6 suite=owned_transfer passed=51 failed=0 ignored=0
+CHECK ok   merge owned_transfer: failed=0
+CHECK ok   merge owned_transfer: passed > 0
+--- side=merge suite=fastpay_pruning (-p postfiat-execution, filter 'recovery_v2::fastpay_pruning::')
+$ l1v2-cargo.sh <work>/merge pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- recovery_v2::fastpay_pruning::
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 363 filtered out; finished in 2.68s
+# exit=0 seconds=4
+COUNTS side=merge commit=134378772d7c3fbeac00d19799a1099af4ea8ce6 suite=fastpay_pruning passed=4 failed=0 ignored=0
+CHECK ok   merge fastpay_pruning: failed=0
+CHECK ok   merge fastpay_pruning: passed > 0
+--- side=merge suite=fastpay_recovery_v2 (-p postfiat-execution, filter 'recovery_v2::')
+$ l1v2-cargo.sh <work>/merge pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- recovery_v2::
+running 13 tests
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 354 filtered out; finished in 7.83s
+# exit=0 seconds=9
+COUNTS side=merge commit=134378772d7c3fbeac00d19799a1099af4ea8ce6 suite=fastpay_recovery_v2 passed=13 failed=0 ignored=0
+CHECK ok   merge fastpay_recovery_v2: failed=0
+CHECK ok   merge fastpay_recovery_v2: passed > 0
+--- side=merge suite=types_fastpay (-p postfiat-types, filter 'fastpay')
+$ l1v2-cargo.sh <work>/merge pr659-rec-20261211T071020Z-merge test -p postfiat-types -- fastpay
+running 27 tests
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 288 filtered out; finished in 3.16s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit=0 seconds=230
+COUNTS side=merge commit=134378772d7c3fbeac00d19799a1099af4ea8ce6 suite=types_fastpay passed=27 failed=0 ignored=0
+CHECK ok   merge types_fastpay: failed=0
+CHECK ok   merge types_fastpay: passed > 0
+# per-suite counts (side suite passed failed ignored)
+parent owned_transfer 47 0 0
+parent fastpay_pruning 0 0 0
+parent fastpay_recovery_v2 9 0 0
+parent types_fastpay 27 0 0
+merge owned_transfer 51 0 0
+merge fastpay_pruning 4 0 0
+merge fastpay_recovery_v2 13 0 0
+merge types_fastpay 27 0 0
+## 2. #376 attack test: RED at the parent, GREEN at the merge
+CHECK ok   red: include anchor found once in crates/execution/src/fastpay_recovery_v2_tests.rs
+$ git -C <work>/red diff; git -C <work>/red status --short
+diff --git a/crates/execution/src/fastpay_recovery_v2_tests.rs b/crates/execution/src/fastpay_recovery_v2_tests.rs
+index d780f89ac..543c414c0 100644
+--- a/crates/execution/src/fastpay_recovery_v2_tests.rs
++++ b/crates/execution/src/fastpay_recovery_v2_tests.rs
+@@ -8,6 +8,7 @@ mod recovery_v2 {
+     use super::*;
+     use crate::fastlane_primary::execute_fastlane_primary_transaction_with_compatibility;
+     use postfiat_crypto_provider::{bytes_to_hex, ml_dsa_65_keygen_from_seed, MlDsa65KeyPair};
++    include!("pr659_attack_parent.rs");
+ 
+     const OBJECT: &str = "recovery-v2-object";
+ 
+ M crates/execution/src/fastpay_recovery_v2_tests.rs
+?? crates/execution/src/pr659_attack_parent.rs
+?? crates/execution/src/pr659_setup.rs
+CHECK ok   green: include anchor found once in crates/execution/src/fastpay_recovery_v2_tests.rs
+$ git -C <work>/green diff; git -C <work>/green status --short
+diff --git a/crates/execution/src/fastpay_recovery_v2_tests.rs b/crates/execution/src/fastpay_recovery_v2_tests.rs
+index b4dd2aeae..0a356829d 100644
+--- a/crates/execution/src/fastpay_recovery_v2_tests.rs
++++ b/crates/execution/src/fastpay_recovery_v2_tests.rs
+@@ -8,6 +8,7 @@ mod recovery_v2 {
+     use super::*;
+     use crate::fastlane_primary::execute_fastlane_primary_transaction_with_compatibility;
+     use postfiat_crypto_provider::{bytes_to_hex, ml_dsa_65_keygen_from_seed, MlDsa65KeyPair};
++    include!("pr659_review_tests.rs");
+ 
+     include!("fastpay_pruning_tests.rs");
+ 
+ M crates/execution/src/fastpay_recovery_v2_tests.rs
+?? crates/execution/src/pr659_review_tests.rs
+?? crates/execution/src/pr659_setup.rs
+$ l1v2-cargo.sh <work>/red pr659-rec-20261211T071020Z-parent test -p postfiat-execution --lib -- pr659_review --nocapture
+running 1 test
+PR659 parent: reveals=4096 fences=4096 new reveal at 102 -> ResourceLimitExceeded
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 363 filtered out; finished in 2.61s
+# exit=0 seconds=113
+CHECK ok   red: 1 passed, 0 failed
+CHECK ok   red: full table (4096 reveals, 4096 decided fences) refuses the new reveal
+$ l1v2-cargo.sh <work>/green pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- pr659_review --nocapture
+running 5 tests
+PR659 merge: after activation at 102 reveals=1 fences=0 new reveal accepted
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 367 filtered out; finished in 103.81s
+# exit=0 seconds=207
+CHECK ok   green: 5 passed, 0 failed
+CHECK ok   green: after activation the table is pruned and the new reveal accepted
+## 3. safety tests and mutations at the merge
+$ l1v2-cargo.sh <work>/green pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- recovery_v2::
+running 18 tests
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 354 filtered out; finished in 108.69s
+# exit=0 seconds=112
+CHECK ok   mutation baseline (unmutated merge + tests, recovery_v2::): passed=18 > 0, failed=0 = 0
+CHECK ok   baseline: pr659_attack_full_reveal_table_recovers_after_activation ok
+CHECK ok   baseline: pr659_safety_undecided_unfenced_reveal_is_retained ok
+CHECK ok   baseline: pr659_safety_decided_lock_reveal_is_pruned ok
+CHECK ok   baseline: pr659_safety_reveal_on_spent_input_is_pruned ok
+CHECK ok   baseline: pr659_safety_pre_activation_replay_is_byte_identical ok
+CHECK ok   m-revert-reveal-pruning: include anchor found once in crates/execution/src/fastpay_recovery_v2_tests.rs
+$ git -C <work>/m-revert-reveal-pruning diff; git -C <work>/m-revert-reveal-pruning status --short
+diff --git a/crates/execution/src/fastpay_recovery_v2_tests.rs b/crates/execution/src/fastpay_recovery_v2_tests.rs
+index b4dd2aeae..0a356829d 100644
+--- a/crates/execution/src/fastpay_recovery_v2_tests.rs
++++ b/crates/execution/src/fastpay_recovery_v2_tests.rs
+@@ -8,6 +8,7 @@ mod recovery_v2 {
+     use super::*;
+     use crate::fastlane_primary::execute_fastlane_primary_transaction_with_compatibility;
+     use postfiat_crypto_provider::{bytes_to_hex, ml_dsa_65_keygen_from_seed, MlDsa65KeyPair};
++    include!("pr659_review_tests.rs");
+ 
+     include!("fastpay_pruning_tests.rs");
+ 
+ M crates/execution/src/fastpay_recovery_v2_tests.rs
+?? crates/execution/src/pr659_review_tests.rs
+?? crates/execution/src/pr659_setup.rs
+$ python3 -I mutate.py <work>/m-revert-reveal-pruning revert-reveal-pruning
+--- a/crates/execution/src/owned_transfer_recovery.rs
++++ b/crates/execution/src/owned_transfer_recovery.rs
+@@ -1136,13 +1136,6 @@
+         mint_version = mint_version.max(next);
+         terminal.insert(fence.lock_id.clone());
+         spent.extend(fence.inputs.iter().map(|i| (i.id.clone(), i.version)));
+-    }
+-    if !ledger.fastpay_recovery_reveals.is_empty() {
+-        let decided: BTreeSet<_> = ledger.fastpay_version_fences.iter().map(|f| f.lock_id.as_str()).collect();
+-        ledger.fastpay_recovery_reveals.retain(|r| {
+-            !decided.contains(r.lock_id.as_str()) && !r.certificate.inputs().iter().any(|i|
+-                spent.contains(&(i.id.clone(), i.version)))
+-        });
+     }
+     if !terminal.is_empty() {
+         ledger.fastpay_mint_version = Some(mint_version);
+MUTANT APPLIED: revert-reveal-pruning in crates/execution/src/owned_transfer_recovery.rs
+CHECK ok   mutant revert-reveal-pruning applied exactly once
+$ l1v2-cargo.sh <work>/m-revert-reveal-pruning pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- recovery_v2::
+running 18 tests
+test owned_transfer_recovery_tests::recovery_v2::fastpay_pruning::both_full_tables_release_capacity_for_successive_recoveries ... FAILED
+test owned_transfer_recovery_tests::recovery_v2::fastpay_pruning::governed_activation_preserves_legacy_bytes_until_the_scheduled_block ... FAILED
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_recovers_after_activation ... FAILED
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_decided_lock_reveal_is_pruned ... FAILED
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_reveal_on_spent_input_is_pruned ... FAILED
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_undecided_unfenced_reveal_is_retained ... FAILED
+test result: FAILED. 12 passed; 6 failed; 0 ignored; 0 measured; 354 filtered out; finished in 110.74s
+error: test failed, to rerun pass `-p postfiat-execution --lib`
+thread 'owned_transfer_recovery_tests::recovery_v2::fastpay_pruning::both_full_tables_release_capacity_for_successive_recoveries' panicked at crates/execution/src/fastpay_pruning_tests.rs:239:13:
+thread 'owned_transfer_recovery_tests::recovery_v2::fastpay_pruning::governed_activation_preserves_legacy_bytes_until_the_scheduled_block' panicked at crates/execution/src/fastpay_pruning_tests.rs:57:13:
+thread 'owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_recovers_after_activation' panicked at crates/execution/src/pr659_review_tests.rs:32:9:
+thread 'owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_decided_lock_reveal_is_pruned' panicked at crates/execution/src/pr659_review_tests.rs:113:9:
+thread 'owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_reveal_on_spent_input_is_pruned' panicked at crates/execution/src/pr659_review_tests.rs:144:9:
+thread 'owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_undecided_unfenced_reveal_is_retained' panicked at crates/execution/src/pr659_review_tests.rs:83:9:
+# exit=101 seconds=219
+# mutant revert-reveal-pruning: passed=12 failed=6 ignored=0; failing set:
+owned_transfer_recovery_tests::recovery_v2::fastpay_pruning::both_full_tables_release_capacity_for_successive_recoveries
+owned_transfer_recovery_tests::recovery_v2::fastpay_pruning::governed_activation_preserves_legacy_bytes_until_the_scheduled_block
+owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_attack_full_reveal_table_recovers_after_activation
+owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_decided_lock_reveal_is_pruned
+owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_reveal_on_spent_input_is_pruned
+owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_undecided_unfenced_reveal_is_retained
+CHECK ok   mutant revert-reveal-pruning: tests ran (passed+failed = baseline 18)
+CHECK ok   m-prune-all-reveals: include anchor found once in crates/execution/src/fastpay_recovery_v2_tests.rs
+$ git -C <work>/m-prune-all-reveals diff; git -C <work>/m-prune-all-reveals status --short
+diff --git a/crates/execution/src/fastpay_recovery_v2_tests.rs b/crates/execution/src/fastpay_recovery_v2_tests.rs
+index b4dd2aeae..0a356829d 100644
+--- a/crates/execution/src/fastpay_recovery_v2_tests.rs
++++ b/crates/execution/src/fastpay_recovery_v2_tests.rs
+@@ -8,6 +8,7 @@ mod recovery_v2 {
+     use super::*;
+     use crate::fastlane_primary::execute_fastlane_primary_transaction_with_compatibility;
+     use postfiat_crypto_provider::{bytes_to_hex, ml_dsa_65_keygen_from_seed, MlDsa65KeyPair};
++    include!("pr659_review_tests.rs");
+ 
+     include!("fastpay_pruning_tests.rs");
+ 
+ M crates/execution/src/fastpay_recovery_v2_tests.rs
+?? crates/execution/src/pr659_review_tests.rs
+?? crates/execution/src/pr659_setup.rs
+$ python3 -I mutate.py <work>/m-prune-all-reveals prune-all-reveals
+--- a/crates/execution/src/owned_transfer_recovery.rs
++++ b/crates/execution/src/owned_transfer_recovery.rs
+@@ -1138,11 +1138,8 @@
+         spent.extend(fence.inputs.iter().map(|i| (i.id.clone(), i.version)));
+     }
+     if !ledger.fastpay_recovery_reveals.is_empty() {
+-        let decided: BTreeSet<_> = ledger.fastpay_version_fences.iter().map(|f| f.lock_id.as_str()).collect();
+-        ledger.fastpay_recovery_reveals.retain(|r| {
+-            !decided.contains(r.lock_id.as_str()) && !r.certificate.inputs().iter().any(|i|
+-                spent.contains(&(i.id.clone(), i.version)))
+-        });
++        let _ = (&spent, ledger.fastpay_version_fences.len());
++        ledger.fastpay_recovery_reveals.clear();
+     }
+     if !terminal.is_empty() {
+         ledger.fastpay_mint_version = Some(mint_version);
+MUTANT APPLIED: prune-all-reveals in crates/execution/src/owned_transfer_recovery.rs
+CHECK ok   mutant prune-all-reveals applied exactly once
+$ l1v2-cargo.sh <work>/m-prune-all-reveals pr659-rec-20261211T071020Z-merge test -p postfiat-execution --lib -- recovery_v2::
+running 18 tests
+test owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_undecided_unfenced_reveal_is_retained ... FAILED
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 354 filtered out; finished in 118.03s
+error: test failed, to rerun pass `-p postfiat-execution --lib`
+thread 'owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_undecided_unfenced_reveal_is_retained' panicked at crates/execution/src/pr659_review_tests.rs:83:9:
+# exit=101 seconds=225
+# mutant prune-all-reveals: passed=17 failed=1 ignored=0; failing set:
+owned_transfer_recovery_tests::recovery_v2::pr659_review::pr659_safety_undecided_unfenced_reveal_is_retained
+CHECK ok   mutant prune-all-reveals: tests ran (passed+failed = baseline 18)
+CHECK ok   M1 revert-reveal-pruning failing set = the expected 6 tests
+CHECK ok   M1: byte-identical pre-activation replay still passes (pruning is gated)
+CHECK ok   M2 prune-all-reveals: undecided/unfenced retention test FAILS
+CHECK ok   M2 prune-all-reveals: decided-lock pruning test still passes
+## 4. rustfmt of the out-of-tree tests, live-node guard (after), cleanup
+$ [rust container] rustfmt --edition 2021 --check tests/*.rs
+# exit=0
+CHECK ok   rustfmt --check of the out-of-tree tests exit 0
+# live node containers (after): read-only docker inspect (no exec, stop or restart)
+/postfiatd id=c28f9e6ae7176a1281614251c30b74d0c0f5ed292bd0a361e2c6c708ab7a03fe started=2026-12-10T05:45:51.657792938Z restarts=0 running=true
+/postfiatd-sentry id=765c07c596a0ca5a829a956b0b221259c41d281008a3c63d29ba515005c1b7dc started=2026-12-10T04:45:18.206129449Z restarts=0 running=true
+CHECK ok   validator node container unchanged (id, start time, restarts)
+CHECK ok   sentry node container unchanged (id, start time, restarts)
+# end 2026-12-11T07:46:32Z
+REVIEW RUN fails=0
