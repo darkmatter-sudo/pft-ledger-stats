@@ -1,0 +1,74 @@
+# date 2026-12-11T08:08:44Z
+$ git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git ev
+# exit=0
+$ git -C ev checkout -q 9ca696c4b053f3952516b322ec334fd7ee8c268b
+# exit=0
+$ git -C ev rev-parse HEAD
+9ca696c4b053f3952516b322ec334fd7ee8c268b
+# exit=0
+$ sha256sum ev/reviews/pr659-reveal-pruning/mutate.py
+b91dc6332b6e18b85b4ea71e43c2540c205a3797ecc95248f041e7e5ea9c1119  ev/reviews/pr659-reveal-pruning/mutate.py
+# exit=0
+$ grep -F mutate.py ev/reviews/pr659-reveal-pruning/SHA256SUMS
+b91dc6332b6e18b85b4ea71e43c2540c205a3797ecc95248f041e7e5ea9c1119  mutate.py
+# exit=0
+$ git init -q l1v2
+# exit=0
+$ git -C l1v2 -c credential.helper= fetch -q --depth 1 https://github.com/postfiatorg/postfiatl1v2.git 134378772d7c3fbeac00d19799a1099af4ea8ce6
+# exit=0
+$ git -C l1v2 checkout -q FETCH_HEAD
+# exit=0
+$ git -C l1v2 rev-parse HEAD
+134378772d7c3fbeac00d19799a1099af4ea8ce6
+# exit=0
+$ python3 -I mutate.py l1v2 revert-reveal-pruning
+--- a/crates/execution/src/owned_transfer_recovery.rs
++++ b/crates/execution/src/owned_transfer_recovery.rs
+@@ -1136,13 +1136,6 @@
+         mint_version = mint_version.max(next);
+         terminal.insert(fence.lock_id.clone());
+         spent.extend(fence.inputs.iter().map(|i| (i.id.clone(), i.version)));
+-    }
+-    if !ledger.fastpay_recovery_reveals.is_empty() {
+-        let decided: BTreeSet<_> = ledger.fastpay_version_fences.iter().map(|f| f.lock_id.as_str()).collect();
+-        ledger.fastpay_recovery_reveals.retain(|r| {
+-            !decided.contains(r.lock_id.as_str()) && !r.certificate.inputs().iter().any(|i|
+-                spent.contains(&(i.id.clone(), i.version)))
+-        });
+     }
+     if !terminal.is_empty() {
+         ledger.fastpay_mint_version = Some(mint_version);
+MUTANT APPLIED: revert-reveal-pruning in crates/execution/src/owned_transfer_recovery.rs
+# exit=0
+$ git -C l1v2 diff --stat
+ crates/execution/src/owned_transfer_recovery.rs | 7 -------
+ 1 file changed, 7 deletions(-)
+# exit=0
+$ git -C l1v2 diff --numstat
+0	7	crates/execution/src/owned_transfer_recovery.rs
+# exit=0
+$ git -C l1v2 status --short
+ M crates/execution/src/owned_transfer_recovery.rs
+# exit=0
+# upstream fastpay_pruning_tests.rs at 134378772d7c3fbeac00d19799a1099af4ea8ce6, panic sites of the two upstream M1 failures
+$ sed -n 50,58p;232,240p l1v2/crates/execution/src/fastpay_pruning_tests.rs
+        prune_finalized_fastpay_records(&mut ledger, governed, 121, &[]);
+        assert_eq!(serde_json::to_vec(&ledger).unwrap(), legacy_bytes);
+
+        let mut replay: LedgerState = serde_json::from_slice(&legacy_bytes).unwrap();
+        for state in [&mut ledger, &mut replay] {
+            prune_finalized_fastpay_records(state, governed, 122, &[]);
+            assert!(state.fastpay_version_fences.is_empty());
+            assert!(state.fastpay_recovery_reveals.is_empty());
+            assert_eq!(state.fastpay_mint_version, Some(2));
+            ledger.fastpay_recovery_reveals.len(),
+            MAX_FASTPAY_RECOVERY_REVEALS
+        );
+
+        for start in [100, 104, 108] {
+            prune_finalized_fastpay_records(&mut ledger, Some(100), start, &[]);
+            assert!(ledger.fastpay_version_fences.is_empty());
+            assert!(ledger.fastpay_recovery_reveals.is_empty());
+            assert_eq!(ensure_fastpay_new_lock_capacity(&ledger), Ok(()));
+# exit=0
+# m1-diffstat fails=0
