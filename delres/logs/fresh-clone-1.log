@@ -1,0 +1,135 @@
+# delres fresh clone | 2026-12-13T14:29:56Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ env GIT_TERMINAL_PROMPT=0 git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/repo
+(exit 0)
+$ git -c advice.detachedHead=false checkout -q 18ea83bca1dc0e36ff2810d7214a7b988c91cdd8
+(exit 0)
+$ git rev-parse HEAD
+18ea83bca1dc0e36ff2810d7214a7b988c91cdd8
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ delres/data/live-1/snapshot
+header.json: OK
+public-header.json: OK
+MANIFEST.json: OK
+pages.json: OK
+state.jsonl.gz: OK
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ delres/data/live-1
+census.csv: OK
+summary.json: OK
+controls.json: OK
+crosscheck.json: OK
+rules.json: OK
+(exit 0)
+$ <py> -m pytest --version
+pytest 9.1.1
+(exit 0)
+$ <py> -m pytest -q -p no:cacheprovider tests/test_delres.py
+...............................................                          [100%]
+47 passed in 7.83s
+(exit 0)
+$ <py> delres/census_delres.py delres/data/live-1/snapshot --out <tmp>/re
+PIN ledger_index=8871608 view_seq=8871609 ledger_hash=4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3 objects=5681 accounts=5136
+FEES reserve_base=10000000 reserve_increment=2000000
+RULES DeletableAccounts=on NonFungibleTokensV1=on fixNFTokenRemint=on LendingProtocol=off
+CLASS ELIGIBLE accounts=4983 balance=99948025353955279 locked=49829999792 recoverable=99948015387955279 blocking={}
+CLASS BLOCKED_NO_SIGNER accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_FEE accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_NFT_ISSUED accounts=149 balance=51959260623300 locked=2171999988 recoverable=0 blocking={"RippleState": 4}
+CLASS BLOCKED_NFT_OWNED accounts=2 balance=5328989507 locked=42000000 recoverable=0 blocking={"RippleState": 2}
+CLASS BLOCKED_TOO_SOON accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_TOO_SOON_NFT accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_OBLIGATION accounts=2 balance=10020999808 locked=24000000 recoverable=0 blocking={"RippleState": 2}
+CLASS BLOCKED_TOO_BIG accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+REASON BLOCKED_NFT_ISSUED accounts=149
+REASON BLOCKED_NFT_OWNED accounts=150
+REASON BLOCKED_OBLIGATION accounts=5
+CHECK state_sha256 ok 6842f7da7c271c4558c2f8f66ba84eff0191ac74ce463bd9771ac62c248abac2
+CHECK state_rows ok 5681 / 5681
+CHECK account_hash_recomputed ok 8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE
+CHECK public_header ok 4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3
+CHECK decode ok 0 errors
+CHECK reconcile_total_coins ok {"difference": 0, "header_total_coins": 99999999964567894, "held_outside_accounts": {}, "sum_account_balances": 99999999964567894}
+CHECK reconcile_owner_count ok {"mismatched_accounts": [], "sum_computed_units": 354, "sum_owner_count": 354, "types_without_rule": {}}
+CHECK reconcile_classes ok {"account_roots": 5136, "accounts": 5136, "balance": 99999999964567894, "locked": 52067999780, "sum_account_balances": 99999999964567894, "sum_locked": 52067999780}
+CHECK rules_DeletableAccounts ok amendment enabled
+RESULT PASS checks=9 failed=0
+(exit 0)
+$ <py> delres/controls_delres.py delres/data/live-1/snapshot --json <tmp>/re/controls.json
+CONTROL pass ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL no_signer ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_NO_SIGNER[BLOCKED_NO_SIGNER] got=BLOCKED_NO_SIGNER[BLOCKED_NO_SIGNER] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL boundary_regular_key ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL fee ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_FEE[BLOCKED_FEE] got=BLOCKED_FEE[BLOCKED_FEE] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL boundary_fee ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL nft_issued ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_NFT_ISSUED[BLOCKED_NFT_ISSUED] got=BLOCKED_NFT_ISSUED[BLOCKED_NFT_ISSUED] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL nft_issued_amendment_off ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL nft_owned ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_NFT_OWNED[BLOCKED_NFT_OWNED] got=BLOCKED_NFT_OWNED[BLOCKED_NFT_OWNED] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL too_soon ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_SOON[BLOCKED_TOO_SOON] got=BLOCKED_TOO_SOON[BLOCKED_TOO_SOON] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL boundary_too_soon ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL too_soon_nft ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_SOON_NFT[BLOCKED_TOO_SOON_NFT] got=BLOCKED_TOO_SOON_NFT[BLOCKED_TOO_SOON_NFT] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL obligation ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION] got=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL too_big ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_BIG[BLOCKED_TOO_BIG] got=BLOCKED_TOO_BIG[BLOCKED_TOO_BIG] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL boundary_too_big ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL order_obligation_first ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] got=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL order_too_big_first ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_BIG[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] got=BLOCKED_TOO_BIG[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL order_fee_before_nft ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_FEE[BLOCKED_FEE|BLOCKED_NFT_ISSUED] got=BLOCKED_FEE[BLOCKED_FEE|BLOCKED_NFT_ISSUED] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL reconcile_total_coins ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL reconcile_owner_count ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+RESULT PASS controls=19 negative=15 failed=0
+(exit 0)
+$ <py> delres/report_delres.py <tmp>/re --out <tmp>/re/REPORT.md --name live-1
+WROTE <tmp>/re/REPORT.md lines=74
+(exit 0)
+$ sha256sum delres/data/live-1/census.csv <tmp>/re/census.csv
+c305fea31d60248382273d2e02a3b12877eea40a7e2e42f17727553ac80b62e0  delres/data/live-1/census.csv
+c305fea31d60248382273d2e02a3b12877eea40a7e2e42f17727553ac80b62e0  <tmp>/re/census.csv
+(exit 0)
+$ cmp delres/data/live-1/census.csv <tmp>/re/census.csv
+(exit 0)
+$ sha256sum delres/data/live-1/summary.json <tmp>/re/summary.json
+04d769626c07de408fd1e9eec5f361022552ce0de649594b9cd17149c443319e  delres/data/live-1/summary.json
+04d769626c07de408fd1e9eec5f361022552ce0de649594b9cd17149c443319e  <tmp>/re/summary.json
+(exit 0)
+$ cmp delres/data/live-1/summary.json <tmp>/re/summary.json
+(exit 0)
+$ sha256sum delres/data/live-1/controls.json <tmp>/re/controls.json
+c284c5ca8c991538f2c775b54dd9a5e9b64fef68f62f808411210583ae64a9a6  delres/data/live-1/controls.json
+c284c5ca8c991538f2c775b54dd9a5e9b64fef68f62f808411210583ae64a9a6  <tmp>/re/controls.json
+(exit 0)
+$ cmp delres/data/live-1/controls.json <tmp>/re/controls.json
+(exit 0)
+$ sha256sum delres/REPORT.md <tmp>/re/REPORT.md
+6bde3f080f4c4b091b8b48bd0dcfe0b4436673913908851716da16ef0d703389  delres/REPORT.md
+6bde3f080f4c4b091b8b48bd0dcfe0b4436673913908851716da16ef0d703389  <tmp>/re/REPORT.md
+(exit 0)
+$ cmp delres/REPORT.md <tmp>/re/REPORT.md
+(exit 0)
+$ <py> delres/mutants_delres.py
+TESTS tests/test_delres.py
+CONTROL unmutated copy: rc=0 46 passed, 1 deselected in 8.34s delres_snapshots_copied=['snapshot']
+CAUGHT M1 sequence gap 256: 4 failed, 42 passed, 1 deselected in 8.24s | test_census_classifies_for_the_ledger_after_the_pin, test_deletable_set_matches_source, test_too_soon_boundary, test_too_soon_nft_boundary_and_gate (10.6s)
+CAUGHT M2 sequence check >=: 3 failed, 43 passed, 1 deselected in 9.22s | test_census_classifies_for_the_ledger_after_the_pin, test_controls_on_committed_snapshot, test_too_soon_boundary (10.6s)
+CAUGHT M3 dir limit 1001: 4 failed, 42 passed, 1 deselected in 8.00s | test_check_order_and_all_reasons, test_deletable_set_matches_source, test_directory_order_decides_obligation_vs_too_big, test_too_big_boundary (9.4s)
+CAUGHT M4 dir limit >= in the walk: 3 failed, 43 passed, 1 deselected in 7.90s | test_controls_on_committed_snapshot, test_directory_order_decides_obligation_vs_too_big, test_too_big_boundary (9.4s)
+CAUGHT M5 Offer not deletable: 10 failed, 35 passed, 1 deselected in 7.61s | test_deletable_set_matches_source, test_obligation_types[?missing], test_obligation_types[AMM], test_obligation_types[Check] ... (9.8s)
+CAUGHT M6 Escrow deletable: 4 failed, 43 passed, 1 deselected in 7.91s | test_census_eligible_recoverable_and_locked, test_census_world, test_deletable_set_matches_source, test_obligation_types[Escrow] (9.4s)
+CAUGHT M7 fee = base reserve: 3 failed, 43 passed, 1 deselected in 6.75s | test_census_eligible_recoverable_and_locked, test_controls_on_committed_snapshot, test_fee_boundary (8.8s)
+CAUGHT M8 fee check <=: 2 failed, 44 passed, 1 deselected in 7.25s | test_controls_on_committed_snapshot, test_fee_boundary (8.6s)
+CAUGHT M9 issued check <: 3 failed, 43 passed, 1 deselected in 7.64s | test_check_order_and_all_reasons, test_controls_on_committed_snapshot, test_nft_issued_and_gate (9.4s)
+CAUGHT M10 NFT gate ignored: 3 failed, 43 passed, 1 deselected in 7.62s | test_controls_on_committed_snapshot, test_nft_issued_and_gate, test_nft_owned_and_gate (9.0s)
+CAUGHT M11 remint gate ignored: 1 failed, 45 passed, 1 deselected in 6.81s | test_too_soon_nft_boundary_and_gate (8.8s)
+CAUGHT M12 V1_1 does not imply V1: 2 failed, 44 passed, 1 deselected in 6.62s | test_controls_on_committed_snapshot, test_rules_of (8.1s)
+CAUGHT M13 signer list ignored: 1 failed, 45 passed, 1 deselected in 8.48s | test_master_disabled_with_regular_key_or_signer_list_is_signable (9.7s)
+CAUGHT M14 regular key ignored: 2 failed, 44 passed, 1 deselected in 7.39s | test_controls_on_committed_snapshot, test_master_disabled_with_regular_key_or_signer_list_is_signable (9.7s)
+CAUGHT M15 only the root page: 4 failed, 42 passed, 1 deselected in 9.67s | test_census_eligible_recoverable_and_locked, test_census_world, test_controls_on_committed_snapshot, test_owner_entries_walks_pages_in_order (11.1s)
+CAUGHT M16 recoverable keeps the fee: 1 failed, 45 passed, 1 deselected in 7.67s | test_census_eligible_recoverable_and_locked (9.0s)
+CAUGHT M17 locked not capped: 1 failed, 45 passed, 1 deselected in 7.37s | test_census_eligible_recoverable_and_locked (9.2s)
+CAUGHT M18 escrow not held: 3 failed, 43 passed, 1 deselected in 7.68s | test_census_eligible_recoverable_and_locked, test_census_paychannel_held, test_census_world (9.4s)
+CAUGHT M19 untyped objects pass: 1 failed, 45 passed, 1 deselected in 7.82s | test_census_untyped_object_fails_owner_count (9.1s)
+CAUGHT M20 last obligation wins: 2 failed, 44 passed, 1 deselected in 8.07s | test_controls_on_committed_snapshot, test_directory_order_decides_obligation_vs_too_big (9.8s)
+CAUGHT M21 view seq = pinned ledger: 2 failed, 44 passed, 1 deselected in 7.58s | test_census_classifies_for_the_ledger_after_the_pin, test_controls_on_committed_snapshot (9.7s)
+CAUGHT M22 pseudo gate ignored: 1 failed, 45 passed, 1 deselected in 7.37s | test_pseudo_account_only_with_lending_protocol (8.9s)
+CAUGHT M23 sign bit ignored: 1 failed, 45 passed, 1 deselected in 7.48s | test_drops (8.8s)
+MUTANTS 23 caught=23 CAUGHT=23
+RESULT: PASS (0 not caught)
+(exit 0)
+fails=0
