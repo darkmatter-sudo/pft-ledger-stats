@@ -1,0 +1,13 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "I"]
+
+[lint.isort]
+known-first-party = ["lib_delres", "census_delres", "controls_delres", "crosscheck_delres", "report_delres", "rules_delres", "lib_dirgraph", "analyze"]
+
+[lint.per-file-ignores]
+# quoted source text of each citation and rendered report prose are kept unwrapped
+"rules_delres.py" = ["E501"]
+"report_delres.py" = ["E501"]
