@@ -58,7 +58,7 @@ who want committee pinning should pass the committee file.
 
 | suite | parent | merge | main |
 |---|---|---|---|
-| wallet-proxy: `test_fastpay_committee_quorum.js` (added by #441), `test_fastpay_quorum.js`, `test_fastpay_route_warmup.js`, `test_fastpay_certificate_finality.js`, `test_fastpay_v3_certificate_finality.js`, `test_fastpay_v3_held_effect_delivery.js` | 5/5 files pass, 1 absent | 6/6 files, 18 PASS lines | 6/6 files, 18 PASS lines |
+| wallet-proxy: `test_fastpay_committee_quorum.js` (added by #441), `test_fastpay_quorum.js`, `test_fastpay_route_warmup.js`, `test_fastpay_certificate_finality.js`, `test_fastpay_v3_certificate_finality.js`, `test_fastpay_v3_held_effect_delivery.js` | 5/5 files pass, 1 absent (6 PASS + 2 "passed" lines) | 6/6 files pass (15 PASS + 3 "passed" lines) | 6/6 files pass (15 PASS + 3 "passed" lines) |
 | `cargo test -p postfiat-rpc-sdk --locked` | - | 273 passed, 0 failed (matches #441's "273 passed") | 322 passed, 0 failed |
 | touched tests `fastpay_v3_cli_allows_fleet_size_different_from_committee_size`, `..._committee_file_pins_votes_and_acks_to_committee`, `..._signs_lock_bound_order_and_verifies_distinct_ack_quorum` | - | 3/3 ok | 3/3 ok |
 
