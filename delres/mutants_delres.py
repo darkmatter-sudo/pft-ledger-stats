@@ -102,6 +102,7 @@ MUTANTS = [
 ]
 
 TESTS = ["tests/test_delres.py"]
+APPLY_ONCE = "tests/test_delres.py::test_every_mutant_applies_exactly_once"
 SKIP_NAMES = {".venv", ".git", "__pycache__", "logs", ".ruff_cache", "charts", ".pytest_cache"}
 
 
@@ -121,7 +122,8 @@ def ignore(src_root):
 def pytest(root, timeout):
     """(rc or 'timeout', summary line, failed test names). Kills the whole process group on timeout."""
     proc = subprocess.Popen(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *TESTS],
+        # the apply-once test fails under every mutant by design; the engine checks application itself
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *TESTS, "--deselect", APPLY_ONCE],
         cwd=root,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
