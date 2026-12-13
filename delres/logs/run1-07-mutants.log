@@ -1,0 +1,30 @@
+# delres run 1 step 07-mutants | 2026-12-13T14:23:47Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ <py> delres/mutants_delres.py
+TESTS tests/test_delres.py
+CONTROL unmutated copy: rc=0 46 passed, 1 deselected in 7.50s delres_snapshots_copied=['snapshot']
+CAUGHT M1 sequence gap 256: 4 failed, 42 passed, 1 deselected in 9.02s | test_census_classifies_for_the_ledger_after_the_pin, test_deletable_set_matches_source, test_too_soon_boundary, test_too_soon_nft_boundary_and_gate (10.7s)
+CAUGHT M2 sequence check >=: 3 failed, 43 passed, 1 deselected in 7.45s | test_census_classifies_for_the_ledger_after_the_pin, test_controls_on_committed_snapshot, test_too_soon_boundary (8.7s)
+CAUGHT M3 dir limit 1001: 4 failed, 42 passed, 1 deselected in 6.88s | test_check_order_and_all_reasons, test_deletable_set_matches_source, test_directory_order_decides_obligation_vs_too_big, test_too_big_boundary (8.1s)
+CAUGHT M4 dir limit >= in the walk: 3 failed, 43 passed, 1 deselected in 8.06s | test_controls_on_committed_snapshot, test_directory_order_decides_obligation_vs_too_big, test_too_big_boundary (9.5s)
+CAUGHT M5 Offer not deletable: 10 failed, 35 passed, 1 deselected in 7.46s | test_deletable_set_matches_source, test_obligation_types[?missing], test_obligation_types[AMM], test_obligation_types[Check] ... (10.0s)
+CAUGHT M6 Escrow deletable: 4 failed, 43 passed, 1 deselected in 7.35s | test_census_eligible_recoverable_and_locked, test_census_world, test_deletable_set_matches_source, test_obligation_types[Escrow] (8.8s)
+CAUGHT M7 fee = base reserve: 3 failed, 43 passed, 1 deselected in 9.53s | test_census_eligible_recoverable_and_locked, test_controls_on_committed_snapshot, test_fee_boundary (11.4s)
+CAUGHT M8 fee check <=: 2 failed, 44 passed, 1 deselected in 8.60s | test_controls_on_committed_snapshot, test_fee_boundary (10.9s)
+CAUGHT M9 issued check <: 3 failed, 43 passed, 1 deselected in 8.57s | test_check_order_and_all_reasons, test_controls_on_committed_snapshot, test_nft_issued_and_gate (11.2s)
+CAUGHT M10 NFT gate ignored: 3 failed, 43 passed, 1 deselected in 8.77s | test_controls_on_committed_snapshot, test_nft_issued_and_gate, test_nft_owned_and_gate (10.5s)
+CAUGHT M11 remint gate ignored: 1 failed, 45 passed, 1 deselected in 7.32s | test_too_soon_nft_boundary_and_gate (9.6s)
+CAUGHT M12 V1_1 does not imply V1: 2 failed, 44 passed, 1 deselected in 7.69s | test_controls_on_committed_snapshot, test_rules_of (10.1s)
+CAUGHT M13 signer list ignored: 1 failed, 45 passed, 1 deselected in 8.06s | test_master_disabled_with_regular_key_or_signer_list_is_signable (9.9s)
+CAUGHT M14 regular key ignored: 2 failed, 44 passed, 1 deselected in 7.36s | test_controls_on_committed_snapshot, test_master_disabled_with_regular_key_or_signer_list_is_signable (8.7s)
+CAUGHT M15 only the root page: 4 failed, 42 passed, 1 deselected in 7.17s | test_census_eligible_recoverable_and_locked, test_census_world, test_controls_on_committed_snapshot, test_owner_entries_walks_pages_in_order (8.6s)
+CAUGHT M16 recoverable keeps the fee: 1 failed, 45 passed, 1 deselected in 7.09s | test_census_eligible_recoverable_and_locked (9.1s)
+CAUGHT M17 locked not capped: 1 failed, 45 passed, 1 deselected in 7.00s | test_census_eligible_recoverable_and_locked (8.9s)
+CAUGHT M18 escrow not held: 3 failed, 43 passed, 1 deselected in 7.57s | test_census_eligible_recoverable_and_locked, test_census_paychannel_held, test_census_world (9.9s)
+CAUGHT M19 untyped objects pass: 1 failed, 45 passed, 1 deselected in 7.82s | test_census_untyped_object_fails_owner_count (9.0s)
+CAUGHT M20 last obligation wins: 2 failed, 44 passed, 1 deselected in 8.64s | test_controls_on_committed_snapshot, test_directory_order_decides_obligation_vs_too_big (10.4s)
+CAUGHT M21 view seq = pinned ledger: 2 failed, 44 passed, 1 deselected in 6.93s | test_census_classifies_for_the_ledger_after_the_pin, test_controls_on_committed_snapshot (9.0s)
+CAUGHT M22 pseudo gate ignored: 1 failed, 45 passed, 1 deselected in 7.55s | test_pseudo_account_only_with_lending_protocol (9.5s)
+CAUGHT M23 sign bit ignored: 1 failed, 45 passed, 1 deselected in 8.01s | test_drops (9.6s)
+MUTANTS 23 caught=23 CAUGHT=23
+RESULT: PASS (0 not caught)
+(exit 0)

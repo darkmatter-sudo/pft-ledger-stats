@@ -1,0 +1,155 @@
+{
+ "account_hash": "8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE",
+ "accounts": 5136,
+ "by_reason": {
+  "BLOCKED_NFT_ISSUED": 149,
+  "BLOCKED_NFT_OWNED": 150,
+  "BLOCKED_OBLIGATION": 5
+ },
+ "checks": {
+  "classes": {
+   "account_roots": 5136,
+   "accounts": 5136,
+   "balance": 99999999964567894,
+   "locked": 52067999780,
+   "sum_account_balances": 99999999964567894,
+   "sum_locked": 52067999780
+  },
+  "owner_count": {
+   "mismatched_accounts": [],
+   "sum_computed_units": 354,
+   "sum_owner_count": 354,
+   "types_without_rule": {}
+  },
+  "total_coins": {
+   "difference": 0,
+   "header_total_coins": 99999999964567894,
+   "held_outside_accounts": {},
+   "sum_account_balances": 99999999964567894
+  }
+ },
+ "classes": {
+  "BLOCKED_FEE": {
+   "accounts": 0,
+   "balance": 0,
+   "blocking": {},
+   "largest": null,
+   "locked": 0,
+   "recoverable": 0
+  },
+  "BLOCKED_NFT_ISSUED": {
+   "accounts": 149,
+   "balance": 51959260623300,
+   "blocking": {
+    "RippleState": 4
+   },
+   "largest": [
+    "3A8CB61CE5F756817E2CD5A16CA827CD245D5C56",
+    3180221399037
+   ],
+   "locked": 2171999988,
+   "recoverable": 0
+  },
+  "BLOCKED_NFT_OWNED": {
+   "accounts": 2,
+   "balance": 5328989507,
+   "blocking": {
+    "RippleState": 2
+   },
+   "largest": [
+    "F3398B562A3051B18B264845386429B7822D0993",
+    4515989567
+   ],
+   "locked": 42000000,
+   "recoverable": 0
+  },
+  "BLOCKED_NO_SIGNER": {
+   "accounts": 0,
+   "balance": 0,
+   "blocking": {},
+   "largest": null,
+   "locked": 0,
+   "recoverable": 0
+  },
+  "BLOCKED_OBLIGATION": {
+   "accounts": 2,
+   "balance": 10020999808,
+   "blocking": {
+    "RippleState": 2
+   },
+   "largest": [
+    "1D18AEE5705E3C831C09ACECF04FA7157E21E6EE",
+    10000999988
+   ],
+   "locked": 24000000,
+   "recoverable": 0
+  },
+  "BLOCKED_TOO_BIG": {
+   "accounts": 0,
+   "balance": 0,
+   "blocking": {},
+   "largest": null,
+   "locked": 0,
+   "recoverable": 0
+  },
+  "BLOCKED_TOO_SOON": {
+   "accounts": 0,
+   "balance": 0,
+   "blocking": {},
+   "largest": null,
+   "locked": 0,
+   "recoverable": 0
+  },
+  "BLOCKED_TOO_SOON_NFT": {
+   "accounts": 0,
+   "balance": 0,
+   "blocking": {},
+   "largest": null,
+   "locked": 0,
+   "recoverable": 0
+  },
+  "ELIGIBLE": {
+   "accounts": 4983,
+   "balance": 99948025353955279,
+   "blocking": {},
+   "largest": [
+    "F0633263B2E588395FCF15D406297E864F91AA35",
+    96999999999999880
+   ],
+   "locked": 49829999792,
+   "recoverable": 99948015387955279
+  }
+ },
+ "close_time_iso": "2026-12-13T14:19:42Z",
+ "format": "pft-delres-summary/1",
+ "integrity": {
+  "account_hash_recomputed": true,
+  "decode": true,
+  "public_header": true,
+  "reconcile_classes": true,
+  "reconcile_owner_count": true,
+  "reconcile_total_coins": true,
+  "rules_DeletableAccounts": true,
+  "state_rows": true,
+  "state_sha256": true
+ },
+ "ledger_hash": "4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3",
+ "ledger_index": 8871608,
+ "nft_issued_and_owned": 148,
+ "objects": 5681,
+ "ok": {
+  "classes": true,
+  "owner_count": true,
+  "total_coins": true
+ },
+ "reserve_base": 10000000,
+ "reserve_increment": 2000000,
+ "rules": {
+  "DeletableAccounts": true,
+  "LendingProtocol": false,
+  "NonFungibleTokensV1": true,
+  "fixNFTokenRemint": true
+ },
+ "rules_sha": "0085a1ff885d6a446369cf73a4430f75af22be55",
+ "view_seq": 8871609
+}

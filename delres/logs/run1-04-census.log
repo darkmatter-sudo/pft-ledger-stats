@@ -1,0 +1,28 @@
+# delres run 1 step 04-census | 2026-12-13T14:20:06Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ <py> delres/census_delres.py delres/data/live-1/snapshot --out delres/data/live-1
+PIN ledger_index=8871608 view_seq=8871609 ledger_hash=4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3 objects=5681 accounts=5136
+FEES reserve_base=10000000 reserve_increment=2000000
+RULES DeletableAccounts=on NonFungibleTokensV1=on fixNFTokenRemint=on LendingProtocol=off
+CLASS ELIGIBLE accounts=4983 balance=99948025353955279 locked=49829999792 recoverable=99948015387955279 blocking={}
+CLASS BLOCKED_NO_SIGNER accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_FEE accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_NFT_ISSUED accounts=149 balance=51959260623300 locked=2171999988 recoverable=0 blocking={"RippleState": 4}
+CLASS BLOCKED_NFT_OWNED accounts=2 balance=5328989507 locked=42000000 recoverable=0 blocking={"RippleState": 2}
+CLASS BLOCKED_TOO_SOON accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_TOO_SOON_NFT accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+CLASS BLOCKED_OBLIGATION accounts=2 balance=10020999808 locked=24000000 recoverable=0 blocking={"RippleState": 2}
+CLASS BLOCKED_TOO_BIG accounts=0 balance=0 locked=0 recoverable=0 blocking={}
+REASON BLOCKED_NFT_ISSUED accounts=149
+REASON BLOCKED_NFT_OWNED accounts=150
+REASON BLOCKED_OBLIGATION accounts=5
+CHECK state_sha256 ok 6842f7da7c271c4558c2f8f66ba84eff0191ac74ce463bd9771ac62c248abac2
+CHECK state_rows ok 5681 / 5681
+CHECK account_hash_recomputed ok 8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE
+CHECK public_header ok 4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3
+CHECK decode ok 0 errors
+CHECK reconcile_total_coins ok {"difference": 0, "header_total_coins": 99999999964567894, "held_outside_accounts": {}, "sum_account_balances": 99999999964567894}
+CHECK reconcile_owner_count ok {"mismatched_accounts": [], "sum_computed_units": 354, "sum_owner_count": 354, "types_without_rule": {}}
+CHECK reconcile_classes ok {"account_roots": 5136, "accounts": 5136, "balance": 99999999964567894, "locked": 52067999780, "sum_account_balances": 99999999964567894, "sum_locked": 52067999780}
+CHECK rules_DeletableAccounts ok amendment enabled
+RESULT PASS checks=9 failed=0
+(exit 0)

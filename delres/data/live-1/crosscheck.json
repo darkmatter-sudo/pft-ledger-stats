@@ -1,0 +1,366 @@
+{
+ "fees": [
+  10000000,
+  2000000
+ ],
+ "ledger_hash": "4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3",
+ "results": [
+  {
+   "account": "0141FDFE817AA7E36716AAD934C9575AAAA61123",
+   "address": "rfejQeuBtnokeYT8nzcC4c5wUDYoQgdMW",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "0495CCF43EEEAA5797B321DD98E2607BCF3BB401",
+   "address": "rREwaYdy67mhEtZdxsqUr8k5mFMXG45Bs",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "0607FA799C84CD9869E0E92D99DD1AF103981F2E",
+   "address": "rYtcWnr1n5fMCRpP2xwcqRq5cREfxVWkZ",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "06D5AEF19A401A4EF64622061BDD3A3E2948245F",
+   "address": "rd9s3C48xC8i2e5JCnP26pxo9e6nWaBhK",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "0EDFE6A6A4D81F4E73811507D35DAFD3C8E1BFB8",
+   "address": "rpMegb5EatWDaUPFjvLjWtVi5qtiWjJCBV",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "12E1F4254E681FA030097D29EFE6A27CEF10E307",
+   "address": "rp5qqz7NmReLAbdat9HMQ5g8z4if1mGEev",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "1836F86B5259220DD3F0E34A5FC43C8732C58818",
+   "address": "rsDsnr89EaKyTqYeumuK7wKJyF3eYJAwbF",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "1A87661A2010D878EDD70AC1832F3113EC4FC2EA",
+   "address": "rsRGmCVXmCcgzrqaU3xBYMrzEXdkP4sgC8",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "1CE981821A9FA124F77A593D1385E956E6E1EEC5",
+   "address": "rsd1eeQichfoF8fo1Q6sbrRyJ9ZTLV7Af4",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "1D18AEE5705E3C831C09ACECF04FA7157E21E6EE",
+   "address": "rseiw26mUFAQ1JKF3X61fskvVmL7vtfF9k",
+   "census": "BLOCKED_OBLIGATION",
+   "diff": [],
+   "public": "BLOCKED_OBLIGATION"
+  },
+  {
+   "account": "1DC41D8E176E8D54FA36F81F1D64ED43DCE6190D",
+   "address": "rs5PXuQrbtwu7J9pZn8Pnpm7Y89LQzMhWz",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "294AB57F519FB1CBC7D91D6C7321DCAE572B6AC6",
+   "address": "rhmLUjCR1FU8WH5gDS7fbucDdSkCp4g3nG",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "2B5E131193B45C02F0C38D06A4DCB6E1DCE5A971",
+   "address": "rhxJkCU5rengFbGN9E4EHwTsHEcmYCCL4T",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "3032EB16361CE7E379732A1113079993C203AB60",
+   "address": "rnPiSnHbmUCKAmpDWG4iMuEVqEfA6vpS8F",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "31014C1CC6CF6E5EFFA287E273291F23D3416898",
+   "address": "rn7fCYEpu3fAeQTZKt3BP3yCjuGynXoG9g",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "3326E52B224DCB5E3F6AD53EE95E1203A7AD1E7F",
+   "address": "rnC7hG2UCdnxhiq3c9yQvo1mQdQGwjNFZz",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "338F5CC7A3D77F016C51D5283807B13DBA433429",
+   "address": "rn6dU8B2yCwyiwPMhZbqCw6mCk8dgF97Pb",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "374A4CFF6C2BBA0CAD321FBCBE92D199F0A9A578",
+   "address": "rasMBhQxk71vg3MeZeY9ciAZtiU9gQnLXB",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "4309F837DB2CE8C931DB092BA38BEB974E1D7696",
+   "address": "rff7DZhTnQpUCiMejLPqtFHtd6HWxBXDPD",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "50DF6070E254981C68C6F221392BEB2E9D543A88",
+   "address": "r34ceqKurM8p8vdiQ2hriF2LMc45FRJgnC",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "59B9853B9B4C017E57239B11C6D40AA0807C40DA",
+   "address": "r9BRPGpexz9aCs2SrCi7kph3WzGJCJPMvP",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "5A1CA2115E5986A813FE1B21BF11BEC3C6D1E860",
+   "address": "r9D7fjajRLUuiHo9Mu31nfkNRGaVaSidvw",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "611D1A98D36A2A0BF390CE45DF233CC7BCD584FF",
+   "address": "r9iVQ8LGhWYA1vHN7VLFXwnUkohthv62yk",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "635565AEF3D178F92D1D4131FBAAFC63C8090B91",
+   "address": "rwhNUV2bWSUT56K2eTzkUusaabAGuKpvEP",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "6D7AAE2BF6261E3DB828817773C5CAC5348D1283",
+   "address": "rwy1ctd8eBga5e5HRnjrXFXNmAoVPz6Dch",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "724DEF3FFFA874BDC47B8F88E030AF27C716996B",
+   "address": "rBRPPijmuR4NCQAhg3iHtNAXYJsC2JEn3s",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "77150EA40660640DB6B98B427D9098553851D2FB",
+   "address": "rBieducKvMAYQqH6bqPL4e9UStQpXDsGpK",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "80C386EB4D699C03046AF5E86FE1E9506DBBCC91",
+   "address": "rUjqjrb1rH6jESDvTzjYbLbd3ZUcDrPFdn",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "81546E9449EE3E3413590CB1D13FCCBAFCA00CA0",
+   "address": "rU8qKBVSvDqxeqeFmcT32mHcypqxK1ZoXP",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "8DB3D1E0759C6A44BD39BD3F26D0888870344221",
+   "address": "rDvE69eNYVpXFxKvz3ASSLNkjVEr48fusj",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "8E01AC7A3FEB00A2CA0CFA9217274803F15E770B",
+   "address": "rDAixXAVZjnjsMAk9gCENbg95PuhUimYTG",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "927BD98A2533C17006C83685F638F4AB6E102554",
+   "address": "rNMYpNuQYPXKZqXhhfBWvkCTs4mW3wwWxE",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "9F6D7FC1A6EE171CF4F9A008A662021EB7DC225A",
+   "address": "rEXycdSCrStdEAKKGisvga7f4hMjw8knik",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "A19E0A09367DDAE898BE7E620255EB4130D397AC",
+   "address": "rEjZfeBSDkzFufxFXJyi7TaaQnyjv4MRKx",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "A38C4E01150C959C6607F3F323FDA3E2228078E0",
+   "address": "rEumDozw25u2N6pNcW8L5SAEfBCxajAg5r",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "AE738798438AFFBA9F875E8946D6D1E4E0FD6B2D",
+   "address": "rGuQyXBvgvVEVyAKg2TkhpnzDiL1wGt6x8",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "AF72151FCEECF3E52020485C4F1AB5463E91527D",
+   "address": "rGzCvwR8TDaPYK5w3A8A3CFtqvhzh9eLJA",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "B14DAE00E9637A26AEDD60A9CD6138034BB602EC",
+   "address": "rHwVCNbsjyNJnbbUbkx2xjvzfbd5426pxD",
+   "census": "BLOCKED_OBLIGATION",
+   "diff": [],
+   "public": "BLOCKED_OBLIGATION"
+  },
+  {
+   "account": "CDC367968DB0B97B1B0236EAA893B16A31D43A5D",
+   "address": "rKkycHfNG95GdBp7Rfp5hvw8mrWRVJVR7u",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "CFBC0FE12307614CB30FFCB2DF93D15F9A142B11",
+   "address": "rKAQwVHoLXqQ83dKdwdKfZ66CnmHF7jL1a",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "D61862483EF879DB71B05C15FFC40CDD2D202F98",
+   "address": "rLXpFGzi4SEnP9fzppMGj5bWiqrFSKVLxC",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "D97621FE7E01C351054BAF9D3D3653754DEBA3DC",
+   "address": "rLFq9dxvsjLjQyRGP6Ue6vjKNFdaW3d8TK",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "E2C8012FAFAE07070B32FEF0F69600B3A62A3755",
+   "address": "rMgfJvKP5MFJuW78Nnja6MN7efQQ6guNjN",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "E86B0C5241619453A6BF0B1C4C8C20D4C222693B",
+   "address": "r4BvrLCq5wnna3j1cGtDaNNdXwZqt4YYTg",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "EA99D5B037AA952AAE14627B2F92348655835D86",
+   "address": "r4PTQW6ZExstr2h9enpoStrreWJYGxL1ZZ",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "EBEC38F33A02CB8EF4EA28B990F347D02A00B7FB",
+   "address": "r4WS8fhYgpvnV5j4qkb7yvbt96Bvx9gMZH",
+   "census": "BLOCKED_NFT_ISSUED",
+   "diff": [],
+   "public": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "account": "F3398B562A3051B18B264845386429B7822D0993",
+   "address": "rPBh3iymyev6Fwoec5EgRmK3ZejsdfTrvs",
+   "census": "BLOCKED_NFT_OWNED",
+   "diff": [],
+   "public": "BLOCKED_NFT_OWNED"
+  },
+  {
+   "account": "F5D986B4CB3C2757FCC1E136A054D2F398CAEFD3",
+   "address": "rPQA3zsbbQ1DjiJwrvr17qBxkT8qD3LfiA",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "F95F0173F5B8A001CB4380F591CC4618EBBAE296",
+   "address": "rPjZh1oLkDTgYbdTWFUMNcncW8XViAfMHr",
+   "census": "ELIGIBLE",
+   "diff": [],
+   "public": "ELIGIBLE"
+  },
+  {
+   "account": "FCFA2B9BB7D83BEAD75BDD6087C2EB31ADAB59FB",
+   "address": "rQhcy7vAFSxG3GhLdUQzQ86oaYTuEm4o7i",
+   "census": "BLOCKED_NFT_OWNED",
+   "diff": [],
+   "public": "BLOCKED_NFT_OWNED"
+  }
+ ],
+ "rules": {
+  "DeletableAccounts": true,
+  "LendingProtocol": false,
+  "NonFungibleTokensV1": true,
+  "fixNFTokenRemint": true
+ },
+ "seed": 20261213
+}

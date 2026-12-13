@@ -1,0 +1,23 @@
+# delres run 1 step 05-controls | 2026-12-13T14:20:07Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ <py> delres/controls_delres.py delres/data/live-1/snapshot --json delres/data/live-1/controls.json
+CONTROL pass ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL no_signer ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_NO_SIGNER[BLOCKED_NO_SIGNER] got=BLOCKED_NO_SIGNER[BLOCKED_NO_SIGNER] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL boundary_regular_key ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL fee ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_FEE[BLOCKED_FEE] got=BLOCKED_FEE[BLOCKED_FEE] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL boundary_fee ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL nft_issued ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_NFT_ISSUED[BLOCKED_NFT_ISSUED] got=BLOCKED_NFT_ISSUED[BLOCKED_NFT_ISSUED] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL nft_issued_amendment_off ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL nft_owned ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_NFT_OWNED[BLOCKED_NFT_OWNED] got=BLOCKED_NFT_OWNED[BLOCKED_NFT_OWNED] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL too_soon ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_SOON[BLOCKED_TOO_SOON] got=BLOCKED_TOO_SOON[BLOCKED_TOO_SOON] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL boundary_too_soon ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL too_soon_nft ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_SOON_NFT[BLOCKED_TOO_SOON_NFT] got=BLOCKED_TOO_SOON_NFT[BLOCKED_TOO_SOON_NFT] reconcile={"classes": true, "owner_count": true, "total_coins": true}
+CONTROL obligation ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION] got=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL too_big ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_BIG[BLOCKED_TOO_BIG] got=BLOCKED_TOO_BIG[BLOCKED_TOO_BIG] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL boundary_too_big ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL order_obligation_first ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] got=BLOCKED_OBLIGATION[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL order_too_big_first ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_TOO_BIG[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] got=BLOCKED_TOO_BIG[BLOCKED_OBLIGATION|BLOCKED_TOO_BIG] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+CONTROL order_fee_before_nft ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=BLOCKED_FEE[BLOCKED_FEE|BLOCKED_NFT_ISSUED] got=BLOCKED_FEE[BLOCKED_FEE|BLOCKED_NFT_ISSUED] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL reconcile_total_coins ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": true, "total_coins": false}
+CONTROL reconcile_owner_count ok target=C77679ECC0C02584059155E0BAFCD01F056B5C9E expect=ELIGIBLE[-] got=ELIGIBLE[-] reconcile={"classes": true, "owner_count": false, "total_coins": true}
+RESULT PASS controls=19 negative=15 failed=0
+(exit 0)

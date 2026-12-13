@@ -1,0 +1,11 @@
+# delres run 1 step 03-tests | 2026-12-13T14:19:57Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ <py> -m pytest -q -p no:cacheprovider tests/test_delres.py
+...............................................                          [100%]
+47 passed in 8.73s
+(exit 0)
+$ <py> -m ruff check --config delres/ruff.toml delres tests/test_delres.py
+All checks passed!
+(exit 0)
+$ <py> -m ruff format --check --config delres/ruff.toml delres tests/test_delres.py
+9 files already formatted
+(exit 0)

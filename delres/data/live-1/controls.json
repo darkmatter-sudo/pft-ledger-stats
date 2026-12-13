@@ -1,0 +1,439 @@
+[
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "name": "pass",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_NO_SIGNER",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_NO_SIGNER"
+  },
+  "got": {
+   "class": "BLOCKED_NO_SIGNER",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_NO_SIGNER"
+  },
+  "name": "no_signer",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "name": "boundary_regular_key",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_FEE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": "BLOCKED_FEE"
+  },
+  "got": {
+   "class": "BLOCKED_FEE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": "BLOCKED_FEE"
+  },
+  "name": "fee",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": ""
+  },
+  "name": "boundary_fee",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_NFT_ISSUED",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_NFT_ISSUED"
+  },
+  "got": {
+   "class": "BLOCKED_NFT_ISSUED",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_NFT_ISSUED"
+  },
+  "name": "nft_issued",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "name": "nft_issued_amendment_off",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_NFT_OWNED",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_NFT_OWNED"
+  },
+  "got": {
+   "class": "BLOCKED_NFT_OWNED",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_NFT_OWNED"
+  },
+  "name": "nft_owned",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_TOO_SOON",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_TOO_SOON"
+  },
+  "got": {
+   "class": "BLOCKED_TOO_SOON",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_TOO_SOON"
+  },
+  "name": "too_soon",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "name": "boundary_too_soon",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_TOO_SOON_NFT",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_TOO_SOON_NFT"
+  },
+  "got": {
+   "class": "BLOCKED_TOO_SOON_NFT",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_TOO_SOON_NFT"
+  },
+  "name": "too_soon_nft",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_OBLIGATION",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_OBLIGATION"
+  },
+  "got": {
+   "class": "BLOCKED_OBLIGATION",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_OBLIGATION"
+  },
+  "name": "obligation",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_TOO_BIG",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_TOO_BIG"
+  },
+  "got": {
+   "class": "BLOCKED_TOO_BIG",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_TOO_BIG"
+  },
+  "name": "too_big",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "name": "boundary_too_big",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_OBLIGATION",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_OBLIGATION|BLOCKED_TOO_BIG"
+  },
+  "got": {
+   "class": "BLOCKED_OBLIGATION",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_OBLIGATION|BLOCKED_TOO_BIG"
+  },
+  "name": "order_obligation_first",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_TOO_BIG",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_OBLIGATION|BLOCKED_TOO_BIG"
+  },
+  "got": {
+   "class": "BLOCKED_TOO_BIG",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": "BLOCKED_OBLIGATION|BLOCKED_TOO_BIG"
+  },
+  "name": "order_too_big_first",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "BLOCKED_FEE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": "BLOCKED_FEE|BLOCKED_NFT_ISSUED"
+  },
+  "got": {
+   "class": "BLOCKED_FEE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": "BLOCKED_FEE|BLOCKED_NFT_ISSUED"
+  },
+  "name": "order_fee_before_nft",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": true,
+    "total_coins": false
+   },
+   "reasons": ""
+  },
+  "name": "reconcile_total_coins",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ },
+ {
+  "expect": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "got": {
+   "class": "ELIGIBLE",
+   "ok": {
+    "classes": true,
+    "owner_count": false,
+    "total_coins": true
+   },
+   "reasons": ""
+  },
+  "name": "reconcile_owner_count",
+  "target": "C77679ECC0C02584059155E0BAFCD01F056B5C9E",
+  "verdict": "ok"
+ }
+]

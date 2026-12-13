@@ -1,0 +1,35 @@
+# delres run 1 step 02-rules | 2026-12-13T14:19:52Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ <py> delres/rules_delres.py --json delres/data/live-1/rules.json
+SOURCE postfiatorg/postfiatd@0085a1ff885d6a446369cf73a4430f75af22be55 via raw.githubusercontent.com
+FILE include/xrpl/protocol/LedgerFormats.h sha256=8124fc5c5c6bb22971e401c401cfaa88b7e59254e9636449ffc2d926b1d394df lines=234
+FILE include/xrpl/protocol/Protocol.h sha256=b0210140d820ed3308160979ba2f4be290bc034a186bb39ff3b638bb65a3b2c8 lines=325
+FILE src/libxrpl/protocol/BuildInfo.cpp sha256=5de71d071d17f82df2a9fea810c5f09923ece1263231ab8a55b299b745a90f6e lines=181
+FILE src/libxrpl/protocol/Rules.cpp sha256=d5028f7c7eadd1a88ad2f90ebe907fcdfedb2114fcdcf885b396fe9cfd616c89 lines=184
+FILE src/xrpld/app/tx/detail/DeleteAccount.cpp sha256=c2859c04188dc7a3fb0f43c5eac534b7f078af576bc09f40339e92ead7550fe2 lines=445
+FILE src/xrpld/app/tx/detail/Transactor.cpp sha256=f68aed0f1eb6e592100bfcf3a7e5ef4e28c1e77ddc5cdcdc4dc3a7502fd625f4 lines=1437
+FILE src/xrpld/app/tx/detail/applySteps.cpp sha256=0f1c540a5577263fe6e1e968d2b0b7150902e90daf43aaa66824953ba51d1413 lines=480
+RULE version ok src/libxrpl/protocol/BuildInfo.cpp:39-39 -> source = the 1.0.9 build the nodes run
+RULE order_sign ok src/xrpld/app/tx/detail/applySteps.cpp:205-205 -> BLOCKED_NO_SIGNER checked first
+RULE order_fee ok src/xrpld/app/tx/detail/applySteps.cpp:212-213 -> then BLOCKED_FEE
+RULE order_preclaim ok src/xrpld/app/tx/detail/applySteps.cpp:221-221 -> then DeleteAccount::preclaim
+RULE pseudo ok src/xrpld/app/tx/detail/Transactor.cpp:718-723 -> pseudo-account -> NO_SIGNER
+RULE master_disabled ok src/xrpld/app/tx/detail/Transactor.cpp:857-859 -> NO_SIGNER
+RULE regular_key ok src/xrpld/app/tx/detail/Transactor.cpp:845-847 -> RegularKey signs
+RULE multisign ok src/xrpld/app/tx/detail/Transactor.cpp:902-910 -> SignerList signs
+RULE fee_is_increment ok src/xrpld/app/tx/detail/DeleteAccount.cpp:70-72 -> fee
+RULE increment ok src/xrpld/app/tx/detail/Transactor.cpp:366-366 -> fee = ReserveIncrement
+RULE fee_balance ok src/xrpld/app/tx/detail/Transactor.cpp:426-426 -> BLOCKED_FEE: Balance < increment
+RULE deletable ok src/xrpld/app/tx/detail/DeleteAccount.cpp:205-224 -> DELETABLE (9 types)
+RULE nft_gate ok src/xrpld/app/tx/detail/DeleteAccount.cpp:268-268 -> NFT checks gated
+RULE nft_v1_1 ok src/libxrpl/protocol/Rules.cpp:150-154 -> V1_1 implies V1
+RULE nft_issued ok src/xrpld/app/tx/detail/DeleteAccount.cpp:272-274 -> BLOCKED_NFT_ISSUED
+RULE nft_owned ok src/xrpld/app/tx/detail/DeleteAccount.cpp:277-284 -> BLOCKED_NFT_OWNED
+RULE too_soon ok src/xrpld/app/tx/detail/DeleteAccount.cpp:293-295 -> BLOCKED_TOO_SOON
+RULE too_soon_nft ok src/xrpld/app/tx/detail/DeleteAccount.cpp:308-312 -> BLOCKED_TOO_SOON_NFT
+RULE obligation ok src/xrpld/app/tx/detail/DeleteAccount.cpp:351-352 -> BLOCKED_OBLIGATION
+RULE too_big ok src/xrpld/app/tx/detail/DeleteAccount.cpp:356-357 -> BLOCKED_TOO_BIG
+RULE max_entries ok include/xrpl/protocol/Protocol.h:69-69 -> limit 1000
+RULE disable_master_flag ok include/xrpl/protocol/LedgerFormats.h:131-131 -> flag value
+RULE deliver ok src/xrpld/app/tx/detail/DeleteAccount.cpp:414-418 -> recoverable = Balance - fee
+RESULT PASS citations=23 failed=0
+(exit 0)

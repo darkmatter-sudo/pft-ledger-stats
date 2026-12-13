@@ -1,0 +1,235 @@
+{
+ "citations": [
+  {
+   "file": "src/libxrpl/protocol/BuildInfo.cpp",
+   "id": "version",
+   "lines": [
+    39,
+    39
+   ],
+   "ok": true,
+   "use": "source = the 1.0.9 build the nodes run"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/applySteps.cpp",
+   "id": "order_sign",
+   "lines": [
+    205,
+    205
+   ],
+   "ok": true,
+   "use": "BLOCKED_NO_SIGNER checked first"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/applySteps.cpp",
+   "id": "order_fee",
+   "lines": [
+    212,
+    213
+   ],
+   "ok": true,
+   "use": "then BLOCKED_FEE"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/applySteps.cpp",
+   "id": "order_preclaim",
+   "lines": [
+    221,
+    221
+   ],
+   "ok": true,
+   "use": "then DeleteAccount::preclaim"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/Transactor.cpp",
+   "id": "pseudo",
+   "lines": [
+    718,
+    723
+   ],
+   "ok": true,
+   "use": "pseudo-account -> NO_SIGNER"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/Transactor.cpp",
+   "id": "master_disabled",
+   "lines": [
+    857,
+    859
+   ],
+   "ok": true,
+   "use": "NO_SIGNER"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/Transactor.cpp",
+   "id": "regular_key",
+   "lines": [
+    845,
+    847
+   ],
+   "ok": true,
+   "use": "RegularKey signs"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/Transactor.cpp",
+   "id": "multisign",
+   "lines": [
+    902,
+    910
+   ],
+   "ok": true,
+   "use": "SignerList signs"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "fee_is_increment",
+   "lines": [
+    70,
+    72
+   ],
+   "ok": true,
+   "use": "fee"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/Transactor.cpp",
+   "id": "increment",
+   "lines": [
+    366,
+    366
+   ],
+   "ok": true,
+   "use": "fee = ReserveIncrement"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/Transactor.cpp",
+   "id": "fee_balance",
+   "lines": [
+    426,
+    426
+   ],
+   "ok": true,
+   "use": "BLOCKED_FEE: Balance < increment"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "deletable",
+   "lines": [
+    205,
+    224
+   ],
+   "ok": true,
+   "use": "DELETABLE (9 types)"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "nft_gate",
+   "lines": [
+    268,
+    268
+   ],
+   "ok": true,
+   "use": "NFT checks gated"
+  },
+  {
+   "file": "src/libxrpl/protocol/Rules.cpp",
+   "id": "nft_v1_1",
+   "lines": [
+    150,
+    154
+   ],
+   "ok": true,
+   "use": "V1_1 implies V1"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "nft_issued",
+   "lines": [
+    272,
+    274
+   ],
+   "ok": true,
+   "use": "BLOCKED_NFT_ISSUED"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "nft_owned",
+   "lines": [
+    277,
+    284
+   ],
+   "ok": true,
+   "use": "BLOCKED_NFT_OWNED"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "too_soon",
+   "lines": [
+    293,
+    295
+   ],
+   "ok": true,
+   "use": "BLOCKED_TOO_SOON"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "too_soon_nft",
+   "lines": [
+    308,
+    312
+   ],
+   "ok": true,
+   "use": "BLOCKED_TOO_SOON_NFT"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "obligation",
+   "lines": [
+    351,
+    352
+   ],
+   "ok": true,
+   "use": "BLOCKED_OBLIGATION"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "too_big",
+   "lines": [
+    356,
+    357
+   ],
+   "ok": true,
+   "use": "BLOCKED_TOO_BIG"
+  },
+  {
+   "file": "include/xrpl/protocol/Protocol.h",
+   "id": "max_entries",
+   "lines": [
+    69,
+    69
+   ],
+   "ok": true,
+   "use": "limit 1000"
+  },
+  {
+   "file": "include/xrpl/protocol/LedgerFormats.h",
+   "id": "disable_master_flag",
+   "lines": [
+    131,
+    131
+   ],
+   "ok": true,
+   "use": "flag value"
+  },
+  {
+   "file": "src/xrpld/app/tx/detail/DeleteAccount.cpp",
+   "id": "deliver",
+   "lines": [
+    414,
+    418
+   ],
+   "ok": true,
+   "use": "recoverable = Balance - fee"
+  }
+ ],
+ "sha": "0085a1ff885d6a446369cf73a4430f75af22be55"
+}

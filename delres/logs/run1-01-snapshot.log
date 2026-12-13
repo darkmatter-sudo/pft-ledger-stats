@@ -1,0 +1,67 @@
+# delres run 1 step 01-snapshot | 2026-12-13T14:19:22Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ test -z 
+(exit 0)
+$ sudo postfiat-health
+Post Fiat health check - 2026-12-13T14:19:22Z
+  [PASS] container postfiatd running
+  [PASS] admin port 5005 bound to 127.0.0.1
+  [PASS] admin port 6005 bound to 127.0.0.1
+  [PASS] admin port 6006 bound to 127.0.0.1
+  [PASS] admin port 50051 bound to 127.0.0.1
+  [PASS] peer port 2559 listening
+  [PASS] UFW active
+  [PASS] UFW rate limit on 2559
+  [PASS] DOCKER-USER rate limit on 2559
+  [PASS] RPC responding (server_state: full)
+  [INFO] build_version: 1.0.9 | peers: 13 | complete_ledgers: 8870606-8871600
+  [PASS] build matches foundation RPC (1.0.9)
+  [INFO] node full - add validator token (official guide steps 5-8) to start proposing
+
+RESULT: HEALTHY
+(exit 0)
+$ sh -c sudo pft-integrity verify | tail -1
+RESULT: PASS - 328 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ <py> statehash/collect_statehash.py snapshot --out delres/data/live-1/raw --rate 1.0
+2026-12-13T14:19:47Z PIN ledger_index=8871608 ledger_hash=4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3 account_hash=8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE close_time_iso=2026-12-13T14:19:42Z
+2026-12-13T14:19:51Z FULL objects=5681 pages=3
+2026-12-13T14:19:52Z PUBLIC {"account_hash":"8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE","fetched":"2026-12-13T14:19:51Z","ledger_hash":"4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3","ledger_index":8871608,"parent_hash":"626B6A8A1539945FF39E914B035D5B80045ECC21D7A50191C7090B396E144F14","source":"https://rpc.testnet.postfiat.org/","transaction_hash":"0000000000000000000000000000000000000000000000000000000000000000","validated":true}
+2026-12-13T14:19:52Z FILE header.json rows=1 sha256=ddf8e9d60d7292fd3d967e9c2abb3cbe7a1d3cbc2643d91973fe076331f361fc
+2026-12-13T14:19:52Z FILE public-header.json rows=1 sha256=33a5ffa2a5e6a7cd970663002e8d1eb27655209ed55ea904279f7c8d4f7d2b54
+2026-12-13T14:19:52Z FILE state.jsonl rows=5681 sha256=6842f7da7c271c4558c2f8f66ba84eff0191ac74ce463bd9771ac62c248abac2
+2026-12-13T14:19:52Z DONE ledger_index=8871608 objects=5681 rpc_calls=6 retries=0
+(exit 0)
+$ <py> dirgraph/pack_dirgraph.py delres/data/live-1/raw delres/data/live-1/snapshot
+PACKED delres/data/live-1/snapshot pages=3 objects=5681
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ delres/data/live-1/snapshot
+header.json: OK
+public-header.json: OK
+MANIFEST.json: OK
+pages.json: OK
+state.jsonl.gz: OK
+(exit 0)
+$ cat delres/data/live-1/snapshot/pages.json
+{
+ "pages": [
+  {
+   "file": "full-0000.json",
+   "ledger_hash": "4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3",
+   "marker": true,
+   "objects": 2048
+  },
+  {
+   "file": "full-0001.json",
+   "ledger_hash": "4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3",
+   "marker": true,
+   "objects": 2048
+  },
+  {
+   "file": "full-0002.json",
+   "ledger_hash": "4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3",
+   "marker": false,
+   "objects": 1585
+  }
+ ]
+}
+(exit 0)

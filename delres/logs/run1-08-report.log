@@ -1,0 +1,36 @@
+# delres run 1 step 08-report | 2026-12-13T14:27:39Z | commit 8c4a560916aba623bb7e39f51ff50cad19062ab4 | Python 3.10.12
+$ <py> delres/report_delres.py delres/data/live-1 --out delres/REPORT.md
+WROTE delres/REPORT.md lines=74
+(exit 0)
+$ sh -c sudo pft-integrity verify | tail -1
+RESULT: PASS - 328 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
+$ sudo postfiat-health
+Post Fiat health check - 2026-12-13T14:28:09Z
+  [PASS] container postfiatd running
+  [PASS] admin port 5005 bound to 127.0.0.1
+  [PASS] admin port 6005 bound to 127.0.0.1
+  [PASS] admin port 6006 bound to 127.0.0.1
+  [PASS] admin port 50051 bound to 127.0.0.1
+  [PASS] peer port 2559 listening
+  [PASS] UFW active
+  [PASS] UFW rate limit on 2559
+  [PASS] DOCKER-USER rate limit on 2559
+  [PASS] RPC responding (server_state: full)
+  [INFO] build_version: 1.0.9 | peers: 13 | complete_ledgers: 8871118-8871775
+  [PASS] build matches foundation RPC (1.0.9)
+  [INFO] node full - add validator token (official guide steps 5-8) to start proposing
+
+RESULT: HEALTHY
+(exit 0)
+$ sh -c cd "$1" && sha256sum census.csv summary.json controls.json crosscheck.json rules.json > SHA256SUMS && cat SHA256SUMS _ delres/data/live-1
+c305fea31d60248382273d2e02a3b12877eea40a7e2e42f17727553ac80b62e0  census.csv
+04d769626c07de408fd1e9eec5f361022552ce0de649594b9cd17149c443319e  summary.json
+c284c5ca8c991538f2c775b54dd9a5e9b64fef68f62f808411210583ae64a9a6  controls.json
+1f7452db9c3268869adadbdcd873451be1d929d58fca60f39a3d15078bf35ab1  crosscheck.json
+e762553f18d94528a52cbef2bb797dee7ac4a0d004c9be41d744ac3ebcd294dd  rules.json
+(exit 0)
+$ sha256sum delres/REPORT.md
+6bde3f080f4c4b091b8b48bd0dcfe0b4436673913908851716da16ef0d703389  delres/REPORT.md
+(exit 0)
+fails=0
