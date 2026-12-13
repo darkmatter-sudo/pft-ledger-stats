@@ -1,0 +1,602 @@
+pr715-ws-path-binding-pins fresh clone - 2026-12-13T15:53:37Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 4a3d26e6871b802ed43af8e641d7182edf4c7b48
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 4a3d26e6871b802ed43af8e641d7182edf4c7b48
+CHECK ok   HEAD = 4a3d26e6871b802ed43af8e641d7182edf4c7b48
+$ (cd reviews/pr715-ws-path-binding-pins && sha256sum -c SHA256SUMS)
+README.md: OK
+claims.sh: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+mutate.py: OK
+review-run.sh: OK
+tests/binding_cek_py.py: OK
+tests/binding_cek_xwing.js: OK
+tests/ws_paths.js: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh npm cache and venv)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr715-ws-path-binding-pins/review-run.sh <tmp>/l1v2 <tmp>/scratch
+
+## 1. guard, pins  (2026-12-13T15:54:25Z)
+# live node containers (before): read-only docker inspect
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+parent=786cf95b4681b403a6a742390d1aa609478a198d merge=2b5ab3c497a9f7193976f35ac0d2d899b438e1eb pr_head=cdb4a779efc2e738eebfc5ef4313891c4a0c13cb main(pinned)=95356afcc07af5f745e388700a3ac894e097b6f8 origin/main(now)=95356afcc07af5f745e388700a3ac894e097b6f8
+CHECK ok   commit 786cf95b4681b403a6a742390d1aa609478a198d present
+CHECK ok   commit 2b5ab3c497a9f7193976f35ac0d2d899b438e1eb present
+CHECK ok   commit cdb4a779efc2e738eebfc5ef4313891c4a0c13cb present
+CHECK ok   commit 95356afcc07af5f745e388700a3ac894e097b6f8 present
+CHECK ok   merge 2b5ab3c497a9f7193976f35ac0d2d899b438e1eb parents = 786cf95b4681b403a6a742390d1aa609478a198d (first) + cdb4a779efc2e738eebfc5ef4313891c4a0c13cb (PR head)
+CHECK ok   merge is an ancestor of main 95356afcc07af5f745e388700a3ac894e097b6f8
+merge: 2b5ab3c497a9f7193976f35ac0d2d899b438e1eb 2026-12-13T02:46:56+00:00 Merge pull request #715 from postfiatorg/fix/wallet-proxy-ws-admission-and-message-protocol
+main:  95356afcc07af5f745e388700a3ac894e097b6f8 2026-12-13T14:43:13+00:00 Merge pull request #729 from postfiatorg/fix/pfusdc-validator-era-table-and-refunds
+# commits merge..main touching the claim files (PR #725 = server.js rewrite)
+3ce43bfe0 2026-12-13T03:51:39+00:00 Enforce wallet proxy route and object authorization and reserve authenticated capacity
+ docs/specs/message-protocol-v1.md               | 28 +++++----
+ python/postfiat_rpc/message_protocol.py         | 44 +++++++++++---
+ python/tests/test_message_protocol.py           | 77 ++++++++++++++++++++++---
+ wallet-proxy/message-protocol.js                | 53 ++++++++++++-----
+ wallet-proxy/server.js                          |  9 ++-
+ wallet-proxy/test_message_protocol.js           | 71 ++++++++++++++++++++---
+ wallet-proxy/test_p0_crash_and_resource_caps.js | 28 +++++++++
+ 7 files changed, 258 insertions(+), 52 deletions(-)
+
+## 2. claim table (claims.sh) and order checks  (2026-12-13T15:54:38Z)
+| claim | parent | merge | main |
+|---|---|---|---|
+| A path set | absent | 2b5ab3c4:wallet-proxy/server.js:1722 | 95356afc:wallet-proxy/server.js:1710 |
+| A raw path check before parsing/origin/caps | absent | 2b5ab3c4:wallet-proxy/server.js:1798 | 95356afc:wallet-proxy/server.js:1788 |
+| B JS default pin store | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1482 | 95356afc:wallet-proxy/message-protocol.js:1482 |
+| B JS pins option | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1486 | 95356afc:wallet-proxy/message-protocol.js:1486 |
+| B JS object input re-encoded (snapshot) | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1490 | 95356afc:wallet-proxy/message-protocol.js:1490 |
+| B JS signature check (before pin) | 786cf95b:wallet-proxy/message-protocol.js:1518 | 2b5ab3c4:wallet-proxy/message-protocol.js:1526 | 95356afc:wallet-proxy/message-protocol.js:1526 |
+| B JS digest of canonical binding | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1531 | 95356afc:wallet-proxy/message-protocol.js:1531 |
+| B JS rollback vs pin | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1533 | 95356afc:wallet-proxy/message-protocol.js:1533 |
+| B JS same-epoch conflict | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1537 | 95356afc:wallet-proxy/message-protocol.js:1537 |
+| B JS pin advance | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1539 | 95356afc:wallet-proxy/message-protocol.js:1539 |
+| B Py default pin store | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:1973 | 95356afc:python/postfiat_rpc/message_protocol.py:1973 |
+| B Py pins keyword | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:1984 | 95356afc:python/postfiat_rpc/message_protocol.py:1984 |
+| B Py signature check (before pin) | 786cf95b:python/postfiat_rpc/message_protocol.py:2011 | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2022 | 95356afc:python/postfiat_rpc/message_protocol.py:2022 |
+| B Py lock around compare+advance | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2027 | 95356afc:python/postfiat_rpc/message_protocol.py:2027 |
+| B Py rollback vs pin | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2029 | 95356afc:python/postfiat_rpc/message_protocol.py:2029 |
+| B Py same-epoch conflict | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2033 | 95356afc:python/postfiat_rpc/message_protocol.py:2033 |
+| B Py pin advance | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2035 | 95356afc:python/postfiat_rpc/message_protocol.py:2035 |
+| C JS default requires commitment | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1685 | 95356afc:wallet-proxy/message-protocol.js:1685 |
+| C JS missing unless explicit legacy | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1784 | 95356afc:wallet-proxy/message-protocol.js:1784 |
+| C JS present commitment length | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1787 | 95356afc:wallet-proxy/message-protocol.js:1787 |
+| C JS present commitment verified | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1848 | 95356afc:wallet-proxy/message-protocol.js:1848 |
+| C Py default requires commitment | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2195 | 95356afc:python/postfiat_rpc/message_protocol.py:2195 |
+| C Py missing unless explicit legacy | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2265 | 95356afc:python/postfiat_rpc/message_protocol.py:2265 |
+| C Py present commitment length | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2267 | 95356afc:python/postfiat_rpc/message_protocol.py:2267 |
+| C Py present commitment verified | absent | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:2319 | 95356afc:python/postfiat_rpc/message_protocol.py:2319 |
+| D JS X-Wing width in verify | absent | 2b5ab3c4:wallet-proxy/message-protocol.js:1495 | 95356afc:wallet-proxy/message-protocol.js:1495 |
+| D (context) Py X-Wing width in verify, pre-existing | 786cf95b:python/postfiat_rpc/message_protocol.py:1988 | 2b5ab3c4:python/postfiat_rpc/message_protocol.py:1999 | 95356afc:python/postfiat_rpc/message_protocol.py:1999 |
+CLAIMS rows=27 parent_present=3 merge_present=27 main_present=27
+CHECK ok   claims.sh ran
+CHECK ok   every claim row found on merge and main; parent has only the 3 pre-existing rows
+merge server.js upgrade handler L1795: path check L1798 < origin L1803 < first 429 L1817 < handleUpgrade L1837
+CHECK ok   merge: raw path check is the first gate of the upgrade handler (before origin, caps, handshake)
+merge pin after signature: JS sig L1526 < set L1539; Py sig L2022 < set L2035
+CHECK ok   merge: pins advance only after the signature check (JS and Python)
+main server.js upgrade handler L1782: path check L1788 < origin L1795 < first 429 L1800 < handleUpgrade L1804
+CHECK ok   main: raw path check is the first gate of the upgrade handler (before origin, caps, handshake)
+main pin after signature: JS sig L1526 < set L1539; Py sig L2022 < set L2035
+CHECK ok   main: pins advance only after the signature check (JS and Python)
+
+## 3. dependencies (network): npm ci per tree, pinned Python venv  (2026-12-13T15:54:39Z)
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  parent/wallet-proxy/package-lock.json
+efe5ebc4bebcd62e55abb0eeb2ab24d4c114117422bc782cdd57e02333e24ab6  parent/requirements-test.txt
+CHECK ok   parent: npm ci
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  merge/wallet-proxy/package-lock.json
+efe5ebc4bebcd62e55abb0eeb2ab24d4c114117422bc782cdd57e02333e24ab6  merge/requirements-test.txt
+CHECK ok   merge: npm ci
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  main/wallet-proxy/package-lock.json
+9fcbc2f1792576a383327f450f645626d310f1bbc358b287df28471243a83c01  main/requirements-test.txt
+CHECK ok   main: npm ci
+# requirements-test.txt merge -> main (package lines):
+36a37
+> pyyaml==6.0.3 \
+CHECK ok   venv: pip install --require-hashes -r main/requirements-test.txt (used for all three trees)
+python 3.12.15 pytest 9.0.3 pycryptodome 3.23.0
+v22.24.0
+
+## 4. focused checks named by the card, offline, on merge and main  (2026-12-13T15:55:31Z)
+merge node: ok 1 - wallet-proxy/test_message_protocol.js
+merge node: ok 2 - wallet-proxy/test_p0_crash_and_resource_caps.js
+merge node: # tests 2
+merge node: # pass 2
+merge node: # fail 0
+merge node: # cancelled 0
+merge node: # skipped 0
+merge node: # test_message_protocol: all C1 vectors, real PQ, cek_commitment, blinded SEALED, epoch-rotation & DoS-cap tests passed
+merge node: # PASS P0 \#1: WS non-object JSON ("null", "[]", "123", etc.) returns structured error without crashing
+merge node: # PASS P0 \#2: malformed HTTP paths and bad Host header return clean responses without crashing
+merge node: # PASS WebSocket upgrade paths are checked before connection admission
+merge node: # PASS P0 \#3a: global and per-IP WebSocket connection caps enforce 429 and release on close
+merge node: # PASS P0 \#3c: trusted-proxy X-Forwarded-For isolates clients while blocking untrusted spoofing
+merge node: # PASS P0 \#3b: per-WS and global wallet_subscribe caps enforce limits and release on unsubscribe/close
+merge node: # PASS all wallet-proxy P0 crash & resource cap regressions
+FOCUS merge node_test exit=0 files_pass=2 files_fail=0
+CHECK ok   merge: node --test (2 files) exit 0, 2 pass, 0 fail
+merge pytest: 39 passed, 20 subtests passed in 0.71s
+FOCUS merge pytest exit=0 39 passed, 20 subtests passed in 0.71s
+CHECK ok   merge: pytest test_message_protocol*.py exit 0, no failures
+merge vectors: message-protocol-v1 vectors PASSED (vectors=11, proto_messages_checked=40, proto_enums_checked=18, proto_messages_in_vectors=36, stated_sizes_checked=29, protoc_roundtrip=skipped-no-protoc)
+FOCUS merge vectors exit=0
+CHECK ok   merge: test-message-protocol-vectors.py exit 0, PASSED
+main node: ok 1 - wallet-proxy/test_message_protocol.js
+main node: ok 2 - wallet-proxy/test_p0_crash_and_resource_caps.js
+main node: # tests 2
+main node: # pass 2
+main node: # fail 0
+main node: # cancelled 0
+main node: # skipped 0
+main node: # test_message_protocol: all C1 vectors, real PQ, cek_commitment, blinded SEALED, epoch-rotation & DoS-cap tests passed
+main node: # PASS P0 \#1: WS non-object JSON ("null", "[]", "123", etc.) returns structured error without crashing
+main node: # PASS P0 \#2: malformed HTTP paths and bad Host header return clean responses without crashing
+main node: # PASS WebSocket upgrade paths are checked before connection admission
+main node: # PASS P0 \#3a: global and per-IP WebSocket connection caps enforce 429 and release on close
+main node: # PASS P0 \#3c: trusted-proxy X-Forwarded-For isolates clients while blocking untrusted spoofing
+main node: # PASS P0 \#3b: per-WS and global wallet_subscribe caps enforce limits and release on unsubscribe/close
+main node: # PASS all wallet-proxy P0 crash & resource cap regressions
+FOCUS main node_test exit=0 files_pass=2 files_fail=0
+CHECK ok   main: node --test (2 files) exit 0, 2 pass, 0 fail
+main pytest: 39 passed, 20 subtests passed in 0.62s
+FOCUS main pytest exit=0 39 passed, 20 subtests passed in 0.62s
+CHECK ok   main: pytest test_message_protocol*.py exit 0, no failures
+main vectors: message-protocol-v1 vectors PASSED (vectors=11, proto_messages_checked=40, proto_enums_checked=18, proto_messages_in_vectors=36, stated_sizes_checked=29, protoc_roundtrip=skipped-no-protoc)
+FOCUS main vectors exit=0
+CHECK ok   main: test-message-protocol-vectors.py exit 0, PASSED
+
+## 5. out-of-tree adversarial tests on parent (RED where new), merge and main (GREEN)  (2026-12-13T15:55:46Z)
+b3977a7cb4fc2cc8365c5da0b9650b14e1e40470143c436d2c6b64a8f045c685  tests/binding_cek_py.py
+24b256c7d0c9be1e6210a4470aa18b99cf9df361afdd39f96e73c93e57f15737  tests/binding_cek_xwing.js
+4f0664c4ea256ec5b4898dce242782a134e499a96d70e9ff01e888066644d21a  tests/ws_paths.js
+parent ws CASE P01 path="/" (allowed path) expect=101 got=101 -> PASS
+parent ws CASE P02 path="/rpc" (allowed path) expect=101 got=101 -> PASS
+parent ws CASE P03 path="/ws" (allowed path) expect=101 got=101 -> PASS
+parent ws CASE P04 path="/rpc/" (trailing slash is not in the set) expect=404 got=101 -> FAIL
+parent ws CASE P05 path="//rpc" (double slash) expect=404 got=101 -> FAIL
+parent ws CASE P06 path="/%2e%2e/rpc" (encoded dot-dot is compared raw) expect=404 got=101 -> FAIL
+parent ws CASE P07 path="/./rpc" (dot segment is compared raw) expect=404 got=101 -> FAIL
+parent ws CASE P08 path="/RPC" (comparison is case-sensitive) expect=404 got=101 -> FAIL
+parent ws CASE P09 path="/rpc?x=1" (query is ignored by the path check) expect=101 got=101 -> PASS
+parent ws CASE P10 path="/rpc#x" (fragment stays part of the raw target) expect=404 got=101 -> FAIL
+parent ws CASE P11 path="/other" (unknown path) expect=404 got=101 -> FAIL
+parent ws CASE F01 fill slot 1/2 path="/rpc" expect=101 got=101 -> PASS
+parent ws CASE F02 fill slot 2/2 path="/ws" expect=101 got=101 -> PASS
+parent ws CASE F03 pool full path="/rpc" expect=429 got=429 -> PASS
+parent ws CASE F04 pool full path="/other" expect=404 got=429 -> FAIL
+parent ws CASE F05 pool full path="/%2e%2e/rpc" expect=404 got=429 -> FAIL
+parent ws CASE F06 pool full path="/" expect=429 got=429 -> PASS
+parent ws CASE S01 pool of 1 after 3x /other still admits /rpc expect=101 got=101 -> PASS
+parent ws WSPATHS total=18 failed=9
+parent js CASE CTRL1 control: valid epoch-0 binding, fresh pin store expect=accept got=accept -> PASS
+parent js CASE A1 identical replay (wire bytes) expect=accept got=accept -> PASS
+parent js CASE A2 identical replay (decoded object) expect=accept got=accept -> PASS
+parent js CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent js CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent js CASE B3 original still accepted after both conflicts expect=accept got=accept -> PASS
+parent js CASE C0 forward rotation epoch 0 -> 1 expect=accept got=accept -> PASS
+parent js CASE C1 rollback epoch 1 -> 0 expect=reject /rollback/ got=accept -> FAIL
+parent js CASE D1 bad signature on empty store expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+parent js CASE D2 store still empty after D1 expect=accept got=accept -> PASS
+parent js CASE D3 bad signature at higher epoch 5 expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+parent js CASE D4 bad signature same-epoch conflict expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+parent js CASE D5 pin store byte-identical after D3/D4 expect=accept got=accept -> PASS
+parent js CASE D6 valid epoch-0 replay after failed signatures expect=accept got=accept -> PASS
+parent js CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent js CASE E1 same account, other chain, epoch 0 expect=accept got=accept -> PASS
+parent js CASE E2 other account, same chain, epoch 0 expect=accept got=accept -> PASS
+parent js CASE E3 first account still pinned at epoch 1 expect=reject /rollback/ got=accept -> FAIL
+parent js CASE F0 persisted store is non-empty expect=accept got=reject: The expression evaluated to a falsy value: assert.ok(restored.size >= 1)  -> FAIL
+parent js CASE F1 restored: identical replay expect=accept got=accept -> PASS
+parent js CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent js CASE F3 restored: rollback to epoch 0 expect=reject /rollback/ got=accept -> FAIL
+parent js CASE X1 X-Wing key 1215 bytes (validly signed) expect=reject /1216 bytes/ got=accept -> FAIL
+parent js CASE X2 X-Wing key 1217 bytes (validly signed) expect=reject /1216 bytes/ got=accept -> FAIL
+parent js CASE X0 X-Wing key 1216 bytes (validly signed) expect=accept got=accept -> PASS
+parent js CASE KP0 PRIVATE control: commitment present, default options expect=accept got=accept -> PASS
+parent js CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=accept -> FAIL
+parent js CASE KP2 PRIVATE no commitment, requireCekCommitment=true expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+parent js CASE KP3 PRIVATE no commitment, legacy requireCekCommitment=false expect=accept got=accept -> PASS
+parent js CASE KP4 PRIVATE wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KP5 PRIVATE wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KP6 PRIVATE 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KP7 PRIVATE 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KS0 SEALED control: commitment present, default options expect=accept got=accept -> PASS
+parent js CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=accept -> FAIL
+parent js CASE KS2 SEALED no commitment, requireCekCommitment=true expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+parent js CASE KS3 SEALED no commitment, legacy requireCekCommitment=false expect=accept got=accept -> PASS
+parent js CASE KS4 SEALED wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KS5 SEALED wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KS6 SEALED 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js CASE KS7 SEALED 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent js JSBINDING total=41 failed=12
+parent py # binding_pins keyword present: False
+parent py CASE CTRL1 control: valid epoch-0 binding, fresh pin store expect=accept got=accept -> PASS
+parent py CASE A1 identical replay (wire bytes) expect=accept got=accept -> PASS
+parent py CASE A2 identical replay (dataclass) expect=accept got=accept -> PASS
+parent py CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent py CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent py CASE B3 original still accepted after both conflicts expect=accept got=accept -> PASS
+parent py CASE C0 forward rotation epoch 0 -> 1 expect=accept got=accept -> PASS
+parent py CASE C1 rollback epoch 1 -> 0 expect=reject /rollback/ got=accept -> FAIL
+parent py CASE D1 bad signature on empty store expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+parent py CASE D2 store still empty after D1 expect=accept got=accept -> PASS
+parent py CASE D3 bad signature at higher epoch 5 expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+parent py CASE D4 bad signature same-epoch conflict expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+parent py CASE D5 pin store identical after D3/D4 expect=accept got=accept -> PASS
+parent py CASE D6 valid epoch-0 replay after failed signatures expect=accept got=accept -> PASS
+parent py CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent py CASE E1 same account, other chain, epoch 0 expect=accept got=accept -> PASS
+parent py CASE E2 other account, same chain, epoch 0 expect=accept got=accept -> PASS
+parent py CASE E3 first account still pinned at epoch 1 expect=reject /rollback/ got=accept -> FAIL
+parent py CASE F0 persisted store is non-empty expect=accept got=reject: empty store -> FAIL
+parent py CASE F1 restored: identical replay expect=accept got=accept -> PASS
+parent py CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=accept -> FAIL
+parent py CASE F3 restored: rollback to epoch 0 expect=reject /rollback/ got=accept -> FAIL
+parent py CASE X1 X-Wing key 1215 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+parent py CASE X2 X-Wing key 1217 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+parent py CASE X0 X-Wing key 1216 bytes (validly signed) expect=accept got=accept -> PASS
+parent py CASE KP0 PRIVATE control: commitment present, default options expect=accept got=accept -> PASS
+parent py CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=accept -> FAIL
+parent py CASE KP2 PRIVATE no commitment, require_cek_commitment=True expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+parent py CASE KP3 PRIVATE no commitment, legacy require_cek_commitment=False expect=accept got=accept -> PASS
+parent py CASE KP4 PRIVATE wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KP5 PRIVATE wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KP6 PRIVATE 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KP7 PRIVATE 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KS0 SEALED control: commitment present, default options expect=accept got=accept -> PASS
+parent py CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=accept -> FAIL
+parent py CASE KS2 SEALED no commitment, require_cek_commitment=True expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+parent py CASE KS3 SEALED no commitment, legacy require_cek_commitment=False expect=accept got=accept -> PASS
+parent py CASE KS4 SEALED wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KS5 SEALED wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KS6 SEALED 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py CASE KS7 SEALED 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+parent py PYBINDING total=41 failed=10
+ADV parent ws_exit=9 js_exit=12 py_exit=10
+CHECK ok   parent: control ws S01 PASS
+CHECK ok   parent: control js CTRL1 PASS
+CHECK ok   parent: control py CTRL1 PASS
+CHECK ok   parent: control js KP0 PASS
+CHECK ok   parent: control js KS0 PASS
+CHECK ok   parent: control py KP0 PASS
+CHECK ok   parent: control py KS0 PASS
+CHECK ok   parent: control js X0 PASS
+CHECK ok   parent: control py X0 PASS
+parent ws FAIL set: [F04 F05 P04 P05 P06 P07 P08 P10 P11] expected [F04 F05 P04 P05 P06 P07 P08 P10 P11]
+CHECK ok   parent RED ws: fails exactly on the cases PR #715 introduced
+parent js FAIL set: [B1 B2 C1 D7 E3 F0 F2 F3 KP1 KS1 X1 X2] expected [B1 B2 C1 D7 E3 F0 F2 F3 KP1 KS1 X1 X2]
+CHECK ok   parent RED js: fails exactly on the cases PR #715 introduced
+parent py FAIL set: [B1 B2 C1 D7 E3 F0 F2 F3 KP1 KS1] expected [B1 B2 C1 D7 E3 F0 F2 F3 KP1 KS1]
+CHECK ok   parent RED py: fails exactly on the cases PR #715 introduced
+CHECK ok   parent exit codes = failed expectations (assertions, not crashes): ws 9, js 12, py 10
+merge ws CASE P01 path="/" (allowed path) expect=101 got=101 -> PASS
+merge ws CASE P02 path="/rpc" (allowed path) expect=101 got=101 -> PASS
+merge ws CASE P03 path="/ws" (allowed path) expect=101 got=101 -> PASS
+merge ws CASE P04 path="/rpc/" (trailing slash is not in the set) expect=404 got=404 -> PASS
+merge ws CASE P05 path="//rpc" (double slash) expect=404 got=404 -> PASS
+merge ws CASE P06 path="/%2e%2e/rpc" (encoded dot-dot is compared raw) expect=404 got=404 -> PASS
+merge ws CASE P07 path="/./rpc" (dot segment is compared raw) expect=404 got=404 -> PASS
+merge ws CASE P08 path="/RPC" (comparison is case-sensitive) expect=404 got=404 -> PASS
+merge ws CASE P09 path="/rpc?x=1" (query is ignored by the path check) expect=101 got=101 -> PASS
+merge ws CASE P10 path="/rpc#x" (fragment stays part of the raw target) expect=404 got=404 -> PASS
+merge ws CASE P11 path="/other" (unknown path) expect=404 got=404 -> PASS
+merge ws CASE F01 fill slot 1/2 path="/rpc" expect=101 got=101 -> PASS
+merge ws CASE F02 fill slot 2/2 path="/ws" expect=101 got=101 -> PASS
+merge ws CASE F03 pool full path="/rpc" expect=429 got=429 -> PASS
+merge ws CASE F04 pool full path="/other" expect=404 got=404 -> PASS
+merge ws CASE F05 pool full path="/%2e%2e/rpc" expect=404 got=404 -> PASS
+merge ws CASE F06 pool full path="/" expect=429 got=429 -> PASS
+merge ws CASE S01 pool of 1 after 3x /other still admits /rpc expect=101 got=101 -> PASS
+merge ws WSPATHS total=18 failed=0
+merge js CASE CTRL1 control: valid epoch-0 binding, fresh pin store expect=accept got=accept -> PASS
+merge js CASE A1 identical replay (wire bytes) expect=accept got=accept -> PASS
+merge js CASE A2 identical replay (decoded object) expect=accept got=accept -> PASS
+merge js CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge js CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge js CASE B3 original still accepted after both conflicts expect=accept got=accept -> PASS
+merge js CASE C0 forward rotation epoch 0 -> 1 expect=accept got=accept -> PASS
+merge js CASE C1 rollback epoch 1 -> 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+merge js CASE D1 bad signature on empty store expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+merge js CASE D2 store still empty after D1 expect=accept got=accept -> PASS
+merge js CASE D3 bad signature at higher epoch 5 expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+merge js CASE D4 bad signature same-epoch conflict expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+merge js CASE D5 pin store byte-identical after D3/D4 expect=accept got=accept -> PASS
+merge js CASE D6 valid epoch-0 replay after failed signatures expect=accept got=accept -> PASS
+merge js CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge js CASE E1 same account, other chain, epoch 0 expect=accept got=accept -> PASS
+merge js CASE E2 other account, same chain, epoch 0 expect=accept got=accept -> PASS
+merge js CASE E3 first account still pinned at epoch 1 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+merge js CASE F0 persisted store is non-empty expect=accept got=accept -> PASS
+merge js CASE F1 restored: identical replay expect=accept got=accept -> PASS
+merge js CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge js CASE F3 restored: rollback to epoch 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+merge js CASE X1 X-Wing key 1215 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+merge js CASE X2 X-Wing key 1217 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+merge js CASE X0 X-Wing key 1216 bytes (validly signed) expect=accept got=accept -> PASS
+merge js CASE KP0 PRIVATE control: commitment present, default options expect=accept got=accept -> PASS
+merge js CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge js CASE KP2 PRIVATE no commitment, requireCekCommitment=true expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge js CASE KP3 PRIVATE no commitment, legacy requireCekCommitment=false expect=accept got=accept -> PASS
+merge js CASE KP4 PRIVATE wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KP5 PRIVATE wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KP6 PRIVATE 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KP7 PRIVATE 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KS0 SEALED control: commitment present, default options expect=accept got=accept -> PASS
+merge js CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge js CASE KS2 SEALED no commitment, requireCekCommitment=true expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge js CASE KS3 SEALED no commitment, legacy requireCekCommitment=false expect=accept got=accept -> PASS
+merge js CASE KS4 SEALED wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KS5 SEALED wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KS6 SEALED 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js CASE KS7 SEALED 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge js JSBINDING total=41 failed=0
+merge py # binding_pins keyword present: True
+merge py CASE CTRL1 control: valid epoch-0 binding, fresh pin store expect=accept got=accept -> PASS
+merge py CASE A1 identical replay (wire bytes) expect=accept got=accept -> PASS
+merge py CASE A2 identical replay (dataclass) expect=accept got=accept -> PASS
+merge py CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge py CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge py CASE B3 original still accepted after both conflicts expect=accept got=accept -> PASS
+merge py CASE C0 forward rotation epoch 0 -> 1 expect=accept got=accept -> PASS
+merge py CASE C1 rollback epoch 1 -> 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+merge py CASE D1 bad signature on empty store expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+merge py CASE D2 store still empty after D1 expect=accept got=accept -> PASS
+merge py CASE D3 bad signature at higher epoch 5 expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+merge py CASE D4 bad signature same-epoch conflict expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+merge py CASE D5 pin store identical after D3/D4 expect=accept got=accept -> PASS
+merge py CASE D6 valid epoch-0 replay after failed signatures expect=accept got=accept -> PASS
+merge py CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge py CASE E1 same account, other chain, epoch 0 expect=accept got=accept -> PASS
+merge py CASE E2 other account, same chain, epoch 0 expect=accept got=accept -> PASS
+merge py CASE E3 first account still pinned at epoch 1 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+merge py CASE F0 persisted store is non-empty expect=accept got=accept -> PASS
+merge py CASE F1 restored: identical replay expect=accept got=accept -> PASS
+merge py CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+merge py CASE F3 restored: rollback to epoch 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+merge py CASE X1 X-Wing key 1215 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+merge py CASE X2 X-Wing key 1217 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+merge py CASE X0 X-Wing key 1216 bytes (validly signed) expect=accept got=accept -> PASS
+merge py CASE KP0 PRIVATE control: commitment present, default options expect=accept got=accept -> PASS
+merge py CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge py CASE KP2 PRIVATE no commitment, require_cek_commitment=True expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge py CASE KP3 PRIVATE no commitment, legacy require_cek_commitment=False expect=accept got=accept -> PASS
+merge py CASE KP4 PRIVATE wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KP5 PRIVATE wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KP6 PRIVATE 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KP7 PRIVATE 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KS0 SEALED control: commitment present, default options expect=accept got=accept -> PASS
+merge py CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge py CASE KS2 SEALED no commitment, require_cek_commitment=True expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+merge py CASE KS3 SEALED no commitment, legacy require_cek_commitment=False expect=accept got=accept -> PASS
+merge py CASE KS4 SEALED wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KS5 SEALED wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KS6 SEALED 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py CASE KS7 SEALED 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+merge py PYBINDING total=41 failed=0
+ADV merge ws_exit=0 js_exit=0 py_exit=0
+CHECK ok   merge: control ws S01 PASS
+CHECK ok   merge: control js CTRL1 PASS
+CHECK ok   merge: control py CTRL1 PASS
+CHECK ok   merge: control js KP0 PASS
+CHECK ok   merge: control js KS0 PASS
+CHECK ok   merge: control py KP0 PASS
+CHECK ok   merge: control py KS0 PASS
+CHECK ok   merge: control js X0 PASS
+CHECK ok   merge: control py X0 PASS
+CHECK ok   merge GREEN ws paths 18/18
+CHECK ok   merge GREEN JS binding/CEK/X-Wing 41/41
+CHECK ok   merge GREEN Python binding/CEK 41/41
+main ws CASE P01 path="/" (allowed path) expect=101 got=101 -> PASS
+main ws CASE P02 path="/rpc" (allowed path) expect=101 got=101 -> PASS
+main ws CASE P03 path="/ws" (allowed path) expect=101 got=101 -> PASS
+main ws CASE P04 path="/rpc/" (trailing slash is not in the set) expect=404 got=404 -> PASS
+main ws CASE P05 path="//rpc" (double slash) expect=404 got=404 -> PASS
+main ws CASE P06 path="/%2e%2e/rpc" (encoded dot-dot is compared raw) expect=404 got=404 -> PASS
+main ws CASE P07 path="/./rpc" (dot segment is compared raw) expect=404 got=404 -> PASS
+main ws CASE P08 path="/RPC" (comparison is case-sensitive) expect=404 got=404 -> PASS
+main ws CASE P09 path="/rpc?x=1" (query is ignored by the path check) expect=101 got=101 -> PASS
+main ws CASE P10 path="/rpc#x" (fragment stays part of the raw target) expect=404 got=404 -> PASS
+main ws CASE P11 path="/other" (unknown path) expect=404 got=404 -> PASS
+main ws CASE F01 fill slot 1/2 path="/rpc" expect=101 got=101 -> PASS
+main ws CASE F02 fill slot 2/2 path="/ws" expect=101 got=101 -> PASS
+main ws CASE F03 pool full path="/rpc" expect=429 got=429 -> PASS
+main ws CASE F04 pool full path="/other" expect=404 got=404 -> PASS
+main ws CASE F05 pool full path="/%2e%2e/rpc" expect=404 got=404 -> PASS
+main ws CASE F06 pool full path="/" expect=429 got=429 -> PASS
+main ws CASE S01 pool of 1 after 3x /other still admits /rpc expect=101 got=101 -> PASS
+main ws WSPATHS total=18 failed=0
+main js CASE CTRL1 control: valid epoch-0 binding, fresh pin store expect=accept got=accept -> PASS
+main js CASE A1 identical replay (wire bytes) expect=accept got=accept -> PASS
+main js CASE A2 identical replay (decoded object) expect=accept got=accept -> PASS
+main js CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main js CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main js CASE B3 original still accepted after both conflicts expect=accept got=accept -> PASS
+main js CASE C0 forward rotation epoch 0 -> 1 expect=accept got=accept -> PASS
+main js CASE C1 rollback epoch 1 -> 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+main js CASE D1 bad signature on empty store expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+main js CASE D2 store still empty after D1 expect=accept got=accept -> PASS
+main js CASE D3 bad signature at higher epoch 5 expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+main js CASE D4 bad signature same-epoch conflict expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+main js CASE D5 pin store byte-identical after D3/D4 expect=accept got=accept -> PASS
+main js CASE D6 valid epoch-0 replay after failed signatures expect=accept got=accept -> PASS
+main js CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main js CASE E1 same account, other chain, epoch 0 expect=accept got=accept -> PASS
+main js CASE E2 other account, same chain, epoch 0 expect=accept got=accept -> PASS
+main js CASE E3 first account still pinned at epoch 1 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+main js CASE F0 persisted store is non-empty expect=accept got=accept -> PASS
+main js CASE F1 restored: identical replay expect=accept got=accept -> PASS
+main js CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main js CASE F3 restored: rollback to epoch 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+main js CASE X1 X-Wing key 1215 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+main js CASE X2 X-Wing key 1217 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+main js CASE X0 X-Wing key 1216 bytes (validly signed) expect=accept got=accept -> PASS
+main js CASE KP0 PRIVATE control: commitment present, default options expect=accept got=accept -> PASS
+main js CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main js CASE KP2 PRIVATE no commitment, requireCekCommitment=true expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main js CASE KP3 PRIVATE no commitment, legacy requireCekCommitment=false expect=accept got=accept -> PASS
+main js CASE KP4 PRIVATE wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KP5 PRIVATE wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KP6 PRIVATE 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KP7 PRIVATE 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KS0 SEALED control: commitment present, default options expect=accept got=accept -> PASS
+main js CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main js CASE KS2 SEALED no commitment, requireCekCommitment=true expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main js CASE KS3 SEALED no commitment, legacy requireCekCommitment=false expect=accept got=accept -> PASS
+main js CASE KS4 SEALED wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KS5 SEALED wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KS6 SEALED 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js CASE KS7 SEALED 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main js JSBINDING total=41 failed=0
+main py # binding_pins keyword present: True
+main py CASE CTRL1 control: valid epoch-0 binding, fresh pin store expect=accept got=accept -> PASS
+main py CASE A1 identical replay (wire bytes) expect=accept got=accept -> PASS
+main py CASE A2 identical replay (dataclass) expect=accept got=accept -> PASS
+main py CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main py CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main py CASE B3 original still accepted after both conflicts expect=accept got=accept -> PASS
+main py CASE C0 forward rotation epoch 0 -> 1 expect=accept got=accept -> PASS
+main py CASE C1 rollback epoch 1 -> 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+main py CASE D1 bad signature on empty store expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+main py CASE D2 store still empty after D1 expect=accept got=accept -> PASS
+main py CASE D3 bad signature at higher epoch 5 expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+main py CASE D4 bad signature same-epoch conflict expect=reject /signature invalid/ got=reject: MessageKeyBinding ML-DSA-65 signature invalid -> PASS
+main py CASE D5 pin store identical after D3/D4 expect=accept got=accept -> PASS
+main py CASE D6 valid epoch-0 replay after failed signatures expect=accept got=accept -> PASS
+main py CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main py CASE E1 same account, other chain, epoch 0 expect=accept got=accept -> PASS
+main py CASE E2 other account, same chain, epoch 0 expect=accept got=accept -> PASS
+main py CASE E3 first account still pinned at epoch 1 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+main py CASE F0 persisted store is non-empty expect=accept got=accept -> PASS
+main py CASE F1 restored: identical replay expect=accept got=accept -> PASS
+main py CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=reject: MessageKeyBinding key_epoch conflict -> PASS
+main py CASE F3 restored: rollback to epoch 0 expect=reject /rollback/ got=reject: MessageKeyBinding key_epoch rollback rejected -> PASS
+main py CASE X1 X-Wing key 1215 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+main py CASE X2 X-Wing key 1217 bytes (validly signed) expect=reject /1216 bytes/ got=reject: MessageKeyBinding xwing_public_key must be 1216 bytes -> PASS
+main py CASE X0 X-Wing key 1216 bytes (validly signed) expect=accept got=accept -> PASS
+main py CASE KP0 PRIVATE control: commitment present, default options expect=accept got=accept -> PASS
+main py CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main py CASE KP2 PRIVATE no commitment, require_cek_commitment=True expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main py CASE KP3 PRIVATE no commitment, legacy require_cek_commitment=False expect=accept got=accept -> PASS
+main py CASE KP4 PRIVATE wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KP5 PRIVATE wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KP6 PRIVATE 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KP7 PRIVATE 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KS0 SEALED control: commitment present, default options expect=accept got=accept -> PASS
+main py CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main py CASE KS2 SEALED no commitment, require_cek_commitment=True expect=reject /cek_commitment missing/ got=reject: XWingEncryptionHeader.cek_commitment missing -> PASS
+main py CASE KS3 SEALED no commitment, legacy require_cek_commitment=False expect=accept got=accept -> PASS
+main py CASE KS4 SEALED wrong 32-byte commitment, default expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KS5 SEALED wrong 32-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KS6 SEALED 31-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py CASE KS7 SEALED 33-byte commitment, legacy mode expect=reject /cek_commitment mismatch/ got=reject: XWingEncryptionHeader.cek_commitment mismatch -> PASS
+main py PYBINDING total=41 failed=0
+ADV main ws_exit=0 js_exit=0 py_exit=0
+CHECK ok   main: control ws S01 PASS
+CHECK ok   main: control js CTRL1 PASS
+CHECK ok   main: control py CTRL1 PASS
+CHECK ok   main: control js KP0 PASS
+CHECK ok   main: control js KS0 PASS
+CHECK ok   main: control py KP0 PASS
+CHECK ok   main: control py KS0 PASS
+CHECK ok   main: control js X0 PASS
+CHECK ok   main: control py X0 PASS
+CHECK ok   main GREEN ws paths 18/18
+CHECK ok   main GREEN JS binding/CEK/X-Wing 41/41
+CHECK ok   main GREEN Python binding/CEK 41/41
+
+## 6. mutation on main: four hand mutants in scratch copies, then clean re-verify  (2026-12-13T15:56:18Z)
+MUTANT-TEXT M1 wallet-proxy/server.js occurrences=1 (JS: drop the raw pathname check before the upgrade)
+MUTANT-TEXT M2 wallet-proxy/message-protocol.js occurrences=1 (JS: compare the epoch only, not the binding hash)
+MUTANT-TEXT M3 python/postfiat_rpc/message_protocol.py occurrences=1 (Python: compare the epoch only, not the binding hash)
+MUTANT-TEXT M4 python/postfiat_rpc/message_protocol.py occurrences=1 (Python: CEK commitment optional by default again)
+CHECK ok   every mutant's old text occurs exactly once on main
+MUTANT M1 applied to server.js: JS: drop the raw pathname check before the upgrade
+CHECK ok   M1 applied to scratch copy
+--- main/wallet-proxy/server.js	2026-12-13 15:54:38.392105440 +0000
++++ mut-M1/wallet-proxy/server.js	2026-12-13 15:56:18.455480896 +0000
+-        if (!WS_UPGRADE_PATHS.has(req.url.split('?', 1)[0])) return refuse(404);
+M1 CASE P04 path="/rpc/" (trailing slash is not in the set) expect=404 got=101 -> FAIL
+M1 CASE P05 path="//rpc" (double slash) expect=404 got=400 -> FAIL
+M1 CASE P06 path="/%2e%2e/rpc" (encoded dot-dot is compared raw) expect=404 got=101 -> FAIL
+M1 CASE P07 path="/./rpc" (dot segment is compared raw) expect=404 got=101 -> FAIL
+M1 CASE P08 path="/RPC" (comparison is case-sensitive) expect=404 got=101 -> FAIL
+M1 CASE P10 path="/rpc#x" (fragment stays part of the raw target) expect=404 got=101 -> FAIL
+M1 CASE P11 path="/other" (unknown path) expect=404 got=101 -> FAIL
+M1 CASE F04 pool full path="/other" expect=404 got=429 -> FAIL
+M1 CASE F05 pool full path="/%2e%2e/rpc" expect=404 got=429 -> FAIL
+M1 WSPATHS total=18 failed=9
+MUTANT M1 out-of-tree exit=9; tree's own test exit=1 (informational)
+CHECK ok   M1 killed by out-of-tree ws suite (P11 FAIL, exit 9)
+MUTANT M2 applied to message-protocol.js: JS: compare the epoch only, not the binding hash
+CHECK ok   M2 applied to scratch copy
+--- main/wallet-proxy/message-protocol.js	2026-12-13 15:54:38.380105515 +0000
++++ mut-M2/wallet-proxy/message-protocol.js	2026-12-13 15:56:27.047427270 +0000
+-    if (known.digest !== digest) throw new MessageProtocolError('MessageKeyBinding key_epoch conflict');
++    // mutant M2: same epoch accepted without comparing the binding hash
+M2 CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=accept -> FAIL
+M2 CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=accept -> FAIL
+M2 CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=accept -> FAIL
+M2 CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=accept -> FAIL
+M2 JSBINDING total=41 failed=4
+MUTANT M2 out-of-tree exit=4; tree's own test exit=1 (informational)
+CHECK ok   M2 killed by out-of-tree js suite (B1 FAIL, exit 4)
+MUTANT M3 applied to message_protocol.py: Python: compare the epoch only, not the binding hash
+CHECK ok   M3 applied to scratch copy
+--- main/python/postfiat_rpc/message_protocol.py	2026-12-13 15:54:37.812109060 +0000
++++ mut-M3/python/postfiat_rpc/message_protocol.py	2026-12-13 15:56:30.207407547 +0000
+-            if digest != known[1]:
++            if False:  # mutant M3: epoch compared without the binding hash
+M3 CASE B1 same epoch, different X-Wing key expect=reject /key_epoch conflict/ got=accept -> FAIL
+M3 CASE B2 same epoch, changed signed created_at expect=reject /key_epoch conflict/ got=accept -> FAIL
+M3 CASE D7 valid epoch-0 conflict still rejected after failures expect=reject /key_epoch conflict/ got=accept -> FAIL
+M3 CASE F2 restored: same-epoch conflict expect=reject /key_epoch conflict/ got=accept -> FAIL
+M3 PYBINDING total=41 failed=4
+MUTANT M3 out-of-tree exit=4; tree's own test exit=1 (informational)
+CHECK ok   M3 killed by out-of-tree py suite (B1 FAIL, exit 4)
+MUTANT M4 applied to message_protocol.py: Python: CEK commitment optional by default again
+CHECK ok   M4 applied to scratch copy
+--- main/python/postfiat_rpc/message_protocol.py	2026-12-13 15:54:37.812109060 +0000
++++ mut-M4/python/postfiat_rpc/message_protocol.py	2026-12-13 15:56:39.959346681 +0000
+-    require_cek_commitment: bool = True,
++    require_cek_commitment: bool = False,
+M4 CASE KP1 PRIVATE no commitment, default options expect=reject /cek_commitment missing/ got=accept -> FAIL
+M4 CASE KS1 SEALED no commitment, default options expect=reject /cek_commitment missing/ got=accept -> FAIL
+M4 PYBINDING total=41 failed=2
+MUTANT M4 out-of-tree exit=2; tree's own test exit=1 (informational)
+CHECK ok   M4 killed by out-of-tree py suite (KP1 FAIL, exit 2)
+CHECK ok   main worktree clean after mutants (git diff/status)
+CHECK ok   main wallet-proxy/server.js blob == HEAD blob
+CHECK ok   main wallet-proxy/message-protocol.js blob == HEAD blob
+CHECK ok   main python/postfiat_rpc/message_protocol.py blob == HEAD blob
+main re-verify JSBINDING total=41 failed=0
+main re-verify PYBINDING total=41 failed=0
+main re-verify WSPATHS total=18 failed=0
+CHECK ok   main re-verified clean after mutants: ws 18/18, JS 41/41, Python 41/41
+
+## 7. guard after  (2026-12-13T15:57:01Z)
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+CHECK ok   live node containers unchanged (same state and start time)
+
+RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 74 ok, 0 FAIL
+## C. raw URLs pinned to 4a3d26e6871b802ed43af8e641d7182edf4c7b48 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/claims.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/mutate.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/tests/binding_cek_py.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/tests/binding_cek_xwing.js
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4a3d26e6871b802ed43af8e641d7182edf4c7b48/reviews/pr715-ws-path-binding-pins/tests/ws_paths.js
+# raw URLs checked: 10
+
+FRESH CLONE 4a3d26e6871b802ed43af8e641d7182edf4c7b48 failures=0
+EXIT=0
