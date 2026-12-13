@@ -334,3 +334,12 @@ def test_report_pft_is_exact():
 
     assert R.pft(99999999964572536) == "99,999,999,964.572536"
     assert R.pft(1) == "0.000001" and R.pft(-2_000_001) == "-2.000001"
+
+
+def test_every_mutant_applies_exactly_once():
+    import mutants_delres as M
+
+    root = os.path.join(HERE, "..")
+    for name, path, old, _new in M.MUTANTS:
+        with open(os.path.join(root, path), encoding="utf-8") as fh:
+            assert fh.read().count(old) == 1, name

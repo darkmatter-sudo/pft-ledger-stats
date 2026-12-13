@@ -60,8 +60,8 @@ MUTANTS = [
     (
         "M12 V1_1 does not imply V1",
         LIB,
-        '        or amendment_id("NonFungibleTokensV1_1") in en,\n',
-        "        ,\n",
+        ' in en or amendment_id("NonFungibleTokensV1_1") in en,',
+        " in en,",
     ),
     (
         "M13 signer list ignored",
