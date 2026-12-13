@@ -1,0 +1,416 @@
+pr441-fastpay-committee-quorum fresh clone - 2026-12-13T11:08:31Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1
+CHECK ok   HEAD = 29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1
+$ (cd reviews/pr441-fastpay-committee-quorum && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+fresh-clone.sh: OK
+l1v2-cargo.sh: OK
+logs/01-review-run.log: OK
+mutate.py: OK
+review-run.sh: OK
+sitetable.sh: OK
+tests/adversarial_committee_quorum.js: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (empty cargo target pr441-fresh-pr441fresh.HGnog1)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr441-fastpay-committee-quorum/review-run.sh <tmp>/l1v2 <tmp>/scratch
+
+## 1. guard, pins  (2026-12-13T11:09:12Z)
+# live node containers (before): read-only docker inspect
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+parent=a97859759b6d6e52e05bf98f6d9548c5223a7376 merge=371d4594902bcf50e714cbf63a5f8f350506a6fe main(pinned)=545b5e74c77f081a1f8c32dfad4250fdb29813d1 origin/main(now)=545b5e74c77f081a1f8c32dfad4250fdb29813d1
+CHECK ok   pinned main 545b5e74c77f081a1f8c32dfad4250fdb29813d1 present
+CHECK ok   merge commit 371d4594902bcf50e714cbf63a5f8f350506a6fe present
+CHECK ok   merge commit has exactly one parent = a97859759b6d6e52e05bf98f6d9548c5223a7376 (squash merge of #441)
+CHECK ok   merge commit is an ancestor of main 545b5e74c77f081a1f8c32dfad4250fdb29813d1
+merge: 371d4594902bcf50e714cbf63a5f8f350506a6fe 2026-12-02T03:01:28+00:00 Take FastPay quorum from the governed committee in wallet-proxy and rpc-sdk (#441)
+main:  545b5e74c77f081a1f8c32dfad4250fdb29813d1 2026-12-13T06:11:13+00:00 Merge pull request #725 from postfiatorg/fix/wallet-proxy-owasp-authz-and-quotas
+ crates/rpc_sdk/src/main.rs                         |  808 +++++++++++++-
+ wallet-proxy/rpc-routing.js                        |  593 ++++++++--
+ wallet-proxy/server.js                             |   23 +
+ wallet-proxy/test_fastpay_certificate_finality.js  |   12 +
+ wallet-proxy/test_fastpay_committee_quorum.js      | 1143 ++++++++++++++++++++
+ wallet-proxy/test_fastpay_quorum.js                |   22 +
+ wallet-proxy/test_fastpay_route_warmup.js          |   22 +
+ .../test_fastpay_v3_certificate_finality.js        |   28 +-
+ .../test_fastpay_v3_held_effect_delivery.js        |   13 +
+ 9 files changed, 2544 insertions(+), 120 deletions(-)
+
+## 2. six-site table (issue #381 sites on parent / merge / main)  (2026-12-13T11:09:21Z)
+| site | issue #381 item | tree @ sha | fleet form | committee form | status |
+|---|---|---|---|---|---|
+| 1 | waitForFastpayConvergedGroup quorum (#381 :1491) | parent @ a97859759b6d | wallet-proxy/rpc-routing.js:L904 | - | still-fleet |
+| 1 | waitForFastpayConvergedGroup quorum (#381 :1491) | merge @ 371d4594902b | - | wallet-proxy/rpc-routing.js:L1233 | fixed |
+| 1 | waitForFastpayConvergedGroup quorum (#381 :1491) | main @ 545b5e74c77f | - | wallet-proxy/rpc-routing.js:L1868 | fixed |
+| 2 | certificate vote quorum + membership (#381 :2174) | parent @ a97859759b6d | wallet-proxy/rpc-routing.js:L1553 | - | still-fleet |
+| 2 | certificate vote quorum + membership (#381 :2174) | merge @ 371d4594902b | - | wallet-proxy/rpc-routing.js:L2163 | fixed |
+| 2 | certificate vote quorum + membership (#381 :2174) | main @ 545b5e74c77f | - | wallet-proxy/rpc-routing.js:L3247 | fixed |
+| 3a | route warmup quorum (#381 :2480) | parent @ a97859759b6d | wallet-proxy/rpc-routing.js:L1860 | - | still-fleet |
+| 3a | route warmup quorum (#381 :2480) | merge @ 371d4594902b | - | wallet-proxy/rpc-routing.js:L2249 | fixed |
+| 3a | route warmup quorum (#381 :2480) | main @ 545b5e74c77f | - | wallet-proxy/rpc-routing.js:L3349 | fixed |
+| 3b | broadcast required-count default (#381 :2559) | parent @ a97859759b6d | wallet-proxy/rpc-routing.js:L1936 | - | still-fleet |
+| 3b | broadcast required-count default (#381 :2559) | merge @ 371d4594902b | - | wallet-proxy/rpc-routing.js:L2350 | fixed |
+| 3b | broadcast required-count default (#381 :2559) | main @ 545b5e74c77f | - | wallet-proxy/rpc-routing.js:L3450 | fixed |
+| 4 | 'exact-six replication' messages (#381 :2422/:2459) | parent @ a97859759b6d | wallet-proxy/rpc-routing.js:L1799,L1836 | - | still-fleet |
+| 4 | 'exact-six replication' messages (#381 :2422/:2459) | merge @ 371d4594902b | - | wallet-proxy/rpc-routing.js:L2176,L2216 | fixed |
+| 4 | 'exact-six replication' messages (#381 :2422/:2459) | main @ 545b5e74c77f | - | wallet-proxy/rpc-routing.js:L3260,L3316 | fixed |
+| 5 | rpc_sdk validators-file key count (#381 main.rs:1661) | parent @ a97859759b6d | crates/rpc_sdk/src/main.rs:L1661 | - | still-fleet |
+| 5 | rpc_sdk validators-file key count (#381 main.rs:1661) | merge @ 371d4594902b | - | crates/rpc_sdk/src/main.rs:L1618 | changed (residual list path crates/rpc_sdk/src/main.rs:L1692) |
+| 5 | rpc_sdk validators-file key count (#381 main.rs:1661) | main @ 545b5e74c77f | - | crates/rpc_sdk/src/main.rs:L1934 | changed (residual list path crates/rpc_sdk/src/main.rs:L2008) |
+| 6 | rpc_sdk response fleet_count check (#381 main.rs:1767) | parent @ a97859759b6d | crates/rpc_sdk/src/main.rs:L1767 | - | still-fleet |
+| 6 | rpc_sdk response fleet_count check (#381 main.rs:1767) | merge @ 371d4594902b | - | crates/rpc_sdk/src/main.rs:L1875 | fixed |
+| 6 | rpc_sdk response fleet_count check (#381 main.rs:1767) | main @ 545b5e74c77f | - | crates/rpc_sdk/src/main.rs:L2245 | fixed |
+SITETABLE sites=7 trees=3 missing=0
+CHECK ok   site table: every site found on every tree
+CHECK ok   parent: all 7 site rows still-fleet (7)
+CHECK ok   merge: 0 site rows still-fleet (0)
+CHECK ok   main: 0 site rows still-fleet (0)
+# remaining bftQuorumThreshold() call sites on main (fleet-sized ones are the documented legacy fallback only)
+451:    function bftQuorumThreshold(validatorCount) {
+1191:            || quorum !== bftQuorumThreshold(committee.validators.length)) {
+1220:            || quorum !== bftQuorumThreshold(validatorCount)) {
+1241:            quorum: bftQuorumThreshold(entries.length),
+CHECK ok   main: no bftQuorumThreshold(fleet.length|RPC_FLEET.length) left (0)
+
+## 3. wallet-proxy dependencies (npm ci from package-lock, network) per tree  (2026-12-13T11:09:22Z)
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  parent/wallet-proxy/package-lock.json
+CHECK ok   parent: npm ci
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  merge/wallet-proxy/package-lock.json
+CHECK ok   merge: npm ci
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  main/wallet-proxy/package-lock.json
+CHECK ok   main: npm ci
+
+## 4. PR #441 wallet-proxy tests, offline (--network none)  (2026-12-13T11:09:33Z)
+parent test_fastpay_committee_quorum.js ABSENT (added by #441)
+parent test_fastpay_quorum.js: PASS broadcastFastpayMutation succeeds at BFT quorum (5/6) with one validator down
+parent test_fastpay_quorum.js: PASS broadcastFastpayMutation fails when forced to require all 6 (env override restores old behavior)
+parent test_fastpay_quorum.js: PASS v3 apply injects the exact per-target validator identity and resolves at quorum
+parent test_fastpay_quorum.js: fastpay quorum tests passed
+parent test_fastpay_quorum.js exit=0
+parent test_fastpay_route_warmup.js: PASS FastPay primes vote sessions and health refresh never blocks a fresh cached vote route
+parent test_fastpay_route_warmup.js exit=0
+parent test_fastpay_certificate_finality.js: PASS FastPay returns at durable certificate + first apply ack and replicates exact-six asynchronously
+parent test_fastpay_certificate_finality.js exit=0
+parent test_fastpay_v3_certificate_finality.js: PASS FastPay v3 returns at signed apply-ack quorum and durably replicates exact-six
+parent test_fastpay_v3_certificate_finality.js exit=0
+parent test_fastpay_v3_held_effect_delivery.js: fastpay v3 held-effect delivery test passed
+parent test_fastpay_v3_held_effect_delivery.js exit=0
+WPTESTS parent files_passed=5 files_failed=0 absent=1
+merge test_fastpay_committee_quorum.js: PASS fleet larger than committee (6 fleet, 4 committee, quorum 3)
+merge test_fastpay_committee_quorum.js: PASS fleet smaller than and shifted from committee
+merge test_fastpay_committee_quorum.js: PASS epoch rotation and unknown epoch fail-closed
+merge test_fastpay_committee_quorum.js: PASS secondary owned_recovery_capabilities and rpc_method_not_allowed rolling-upgrade fallback
+merge test_fastpay_committee_quorum.js: PASS rogue single-node committee spoofing rejected
+merge test_fastpay_committee_quorum.js: PASS rogue unknown_epoch does not block honest majority
+merge test_fastpay_committee_quorum.js: PASS capabilities epoch mismatch and transient committee failures fail closed
+merge test_fastpay_committee_quorum.js: PASS clearFastpayCommitteeCache prevents stale in-flight cache pollution
+merge test_fastpay_committee_quorum.js: PASS strict committee_epoch validation and active === true enforcement
+merge test_fastpay_committee_quorum.js: fastpay committee quorum tests passed
+merge test_fastpay_committee_quorum.js exit=0
+merge test_fastpay_quorum.js: PASS broadcastFastpayMutation succeeds at BFT quorum (5/6) with one validator down
+merge test_fastpay_quorum.js: PASS broadcastFastpayMutation fails when forced to require all 6 (env override restores old behavior)
+merge test_fastpay_quorum.js: PASS v3 apply injects the exact per-target validator identity and resolves at quorum
+merge test_fastpay_quorum.js: fastpay quorum tests passed
+merge test_fastpay_quorum.js exit=0
+merge test_fastpay_route_warmup.js: PASS FastPay primes vote sessions and health refresh never blocks a fresh cached vote route
+merge test_fastpay_route_warmup.js exit=0
+merge test_fastpay_certificate_finality.js: PASS FastPay returns at durable certificate + first apply ack and replicates exact-six asynchronously
+merge test_fastpay_certificate_finality.js exit=0
+merge test_fastpay_v3_certificate_finality.js: PASS FastPay v3 returns at signed apply-ack quorum and durably replicates across the fleet
+merge test_fastpay_v3_certificate_finality.js exit=0
+merge test_fastpay_v3_held_effect_delivery.js: fastpay v3 held-effect delivery test passed
+merge test_fastpay_v3_held_effect_delivery.js exit=0
+WPTESTS merge files_passed=6 files_failed=0 absent=0
+CHECK ok   merge: 6/6 PR #441 wallet-proxy test files pass
+main test_fastpay_committee_quorum.js: PASS fleet larger than committee (6 fleet, 4 committee, quorum 3)
+main test_fastpay_committee_quorum.js: PASS fleet smaller than and shifted from committee
+main test_fastpay_committee_quorum.js: PASS epoch rotation and unknown epoch fail-closed
+main test_fastpay_committee_quorum.js: PASS secondary owned_recovery_capabilities and rpc_method_not_allowed rolling-upgrade fallback
+main test_fastpay_committee_quorum.js: PASS rogue single-node committee spoofing rejected
+main test_fastpay_committee_quorum.js: PASS rogue unknown_epoch does not block honest majority
+main test_fastpay_committee_quorum.js: PASS capabilities epoch mismatch and transient committee failures fail closed
+main test_fastpay_committee_quorum.js: PASS clearFastpayCommitteeCache prevents stale in-flight cache pollution
+main test_fastpay_committee_quorum.js: PASS strict committee_epoch validation and active === true enforcement
+main test_fastpay_committee_quorum.js: fastpay committee quorum tests passed
+main test_fastpay_committee_quorum.js exit=0
+main test_fastpay_quorum.js: PASS broadcastFastpayMutation succeeds at BFT quorum (5/6) with one validator down
+main test_fastpay_quorum.js: PASS broadcastFastpayMutation fails when forced to require all 6 (env override restores old behavior)
+main test_fastpay_quorum.js: PASS v3 apply injects the exact per-target validator identity and resolves at quorum
+main test_fastpay_quorum.js: fastpay quorum tests passed
+main test_fastpay_quorum.js exit=0
+main test_fastpay_route_warmup.js: PASS FastPay primes vote sessions and health refresh never blocks a fresh cached vote route
+main test_fastpay_route_warmup.js exit=0
+main test_fastpay_certificate_finality.js: PASS FastPay returns at durable certificate + first apply ack and replicates exact-six asynchronously
+main test_fastpay_certificate_finality.js exit=0
+main test_fastpay_v3_certificate_finality.js: PASS FastPay v3 returns at signed apply-ack quorum and durably replicates across the fleet
+main test_fastpay_v3_certificate_finality.js exit=0
+main test_fastpay_v3_held_effect_delivery.js: fastpay v3 held-effect delivery test passed
+main test_fastpay_v3_held_effect_delivery.js exit=0
+WPTESTS main files_passed=6 files_failed=0 absent=0
+CHECK ok   main: 6/6 PR #441 wallet-proxy test files pass
+
+## 5. rpc_sdk tests (cargo test -p postfiat-rpc-sdk, offline) on merge and main  (2026-12-13T11:10:06Z)
+CHECK ok   merge: cargo fetch --locked
+test result: ok. 212 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+merge: test atomic_swap_cli_tests::fastpay_v3_cli_allows_fleet_size_different_from_committee_size ... ok
+merge: test atomic_swap_cli_tests::fastpay_v3_cli_committee_file_pins_votes_and_acks_to_committee ... ok
+merge: test atomic_swap_cli_tests::fastpay_v3_cli_signs_lock_bound_order_and_verifies_distinct_ack_quorum ... ok
+RSTESTS merge exit=0 passed=273 failed=0
+CHECK ok   merge: rpc_sdk suite exit 0, 273 passed, 0 failed
+CHECK ok   merge: fastpay_v3_cli_allows_fleet_size_different_from_committee_size ok
+CHECK ok   merge: fastpay_v3_cli_committee_file_pins_votes_and_acks_to_committee ok
+CHECK ok   merge: fastpay_v3_cli_signs_lock_bound_order_and_verifies_distinct_ack_quorum ok
+CHECK ok   main: cargo fetch --locked
+test result: ok. 240 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+main: test atomic_swap_cli_tests::fastpay_v3_cli_allows_fleet_size_different_from_committee_size ... ok
+main: test atomic_swap_cli_tests::fastpay_v3_cli_committee_file_pins_votes_and_acks_to_committee ... ok
+main: test atomic_swap_cli_tests::fastpay_v3_cli_signs_lock_bound_order_and_verifies_distinct_ack_quorum ... ok
+RSTESTS main exit=0 passed=322 failed=0
+CHECK ok   main: rpc_sdk suite exit 0, 322 passed, 0 failed
+CHECK ok   main: fastpay_v3_cli_allows_fleet_size_different_from_committee_size ok
+CHECK ok   main: fastpay_v3_cli_committee_file_pins_votes_and_acks_to_committee ok
+CHECK ok   main: fastpay_v3_cli_signs_lock_bound_order_and_verifies_distinct_ack_quorum ok
+
+## 6. out-of-tree adversarial tests (tests/adversarial_committee_quorum.js), offline  (2026-12-13T11:16:20Z)
+fe949e54ec6d18de6bd4d77944f27a60410fc044a74ef49199b658073ddcf4fd  tests/adversarial_committee_quorum.js
+parent CASE A1-fleet6-committee4-3votes expect=accepted got=rejected: FastPay certificate has 3 distinct fleet votes, need 5 -> FAIL
+parent      fleet of 6, committee of 4 (quorum 3), 3 committee votes
+parent CASE A2-fleet3-committee6-3votes expect=rejected got=accepted (quorum 3, votes 3) -> FAIL
+parent      fleet of 3, committee of 6 (quorum 5), 3 committee votes (below committee quorum)
+parent CASE A3-noncommittee-votes expect=rejected got=accepted (quorum 3, votes 3) -> FAIL
+parent      fleet v0,v1,x4,x5; committee v0..v3 (quorum 3); votes v0,x4,x5 (2 of 3 from non-members)
+parent CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=accepted (quorum 5, votes 5) -> FAIL
+parent      fleet of 7, committee v0..v4 (quorum 4, all converged); votes v0,v1,v2,v5,v6 (2 non-members)
+parent CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct fleet votes, need 3 -> PASS
+parent      fleet = committee of 4 (quorum 3); votes v0,v0,v0,v1 (2 distinct)
+parent CASE A5a-committee-failed-everywhere expect=rejected got=accepted (quorum 3, votes 4) -> FAIL
+parent      every endpoint answers fastpay_recovery_committee_failed; 4/4 votes
+parent CASE A5b-committee-split-2-2 expect=rejected got=accepted (quorum 3, votes 4) -> FAIL
+parent      committee answers split 2/2 between two member sets; no strict majority; 4/4 votes
+parent CASE A5c-minority-unsupported-no-fallback expect=rejected got=accepted (quorum 3, votes 4) -> FAIL
+parent      1/4 endpoints say unknown_method, 3/4 committee_failed: must not fall back to the fleet; 4/4 votes, no epoch
+parent CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+parent      control: fleet = committee of 4 (quorum 3), 3 distinct member votes
+parent CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct fleet votes, need 3 -> PASS
+parent      control: fleet = committee of 4 (quorum 3), 2 distinct member votes
+parent CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=no committee resolver/cache exported (proxy has no governed-committee lookup) -> FAIL
+parent ADVERSARIAL total=11 failed=8
+CHECK ok   parent: control C1-control-fleet-equals-committee PASS
+CHECK ok   parent: control C2-control-below-quorum PASS
+CHECK ok   parent RED: exit 8 = number of failed expectations (assertion, not crash)
+CHECK ok   parent RED: A1-fleet6-committee4-3votes fails
+CHECK ok   parent RED: A2-fleet3-committee6-3votes fails
+CHECK ok   parent RED: A3-noncommittee-votes fails
+CHECK ok   parent RED: A3b-noncommittee-votes-at-vote-filter fails
+CHECK ok   parent RED: A5a-committee-failed-everywhere fails
+merge CASE A1-fleet6-committee4-3votes expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+merge      fleet of 6, committee of 4 (quorum 3), 3 committee votes
+merge CASE A2-fleet3-committee6-3votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 3 committee members, need 5 after 12 route attempt(s) -> PASS
+merge      fleet of 3, committee of 6 (quorum 5), 3 committee votes (below committee quorum)
+merge CASE A3-noncommittee-votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 2 committee members, need 3 after 12 route attempt(s) -> PASS
+merge      fleet v0,v1,x4,x5; committee v0..v3 (quorum 3); votes v0,x4,x5 (2 of 3 from non-members)
+merge CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=rejected: FastPay certificate has 3 distinct committee votes, need 4 -> PASS
+merge      fleet of 7, committee v0..v4 (quorum 4, all converged); votes v0,v1,v2,v5,v6 (2 non-members)
+merge CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+merge      fleet = committee of 4 (quorum 3); votes v0,v0,v0,v1 (2 distinct)
+merge CASE A5a-committee-failed-everywhere expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge      every endpoint answers fastpay_recovery_committee_failed; 4/4 votes
+merge CASE A5b-committee-split-2-2 expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 13 route attempt(s) -> PASS
+merge      committee answers split 2/2 between two member sets; no strict majority; 4/4 votes
+merge CASE A5c-minority-unsupported-no-fallback expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge      1/4 endpoints say unknown_method, 3/4 committee_failed: must not fall back to the fleet; 4/4 votes, no epoch
+merge CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+merge      control: fleet = committee of 4 (quorum 3), 3 distinct member votes
+merge CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+merge      control: fleet = committee of 4 (quorum 3), 2 distinct member votes
+merge CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=fresh=2 late_old=1 cached_after=2 requeried=0 -> PASS
+merge ADVERSARIAL total=11 failed=0
+CHECK ok   merge: control C1-control-fleet-equals-committee PASS
+CHECK ok   merge: control C2-control-below-quorum PASS
+CHECK ok   merge GREEN: 11/11 adversarial cases pass
+main CASE A1-fleet6-committee4-3votes expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+main      fleet of 6, committee of 4 (quorum 3), 3 committee votes
+main CASE A2-fleet3-committee6-3votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 3 committee members, need 5 after 12 route attempt(s) -> PASS
+main      fleet of 3, committee of 6 (quorum 5), 3 committee votes (below committee quorum)
+main CASE A3-noncommittee-votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 2 committee members, need 3 after 12 route attempt(s) -> PASS
+main      fleet v0,v1,x4,x5; committee v0..v3 (quorum 3); votes v0,x4,x5 (2 of 3 from non-members)
+main CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=rejected: FastPay certificate has 3 distinct committee votes, need 4 -> PASS
+main      fleet of 7, committee v0..v4 (quorum 4, all converged); votes v0,v1,v2,v5,v6 (2 non-members)
+main CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+main      fleet = committee of 4 (quorum 3); votes v0,v0,v0,v1 (2 distinct)
+main CASE A5a-committee-failed-everywhere expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+main      every endpoint answers fastpay_recovery_committee_failed; 4/4 votes
+main CASE A5b-committee-split-2-2 expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 12 route attempt(s) -> PASS
+main      committee answers split 2/2 between two member sets; no strict majority; 4/4 votes
+main CASE A5c-minority-unsupported-no-fallback expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 12 route attempt(s) -> PASS
+main      1/4 endpoints say unknown_method, 3/4 committee_failed: must not fall back to the fleet; 4/4 votes, no epoch
+main CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+main      control: fleet = committee of 4 (quorum 3), 3 distinct member votes
+main CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+main      control: fleet = committee of 4 (quorum 3), 2 distinct member votes
+main CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=fresh=2 late_old=1 cached_after=2 requeried=0 -> PASS
+main ADVERSARIAL total=11 failed=0
+CHECK ok   main: control C1-control-fleet-equals-committee PASS
+CHECK ok   main: control C2-control-below-quorum PASS
+CHECK ok   main GREEN: 11/11 adversarial cases pass
+
+## 7. mutation: revert committee-quorum lines in scratch copies, then restore  (2026-12-13T11:16:30Z)
+--- a/wallet-proxy/rpc-routing.js
++++ b/wallet-proxy/rpc-routing.js
+@@ -2159,3 +2159,3 @@
+                 .map(vote => vote?.validator_id)
+-                .filter(validatorId => isFastpayCommitteeMember(committee, validatorId)),
++                .filter(validatorId => RPC_FLEET.some(entry => entry.validatorId === validatorId)),
+         );
+M1: applied 1 replacement
+CHECK ok   merge M1 applied to scratch copy
+Files merge/wallet-proxy/rpc-routing.js and mut-merge-M1/wallet-proxy/rpc-routing.js differ
+merge M1 CASE A1-fleet6-committee4-3votes expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+merge M1 CASE A2-fleet3-committee6-3votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 3 committee members, need 5 after 12 route attempt(s) -> PASS
+merge M1 CASE A3-noncommittee-votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 2 committee members, need 3 after 11 route attempt(s) -> PASS
+merge M1 CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=accepted (quorum 4, votes 5) -> FAIL
+merge M1 CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+merge M1 CASE A5a-committee-failed-everywhere expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge M1 CASE A5b-committee-split-2-2 expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 13 route attempt(s) -> PASS
+merge M1 CASE A5c-minority-unsupported-no-fallback expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge M1 CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+merge M1 CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+merge M1 CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=fresh=2 late_old=1 cached_after=2 requeried=0 -> PASS
+merge M1 ADVERSARIAL total=11 failed=1
+CHECK ok   merge M1: mutant killed (A3b-noncommittee-votes-at-vote-filter FAIL, exit 1)
+--- a/wallet-proxy/rpc-routing.js
++++ b/wallet-proxy/rpc-routing.js
+@@ -1232,3 +1232,3 @@
+                             })));
+-                const quorum = committee.quorum;
++                const quorum = bftQuorumThreshold(fleet.length);
+                 const requiredCount = explicitRequiredCount ?? quorum;
+M2: applied 1 replacement
+CHECK ok   merge M2 applied to scratch copy
+Files merge/wallet-proxy/rpc-routing.js and mut-merge-M2/wallet-proxy/rpc-routing.js differ
+merge M2 CASE A1-fleet6-committee4-3votes expect=accepted got=rejected: FastPay committee is not converged enough for routing: got 4 committee members, need 5 after 10 route attempt(s) -> FAIL
+merge M2 CASE A2-fleet3-committee6-3votes expect=rejected got=accepted (quorum 3, votes 3) -> FAIL
+merge M2 CASE A3-noncommittee-votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 2 committee members, need 3 after 12 route attempt(s) -> PASS
+merge M2 CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=rejected: FastPay certificate has 3 distinct committee votes, need 5 -> PASS
+merge M2 CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+merge M2 CASE A5a-committee-failed-everywhere expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge M2 CASE A5b-committee-split-2-2 expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge M2 CASE A5c-minority-unsupported-no-fallback expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+merge M2 CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+merge M2 CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+merge M2 CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=fresh=2 late_old=1 cached_after=2 requeried=0 -> PASS
+merge M2 ADVERSARIAL total=11 failed=2
+CHECK ok   merge M2: mutant killed (A1-fleet6-committee4-3votes FAIL, exit 2)
+CHECK ok   merge tree restored: git diff/status clean after mutants
+CHECK ok   merge: rpc-routing.js blob == HEAD blob
+--- a/wallet-proxy/rpc-routing.js
++++ b/wallet-proxy/rpc-routing.js
+@@ -3243,3 +3243,3 @@
+                 .map(vote => vote?.validator_id)
+-                .filter(validatorId => isFastpayCommitteeMember(committee, validatorId)),
++                .filter(validatorId => RPC_FLEET.some(entry => entry.validatorId === validatorId)),
+         );
+M1: applied 1 replacement
+CHECK ok   main M1 applied to scratch copy
+Files main/wallet-proxy/rpc-routing.js and mut-main-M1/wallet-proxy/rpc-routing.js differ
+main M1 CASE A1-fleet6-committee4-3votes expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+main M1 CASE A2-fleet3-committee6-3votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 3 committee members, need 5 after 10 route attempt(s) -> PASS
+main M1 CASE A3-noncommittee-votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 2 committee members, need 3 after 7 route attempt(s) -> PASS
+main M1 CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=accepted (quorum 4, votes 5) -> FAIL
+main M1 CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+main M1 CASE A5a-committee-failed-everywhere expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 13 route attempt(s) -> PASS
+main M1 CASE A5b-committee-split-2-2 expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 13 route attempt(s) -> PASS
+main M1 CASE A5c-minority-unsupported-no-fallback expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 14 route attempt(s) -> PASS
+main M1 CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+main M1 CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+main M1 CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=fresh=2 late_old=1 cached_after=2 requeried=0 -> PASS
+main M1 ADVERSARIAL total=11 failed=1
+CHECK ok   main M1: mutant killed (A3b-noncommittee-votes-at-vote-filter FAIL, exit 1)
+--- a/wallet-proxy/rpc-routing.js
++++ b/wallet-proxy/rpc-routing.js
+@@ -1867,3 +1867,3 @@
+                             })));
+-                const quorum = committee.quorum;
++                const quorum = bftQuorumThreshold(fleet.length);
+                 const requiredCount = explicitRequiredCount ?? quorum;
+M2: applied 1 replacement
+CHECK ok   main M2 applied to scratch copy
+Files main/wallet-proxy/rpc-routing.js and mut-main-M2/wallet-proxy/rpc-routing.js differ
+main M2 CASE A1-fleet6-committee4-3votes expect=accepted got=rejected: FastPay committee is not converged enough for routing: got 4 committee members, need 5 after 5 route attempt(s) -> FAIL
+main M2 CASE A2-fleet3-committee6-3votes expect=rejected got=accepted (quorum 3, votes 3) -> FAIL
+main M2 CASE A3-noncommittee-votes expect=rejected got=rejected: FastPay committee is not converged enough for routing: got 2 committee members, need 3 after 9 route attempt(s) -> PASS
+main M2 CASE A3b-noncommittee-votes-at-vote-filter expect=rejected got=rejected: FastPay certificate has 3 distinct committee votes, need 5 -> PASS
+main M2 CASE A4-duplicate-votes expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+main M2 CASE A5a-committee-failed-everywhere expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 12 route attempt(s) -> PASS
+main M2 CASE A5b-committee-split-2-2 expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 10 route attempt(s) -> PASS
+main M2 CASE A5c-minority-unsupported-no-fallback expect=rejected got=rejected: FastPay committee resolution failed without majority agreement after 10 route attempt(s) -> PASS
+main M2 CASE C1-control-fleet-equals-committee expect=accepted got=accepted (quorum 3, votes 3) -> PASS
+main M2 CASE C2-control-below-quorum expect=rejected got=rejected: FastPay certificate has 2 distinct committee votes, need 3 -> PASS
+main M2 CASE A6-stale-inflight-after-rotation expect=cached_after=2 requeried=0 got=fresh=2 late_old=1 cached_after=2 requeried=0 -> PASS
+main M2 ADVERSARIAL total=11 failed=2
+CHECK ok   main M2: mutant killed (A1-fleet6-committee4-3votes FAIL, exit 2)
+CHECK ok   main tree restored: git diff/status clean after mutants
+CHECK ok   main: rpc-routing.js blob == HEAD blob
+
+## 8. guard after  (2026-12-13T11:16:51Z)
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+CHECK ok   live node containers unchanged (same state and start time)
+
+RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 51 ok, 0 FAIL
+## C. raw URLs pinned to 29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/.gitignore
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/l1v2-cargo.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/mutate.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/sitetable.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1/reviews/pr441-fastpay-committee-quorum/tests/adversarial_committee_quorum.js
+# raw URLs checked: 10
+
+FRESH CLONE 29e7eb93f76c5f845a68183f8cdb2ae9a403c2c1 failures=0
+# exit=0
