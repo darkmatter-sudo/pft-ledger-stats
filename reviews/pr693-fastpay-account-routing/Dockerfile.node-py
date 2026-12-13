@@ -1,0 +1,4 @@
+# node 22 + python3 for the wallet-proxy suite (test_gate8 zips wallet-extension with python3).
+# Built once by review-run.sh (network only at build time); every test run is --network none.
+FROM node@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
