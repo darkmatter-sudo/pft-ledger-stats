@@ -255,6 +255,7 @@ class Runner:
                     "li_min": res.get("ledger_index_min"),
                     "li_max": res.get("ledger_index_max"),
                     "validated": res.get("validated"),
+                    "warning": res.get("warning"),
                 }
             )
             n += 1
@@ -299,6 +300,7 @@ class Runner:
                     "meta_sha": L.meta_sha(meta),
                     "validated": res.get("validated"),
                     "ctid": res.get("ctid"),
+                    "warning": res.get("warning"),
                 }
             )
         self.lw.write(rec)

@@ -133,6 +133,7 @@ def test_tx_sha_ignores_server_keys_only():
             "metaData": {},
             "meta": {},
             "validated": True,
+            "warning": "load",
         }
     )
     assert L.tx_sha(t) != L.tx_sha({**t, "Fee": "11"})
@@ -310,6 +311,14 @@ def test_lookup_clean_error_meta():
     assert L.reconcile_lookup(rec, tidx) == []
     assert L.reconcile_lookup({"hash": "H3", "error": "txnNotFound"}, tidx)[0][0] == "MISSING"
     assert L.reconcile_lookup({**rec, "ledger_index": 13}, tidx)[0] == ("META", "H3 differs: ledger_index")
+
+
+def test_lookup_load_warning_is_not_meta():
+    # run live-1: own-node `tx` results carried "warning": "load" next to the tx fields (48/240 lookups)
+    t = {"Account": A, "Fee": "10", "TransactionType": "Payment"}
+    truth = {"tx_sha": L.tx_sha(t), "meta_sha": L.meta_sha({}), "ledger_index": 12, "ti": 0}
+    rec = {"hash": "H", "ledger_index": 12, "ti": 0, "validated": True, "meta_sha": L.meta_sha({})}
+    assert L.reconcile_lookup({**rec, "tx_sha": L.tx_sha({**t, "warning": "load"})}, {"H": (12, truth)}) == []
 
 
 # --- I/O, RPC client -----------------------------------------------------------------------------

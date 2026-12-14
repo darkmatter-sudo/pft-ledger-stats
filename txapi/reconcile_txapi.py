@@ -76,7 +76,7 @@ def integrity(plan, truth, complete, starts, segs):
 
 def reconcile(plan, truth, complete, lookups):
     tidx = L.truth_index(truth)
-    findings, table = [], defaultdict(Counter)
+    findings, table, warned = [], defaultdict(Counter), Counter()
     for k in sorted(complete, key=lambda k: (k[0], k[1], k[2], k[3], not k[4])):
         server, seg, account, limit, fwd = k
         lo, hi = plan["segments"][seg]
@@ -85,6 +85,7 @@ def reconcile(plan, truth, complete, lookups):
         t = table[(server, limit, "fwd" if fwd else "back")]
         t["runs"] += 1
         t["pages"] += len(pages)
+        warned[server] += sum(1 for p in pages if p.get("warning"))
         t["returned"] += st["returned"]
         t["expected"] += st["expected"]
         t["rows_below_min"] += st["below"]
@@ -97,6 +98,7 @@ def reconcile(plan, truth, complete, lookups):
     for r in lookups:
         t = lk[r["server"]]
         t["lookups"] += 1
+        t["warnings"] += bool(r.get("warning"))
         for cls, detail in L.reconcile_lookup(r, tidx):
             t[cls] += 1
             findings.append(
@@ -110,6 +112,8 @@ def reconcile(plan, truth, complete, lookups):
                     "detail": detail,
                 }
             )
+    for srv, n in warned.items():
+        lk[srv]["account_tx_warnings"] += n
     return findings, table, lk
 
 
@@ -149,7 +153,10 @@ def summary(plan, truth, complete, lookups, segs, requests, errs):
         },
         "segment_checks": [{k: s[k] for k in ("server", "seg", "range", "complete", "inside")} for s in segs],
         "table": rows,
-        "lookups": {s: {k: c.get(k, 0) for k in ("lookups", "MISSING", "META")} for s, c in sorted(lk.items())},
+        "lookups": {
+            s: {k: c.get(k, 0) for k in ("lookups", "MISSING", "META", "warnings")} for s, c in sorted(lk.items())
+        },
+        "warned_pages": {s: c.get("account_tx_warnings", 0) for s, c in sorted(lk.items())},
         "totals": dict(sorted(Counter(f["class"] for f in findings).items())),
         "findings": findings,
         "requests": requests,

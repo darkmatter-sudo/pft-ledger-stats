@@ -8,6 +8,18 @@ reports in this repo read `account_tx`; this gives them a measured correctness b
 
 Results: [REPORT.md](REPORT.md).
 
+## Runs
+
+- `live-1` (code `3ccc897`, data and logs in `data/live-1/`, `logs/run1-*.log`): account_tx clean except
+  RANGE, but 48 of 240 own-node `tx` lookups were reported as META `differs: tx`. Cause: a harness defect.
+  Under load the own node adds `"warning": "load"` to the `tx` result, which is flat, so the key sat next to
+  the transaction fields and was hashed into `tx_sha`. `metaproof_live1.py` re-fetched each of the 48
+  transactions from the public RPC and showed that public == truth and public + `warning: "load"` == the
+  recorded own-node `tx_sha` for 48/48, with every meta equal (`logs/live1-metaproof.log`). `warning` is now a
+  server key (excluded from `tx_sha`, recorded per lookup and per account_tx page, counted in REPORT.md),
+  with a unit test.
+- `live-2`: the recorded run of the fixed code; REPORT.md is generated from it.
+
 ## Method
 
 1. **Plan** (`collect_txapi.py plan`): read the own node's `server_definitions` (AccountID field names)

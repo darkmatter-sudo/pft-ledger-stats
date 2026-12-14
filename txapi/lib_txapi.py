@@ -32,9 +32,11 @@ CLASSES = ("MISSING", "EXTRA", "DUPLICATE", "ORDER", "MARKER", "META", "RANGE")
 LIMITS = (1, 7, 200)
 ISSUER_AMOUNT_FIELDS = ("LowLimit", "HighLimit", "TakerPays", "TakerGets")  # TxMeta.cpp:173-176
 ACCOUNT_ZERO = "rrrrrrrrrrrrrrrrrrrrrhoLvTp"
-# keys the server adds to a transaction's JSON (not part of the signed transaction)
+# keys the server adds to a transaction's JSON (not part of the signed transaction). `warning` is a
+# response-level key ("load" when the client nears its resource limit) that `tx` returns next to the
+# transaction fields because its result is flat; run live-1 hashed it into 48 own-node tx_sha values.
 SERVER_TX_KEYS = frozenset(
-    {"hash", "ctid", "date", "inLedger", "ledger_index", "metaData", "meta", "validated", "status"}
+    {"hash", "ctid", "date", "inLedger", "ledger_index", "metaData", "meta", "validated", "status", "warning"}
 )
 # meta keys tx/account_tx add and `ledger` does not (Tx.cpp:273-274, AccountTx.cpp:351-352 at RULES_SHA:
 # insertNFTSyntheticInJson -> nftoken_id, nftoken_ids, offer_id; insertMPTokenIssuanceID -> mpt_issuance_id)

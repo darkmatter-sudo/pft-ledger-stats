@@ -93,9 +93,15 @@ def render(s, name):
         "## tx lookups",
         "",
         *md_table(
-            ["server", "lookups", "MISSING", "META"],
-            [[srv, c["lookups"], c["MISSING"], c["META"]] for srv, c in s["lookups"].items()],
+            ["server", "lookups", "MISSING", "META", "responses with warning", "account_tx pages with warning"],
+            [
+                [srv, c["lookups"], c["MISSING"], c["META"], c["warnings"], s["warned_pages"].get(srv, 0)]
+                for srv, c in s["lookups"].items()
+            ],
         ),
+        "",
+        "A `warning` (e.g. `load`) is a response-level key, not part of the transaction; it is recorded and"
+        " counted here and left out of the transaction comparison (`SERVER_TX_KEYS` in `lib_txapi.py`).",
         "",
         "## Findings",
         "",
