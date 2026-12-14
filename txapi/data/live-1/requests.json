@@ -1,0 +1,23 @@
+{
+ "own": {
+  "by_method": {
+   "account_tx": 4583,
+   "ledger": 2000,
+   "server_info": 2219,
+   "tx": 240
+  },
+  "cap": 30000,
+  "requests": 9042,
+  "retries": {}
+ },
+ "public": {
+  "by_method": {
+   "account_tx": 4611,
+   "server_info": 8,
+   "tx": 240
+  },
+  "cap": 9000,
+  "requests": 4859,
+  "retries": {}
+ }
+}

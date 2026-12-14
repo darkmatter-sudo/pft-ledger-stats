@@ -1,0 +1,13 @@
+# txapi run 1 step 02-tests | 2026-12-14T12:37:27Z | commit 3ccc897507dce085ea5b1bbbaf8c3f2c8b3cae15 | Python 3.10.12
+$ <py> -m pytest -q -p no:cacheprovider tests/test_txapi.py
+...................................                                      [100%]
+35 passed in 0.20s
+(exit 0)
+$ <py> -m ruff check --config txapi/ruff.toml txapi tests/test_txapi.py
+All checks passed!
+(exit 0)
+$ <py> -m ruff format --check --config txapi/ruff.toml txapi tests/test_txapi.py
+6 files already formatted
+(exit 0)
+$ shellcheck txapi/run_txapi.sh txapi/fresh_clone.sh
+(exit 0)

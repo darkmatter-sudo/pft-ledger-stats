@@ -1,0 +1,16 @@
+{"complete":[8897742,8898374],"inside":true,"range":[8898125,8898374],"seg":0,"server":"own","state":"full"}
+{"complete":[8800055,8898432],"inside":true,"range":[8898125,8898374],"seg":0,"server":"public","state":"full"}
+{"complete":[8897742,8898624],"inside":true,"range":[8898375,8898624],"seg":1,"server":"own","state":"full"}
+{"complete":[8800055,8898843],"inside":true,"range":[8898375,8898624],"seg":1,"server":"public","state":"full"}
+{"complete":[8898254,8898874],"inside":true,"range":[8898625,8898874],"seg":2,"server":"own","state":"full"}
+{"complete":[8898254,8899124],"inside":true,"range":[8898875,8899124],"seg":3,"server":"own","state":"full"}
+{"complete":[8800055,8899326],"inside":true,"range":[8898625,8898874],"seg":2,"server":"public","state":"full"}
+{"complete":[8898766,8899374],"inside":true,"range":[8899125,8899374],"seg":4,"server":"own","state":"full"}
+{"complete":[8898766,8899624],"inside":true,"range":[8899375,8899624],"seg":5,"server":"own","state":"full"}
+{"complete":[8800055,8899768],"inside":true,"range":[8898875,8899124],"seg":3,"server":"public","state":"full"}
+{"complete":[8899278,8899874],"inside":true,"range":[8899625,8899874],"seg":6,"server":"own","state":"full"}
+{"complete":[8899278,8900124],"inside":true,"range":[8899875,8900124],"seg":7,"server":"own","state":"full"}
+{"complete":[8850054,8900200],"inside":true,"range":[8899125,8899374],"seg":4,"server":"public","state":"full"}
+{"complete":[8850054,8900548],"inside":true,"range":[8899375,8899624],"seg":5,"server":"public","state":"full"}
+{"complete":[8850054,8900879],"inside":true,"range":[8899625,8899874],"seg":6,"server":"public","state":"full"}
+{"complete":[8850054,8901206],"inside":true,"range":[8899875,8900124],"seg":7,"server":"public","state":"full"}
