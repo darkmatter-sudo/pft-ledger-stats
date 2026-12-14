@@ -1,0 +1,868 @@
+# pr743-evm-regression-tests recorded run 01 - 2026-12-14T09:20:33Z - pft-ledger-stats 891f6f2bcbc5dfddcb9c7c46018d1f611eadc3b2, review-run.sh sha256 e83a8e290284fc154abf6becfe02926aaab2086adab17a4fe9ec769f32a4a4a2
+$ bash reviews/pr743-evm-regression-tests/review-run.sh <postfiatl1v2 clone> <empty scratch dir>
+
+## 1. guard, pins, toolchain  (2026-12-14T09:20:33Z)
+# live node containers (before): read-only docker inspect
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+merge-base=4c467cf3f81f112b390816a5df51e30e29cbbf78 head=8ea858d71a4f1feef5c4238ca9081cd29f48ab35 main(pinned)=554b253c34c69783dbea971bf0b4dcfc229706b9
+CHECK ok   commit 4c467cf3f81f112b390816a5df51e30e29cbbf78 present
+CHECK ok   commit 8ea858d71a4f1feef5c4238ca9081cd29f48ab35 present
+CHECK ok   commit 554b253c34c69783dbea971bf0b4dcfc229706b9 present
+CHECK ok   merge-base(head, main) = 4c467cf3f81f112b390816a5df51e30e29cbbf78
+PR commit 8ea858d71a4f1feef5c4238ca9081cd29f48ab35 test(evm): add contract regression coverage
+ .../test/A651ToA666MigrationV1.t.sol               |  19 ++
+ .../test/ArcConformanceProbe.t.sol                 |  23 +++
+ .../ethereum-contracts/test/ArcUsdcPullProbe.t.sol |  62 ++++++
+ .../ethereum-contracts/test/ExitExecutorV1.t.sol   |  48 +++--
+ .../test/NAVGuardHookBuffer.t.sol                  | 229 +++++++++++++++++++++
+ .../ethereum-contracts/test/PolicyRegistry.t.sol   |  68 ++++++
+ .../test/WETHBridgeVaultL1.t.sol                   | 112 ++++++++++
+ .../test/WETHBridgeVaultL1Reuse.t.sol              |  64 ++++++
+ 8 files changed, 606 insertions(+), 19 deletions(-)
+changed files outside crates/ethereum-contracts/test/*.t.sol: 0
+CHECK ok   PR changes only Solidity test files (no src/ change)
+CHECK ok   pull ghcr.io/foundry-rs/foundry@sha256:8347b728d5d393dac1c018691b36f506d23b9dcd78341d40ea0fcb11c3a19cdd
+CHECK ok   download solc 0.8.24
+CHECK ok   solc 0.8.24 sha256 = fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f (binaries.soliditylang.org list.json)
+forge Version: 1.7.1
+CHECK ok   forge 1.7.1 in pinned image
+CHECK ok   extract base (4c467cf3f81f112b390816a5df51e30e29cbbf78) crates/ethereum-contracts + programs
+CHECK ok   extract head (8ea858d71a4f1feef5c4238ca9081cd29f48ab35) crates/ethereum-contracts + programs
+
+## 2. full non-fork suite on base and head (seed 0x743)  (2026-12-14T09:20:39Z)
+SUITE base rc=0 suites=25 tests=219 passed=219 failed=0
+CHECK ok   base: every test passes (219/219)
+SUITE head rc=0 suites=28 tests=231 passed=231 failed=0
+CHECK ok   head: every test passes (231/231)
+TEST base Success A651ToA666MigrationV1.t.sol::testDustCannotBeBurnedForZeroSuccessor()
+TEST base Success A651ToA666MigrationV1.t.sol::testMigrationBurnsLegacyBeforeReleasingFixedRatioSuccessor()
+TEST base Success A651ToA666MigrationV1.t.sol::testMigrationFailsAtomicallyWhenSuccessorReserveIsInsufficient()
+TEST base Success ArcConformanceProbe.t.sol::testBn254AddAndMulKnownVector()
+TEST base Success ArcConformanceProbe.t.sol::testBn254EmptyPairingProductIsOne()
+TEST base Success ArcConformanceProbe.t.sol::testRejectsMalformedPairingInput()
+TEST base Success ArcConformanceProbe.t.sol::testSha256KnownVector()
+TEST base Success ArcUsdcPullProbe.t.sol::testApproveAndVaultStylePullOneUsdc()
+TEST base Success ArcUsdcPullProbe.t.sol::testPullRejectsWithoutAllowance()
+TEST base Success ERC20BridgeVault.t.sol::testAcceptedWithdrawalCanBeClaimedAfterExecutionWindow()
+TEST base Success ERC20BridgeVault.t.sol::testBadPacketRejected()
+TEST base Success ERC20BridgeVault.t.sol::testBurnTxReplayRejected()
+TEST base Success ERC20BridgeVault.t.sol::testChallengedWithdrawalFreezesAndCannotPay()
+TEST base Success ERC20BridgeVault.t.sol::testDepositV2TransfersTokenAndCommitsRecipientAndRoute()
+TEST base Success ERC20BridgeVault.t.sol::testInsufficientVaultLiquidityFailsClosedUntilFunded()
+TEST base Success ERC20BridgeVault.t.sol::testLegacyAndUnboundDepositsFailBeforeTokenMutation()
+TEST base Success ERC20BridgeVault.t.sol::testUnauthorizedChallengeCannotFreezeValidWithdrawal()
+TEST base Success ERC20BridgeVault.t.sol::testUnverifiedWithdrawalRejectedBeforePending()
+TEST base Success ERC20BridgeVault.t.sol::testWithdrawalCannotReplayAcrossVaults()
+TEST base Success ERC20BridgeVault.t.sol::testWithdrawalFinalizesAndPaysRecipientDirectly()
+TEST base Success ERC20BridgeVault.t.sol::testWithdrawalPacketDigestMatchesPFTLVector()
+TEST base Success ERC20BridgeVault.t.sol::testWithdrawalPlanVectorMatchesVaultPendingId()
+TEST base Success ERC20BridgeVaultL1.t.sol::testConstructorReadbackPinsTokenVerifierCodehashOwner()
+TEST base Success ERC20BridgeVaultL1.t.sol::testConstructorRejectsTokenCodehashMismatch()
+TEST base Success ERC20BridgeVaultL1.t.sol::testDepositRejectsAmountOutsideGuestU64Domain()
+TEST base Success ERC20BridgeVaultL1.t.sol::testDepositReplayReverts()
+TEST base Success ERC20BridgeVaultL1.t.sol::testDepositStorageMatchesFrozenGuestDecode()
+TEST base Success ERC20BridgeVaultL1.t.sol::testDepositTransfersExactAtomsAndEmitsEvidence()
+TEST base Success ERC20BridgeVaultL1.t.sol::testProofNativeWithdrawalPaysDifferentRecipientExactly()
+TEST base Success ERC20BridgeVaultL1.t.sol::testRuntimeCodeHashReadbackIsNonzero()
+TEST base Success ERC20BridgeVaultL1.t.sol::testWithdrawalReplayRevertsNegativeTest()
+TEST base Success ExitExecutorV1.t.sol::test_delegation_attached()
+TEST base Success ExitExecutorV1.t.sol::test_digest_fixture()
+TEST base Success ExitExecutorV1.t.sol::test_execute_self_from_eoa()
+TEST base Success ExitExecutorV1.t.sol::test_execute_self_requires_self()
+TEST base Success ExitExecutorV1.t.sol::test_expired_rejected()
+TEST base Success ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason()
+TEST base Success ExitExecutorV1.t.sol::test_high_s_rejected()
+TEST base Success ExitExecutorV1.t.sol::test_nonce_storage_is_namespaced()
+TEST base Success ExitExecutorV1.t.sol::test_replay_rejected()
+TEST base Success ExitExecutorV1.t.sol::test_signature_bound_to_account()
+TEST base Success ExitExecutorV1.t.sol::test_signature_bound_to_chain()
+TEST base Success ExitExecutorV1.t.sol::test_signature_bound_to_implementation()
+TEST base Success ExitExecutorV1.t.sol::test_sponsored_unwrap_and_deposit_from_zero_gas_eoa()
+TEST base Success ExitExecutorV1.t.sol::test_tampered_batch_rejected()
+TEST base Success ExitExecutorV1.t.sol::test_wrong_signer_rejected()
+TEST base Success ExternalLaneExportPublicValues.t.sol::testLaneExportPublicValuesDecodeToEveryField()
+TEST base Success ExternalLaneExportPublicValues.t.sol::testLaneExportPublicValuesRefuseAnyTrailingByte()
+TEST base Success HyperCoreReserveReader.t.sol::testRejectsDuplicateOrUnsortedPerpSetBeforeReadingPrecompiles()
+TEST base Success HyperCoreReserveReader.t.sol::testRejectsDuplicateOrUnsortedSpotSetBeforeReadingPrecompiles()
+TEST base Success HyperCoreReserveReader.t.sol::testRejectsZeroAccountBeforeReadingPrecompiles()
+TEST base Success MarketOpsAdversarial.t.sol::testBridgeChallengeWrongPacketCannotExecute()
+TEST base Success MarketOpsAdversarial.t.sol::testFrontRunDownwardVaultBuysDiscountedUnitsWithinCap()
+TEST base Success MarketOpsAdversarial.t.sol::testFrontRunUpwardVaultRevertsAbovePriceLimit()
+TEST base Success MarketOpsAdversarial.t.sol::testOperatorNonFundingKeepsExecutionAtZero()
+TEST base Success MarketOpsAdversarial.t.sol::testPFTLEquivocationPausesAdapterAndZerosCaps()
+TEST base Success MarketOpsAdversarial.t.sol::testPFTLHaltPausesEnvelopeOperations()
+TEST base Success MarketOpsAdversarial.t.sol::testPostMintBackingReconcilesAfterSettlement()
+TEST base Success MarketOpsAdversarial.t.sol::testPremiumMintEscrowCannotLeaveWithoutSettlement()
+TEST base Success MarketOpsAdversarial.t.sol::testSelfReserveAccountingBurnsTreasuryA651ToZeroSupply()
+TEST base Success MarketOpsAdversarial.t.sol::testStalePacketExpiredEnvelopeRejectedByExecution()
+TEST base Success MarketOpsVault.t.sol::testVaultBurnsAcquiredUnits()
+TEST base Success MarketOpsVault.t.sol::testVaultBuysBelowPriceLimit()
+TEST base Success MarketOpsVault.t.sol::testVaultRespectsEnvelopeCap()
+TEST base Success MarketOpsVault.t.sol::testVaultRevertsAbovePriceLimit()
+TEST base Success MintController.t.sol::testCallerCannotAlterVerifierAuthorizedSettlementValue()
+TEST base Success MintController.t.sol::testFabricatedBeneficiarySettlementIsRejectedWithoutVerifierRecord()
+TEST base Success MintController.t.sol::testPostMintBackingEnforced()
+TEST base Success MintController.t.sol::testReleaseMintOnLockedLiquidity()
+TEST base Success MintController.t.sol::testReleaseMintOnSettlement()
+TEST base Success MintController.t.sol::testReleaseMintRevertsWithoutSettlement()
+TEST base Success MintController.t.sol::testRequestMintMintsIntoEscrow()
+TEST base Success MintController.t.sol::testRequestMintRespectsCap()
+TEST base Success MintController.t.sol::testSettlementRecordIsBoundToEscrowAndConsumedOnce()
+TEST base Success MintController.t.sol::testSettlementVerifierCannotBeReplacedWithoutTimelockAndDrain()
+TEST base Success MintController.t.sol::testVerifierRotationRequiresExactCodeHashTimelockAndNoUnresolvedEscrow()
+TEST base Success NAVGuardHook.t.sol::testLiquidityChangeProducesDepthCheckpoint()
+TEST base Success NAVGuardHook.t.sol::testStaleStateRejectionWorks()
+TEST base Success NAVGuardHook.t.sol::testSwapProducesObservation()
+TEST base Success PFTLBridgeAdapter.t.sol::testChallengedEnvelopeFreezesAfterDelayAndCapsZero()
+TEST base Success PFTLBridgeAdapter.t.sol::testEquivocationPausesAdapter()
+TEST base Success PFTLBridgeAdapter.t.sol::testStaleDataWindowRejected()
+TEST base Success PFTLBridgeAdapter.t.sol::testTimingViolationsRejected()
+TEST base Success PFTLBridgeAdapter.t.sol::testValidEnvelopeFinalizesAccepted()
+TEST base Success PFTLBridgeAdapter.t.sol::testWrongPolicyAndBindingsRejected()
+TEST base Success PFTLReceiptFinalityVerifierV1.t.sol::testCheckpointProofAdvancesTheAnchorForLaterReceiptProof()
+TEST base Success PFTLReceiptFinalityVerifierV1.t.sol::testProofAcceptsExactReceiptAndRejectsNullifierReplay()
+TEST base Success PFTLReceiptFinalityVerifierV1.t.sol::testTrailingPublicValuesFailCanonicalEncoding()
+TEST base Success PFTLReceiptFinalityVerifierV1.t.sol::testWrongRouteIdentityFailsBeforeSP1()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testBothReceiptPathsVerifyBeforeDecode()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testCancellationContextIsCallbackOnly()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testChangedPacketOrRouteRejected()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testCheckpointCannotExtendRetiredAnchor()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testConstructorPinsVerifierAndSizeBounds()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testDifferentBaseRouteCannotUseProof()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testExpiredCancelBindsPacketAndCanRetry()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testGenuinePriorCannotIntroduceUnprovenCheckpoint()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testMintedReceiptCannotCancel()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testPausedPastDeadlineCanCancelAndNeverMint()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testPausedProductionControllerPreservesReceipt()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testPlantedAcceptanceCannotAuthorizeMint()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testReceiptCannotExtendRetiredAnchor()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testReceiptRequiresForwardSegmentEvenAtKnownResult()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testRejectsMadeUpCommittee()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testRejectsSameReceiptReProvedAgainstLaterCheckpoint()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testReusedProofNullifierRejected()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testRevertedMintRollsBackAndCanRetry()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testSignedExportMintsThroughBoundController()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testSignedGuestTupleDecodes()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testSixValidatorRotationCallOrder()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testStaleCheckpointRejected()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testUnknownPriorAndAbsentSegmentRejected()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testUnprovenValuesRejectedBeforeDecoding()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testValidAncestryMintsExactlyOnce()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testVerifierPinsRecordedGuestKey()
+TEST base Success PFTLReceiptFinalityVerifierV2.t.sol::testVerifierSelectorAndRuntimeArePinned()
+TEST base Success PFTLUniswapHandoffController.t.sol::testAdapterPathMismatchDoesNotConsumePacket()
+TEST base Success PFTLUniswapHandoffController.t.sol::testBadSwapPathHashFailsBeforeConsume()
+TEST base Success PFTLUniswapHandoffController.t.sol::testConfigMismatchAndCapsFailClosed()
+TEST base Success PFTLUniswapHandoffController.t.sol::testConsumeMintAndSwapMintsAndSwapsAtomically()
+TEST base Success PFTLUniswapHandoffController.t.sol::testConsumeMintAndSwapThroughBoundAdapter()
+TEST base Success PFTLUniswapHandoffController.t.sol::testConsumeMintOnlyMintsWrappedTokenAndRejectsReplay()
+TEST base Success PFTLUniswapHandoffController.t.sol::testDeadlineExpiredFailsClosed()
+TEST base Success PFTLUniswapHandoffController.t.sol::testDisabledRouteAndUnauthorizedExecutorFailClosed()
+TEST base Success PFTLUniswapHandoffController.t.sol::testExpiredCancellationAndConsumeAreMutuallyExclusive()
+TEST base Success PFTLUniswapHandoffController.t.sol::testFirstUint64Overflow()
+TEST base Success PFTLUniswapHandoffController.t.sol::testFuzzCancellationFieldOrder(uint64)
+TEST base Success PFTLUniswapHandoffController.t.sol::testGate1SidecarExportVectorConsumesMintOnly()
+TEST base Success PFTLUniswapHandoffController.t.sol::testHandoffDebitDigestAndOriginalReceiptAreIndependentlyBound()
+TEST base Success PFTLUniswapHandoffController.t.sol::testModifiedRecipientFailsVerifierBinding()
+TEST base Success PFTLUniswapHandoffController.t.sol::testOptimisticReceiptFinalizesAndAllowsMintOnly()
+TEST base Success PFTLUniswapHandoffController.t.sol::testOptimisticResolverGovernanceRotatesResolver()
+TEST base Success PFTLUniswapHandoffController.t.sol::testOptimisticSourceReceiptReuseCannotPostSecondAcceptedClaim()
+TEST base Success PFTLUniswapHandoffController.t.sol::testOptimisticUnderbondedAndLateChallengeRejected()
+TEST base Success PFTLUniswapHandoffController.t.sol::testOptimisticUnresolvedChallengeFailsClosedAfterResolutionDeadline()
+TEST base Success PFTLUniswapHandoffController.t.sol::testOptimisticValidChallengeRejectsBeforeSettlementAndPaysBonds()
+TEST base Success PFTLUniswapHandoffController.t.sol::testPauseBlocksInboundConsumesButAllowsReturnBurn()
+TEST base Success PFTLUniswapHandoffController.t.sol::testPricingEpochAndReservePacketMismatchFailClosed()
+TEST base Success PFTLUniswapHandoffController.t.sol::testReentrancyAttemptIsRejectedAndOuterSwapSettlesOnce()
+TEST base Success PFTLUniswapHandoffController.t.sol::testReplayRegistrySurvivesControllerRedeploy()
+TEST base Success PFTLUniswapHandoffController.t.sol::testRouteSupplyCapTracksNetOutstandingAfterReturnBurn()
+TEST base Success PFTLUniswapHandoffController.t.sol::testRouteTrustClassIsMachineReadableAndEmittedOnConsume()
+TEST base Success PFTLUniswapHandoffController.t.sol::testRouterPoolMismatchFailsConstructor()
+TEST base Success PFTLUniswapHandoffController.t.sol::testRouterReturnValueCannotOverstateAdapterSettlement()
+TEST base Success PFTLUniswapHandoffController.t.sol::testRouterReturnValueCannotOverstateDirectSwapSettlement()
+TEST base Success PFTLUniswapHandoffController.t.sol::testSetPausedIsOwnerOnlyAndEmits()
+TEST base Success PFTLUniswapHandoffController.t.sol::testSourcePacketHashRejectsMutatedReplay()
+TEST base Success PFTLUniswapHandoffController.t.sol::testSourceReceiptHashRejectsAcceptedMutatedReplay()
+TEST base Success PFTLUniswapHandoffController.t.sol::testSwapFailureDoesNotConsumePacket()
+TEST base Success PFTLUniswapHandoffController.t.sol::testThresholdPftlFinalityCertificateDrivesControllerMint()
+TEST base Success PFTLUniswapHandoffController.t.sol::testUnacceptedReceiptFailsClosed()
+TEST base Success PFTLUniswapHandoffController.t.sol::testUpgradedHandoffMatchesRustVector()
+TEST base Success PFTLUniswapHandoffController.t.sol::testVerifierTrustClassMismatchFailsConstructor()
+TEST base Success PFTLUniswapHandoffController.t.sol::testWrappedTokenRejectsDirectMintAndBurnsForReturn()
+TEST base Success PFTLUniswapHandoffController.t.sol::testWrappedTokenZeroTransfersAndControllerLockDecision()
+TEST base Success PFTLUniswapHandoffController.t.sol::testWrongChainBridgeAndWrappedTokenFailClosed()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testConstructorRejectsNonCanonicalA666Caps()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testExpiredPacketCancellationRequiresFinalizedSourceReceipt()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testExpiredPacketCancellationSharesTheMintReplayFence()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testFirstUint64Overflow()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testFuzzCancellationFieldOrder(uint64)
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testGovernancePauseBlocksMintButNotReturnBurn()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testLaunchControllerHasNoMintAndSwapEntryPoint()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testPacketDigestMatchesRustVectorAndExcludesReceiptFields()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testPermissionlessMintConsumesProofOnce()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testProofValidatedPolicyEpochCanRotateWithoutControllerRedeploy()
+TEST base Success PFTLUniswapPrimaryMarketV2.t.sol::testUnprovenAndOversizedPacketsFailClosed()
+TEST base Success PFTLWithdrawalVerifier.t.sol::testAcceptedProofExpires()
+TEST base Success PFTLWithdrawalVerifier.t.sol::testBadSignatureSetsRejected()
+TEST base Success PFTLWithdrawalVerifier.t.sol::testChallengedProofFreezesAndNeverAuthorizes()
+TEST base Success PFTLWithdrawalVerifier.t.sol::testThresholdProofFinalizesAccepted()
+TEST base Success PFTLWithdrawalVerifier.t.sol::testUnauthorizedChallengeCannotFreezeValidProof()
+TEST base Success PFTLWithdrawalVerifier.t.sol::testWithdrawalPlanIdsMatchPFTLVector()
+TEST base Success PFUSDCTier4.t.sol::invariantFrozenTier4BindingsRemainPinned()
+TEST base Success PFUSDCTier4.t.sol::testArcDirectIngressPinsVaultAndRevertsAtomicallyOnWrongRoute()
+TEST base Success PFUSDCTier4.t.sol::testCheckpointOnlyProofKeepsFinalityWindowLive()
+TEST base Success PFUSDCTier4.t.sol::testCheckpointOnlyProofRejectsWrongCommitteeAndInvalidProof()
+TEST base Success PFUSDCTier4.t.sol::testDepositEmitsCanonicalTier4SendAndRevertsAtomicallyWhenSendFails()
+TEST base Success PFUSDCTier4.t.sol::testDirectDepositAccumulatorBindsOrderAndExpiry()
+TEST base Success PFUSDCTier4.t.sol::testExpiredNonAdmissionRequiresFinalExclusionAndPaysOnce()
+TEST base Success PFUSDCTier4.t.sol::testFuzzExactDepositDeltaAndReplay(uint64,bytes32,bytes32)
+TEST base Success PFUSDCTier4.t.sol::testFuzzMalformedPublicValuesCannotMutate(bytes,bytes)
+TEST base Success PFUSDCTier4.t.sol::testFuzzRejectedSP1ProofCannotMutate(bytes)
+TEST base Success PFUSDCTier4.t.sol::testGatewayBoundVerifierRejectsForgedProofUnderRegisteredSelector()
+TEST base Success PFUSDCTier4.t.sol::testGatewayOwnerCanAdmitUnprovenWithdrawalViaForeignSelectorPoC()
+TEST base Success PFUSDCTier4.t.sol::testGatewayOwnerCanFreezeTheRouteAndHaltEgress()
+TEST base Success PFUSDCTier4.t.sol::testGatewayOwnerCannotReplaceTheRegisteredGroth16Route()
+TEST base Success PFUSDCTier4.t.sol::testNonExactTokenDeltasRevertIngressAndEgressAtomically()
+TEST base Success PFUSDCTier4.t.sol::testPauseBlocksNewWorkWithoutRewritingConsumedClaims()
+TEST base Success PFUSDCTier4.t.sol::testPermissionlessRefundChecksFinalityPaysOriginalDepositorOnlyOnce()
+TEST base Success PFUSDCTier4.t.sol::testProductionIngressAnchorPinsOutboxSenderRouteAndReplay()
+TEST base Success PFUSDCTier4.t.sol::testProductionIngressAnchorRuntimeHashDoesNotDependOnRouteBinding()
+TEST base Success PFUSDCTier4.t.sol::testProofNativeWithdrawalPaysExactlyAndConsumesReplayKeys()
+TEST base Success PFUSDCTier4.t.sol::testProvedCommitteeChangeMustStartAtStoredCommitteeRoot()
+TEST base Success PFUSDCTier4.t.sol::testRejectedReceiptCodeCannotReachSP1OrMoveMoney()
+TEST base Success PFUSDCTier4.t.sol::testUnprovedCommitteeChangeFailsBeforeMutation()
+TEST base Success PFUSDCTier4.t.sol::testWrongProofProgramVersionFailsBeforeSP1AndMutation()
+TEST base Success PFUSDCTier4.t.sol::testWrongVaultAndInvalidSP1ProofFailBeforeMutation()
+TEST base Success PfUsdcArcIngressVerifier.t.sol::testRetiredEraRequiresPinnedTransitionWithinWindow()
+TEST base Success PolicyRegistry.t.sol::testDeactivationStopsFutureAcceptance()
+TEST base Success PolicyRegistry.t.sol::testPreventsSilentParameterChangesAndDuplicateRegistration()
+TEST base Success PolicyRegistry.t.sol::testRegisterPolicyVerifyLookupAndEnvelopeAcceptance()
+TEST base Success PolicyRegistry.t.sol::testRegisterPolicyWithInitialDeactivation()
+TEST base Success PolicyRegistry.t.sol::testRejectsInvalidRegistrationEpochsAndZeroFields()
+TEST base Success ThresholdMintSettlementVerifier.t.sol::invariantOnlyTheExactCertifiedTupleReturnsSettlementValue()
+TEST base Success ThresholdMintSettlementVerifier.t.sol::testCertificateCannotReplayAcrossVerifierOrControllerDomain()
+TEST base Success ThresholdMintSettlementVerifier.t.sol::testConstructorRejectsThresholdLooseningAndUnsortedCommittee()
+TEST base Success ThresholdMintSettlementVerifier.t.sol::testExactBftSettlementCertificateReleasesBoundEscrowOnce()
+TEST base Success ThresholdMintSettlementVerifier.t.sol::testFuzzValidCertificateForWrongAmountCannotReleaseEscrow(uint96,uint96)
+TEST base Success ThresholdMintSettlementVerifier.t.sol::testUnderQuorumDuplicateRejectedReceiptAndTamperingCannotRelease()
+TEST base Success ThresholdPFTLReceiptVerifier.t.sol::testConstructorRejectsThresholdLooseningAndUnsortedCommittee()
+TEST base Success ThresholdPFTLReceiptVerifier.t.sol::testExactBftCertificateAcceptsReceiptOnce()
+TEST base Success ThresholdPFTLReceiptVerifier.t.sol::testUnderQuorumDuplicateWrongCodeAndTamperingFailClosed()
+TEST base Success WETHBridgeVaultL1.t.sol::testConstructorPinsScaleAndBindings()
+TEST base Success WETHBridgeVaultL1.t.sol::testDepositRejectsTotalPfethSupplyOverflow()
+TEST base Success WETHBridgeVaultL1.t.sol::testDepositReplayAndWithdrawalReplayReject()
+TEST base Success WETHBridgeVaultL1.t.sol::testMultipleNotesCanExceedOldWeiU64Ceiling()
+TEST base Success WETHBridgeVaultL1.t.sol::testOneEthDepositStoresOneBillionPfethAtoms()
+TEST base Success WETHBridgeVaultL1.t.sol::testOneEthWithdrawalTransfersOneEthWeth()
+TEST head Success A651ToA666MigrationV1.t.sol::testDustCannotBeBurnedForZeroSuccessor()
+TEST head Success A651ToA666MigrationV1.t.sol::testMigrationBurnsLegacyBeforeReleasingFixedRatioSuccessor()
+TEST head Success A651ToA666MigrationV1.t.sol::testMigrationFailsAtomicallyWhenSuccessorReserveIsInsufficient()
+TEST head Success A651ToA666MigrationV1.t.sol::testTwoHalfMigrationsLeaveOneSuccessorAtomInReserve()
+TEST head Success ArcConformanceProbe.t.sol::testBn254AddAndMulKnownVector()
+TEST head Success ArcConformanceProbe.t.sol::testBn254EmptyPairingProductIsOne()
+TEST head Success ArcConformanceProbe.t.sol::testRejectsMalformedPairingInput()
+TEST head Success ArcConformanceProbe.t.sol::testSha256BoundaryVectors()
+TEST head Success ArcConformanceProbe.t.sol::testSha256KnownVector()
+TEST head Success ArcUsdcPullProbe.t.sol::testApproveAndVaultStylePullOneUsdc()
+TEST head Success ArcUsdcPullProbe.t.sol::testFuzzSequentialPullAccounting(uint256,uint256)
+TEST head Success ArcUsdcPullProbe.t.sol::testInsufficientAllowanceRevertsWithoutChangingBalancesOrAllowance()
+TEST head Success ArcUsdcPullProbe.t.sol::testPullRejectsWithoutAllowance()
+TEST head Success ArcUsdcPullProbe.t.sol::testPullWithExactAllowanceSucceedsAndConsumesAllowance()
+TEST head Success ERC20BridgeVault.t.sol::testAcceptedWithdrawalCanBeClaimedAfterExecutionWindow()
+TEST head Success ERC20BridgeVault.t.sol::testBadPacketRejected()
+TEST head Success ERC20BridgeVault.t.sol::testBurnTxReplayRejected()
+TEST head Success ERC20BridgeVault.t.sol::testChallengedWithdrawalFreezesAndCannotPay()
+TEST head Success ERC20BridgeVault.t.sol::testDepositV2TransfersTokenAndCommitsRecipientAndRoute()
+TEST head Success ERC20BridgeVault.t.sol::testInsufficientVaultLiquidityFailsClosedUntilFunded()
+TEST head Success ERC20BridgeVault.t.sol::testLegacyAndUnboundDepositsFailBeforeTokenMutation()
+TEST head Success ERC20BridgeVault.t.sol::testUnauthorizedChallengeCannotFreezeValidWithdrawal()
+TEST head Success ERC20BridgeVault.t.sol::testUnverifiedWithdrawalRejectedBeforePending()
+TEST head Success ERC20BridgeVault.t.sol::testWithdrawalCannotReplayAcrossVaults()
+TEST head Success ERC20BridgeVault.t.sol::testWithdrawalFinalizesAndPaysRecipientDirectly()
+TEST head Success ERC20BridgeVault.t.sol::testWithdrawalPacketDigestMatchesPFTLVector()
+TEST head Success ERC20BridgeVault.t.sol::testWithdrawalPlanVectorMatchesVaultPendingId()
+TEST head Success ERC20BridgeVaultL1.t.sol::testConstructorReadbackPinsTokenVerifierCodehashOwner()
+TEST head Success ERC20BridgeVaultL1.t.sol::testConstructorRejectsTokenCodehashMismatch()
+TEST head Success ERC20BridgeVaultL1.t.sol::testDepositRejectsAmountOutsideGuestU64Domain()
+TEST head Success ERC20BridgeVaultL1.t.sol::testDepositReplayReverts()
+TEST head Success ERC20BridgeVaultL1.t.sol::testDepositStorageMatchesFrozenGuestDecode()
+TEST head Success ERC20BridgeVaultL1.t.sol::testDepositTransfersExactAtomsAndEmitsEvidence()
+TEST head Success ERC20BridgeVaultL1.t.sol::testProofNativeWithdrawalPaysDifferentRecipientExactly()
+TEST head Success ERC20BridgeVaultL1.t.sol::testRuntimeCodeHashReadbackIsNonzero()
+TEST head Success ERC20BridgeVaultL1.t.sol::testWithdrawalReplayRevertsNegativeTest()
+TEST head Success ExitExecutorV1.t.sol::test_delegation_attached()
+TEST head Success ExitExecutorV1.t.sol::test_digest_fixture()
+TEST head Success ExitExecutorV1.t.sol::test_execute_self_from_eoa()
+TEST head Success ExitExecutorV1.t.sol::test_execute_self_requires_self()
+TEST head Success ExitExecutorV1.t.sol::test_expired_rejected()
+TEST head Success ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason()
+TEST head Success ExitExecutorV1.t.sol::test_high_s_rejected()
+TEST head Success ExitExecutorV1.t.sol::test_nonce_storage_is_namespaced()
+TEST head Success ExitExecutorV1.t.sol::test_replay_rejected()
+TEST head Success ExitExecutorV1.t.sol::test_signature_bound_to_account()
+TEST head Success ExitExecutorV1.t.sol::test_signature_bound_to_chain()
+TEST head Success ExitExecutorV1.t.sol::test_signature_bound_to_implementation()
+TEST head Success ExitExecutorV1.t.sol::test_sponsored_unwrap_and_deposit_from_zero_gas_eoa()
+TEST head Success ExitExecutorV1.t.sol::test_tampered_batch_rejected()
+TEST head Success ExitExecutorV1.t.sol::test_wrong_signer_rejected()
+TEST head Success ExternalLaneExportPublicValues.t.sol::testLaneExportPublicValuesDecodeToEveryField()
+TEST head Success ExternalLaneExportPublicValues.t.sol::testLaneExportPublicValuesRefuseAnyTrailingByte()
+TEST head Success HyperCoreReserveReader.t.sol::testRejectsDuplicateOrUnsortedPerpSetBeforeReadingPrecompiles()
+TEST head Success HyperCoreReserveReader.t.sol::testRejectsDuplicateOrUnsortedSpotSetBeforeReadingPrecompiles()
+TEST head Success HyperCoreReserveReader.t.sol::testRejectsZeroAccountBeforeReadingPrecompiles()
+TEST head Success MarketOpsAdversarial.t.sol::testBridgeChallengeWrongPacketCannotExecute()
+TEST head Success MarketOpsAdversarial.t.sol::testFrontRunDownwardVaultBuysDiscountedUnitsWithinCap()
+TEST head Success MarketOpsAdversarial.t.sol::testFrontRunUpwardVaultRevertsAbovePriceLimit()
+TEST head Success MarketOpsAdversarial.t.sol::testOperatorNonFundingKeepsExecutionAtZero()
+TEST head Success MarketOpsAdversarial.t.sol::testPFTLEquivocationPausesAdapterAndZerosCaps()
+TEST head Success MarketOpsAdversarial.t.sol::testPFTLHaltPausesEnvelopeOperations()
+TEST head Success MarketOpsAdversarial.t.sol::testPostMintBackingReconcilesAfterSettlement()
+TEST head Success MarketOpsAdversarial.t.sol::testPremiumMintEscrowCannotLeaveWithoutSettlement()
+TEST head Success MarketOpsAdversarial.t.sol::testSelfReserveAccountingBurnsTreasuryA651ToZeroSupply()
+TEST head Success MarketOpsAdversarial.t.sol::testStalePacketExpiredEnvelopeRejectedByExecution()
+TEST head Success MarketOpsVault.t.sol::testVaultBurnsAcquiredUnits()
+TEST head Success MarketOpsVault.t.sol::testVaultBuysBelowPriceLimit()
+TEST head Success MarketOpsVault.t.sol::testVaultRespectsEnvelopeCap()
+TEST head Success MarketOpsVault.t.sol::testVaultRevertsAbovePriceLimit()
+TEST head Success MintController.t.sol::testCallerCannotAlterVerifierAuthorizedSettlementValue()
+TEST head Success MintController.t.sol::testFabricatedBeneficiarySettlementIsRejectedWithoutVerifierRecord()
+TEST head Success MintController.t.sol::testPostMintBackingEnforced()
+TEST head Success MintController.t.sol::testReleaseMintOnLockedLiquidity()
+TEST head Success MintController.t.sol::testReleaseMintOnSettlement()
+TEST head Success MintController.t.sol::testReleaseMintRevertsWithoutSettlement()
+TEST head Success MintController.t.sol::testRequestMintMintsIntoEscrow()
+TEST head Success MintController.t.sol::testRequestMintRespectsCap()
+TEST head Success MintController.t.sol::testSettlementRecordIsBoundToEscrowAndConsumedOnce()
+TEST head Success MintController.t.sol::testSettlementVerifierCannotBeReplacedWithoutTimelockAndDrain()
+TEST head Success MintController.t.sol::testVerifierRotationRequiresExactCodeHashTimelockAndNoUnresolvedEscrow()
+TEST head Success NAVGuardHook.t.sol::testLiquidityChangeProducesDepthCheckpoint()
+TEST head Success NAVGuardHook.t.sol::testStaleStateRejectionWorks()
+TEST head Success NAVGuardHook.t.sol::testSwapProducesObservation()
+TEST head Success NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations()
+TEST head Success NAVGuardHookBuffer.t.sol::testLatestObservationsAndSequencesAfterBothBuffersWrap()
+TEST head Success PFTLBridgeAdapter.t.sol::testChallengedEnvelopeFreezesAfterDelayAndCapsZero()
+TEST head Success PFTLBridgeAdapter.t.sol::testEquivocationPausesAdapter()
+TEST head Success PFTLBridgeAdapter.t.sol::testStaleDataWindowRejected()
+TEST head Success PFTLBridgeAdapter.t.sol::testTimingViolationsRejected()
+TEST head Success PFTLBridgeAdapter.t.sol::testValidEnvelopeFinalizesAccepted()
+TEST head Success PFTLBridgeAdapter.t.sol::testWrongPolicyAndBindingsRejected()
+TEST head Success PFTLReceiptFinalityVerifierV1.t.sol::testCheckpointProofAdvancesTheAnchorForLaterReceiptProof()
+TEST head Success PFTLReceiptFinalityVerifierV1.t.sol::testProofAcceptsExactReceiptAndRejectsNullifierReplay()
+TEST head Success PFTLReceiptFinalityVerifierV1.t.sol::testTrailingPublicValuesFailCanonicalEncoding()
+TEST head Success PFTLReceiptFinalityVerifierV1.t.sol::testWrongRouteIdentityFailsBeforeSP1()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testBothReceiptPathsVerifyBeforeDecode()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testCancellationContextIsCallbackOnly()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testChangedPacketOrRouteRejected()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testCheckpointCannotExtendRetiredAnchor()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testConstructorPinsVerifierAndSizeBounds()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testDifferentBaseRouteCannotUseProof()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testExpiredCancelBindsPacketAndCanRetry()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testGenuinePriorCannotIntroduceUnprovenCheckpoint()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testMintedReceiptCannotCancel()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testPausedPastDeadlineCanCancelAndNeverMint()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testPausedProductionControllerPreservesReceipt()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testPlantedAcceptanceCannotAuthorizeMint()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testReceiptCannotExtendRetiredAnchor()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testReceiptRequiresForwardSegmentEvenAtKnownResult()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testRejectsMadeUpCommittee()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testRejectsSameReceiptReProvedAgainstLaterCheckpoint()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testReusedProofNullifierRejected()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testRevertedMintRollsBackAndCanRetry()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testSignedExportMintsThroughBoundController()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testSignedGuestTupleDecodes()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testSixValidatorRotationCallOrder()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testStaleCheckpointRejected()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testUnknownPriorAndAbsentSegmentRejected()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testUnprovenValuesRejectedBeforeDecoding()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testValidAncestryMintsExactlyOnce()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testVerifierPinsRecordedGuestKey()
+TEST head Success PFTLReceiptFinalityVerifierV2.t.sol::testVerifierSelectorAndRuntimeArePinned()
+TEST head Success PFTLUniswapHandoffController.t.sol::testAdapterPathMismatchDoesNotConsumePacket()
+TEST head Success PFTLUniswapHandoffController.t.sol::testBadSwapPathHashFailsBeforeConsume()
+TEST head Success PFTLUniswapHandoffController.t.sol::testConfigMismatchAndCapsFailClosed()
+TEST head Success PFTLUniswapHandoffController.t.sol::testConsumeMintAndSwapMintsAndSwapsAtomically()
+TEST head Success PFTLUniswapHandoffController.t.sol::testConsumeMintAndSwapThroughBoundAdapter()
+TEST head Success PFTLUniswapHandoffController.t.sol::testConsumeMintOnlyMintsWrappedTokenAndRejectsReplay()
+TEST head Success PFTLUniswapHandoffController.t.sol::testDeadlineExpiredFailsClosed()
+TEST head Success PFTLUniswapHandoffController.t.sol::testDisabledRouteAndUnauthorizedExecutorFailClosed()
+TEST head Success PFTLUniswapHandoffController.t.sol::testExpiredCancellationAndConsumeAreMutuallyExclusive()
+TEST head Success PFTLUniswapHandoffController.t.sol::testFirstUint64Overflow()
+TEST head Success PFTLUniswapHandoffController.t.sol::testFuzzCancellationFieldOrder(uint64)
+TEST head Success PFTLUniswapHandoffController.t.sol::testGate1SidecarExportVectorConsumesMintOnly()
+TEST head Success PFTLUniswapHandoffController.t.sol::testHandoffDebitDigestAndOriginalReceiptAreIndependentlyBound()
+TEST head Success PFTLUniswapHandoffController.t.sol::testModifiedRecipientFailsVerifierBinding()
+TEST head Success PFTLUniswapHandoffController.t.sol::testOptimisticReceiptFinalizesAndAllowsMintOnly()
+TEST head Success PFTLUniswapHandoffController.t.sol::testOptimisticResolverGovernanceRotatesResolver()
+TEST head Success PFTLUniswapHandoffController.t.sol::testOptimisticSourceReceiptReuseCannotPostSecondAcceptedClaim()
+TEST head Success PFTLUniswapHandoffController.t.sol::testOptimisticUnderbondedAndLateChallengeRejected()
+TEST head Success PFTLUniswapHandoffController.t.sol::testOptimisticUnresolvedChallengeFailsClosedAfterResolutionDeadline()
+TEST head Success PFTLUniswapHandoffController.t.sol::testOptimisticValidChallengeRejectsBeforeSettlementAndPaysBonds()
+TEST head Success PFTLUniswapHandoffController.t.sol::testPauseBlocksInboundConsumesButAllowsReturnBurn()
+TEST head Success PFTLUniswapHandoffController.t.sol::testPricingEpochAndReservePacketMismatchFailClosed()
+TEST head Success PFTLUniswapHandoffController.t.sol::testReentrancyAttemptIsRejectedAndOuterSwapSettlesOnce()
+TEST head Success PFTLUniswapHandoffController.t.sol::testReplayRegistrySurvivesControllerRedeploy()
+TEST head Success PFTLUniswapHandoffController.t.sol::testRouteSupplyCapTracksNetOutstandingAfterReturnBurn()
+TEST head Success PFTLUniswapHandoffController.t.sol::testRouteTrustClassIsMachineReadableAndEmittedOnConsume()
+TEST head Success PFTLUniswapHandoffController.t.sol::testRouterPoolMismatchFailsConstructor()
+TEST head Success PFTLUniswapHandoffController.t.sol::testRouterReturnValueCannotOverstateAdapterSettlement()
+TEST head Success PFTLUniswapHandoffController.t.sol::testRouterReturnValueCannotOverstateDirectSwapSettlement()
+TEST head Success PFTLUniswapHandoffController.t.sol::testSetPausedIsOwnerOnlyAndEmits()
+TEST head Success PFTLUniswapHandoffController.t.sol::testSourcePacketHashRejectsMutatedReplay()
+TEST head Success PFTLUniswapHandoffController.t.sol::testSourceReceiptHashRejectsAcceptedMutatedReplay()
+TEST head Success PFTLUniswapHandoffController.t.sol::testSwapFailureDoesNotConsumePacket()
+TEST head Success PFTLUniswapHandoffController.t.sol::testThresholdPftlFinalityCertificateDrivesControllerMint()
+TEST head Success PFTLUniswapHandoffController.t.sol::testUnacceptedReceiptFailsClosed()
+TEST head Success PFTLUniswapHandoffController.t.sol::testUpgradedHandoffMatchesRustVector()
+TEST head Success PFTLUniswapHandoffController.t.sol::testVerifierTrustClassMismatchFailsConstructor()
+TEST head Success PFTLUniswapHandoffController.t.sol::testWrappedTokenRejectsDirectMintAndBurnsForReturn()
+TEST head Success PFTLUniswapHandoffController.t.sol::testWrappedTokenZeroTransfersAndControllerLockDecision()
+TEST head Success PFTLUniswapHandoffController.t.sol::testWrongChainBridgeAndWrappedTokenFailClosed()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testConstructorRejectsNonCanonicalA666Caps()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testExpiredPacketCancellationRequiresFinalizedSourceReceipt()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testExpiredPacketCancellationSharesTheMintReplayFence()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testFirstUint64Overflow()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testFuzzCancellationFieldOrder(uint64)
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testGovernancePauseBlocksMintButNotReturnBurn()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testLaunchControllerHasNoMintAndSwapEntryPoint()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testPacketDigestMatchesRustVectorAndExcludesReceiptFields()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testPermissionlessMintConsumesProofOnce()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testProofValidatedPolicyEpochCanRotateWithoutControllerRedeploy()
+TEST head Success PFTLUniswapPrimaryMarketV2.t.sol::testUnprovenAndOversizedPacketsFailClosed()
+TEST head Success PFTLWithdrawalVerifier.t.sol::testAcceptedProofExpires()
+TEST head Success PFTLWithdrawalVerifier.t.sol::testBadSignatureSetsRejected()
+TEST head Success PFTLWithdrawalVerifier.t.sol::testChallengedProofFreezesAndNeverAuthorizes()
+TEST head Success PFTLWithdrawalVerifier.t.sol::testThresholdProofFinalizesAccepted()
+TEST head Success PFTLWithdrawalVerifier.t.sol::testUnauthorizedChallengeCannotFreezeValidProof()
+TEST head Success PFTLWithdrawalVerifier.t.sol::testWithdrawalPlanIdsMatchPFTLVector()
+TEST head Success PFUSDCTier4.t.sol::invariantFrozenTier4BindingsRemainPinned()
+TEST head Success PFUSDCTier4.t.sol::testArcDirectIngressPinsVaultAndRevertsAtomicallyOnWrongRoute()
+TEST head Success PFUSDCTier4.t.sol::testCheckpointOnlyProofKeepsFinalityWindowLive()
+TEST head Success PFUSDCTier4.t.sol::testCheckpointOnlyProofRejectsWrongCommitteeAndInvalidProof()
+TEST head Success PFUSDCTier4.t.sol::testDepositEmitsCanonicalTier4SendAndRevertsAtomicallyWhenSendFails()
+TEST head Success PFUSDCTier4.t.sol::testDirectDepositAccumulatorBindsOrderAndExpiry()
+TEST head Success PFUSDCTier4.t.sol::testExpiredNonAdmissionRequiresFinalExclusionAndPaysOnce()
+TEST head Success PFUSDCTier4.t.sol::testFuzzExactDepositDeltaAndReplay(uint64,bytes32,bytes32)
+TEST head Success PFUSDCTier4.t.sol::testFuzzMalformedPublicValuesCannotMutate(bytes,bytes)
+TEST head Success PFUSDCTier4.t.sol::testFuzzRejectedSP1ProofCannotMutate(bytes)
+TEST head Success PFUSDCTier4.t.sol::testGatewayBoundVerifierRejectsForgedProofUnderRegisteredSelector()
+TEST head Success PFUSDCTier4.t.sol::testGatewayOwnerCanAdmitUnprovenWithdrawalViaForeignSelectorPoC()
+TEST head Success PFUSDCTier4.t.sol::testGatewayOwnerCanFreezeTheRouteAndHaltEgress()
+TEST head Success PFUSDCTier4.t.sol::testGatewayOwnerCannotReplaceTheRegisteredGroth16Route()
+TEST head Success PFUSDCTier4.t.sol::testNonExactTokenDeltasRevertIngressAndEgressAtomically()
+TEST head Success PFUSDCTier4.t.sol::testPauseBlocksNewWorkWithoutRewritingConsumedClaims()
+TEST head Success PFUSDCTier4.t.sol::testPermissionlessRefundChecksFinalityPaysOriginalDepositorOnlyOnce()
+TEST head Success PFUSDCTier4.t.sol::testProductionIngressAnchorPinsOutboxSenderRouteAndReplay()
+TEST head Success PFUSDCTier4.t.sol::testProductionIngressAnchorRuntimeHashDoesNotDependOnRouteBinding()
+TEST head Success PFUSDCTier4.t.sol::testProofNativeWithdrawalPaysExactlyAndConsumesReplayKeys()
+TEST head Success PFUSDCTier4.t.sol::testProvedCommitteeChangeMustStartAtStoredCommitteeRoot()
+TEST head Success PFUSDCTier4.t.sol::testRejectedReceiptCodeCannotReachSP1OrMoveMoney()
+TEST head Success PFUSDCTier4.t.sol::testUnprovedCommitteeChangeFailsBeforeMutation()
+TEST head Success PFUSDCTier4.t.sol::testWrongProofProgramVersionFailsBeforeSP1AndMutation()
+TEST head Success PFUSDCTier4.t.sol::testWrongVaultAndInvalidSP1ProofFailBeforeMutation()
+TEST head Success PfUsdcArcIngressVerifier.t.sol::testRetiredEraRequiresPinnedTransitionWithinWindow()
+TEST head Success PolicyRegistry.t.sol::testDeactivationStopsFutureAcceptance()
+TEST head Success PolicyRegistry.t.sol::testFuzzPreservesOriginalPolicyAcrossUnrelatedRegistrations(uint64,uint8)
+TEST head Success PolicyRegistry.t.sol::testPreventsSilentParameterChangesAndDuplicateRegistration()
+TEST head Success PolicyRegistry.t.sol::testRegisterPolicyVerifyLookupAndEnvelopeAcceptance()
+TEST head Success PolicyRegistry.t.sol::testRegisterPolicyWithInitialDeactivation()
+TEST head Success PolicyRegistry.t.sol::testRejectsInvalidRegistrationEpochsAndZeroFields()
+TEST head Success PolicyRegistry.t.sol::testSamePolicyHashRegistersDistinctRecordsAtDistinctVenues()
+TEST head Success ThresholdMintSettlementVerifier.t.sol::invariantOnlyTheExactCertifiedTupleReturnsSettlementValue()
+TEST head Success ThresholdMintSettlementVerifier.t.sol::testCertificateCannotReplayAcrossVerifierOrControllerDomain()
+TEST head Success ThresholdMintSettlementVerifier.t.sol::testConstructorRejectsThresholdLooseningAndUnsortedCommittee()
+TEST head Success ThresholdMintSettlementVerifier.t.sol::testExactBftSettlementCertificateReleasesBoundEscrowOnce()
+TEST head Success ThresholdMintSettlementVerifier.t.sol::testFuzzValidCertificateForWrongAmountCannotReleaseEscrow(uint96,uint96)
+TEST head Success ThresholdMintSettlementVerifier.t.sol::testUnderQuorumDuplicateRejectedReceiptAndTamperingCannotRelease()
+TEST head Success ThresholdPFTLReceiptVerifier.t.sol::testConstructorRejectsThresholdLooseningAndUnsortedCommittee()
+TEST head Success ThresholdPFTLReceiptVerifier.t.sol::testExactBftCertificateAcceptsReceiptOnce()
+TEST head Success ThresholdPFTLReceiptVerifier.t.sol::testUnderQuorumDuplicateWrongCodeAndTamperingFailClosed()
+TEST head Success WETHBridgeVaultL1.t.sol::testConstructorPinsScaleAndBindings()
+TEST head Success WETHBridgeVaultL1.t.sol::testDepositRejectsTotalPfethSupplyOverflow()
+TEST head Success WETHBridgeVaultL1.t.sol::testDepositReplayAndWithdrawalReplayReject()
+TEST head Success WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64)
+TEST head Success WETHBridgeVaultL1.t.sol::testMultipleNotesCanExceedOldWeiU64Ceiling()
+TEST head Success WETHBridgeVaultL1.t.sol::testOneEthDepositStoresOneBillionPfethAtoms()
+TEST head Success WETHBridgeVaultL1.t.sol::testOneEthWithdrawalTransfersOneEthWeth()
+TEST head Success WETHBridgeVaultL1.t.sol::testUnsolicitedWethDoesNotChangeBridgeAccounting()
+TEST head Success WETHBridgeVaultL1Reuse.t.sol::testSecondDepositAndFullExitReconcileAfterZero()
+COUNT base=219 head=231 claim=231
+CHECK ok   head test count 231 = PR claim 231
+ONLY_HEAD A651ToA666MigrationV1.t.sol::testTwoHalfMigrationsLeaveOneSuccessorAtomInReserve()
+ONLY_HEAD ArcConformanceProbe.t.sol::testSha256BoundaryVectors()
+ONLY_HEAD ArcUsdcPullProbe.t.sol::testFuzzSequentialPullAccounting(uint256,uint256)
+ONLY_HEAD ArcUsdcPullProbe.t.sol::testInsufficientAllowanceRevertsWithoutChangingBalancesOrAllowance()
+ONLY_HEAD ArcUsdcPullProbe.t.sol::testPullWithExactAllowanceSucceedsAndConsumesAllowance()
+ONLY_HEAD NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations()
+ONLY_HEAD NAVGuardHookBuffer.t.sol::testLatestObservationsAndSequencesAfterBothBuffersWrap()
+ONLY_HEAD PolicyRegistry.t.sol::testFuzzPreservesOriginalPolicyAcrossUnrelatedRegistrations(uint64,uint8)
+ONLY_HEAD PolicyRegistry.t.sol::testSamePolicyHashRegistersDistinctRecordsAtDistinctVenues()
+ONLY_HEAD WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64)
+ONLY_HEAD WETHBridgeVaultL1.t.sol::testUnsolicitedWethDoesNotChangeBridgeAccounting()
+ONLY_HEAD WETHBridgeVaultL1Reuse.t.sol::testSecondDepositAndFullExitReconcileAfterZero()
+SETDIFF only_head=12 only_base=0 common=219
+CHECK ok   no base test removed or renamed on head
+CHECK ok   base 219 + only-head 12 = head 231
+CHECK ok   every common test has the same status on base and head
+
+## 3. reruns x3 on both trees (fuzz seeds 1 2 3): differing or flaky tests  (2026-12-14T09:23:07Z)
+RERUN base seed=1 rc=0 tests=219 passed=219
+CHECK ok   base rerun seed 1: same tests, same statuses as seed 0x743
+RERUN base seed=2 rc=0 tests=219 passed=219
+CHECK ok   base rerun seed 2: same tests, same statuses as seed 0x743
+RERUN base seed=3 rc=0 tests=219 passed=219
+CHECK ok   base rerun seed 3: same tests, same statuses as seed 0x743
+RERUN head seed=1 rc=0 tests=231 passed=231
+CHECK ok   head rerun seed 1: same tests, same statuses as seed 0x743
+RERUN head seed=2 rc=0 tests=231 passed=231
+CHECK ok   head rerun seed 2: same tests, same statuses as seed 0x743
+RERUN head seed=3 rc=0 tests=231 passed=231
+CHECK ok   head rerun seed 3: same tests, same statuses as seed 0x743
+# the 12 only-head tests in each head rerun
+RERUN_ONLY_HEAD A651ToA666MigrationV1.t.sol::testTwoHalfMigrationsLeaveOneSuccessorAtomInReserve() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD ArcConformanceProbe.t.sol::testSha256BoundaryVectors() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD ArcUsdcPullProbe.t.sol::testFuzzSequentialPullAccounting(uint256,uint256) s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD ArcUsdcPullProbe.t.sol::testInsufficientAllowanceRevertsWithoutChangingBalancesOrAllowance() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD ArcUsdcPullProbe.t.sol::testPullWithExactAllowanceSucceedsAndConsumesAllowance() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD NAVGuardHookBuffer.t.sol::testLatestObservationsAndSequencesAfterBothBuffersWrap() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD PolicyRegistry.t.sol::testFuzzPreservesOriginalPolicyAcrossUnrelatedRegistrations(uint64,uint8) s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD PolicyRegistry.t.sol::testSamePolicyHashRegistersDistinctRecordsAtDistinctVenues() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64) s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD WETHBridgeVaultL1.t.sol::testUnsolicitedWethDoesNotChangeBridgeAccounting() s1=Success s2=Success s3=Success
+RERUN_ONLY_HEAD WETHBridgeVaultL1Reuse.t.sol::testSecondDepositAndFullExitReconcileAfterZero() s1=Success s2=Success s3=Success
+
+## 4. the 19 deleted lines  (2026-12-14T09:26:45Z)
+DEL +++ b/crates/ethereum-contracts/test/A651ToA666MigrationV1.t.sol
+DEL @@ -100,0 +101,19 @@ contract A651ToA666MigrationV1Test {
+DEL +++ b/crates/ethereum-contracts/test/ArcConformanceProbe.t.sol
+DEL @@ -6,0 +7,2 @@ contract ArcConformanceProbeTest {
+DEL @@ -24,0 +27,21 @@ contract ArcConformanceProbeTest {
+DEL +++ b/crates/ethereum-contracts/test/ArcUsdcPullProbe.t.sol
+DEL @@ -39,0 +40,4 @@ contract MockArcUsdc {
+DEL @@ -40,0 +45,3 @@ contract ArcUsdcPullProbeTest {
+DEL @@ -58,0 +66,36 @@ contract ArcUsdcPullProbeTest {
+DEL @@ -62,0 +106,19 @@ contract ArcUsdcPullProbeTest {
+DEL +++ b/crates/ethereum-contracts/test/ExitExecutorV1.t.sol
+DEL @@ -52,0 +53,2 @@ contract MockVenue {
+DEL @@ -53,0 +56 @@ contract MockVenue {
+DEL @@ -55,2 +58,2 @@ contract MockVenue {
+DEL -    function depositETH(address account) external payable {
+DEL -        credited[account] += msg.value;
+DEL @@ -58,4 +60,0 @@ contract MockVenue {
+DEL -}
+DEL -
+DEL -contract Reverter {
+DEL -    error Nope(uint256 code);
+DEL @@ -63,2 +62,3 @@ contract Reverter {
+DEL -    function fail(uint256 code) external pure {
+DEL -        revert Nope(code);
+DEL @@ -178,5 +178,4 @@ contract ExitExecutorV1Test {
+DEL -        Reverter r = new Reverter();
+DEL -        ExitExecutorV1.Call[] memory calls = new ExitExecutorV1.Call[](2);
+DEL -        calls[0] =
+DEL -            ExitExecutorV1.Call({to: address(weth), value: 0, data: abi.encodeCall(MockWETH.withdraw, (1 ether))});
+DEL -        calls[1] = ExitExecutorV1.Call({to: address(r), value: 0, data: abi.encodeCall(Reverter.fail, (7))});
+DEL @@ -184,3 +183,5 @@ contract ExitExecutorV1Test {
+DEL -        bytes memory sig = _sign(PK, calls, 0, deadline);
+DEL -        bytes memory inner = abi.encodeWithSelector(Reverter.Nope.selector, 7);
+DEL -        vm.expectRevert(abi.encodeWithSelector(ExitExecutorV1.CallFailed.selector, 1, address(r), inner));
+DEL @@ -188,3 +189,12 @@ contract ExitExecutorV1Test {
+DEL -        _exec(eoa).execute(calls, 0, deadline, sig);
+DEL -        // Atomic: unwrap must not have persisted.
+DEL -        require(weth.balanceOf(eoa) == 10 ether, "batch was not atomic");
+DEL +++ b/crates/ethereum-contracts/test/NAVGuardHookBuffer.t.sol
+DEL @@ -0,0 +1,229 @@
+DEL +++ b/crates/ethereum-contracts/test/PolicyRegistry.t.sol
+DEL @@ -89,0 +90,68 @@ contract PolicyRegistryTest {
+DEL +++ b/crates/ethereum-contracts/test/WETHBridgeVaultL1.t.sol
+DEL @@ -8,0 +9 @@ interface WETHVaultVm {
+DEL @@ -61,0 +63,89 @@ contract WETHVaultFixedFinality is IPFTLFinalityVerifierV1 {
+DEL @@ -116,0 +207,22 @@ contract WETHBridgeVaultL1Test {
+DEL +++ b/crates/ethereum-contracts/test/WETHBridgeVaultL1Reuse.t.sol
+DEL @@ -0,0 +1,64 @@
+CHECK ok   deleted lines = 19 (PR stat 19)
+ASSERT base test_failed_call_reverts_whole_batch_with_reason: require=1 expectRevert=1 lines=15
+ASSERT base L10:        vm.expectRevert(abi.encodeWithSelector(ExitExecutorV1.CallFailed.selector, 1, address(r), inner));
+ASSERT base L14:        require(weth.balanceOf(eoa) == 10 ether, "batch was not atomic");
+ASSERT head test_failed_call_reverts_whole_batch_with_reason: require=6 expectRevert=1 lines=25
+ASSERT head L11:        vm.expectRevert(abi.encodeWithSelector(ExitExecutorV1.CallFailed.selector, 1, address(venue), inner));
+ASSERT head L14:        require(weth.balanceOf(eoa) == balanceBefore, "unwrap persisted after revert");
+ASSERT head L15:        require(venue.credited(eoa) == 0, "venue credited after revert");
+ASSERT head L16:        require(_exec(eoa).nonce() == nonceBefore, "nonce advanced on revert");
+ASSERT head L22:        require(weth.balanceOf(eoa) == balanceBefore - amount, "retry did not unwrap once");
+ASSERT head L23:        require(venue.credited(eoa) == amount, "retry did not credit once");
+ASSERT head L24:        require(_exec(eoa).nonce() == nonceBefore + 1, "nonce did not advance once");
+
+## 5. source mutants (mutants.tsv) on head, then on base  (2026-12-14T09:26:45Z)
+CHECK ok   M01 applied exactly once on head (WETHBridgeVaultL1.sol)
+MUTANT M01 -        totalObligations += amount;
+MUTANT M01 +        totalObligations += 0;
+CHECK ok   M01 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M01 head rc=1 failing=8 -> KILLED
+  KILL M01 head WETHBridgeVaultL1.t.sol::testDepositRejectsTotalPfethSupplyOverflow() | total obligations overflow accepted
+  KILL M01 head WETHBridgeVaultL1.t.sol::testDepositReplayAndWithdrawalReplayReject() | InsufficientObligations(0, 1000000000 [1e9])
+  KILL M01 head WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64) | outstanding pfETH atoms
+  KILL M01 head WETHBridgeVaultL1.t.sol::testMultipleNotesCanExceedOldWeiU64Ceiling() | twenty ETH atoms
+  KILL M01 head WETHBridgeVaultL1.t.sol::testOneEthDepositStoresOneBillionPfethAtoms() | pfETH obligation
+  KILL M01 head WETHBridgeVaultL1.t.sol::testOneEthWithdrawalTransfersOneEthWeth() | InsufficientObligations(0, 1000000000 [1e9])
+  KILL M01 head WETHBridgeVaultL1.t.sol::testUnsolicitedWethDoesNotChangeBridgeAccounting() | deposit obligations
+  KILL M01 head WETHBridgeVaultL1Reuse.t.sol::testSecondDepositAndFullExitReconcileAfterZero() | pfETH obligations
+CHECK ok   M01 applied exactly once on base (WETHBridgeVaultL1.sol)
+MUTANT M01 base rc=1 failing=5 -> KILLED
+  KILL M01 base WETHBridgeVaultL1.t.sol::testDepositRejectsTotalPfethSupplyOverflow() | total obligations overflow accepted
+  KILL M01 base WETHBridgeVaultL1.t.sol::testDepositReplayAndWithdrawalReplayReject() | InsufficientObligations(0, 1000000000 [1e9])
+  KILL M01 base WETHBridgeVaultL1.t.sol::testMultipleNotesCanExceedOldWeiU64Ceiling() | twenty ETH atoms
+  KILL M01 base WETHBridgeVaultL1.t.sol::testOneEthDepositStoresOneBillionPfethAtoms() | pfETH obligation
+  KILL M01 base WETHBridgeVaultL1.t.sol::testOneEthWithdrawalTransfersOneEthWeth() | InsufficientObligations(0, 1000000000 [1e9])
+MUTANT_RESULT M01 bridge-backing head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=3
+CHECK ok   M02 applied exactly once on head (WETHBridgeVaultL1.sol)
+MUTANT M02 -        totalObligations -= amount;
+MUTANT M02 +        totalObligations -= 0;
+CHECK ok   M02 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M02 head rc=1 failing=4 -> KILLED
+  KILL M02 head WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64) | outstanding pfETH atoms
+  KILL M02 head WETHBridgeVaultL1.t.sol::testOneEthWithdrawalTransfersOneEthWeth() | remaining atoms
+  KILL M02 head WETHBridgeVaultL1.t.sol::testUnsolicitedWethDoesNotChangeBridgeAccounting() | withdrawal left obligations
+  KILL M02 head WETHBridgeVaultL1Reuse.t.sol::testSecondDepositAndFullExitReconcileAfterZero() | pfETH obligations
+CHECK ok   M02 applied exactly once on base (WETHBridgeVaultL1.sol)
+MUTANT M02 base rc=1 failing=1 -> KILLED
+  KILL M02 base WETHBridgeVaultL1.t.sol::testOneEthWithdrawalTransfersOneEthWeth() | remaining atoms
+MUTANT_RESULT M02 bridge-backing head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=3
+CHECK ok   M03 applied exactly once on head (WETHBridgeVaultL1.sol)
+MUTANT M03 -        uint256 received = token.balanceOf(address(this)) - beforeBalance;
+MUTANT M03 +        uint256 received = token.balanceOf(address(this));
+CHECK ok   M03 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M03 head rc=1 failing=1 -> KILLED
+  KILL M03 head WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64) | UnexpectedTokenBalanceDelta(2602000000000 [2.602e12], 5203000000000 [5.203e12])
+CHECK ok   M03 applied exactly once on base (WETHBridgeVaultL1.sol)
+MUTANT M03 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M03 unsolicited-weth head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=1
+CHECK ok   M04 applied exactly once on head (WETHBridgeVaultL1.sol)
+MUTANT M04 -        if (amount > totalObligations) revert InsufficientObligations(totalObligations, amount);
+MUTANT M04 +        if (amount >= totalObligations) revert InsufficientObligations(totalObligations, amount);
+CHECK ok   M04 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M04 head rc=1 failing=4 -> KILLED
+  KILL M04 head WETHBridgeVaultL1.t.sol::testDepositReplayAndWithdrawalReplayReject() | InsufficientObligations(1000000000 [1e9], 1000000000 [1e9])
+  KILL M04 head WETHBridgeVaultL1.t.sol::testFuzz_StatefulBackingAfterEveryTransition(uint32,uint32,uint64,uint64) | InsufficientObligations(536, 536)
+  KILL M04 head WETHBridgeVaultL1.t.sol::testUnsolicitedWethDoesNotChangeBridgeAccounting() | InsufficientObligations(1000000000 [1e9], 1000000000 [1e9])
+  KILL M04 head WETHBridgeVaultL1Reuse.t.sol::testSecondDepositAndFullExitReconcileAfterZero() | InsufficientObligations(7, 7)
+CHECK ok   M04 applied exactly once on base (WETHBridgeVaultL1.sol)
+MUTANT M04 base rc=1 failing=1 -> KILLED
+  KILL M04 base WETHBridgeVaultL1.t.sol::testDepositReplayAndWithdrawalReplayReject() | InsufficientObligations(1000000000 [1e9], 1000000000 [1e9])
+MUTANT_RESULT M04 vault-reuse head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=3
+CHECK ok   M05 applied exactly once on head (ExitExecutorV1.sol)
+MUTANT M05 -            if (!ok) revert CallFailed(i, c.to, ret);
+MUTANT M05 +            if (!ok) revert CallFailed(i, c.to, "");
+CHECK ok   M05 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M05 head rc=1 failing=1 -> KILLED
+  KILL M05 head ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason() | Error != expected error: CallFailed(1, 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, 0x) != CallFailed(1, 0xF62849F9A0B5Bf2913b396098F7c7019b51A820a, 0xac2240b400
+CHECK ok   M05 applied exactly once on base (ExitExecutorV1.sol)
+MUTANT M05 base rc=1 failing=1 -> KILLED
+  KILL M05 base ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason() | Error != expected error: CallFailed(1, 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9, 0x) != CallFailed(1, 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9, 0x63a2a81f00
+MUTANT_RESULT M05 exit-error head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=0
+CHECK ok   M06 applied exactly once on head (ExitExecutorV1.sol)
+MUTANT M06 -            if (!ok) revert CallFailed(i, c.to, ret);
+MUTANT M06 +            if (!ok) continue;
+CHECK ok   M06 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M06 head rc=1 failing=1 -> KILLED
+  KILL M06 head ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason() | next call did not revert as expected
+CHECK ok   M06 applied exactly once on base (ExitExecutorV1.sol)
+MUTANT M06 base rc=1 failing=1 -> KILLED
+  KILL M06 base ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason() | next call did not revert as expected
+MUTANT_RESULT M06 exit-atomic head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=0
+CHECK ok   M07 applied exactly once on head (ExitExecutorV1.sol)
+MUTANT M07 -        s.nonce = nonce_ + 1;
+MUTANT M07 +        s.nonce = nonce_ + 2;
+CHECK ok   M07 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M07 head rc=1 failing=4 -> KILLED
+  KILL M07 head ExitExecutorV1.t.sol::test_failed_call_reverts_whole_batch_with_reason() | nonce did not advance once
+  KILL M07 head ExitExecutorV1.t.sol::test_nonce_storage_is_namespaced() | nonce not at erc7201 slot
+  KILL M07 head ExitExecutorV1.t.sol::test_replay_rejected() | Error != expected error: BadNonce(2, 0) != BadNonce(1, 0)
+  KILL M07 head ExitExecutorV1.t.sol::test_sponsored_unwrap_and_deposit_from_zero_gas_eoa() | nonce not advanced
+CHECK ok   M07 applied exactly once on base (ExitExecutorV1.sol)
+MUTANT M07 base rc=1 failing=3 -> KILLED
+  KILL M07 base ExitExecutorV1.t.sol::test_nonce_storage_is_namespaced() | nonce not at erc7201 slot
+  KILL M07 base ExitExecutorV1.t.sol::test_replay_rejected() | Error != expected error: BadNonce(2, 0) != BadNonce(1, 0)
+  KILL M07 base ExitExecutorV1.t.sol::test_sponsored_unwrap_and_deposit_from_zero_gas_eoa() | nonce not advanced
+MUTANT_RESULT M07 exit-nonce head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=0
+CHECK ok   M08 applied exactly once on head (NAVGuardHook.sol)
+MUTANT M08 -        return swap_observations[pool_id][(pool.swap_count - 1) % swap_observation_capacity];
+MUTANT M08 +        return swap_observations[pool_id][pool.swap_count % swap_observation_capacity];
+CHECK ok   M08 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M08 head rc=1 failing=3 -> KILLED
+  KILL M08 head NAVGuardHook.t.sol::testSwapProducesObservation() | sequence
+  KILL M08 head NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations() | swap sequence did not increase
+  KILL M08 head NAVGuardHookBuffer.t.sol::testLatestObservationsAndSequencesAfterBothBuffersWrap() | swap sequence did not increase
+CHECK ok   M08 applied exactly once on base (NAVGuardHook.sol)
+MUTANT M08 base rc=1 failing=1 -> KILLED
+  KILL M08 base NAVGuardHook.t.sol::testSwapProducesObservation() | sequence
+MUTANT_RESULT M08 nav-wrap head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=2
+CHECK ok   M09 applied exactly once on head (NAVGuardHook.sol)
+MUTANT M09 -        return depth_observations[pool_id][(pool.depth_count - 1) % depth_observation_capacity];
+MUTANT M09 +        return depth_observations[pool_id][pool.depth_count % depth_observation_capacity];
+CHECK ok   M09 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M09 head rc=1 failing=3 -> KILLED
+  KILL M09 head NAVGuardHook.t.sol::testLiquidityChangeProducesDepthCheckpoint() | sequence
+  KILL M09 head NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations() | depth sequence did not increase
+  KILL M09 head NAVGuardHookBuffer.t.sol::testLatestObservationsAndSequencesAfterBothBuffersWrap() | depth sequence did not increase
+CHECK ok   M09 applied exactly once on base (NAVGuardHook.sol)
+MUTANT M09 base rc=1 failing=1 -> KILLED
+  KILL M09 base NAVGuardHook.t.sol::testLiquidityChangeProducesDepthCheckpoint() | sequence
+MUTANT_RESULT M09 nav-wrap head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=2
+CHECK ok   M10 applied exactly once on head (NAVGuardHook.sol)
+MUTANT M10 -        pool.swap_root = keccak256(abi.encode(pool.swap_root, observation_hash));
+MUTANT M10 +        pool.swap_root = observation_hash;
+CHECK ok   M10 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M10 head rc=1 failing=1 -> KILLED
+  KILL M10 head NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations() | checkpoint lost swap history
+CHECK ok   M10 applied exactly once on base (NAVGuardHook.sol)
+MUTANT M10 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M10 nav-checkpoint head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=1
+CHECK ok   M11 applied exactly once on head (NAVGuardHook.sol)
+MUTANT M11 -        pool.depth_root = keccak256(abi.encode(pool.depth_root, observation_hash));
+MUTANT M11 +        pool.depth_root = observation_hash;
+CHECK ok   M11 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M11 head rc=1 failing=1 -> KILLED
+  KILL M11 head NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations() | checkpoint lost depth history
+CHECK ok   M11 applied exactly once on base (NAVGuardHook.sol)
+MUTANT M11 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M11 nav-checkpoint head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=1
+CHECK ok   M12 applied exactly once on head (NAVGuardHook.sol)
+MUTANT M12 -        swap_observations[input.pool_id][pool.swap_count % swap_observation_capacity] = observation;
+MUTANT M12 +        swap_observations[input.pool_id][pool.swap_count % (swap_observation_capacity + 1)] = observation;
+CHECK ok   M12 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M12 head rc=1 failing=2 -> KILLED
+  KILL M12 head NAVGuardHookBuffer.t.sol::testCheckpointRootsIncludeEvictedObservations() | swap sequence did not increase
+  KILL M12 head NAVGuardHookBuffer.t.sol::testLatestObservationsAndSequencesAfterBothBuffersWrap() | swap sequence did not increase
+CHECK ok   M12 applied exactly once on base (NAVGuardHook.sol)
+MUTANT M12 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M12 nav-wrap head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=2
+CHECK ok   M13 applied exactly once on head (A651ToA666MigrationV1.sol)
+MUTANT M13 -        return (a651Amount * a666NumeratorAtoms) / a651DenominatorAtoms;
+MUTANT M13 +        return (a651Amount * a666NumeratorAtoms - 1) / a651DenominatorAtoms + 1;
+CHECK ok   M13 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M13 head rc=1 failing=3 -> KILLED
+  KILL M13 head A651ToA666MigrationV1.t.sol::testDustCannotBeBurnedForZeroSuccessor() | next call did not revert as expected
+  KILL M13 head A651ToA666MigrationV1.t.sol::testMigrationBurnsLegacyBeforeReleasingFixedRatioSuccessor() | wrong released amount
+  KILL M13 head A651ToA666MigrationV1.t.sol::testTwoHalfMigrationsLeaveOneSuccessorAtomInReserve() | InsufficientA666Reserve(15693098727 [1.569e10], 15693098728 [1.569e10])
+CHECK ok   M13 applied exactly once on base (A651ToA666MigrationV1.sol)
+MUTANT M13 base rc=1 failing=2 -> KILLED
+  KILL M13 base A651ToA666MigrationV1.t.sol::testDustCannotBeBurnedForZeroSuccessor() | next call did not revert as expected
+  KILL M13 base A651ToA666MigrationV1.t.sol::testMigrationBurnsLegacyBeforeReleasingFixedRatioSuccessor() | wrong released amount
+MUTANT_RESULT M13 migration-rounding head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=1
+CHECK ok   M14 applied exactly once on head (ArcConformanceProbe.sol)
+MUTANT M14 -        digest = sha256(input);
+MUTANT M14 +        digest = keccak256(input);
+CHECK ok   M14 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M14 head rc=1 failing=2 -> KILLED
+  KILL M14 head ArcConformanceProbe.t.sol::testSha256BoundaryVectors() | Sha256BoundaryDigestMismatch(1, 0x6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d, 0xbc36789e7a1e281436464229828f817d6612f7b477d66591ff96a9e064
+  KILL M14 head ArcConformanceProbe.t.sol::testSha256KnownVector() | SHA-256 precompile mismatch
+CHECK ok   M14 applied exactly once on base (ArcConformanceProbe.sol)
+MUTANT M14 base rc=1 failing=1 -> KILLED
+  KILL M14 base ArcConformanceProbe.t.sol::testSha256KnownVector() | SHA-256 precompile mismatch
+MUTANT_RESULT M14 arc-sha256 head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=1
+CHECK ok   M15 applied exactly once on head (ArcConformanceProbe.sol)
+MUTANT M15 -        digest = sha256(input);
+MUTANT M15 +        digest = sha256(input.length > 64 ? input[:64] : input);
+CHECK ok   M15 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M15 head rc=1 failing=1 -> KILLED
+  KILL M15 head ArcConformanceProbe.t.sol::testSha256BoundaryVectors() | Sha256BoundaryDigestMismatch(65, 0x4bfd2c8b6f1eec7a2afeb48b934ee4b2694182027e6d0fc075074f2fabb31781, 0xfdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d
+CHECK ok   M15 applied exactly once on base (ArcConformanceProbe.sol)
+MUTANT M15 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M15 arc-sha256 head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=1
+CHECK ok   M16 applied exactly once on head (ArcUsdcPullProbe.sol)
+MUTANT M16 -        emit Pulled(token, msg.sender, amount);
+MUTANT M16 +        emit Pulled(token, address(this), amount);
+CHECK ok   M16 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M16 head rc=1 failing=1 -> KILLED
+  KILL M16 head ArcUsdcPullProbe.t.sol::testPullWithExactAllowanceSucceedsAndConsumesAllowance() | log mismatch at param 1: expected=0x0000000000000000000000007fa9385be102ac3eac297483dd6233d62b3e1496, got=0x0000000000000000000000005615deb798bb3e4dfa0139dfa1b3
+CHECK ok   M16 applied exactly once on base (ArcUsdcPullProbe.sol)
+MUTANT M16 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M16 usdc-pull head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=1
+CHECK ok   M17 applied exactly once on head (ArcUsdcPullProbe.sol)
+MUTANT M17 -        if (received != amount) revert BalanceDeltaMismatch(amount, received);
+MUTANT M17 +        if (received > amount) revert BalanceDeltaMismatch(amount, received);
+CHECK ok   M17 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M17 head rc=0 failing=0 -> SURVIVED
+CHECK ok   M17 applied exactly once on base (ArcUsdcPullProbe.sol)
+MUTANT M17 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M17 usdc-pull head=SURVIVED base=SURVIVED coverage=none kills_by_only_head_tests=0
+CHECK ok   M18 applied exactly once on head (PolicyRegistry.sol)
+MUTANT M18 -            abi.encode(program_id, policy_hash, parameter_hash, venue_id, pool_config_hash, hook_code_hash)
+MUTANT M18 +            abi.encode(program_id, policy_hash, parameter_hash, bytes32(0), pool_config_hash, hook_code_hash)
+CHECK ok   M18 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M18 head rc=1 failing=1 -> KILLED
+  KILL M18 head PolicyRegistry.t.sol::testSamePolicyHashRegistersDistinctRecordsAtDistinctVenues() | PolicyAlreadyRegistered(0x549d8ffbe58b6458dee669fe65ff3b8d6271e71185603e35d576cb5c8721d740)
+CHECK ok   M18 applied exactly once on base (PolicyRegistry.sol)
+MUTANT M18 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M18 policy-isolation head=KILLED base=SURVIVED coverage=NEW kills_by_only_head_tests=1
+CHECK ok   M19 applied exactly once on head (PolicyRegistry.sol)
+MUTANT M19 -        return keccak256(abi.encode(program_id, policy_hash, venue_id, pool_config_hash, hook_code_hash));
+MUTANT M19 +        return keccak256(abi.encode(program_id, policy_hash, bytes32(0), pool_config_hash, hook_code_hash));
+CHECK ok   M19 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M19 head rc=0 failing=0 -> SURVIVED
+CHECK ok   M19 applied exactly once on base (PolicyRegistry.sol)
+MUTANT M19 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M19 policy-isolation head=SURVIVED base=SURVIVED coverage=none kills_by_only_head_tests=0
+CHECK ok   M20 applied exactly once on head (PolicyRegistry.sol)
+MUTANT M20 -        if (existing_parameter_hash != bytes32(0) && existing_parameter_hash != parameter_hash) {
+MUTANT M20 +        if (existing_parameter_hash != bytes32(0) && existing_parameter_hash == bytes32(0)) {
+CHECK ok   M20 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M20 head rc=1 failing=1 -> KILLED
+  KILL M20 head PolicyRegistry.t.sol::testPreventsSilentParameterChangesAndDuplicateRegistration() | expected registerPolicy revert
+CHECK ok   M20 applied exactly once on base (PolicyRegistry.sol)
+MUTANT M20 base rc=1 failing=1 -> KILLED
+  KILL M20 base PolicyRegistry.t.sol::testPreventsSilentParameterChangesAndDuplicateRegistration() | expected registerPolicy revert
+MUTANT_RESULT M20 policy-isolation head=KILLED base=KILLED coverage=existing kills_by_only_head_tests=0
+CHECK ok   M21 applied exactly once on head (ExitExecutorV1.sol)
+MUTANT M21 -        if (block.timestamp > deadline) revert Expired(deadline, block.timestamp);
+MUTANT M21 +        if (block.timestamp >= deadline) revert Expired(deadline, block.timestamp);
+CHECK ok   M21 mutant is forge-fmt stable (applied to the formatted file, unchanged by forge fmt)
+MUTANT M21 head rc=0 failing=0 -> SURVIVED
+CHECK ok   M21 applied exactly once on base (ExitExecutorV1.sol)
+MUTANT M21 base rc=0 failing=0 -> SURVIVED
+MUTANT_RESULT M21 exit-deadline head=SURVIVED base=SURVIVED coverage=none kills_by_only_head_tests=0
+MUTANTS total=21 killed_on_head=18 survived_on_head=3 new_coverage=7
+CHECK ok   at least 10 mutants (21)
+CHECK ok   every mutant classified KILLED or SURVIVED on head
+
+## 6. throwaway edge tests (tests/PR743Edge*.t.sol, not pushed to the PR) on head  (2026-12-14T09:58:06Z)
+EDGE head Success PR743EdgeArcUsdc.t.sol::testEdgeFeeOnTransferRejected()
+EDGE head Success PR743EdgeArcUsdc.t.sol::testEdgeWrongDecimalsRejected()
+EDGE head Success PR743EdgeExit.t.sol::testEdgeDeadlineIsInclusive()
+EDGE head Success PR743EdgeExit.t.sol::testEdgeFailedBatchKeepsNonceForAnotherBatch()
+EDGE head Success PR743EdgeExit.t.sol::testEdgeLongRevertDataPreserved()
+EDGE head Success PR743EdgeMigration.t.sol::testEdgeMigrationDustBoundary()
+EDGE head Success PR743EdgePolicy.t.sol::testEdgeParameterPinIsPerVenue()
+EDGE head rc=0 tests=7 passed=7
+CHECK ok   edge tests: 7/7 pass on unmutated head (>= 5)
+EDGE_MUTANT testEdgeFeeOnTransferRejected under M17 -> Failure
+  KILL M17 edge PR743EdgeArcUsdc.t.sol::testEdgeFeeOnTransferRejected() | fee-on-transfer pull succeeded
+CHECK ok   edge testEdgeFeeOnTransferRejected kills M17
+EDGE_MUTANT testEdgeFailedBatchKeepsNonceForAnotherBatch under M07 -> Failure
+  KILL M07 edge PR743EdgeExit.t.sol::testEdgeFailedBatchKeepsNonceForAnotherBatch() | nonce did not advance exactly once
+CHECK ok   edge testEdgeFailedBatchKeepsNonceForAnotherBatch kills M07
+EDGE_MUTANT testEdgeLongRevertDataPreserved under M05 -> Failure
+  KILL M05 edge PR743EdgeExit.t.sol::testEdgeLongRevertDataPreserved() | Error != expected error: CallFailed(0, 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9, 0x) != CallFailed(0, 0x5991A2dF15A8F6A256D3Ec51E99254Cd3fb576A9, 0x08c379a000
+CHECK ok   edge testEdgeLongRevertDataPreserved kills M05
+EDGE_MUTANT testEdgeDeadlineIsInclusive under M21 -> Failure
+  KILL M21 edge PR743EdgeExit.t.sol::testEdgeDeadlineIsInclusive() | Expired(3601, 3601)
+CHECK ok   edge testEdgeDeadlineIsInclusive kills M21
+EDGE_MUTANT testEdgeMigrationDustBoundary under M13 -> Failure
+  KILL M13 edge PR743EdgeMigration.t.sol::testEdgeMigrationDustBoundary() | below-boundary input released a successor atom
+CHECK ok   edge testEdgeMigrationDustBoundary kills M13
+EDGE_MUTANT testEdgeParameterPinIsPerVenue under M19 -> Failure
+  KILL M19 edge PR743EdgePolicy.t.sol::testEdgeParameterPinIsPerVenue() | ParameterHashChanged(0xed44af2798fa101751443f59c721193ad7892b1560290fb4250f809ad3c04558, 0x0000000000000000000000000000000000000000000000000000000000000033, 0x0
+CHECK ok   edge testEdgeParameterPinIsPerVenue kills M19
+EDGE_MUTANT testEdgeParameterPinIsPerVenue under M20 -> Failure
+  KILL M20 edge PR743EdgePolicy.t.sol::testEdgeParameterPinIsPerVenue() | venue A accepted a second parameter hash
+CHECK ok   edge testEdgeParameterPinIsPerVenue kills M20
+
+## 7. cleanup and guard  (2026-12-14T09:58:37Z)
+forge containers left: 0
+CHECK ok   no forge container left
+CHECK ok   scratch build directories removed
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+CHECK ok   live node containers unchanged (name, state, start time)
+
+RESULT fails=0
+# exit=0
