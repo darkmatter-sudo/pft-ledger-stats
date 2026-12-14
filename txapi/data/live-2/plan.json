@@ -1,0 +1,330 @@
+{
+ "account_fields": [
+  "Account",
+  "AttestationRewardAccount",
+  "AttestationSignerAccount",
+  "Authorize",
+  "Borrower",
+  "Counterparty",
+  "Delegate",
+  "Destination",
+  "EmitCallback",
+  "ExclusionAdd",
+  "ExclusionRemove",
+  "Holder",
+  "HookAccount",
+  "Issuer",
+  "IssuingChainDoor",
+  "LockingChainDoor",
+  "NFTokenMinter",
+  "OtherChainDestination",
+  "OtherChainSource",
+  "Owner",
+  "RegularKey",
+  "Subject",
+  "Unauthorize"
+ ],
+ "accounts": [
+  {
+   "account": "r33U1RfhWXvY8yCZiqCkgEsS7djTGjzfyd",
+   "stratum": "active-before"
+  },
+  {
+   "account": "r3avV7nHz7KHBVKoPdjca8XcHJny2FsPs2",
+   "stratum": "active-before"
+  },
+  {
+   "account": "r45ksTuDyKVfKurA896vwAamUiSAUo865d",
+   "stratum": "active-before"
+  },
+  {
+   "account": "r4LRMTcNmdWF5PxEDQ45CycUbq5AwqxZaW",
+   "stratum": "active-before"
+  },
+  {
+   "account": "r9k51cJFVaYRST5vMUsdokiYcwdpQdUJGR",
+   "stratum": "active-before"
+  },
+  {
+   "account": "r9wuW56EgPJxs2qKm375jXvPu5EZNP8zi",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rB4YbXNkY3zJgCQra8mATw1oQ51weVv7v",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rERfJMbTNMCuE4P8JdYK4Ch28KbiwQaQXf",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rEfbvMEUHnAEC6d9mHzWvXBEdcsybDeAVa",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rHFd9HgQXaegmSj5oudYEtxspC23xKuJ5z",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rHREYnDP7LEdGr3hT7kunxoYR9WEG9dZVw",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rHXfUKibXfh4E3Gpep4rtupqy4jRynwdxL",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rJehsYxqGpYEkVh9vZzzMHpHtb4vQhWsdx",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rKAQwVHoLXqQ83dKdwdKfZ66CnmHF7jL1a",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rLYJL7PbndHUtKqj7oa1QwTemogLsvSopr",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rNKoMvYMWSkTsJXZWvcPwf7gvue4AEDM2M",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rP4bZZiG5bpKMdfnBfo1L9LF73aveUdt2z",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rPTCS8SJr17SbMVSoro1vHF13iFQAXPN5w",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rPTQeqLGf9GrMWezQDXDMZ5j3tYhcWzDiv",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rU8qKBVSvDqxeqeFmcT32mHcypqxK1ZoXP",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rUKL7VscoMcPCmSU6zKtcSU4hNZnGQxBEd",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rUNqi4dhViXkKNuSuszpDwNDdY2Zz4r36m",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rUhdwD5sbFMuPEVEmosj1XxNKKGTjvGLyB",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rUpuM2UnJrJYgDqJPPjMV3vMTDKDXmJHjM",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rfWnqnnr7mQGWPa2sNj46CFnp48t9ojkph",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rhh7G9cUuWgCpc6nth27oRDWCmvhhrJ2k4",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rhyB6duvji3PHFtUeqBvZ6PXUAQBgdoUFk",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rnNd1dcSG11XWxf3GUp2GoezcntGsMQVgj",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rnPU5sGRnmoaJycmsW1g1mgJhjp373RnFu",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rp1mDhmqBpUTJUu3u46xEcwxn1Pinz7rUW",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rpvB5YPwq4nukjfZPqw3AwN3rVT3zdomXX",
+   "stratum": "active-before"
+  },
+  {
+   "account": "rw1FFLhfLSZ6yfdHUBsPnHBj1oPT7UeG9R",
+   "stratum": "active-before"
+  },
+  {
+   "account": "r3gYgjnDSfHnseZ2yeb22o7kdegC8YyjhU",
+   "stratum": "quiet"
+  },
+  {
+   "account": "r4Uvv6xDz7TBmJ1egsXGWgkC6PRogBHBok",
+   "stratum": "quiet"
+  },
+  {
+   "account": "r9cAipZBnFuQKVmXWurvKkp1VqJQEiqVRc",
+   "stratum": "quiet"
+  },
+  {
+   "account": "r9jdjRRA2z5iWe4QFwUiZsWuztaJG8QHDb",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rB3GjDV24joFTNMgu5nWtDy9rfXbptBwru",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rHveTEdrF3FhdzxGp5WK2cg1m4W78CtDNy",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rJ8St5nxBZzbXzG7p6BxTPEbp1broH4DvX",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rKUicANnPGzKLjwLpqdfPJehyhjFz5nQjt",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rKeq2crCjxToxChtNX9L8gVUYdRDhjn5Ca",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rKhzhbfwGjDiwCXrZzwV4hqtBgnrqRzV2x",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rPgBi9DyPwD81msJKqxnqSzZjnzW7cQGSE",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rPyRoFQidErNSVJGKrwnXvAweQbNeXgLXs",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rQrqUHD3jxvBurmTgtDpaV7PattYSbPjvd",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rUmjF1o7CeBwjcbnuBaCswZC3r2j5SDoLo",
+   "stratum": "quiet"
+  },
+  {
+   "account": "ra7xc6VkpeBneT68sgjZCCzQ9cUSkY8cdk",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rapdGqbVGs3eTYY85Mv5xfpyEdtZX7sxrZ",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rdYTjoHToUhAbV9gjjgM2GMmVqKPB6jhk",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rfo5PXejjp6xA4H8cNhodhkfz9tHLMCVNx",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rpCS4rPgTJbc5gTsNtFcQV5TDiJMoFJUpg",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rs5J2DPAG46s3f3BMf2FmaTVcqfJx4npJx",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rs6wpPd7if6VhWPwiJDMbcpanZ8t2W7kb9",
+   "stratum": "quiet"
+  },
+  {
+   "account": "ruaL85ozo4Uj7VBQiHrSUdT5SXZCQNgo7",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rwAQMiinAJuKe419uUcNieiVFCqgAGeDnd",
+   "stratum": "quiet"
+  },
+  {
+   "account": "rwwKDEod7P2JXWvE3EpD3mucSq3LZRX1KV",
+   "stratum": "quiet"
+  }
+ ],
+ "definitions_hash": "6141F0BEB56770723FA7F03ED01D9C9950C3B6026CCE8E16CCA90E2A2077170A",
+ "frame": {
+  "active_before": 32,
+  "prescan": [
+   8901501,
+   8901900
+  ],
+  "quiet_candidates": 237,
+  "quiet_source": "ledger_data type=account limit=256 at 8901900"
+ },
+ "limits": [
+  1,
+  7,
+  200
+ ],
+ "lookups_per_segment": 30,
+ "plan_requests": {
+  "by_method": {
+   "ledger": 400,
+   "ledger_data": 1,
+   "server_definitions": 1,
+   "server_info": 1
+  },
+  "requests": 403,
+  "retries": {}
+ },
+ "rules_sha": "0085a1ff885d6a446369cf73a4430f75af22be55",
+ "seed": "txapi-live-2",
+ "segments": [
+  [
+   8901903,
+   8902152
+  ],
+  [
+   8902153,
+   8902402
+  ],
+  [
+   8902403,
+   8902652
+  ],
+  [
+   8902653,
+   8902902
+  ],
+  [
+   8902903,
+   8903152
+  ],
+  [
+   8903153,
+   8903402
+  ],
+  [
+   8903403,
+   8903652
+  ],
+  [
+   8903653,
+   8903902
+  ]
+ ],
+ "servers": {
+  "own": {
+   "cap": 30000,
+   "rate": 5.0
+  },
+  "public": {
+   "cap": 9000,
+   "rate": 1.0,
+   "url": "https://rpc.testnet.postfiat.org"
+  }
+ },
+ "window": [
+  8901903,
+  8903902
+ ]
+}

@@ -1,0 +1,16 @@
+{"complete":[8901326,8902152],"inside":true,"range":[8901903,8902152],"seg":0,"server":"own","state":"full"}
+{"complete":[8850054,8902200],"inside":true,"range":[8901903,8902152],"seg":0,"server":"public","state":"full"}
+{"complete":[8901838,8902402],"inside":true,"range":[8902153,8902402],"seg":1,"server":"own","state":"full"}
+{"complete":[8850054,8902556],"inside":true,"range":[8902153,8902402],"seg":1,"server":"public","state":"full"}
+{"complete":[8901838,8902652],"inside":true,"range":[8902403,8902652],"seg":2,"server":"own","state":"full"}
+{"complete":[8902350,8902902],"inside":true,"range":[8902653,8902902],"seg":3,"server":"own","state":"full"}
+{"complete":[8850054,8902959],"inside":true,"range":[8902403,8902652],"seg":2,"server":"public","state":"full"}
+{"complete":[8902350,8903152],"inside":true,"range":[8902903,8903152],"seg":4,"server":"own","state":"full"}
+{"complete":[8850054,8903321],"inside":true,"range":[8902653,8902902],"seg":3,"server":"public","state":"full"}
+{"complete":[8902862,8903402],"inside":true,"range":[8903153,8903402],"seg":5,"server":"own","state":"full"}
+{"complete":[8850054,8903635],"inside":true,"range":[8902903,8903152],"seg":4,"server":"public","state":"full"}
+{"complete":[8902862,8903652],"inside":true,"range":[8903403,8903652],"seg":6,"server":"own","state":"full"}
+{"complete":[8903374,8903903],"inside":true,"range":[8903653,8903902],"seg":7,"server":"own","state":"full"}
+{"complete":[8850054,8904028],"inside":true,"range":[8903153,8903402],"seg":5,"server":"public","state":"full"}
+{"complete":[8850054,8904317],"inside":true,"range":[8903403,8903652],"seg":6,"server":"public","state":"full"}
+{"complete":[8850054,8904637],"inside":true,"range":[8903653,8903902],"seg":7,"server":"public","state":"full"}

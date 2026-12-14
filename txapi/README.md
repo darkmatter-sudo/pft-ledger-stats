@@ -18,7 +18,11 @@ Results: [REPORT.md](REPORT.md).
   recorded own-node `tx_sha` for 48/48, with every meta equal (`logs/live1-metaproof.log`). `warning` is now a
   server key (excluded from `tx_sha`, recorded per lookup and per account_tx page, counted in REPORT.md),
   with a unit test.
-- `live-2`: the recorded run of the fixed code; REPORT.md is generated from it.
+- `live-2` (code `87ecd56`, data and logs in `data/live-2/`, `logs/run2-*.log`, fails=0): window
+  8901903-8903902, 56 accounts, 759 expected pairs; account_tx 0 MISSING/EXTRA/DUPLICATE/ORDER/MARKER/META
+  on both servers at limits 1/7/200 in both directions, 240+240 `tx` lookups 0 MISSING/META (39 own-node
+  responses carried `warning`, counted), RANGE 2922 (ledger_index_min not applied, below). REPORT.md is
+  generated from this run.
 
 ## Method
 

@@ -1,0 +1,77 @@
+# txapi run 2 step 03-plan | 2026-12-14T15:47:59Z | commit 87ecd56ce0b983a185d8a458e245bea3ee8becd3 | Python 3.10.12
+$ <py> -u txapi/collect_txapi.py plan --out txapi/data/live-2 --seed txapi-live-2
+2026-12-14T15:49:21Z PLAN window=8901903-8903902 segments=8 accounts=56 (active-before 32/32, quiet 24) seed=txapi-live-2 own_requests=403
+(exit 0)
+$ <py> -c import json,sys; p=json.load(open(sys.argv[1])); print(json.dumps({k: p[k] for k in ("seed", "window", "segments", "servers", "frame", "plan_requests")}, indent=1, sort_keys=True)) txapi/data/live-2/plan.json
+{
+ "frame": {
+  "active_before": 32,
+  "prescan": [
+   8901501,
+   8901900
+  ],
+  "quiet_candidates": 237,
+  "quiet_source": "ledger_data type=account limit=256 at 8901900"
+ },
+ "plan_requests": {
+  "by_method": {
+   "ledger": 400,
+   "ledger_data": 1,
+   "server_definitions": 1,
+   "server_info": 1
+  },
+  "requests": 403,
+  "retries": {}
+ },
+ "seed": "txapi-live-2",
+ "segments": [
+  [
+   8901903,
+   8902152
+  ],
+  [
+   8902153,
+   8902402
+  ],
+  [
+   8902403,
+   8902652
+  ],
+  [
+   8902653,
+   8902902
+  ],
+  [
+   8902903,
+   8903152
+  ],
+  [
+   8903153,
+   8903402
+  ],
+  [
+   8903403,
+   8903652
+  ],
+  [
+   8903653,
+   8903902
+  ]
+ ],
+ "servers": {
+  "own": {
+   "cap": 30000,
+   "rate": 5.0
+  },
+  "public": {
+   "cap": 9000,
+   "rate": 1.0,
+   "url": "https://rpc.testnet.postfiat.org"
+  }
+ },
+ "window": [
+  8901903,
+  8903902
+ ]
+}
+(exit 0)

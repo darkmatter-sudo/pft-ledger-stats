@@ -1,0 +1,26 @@
+# txapi run 2 step 01-preflight | 2026-12-14T15:47:34Z | commit 87ecd56ce0b983a185d8a458e245bea3ee8becd3 | Python 3.10.12
+$ test -z 
+(exit 0)
+$ test -z 
+(exit 0)
+$ sudo postfiat-health
+Post Fiat health check - 2026-12-14T15:47:34Z
+  [PASS] container postfiatd running
+  [PASS] admin port 5005 bound to 127.0.0.1
+  [PASS] admin port 6005 bound to 127.0.0.1
+  [PASS] admin port 6006 bound to 127.0.0.1
+  [PASS] admin port 50051 bound to 127.0.0.1
+  [PASS] peer port 2559 listening
+  [PASS] UFW active
+  [PASS] UFW rate limit on 2559
+  [PASS] DOCKER-USER rate limit on 2559
+  [PASS] RPC responding (server_state: full)
+  [INFO] build_version: 1.0.9 | peers: 15 | complete_ledgers: 8901326-8901891
+  [PASS] build matches foundation RPC (1.0.9)
+  [INFO] node full - add validator token (official guide steps 5-8) to start proposing
+
+RESULT: HEALTHY
+(exit 0)
+$ sh -c sudo pft-integrity verify | tail -1
+RESULT: PASS - 329 unchanged, 0 warn, 0 fail -> exit 0
+(exit 0)
