@@ -137,3 +137,12 @@ contract bug: fee-on-transfer tokens (M17), per-venue parameter pinning (M19) an
 
 No forge container left, scratch build directories removed, local node containers unchanged
 (L862-L865).
+
+### Fresh clone (`logs/02-fresh-clone.log`)
+
+`fresh-clone.sh 01ad6ff97fe84728b436233a2b36a74a4b525ca7` was run from an anonymous clone with fresh scratch
+directories and a fresh solc download. `sha256sum -c SHA256SUMS` OK (L6-L18). The cloned runner reproduced the
+recorded counts: base 219/219 (L52), head 231/231 (L54), 231 = PR claim (L507), only-head 12 / only-base 0
+(L520), reruns stable (L526-L536), 21 mutants with the same per-mutant results, 18 killed / 3 survived / 7 new
+(L635-L843), edge tests 7/7 (L856), `RESULT fails=0` (L886). All 11 pinned raw URLs returned 200, and the
+transcript ends `FRESH CLONE ... failures=0` (L904). The last line `exit=0` was appended by the caller.
