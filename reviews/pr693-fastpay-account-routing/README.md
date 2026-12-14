@@ -34,7 +34,7 @@ builds (see Residuals). The full wallet-proxy suite passes on all three trees.**
 | `Dockerfile.node-py` | test image: pinned node digest + `python3` |
 | `fresh-clone.sh` | anonymous re-check: clone this repo at a pinned commit, `sha256sum -c`, re-run `review-run.sh`, raw URLs |
 | `logs/01-review-run.log` | the recorded run |
-| `logs/02-fresh-clone.log` | the anonymous fresh-clone run |
+| `logs/02-fresh-clone.log` | the anonymous fresh-clone run at `bedb55572ddd5f99af0c16f073dded6816633b17` (51 checks ok, `failures=0`, L447) |
 | `SHA256SUMS` | sha256 of every other file in this folder |
 
 ## Per-tree suite counts (log 01)
@@ -150,6 +150,9 @@ acceptable there.
 - `logs/01-review-run.log` is the second recording. The first one also passed 46/46, but it printed one upstream
   merge date with the committer's UTC offset, and this repo's publish scanner blocks UTC offsets. The runner now prints
   dates in UTC; apart from timestamps and durations, the two logs differ only in that one line (L22).
+- Fresh clone: the first attempt (2026-12-13T23:51Z) stopped while cloning postfiatl1v2 (`fetch-pack: unexpected
+  disconnect ... early EOF`), before any test ran. The unchanged script was re-run, and `logs/02-fresh-clone.log` is that
+  second attempt (`FRESH CLONE bedb5557... failures=0`). The last line `exit=0` was appended by the caller.
 - All routing behaviour was exercised against mock RPC servers. No real replica, validator or FastPay certificate was used,
   and the residual table is a code reading.
 - Not tested: the browser wallet, WebSocket transport framing of `wallet_subscribe` (only the snapshot function it calls

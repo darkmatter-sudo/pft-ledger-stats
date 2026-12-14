@@ -1,0 +1,448 @@
+pr693-fastpay-account-routing fresh clone - 2026-12-14T00:02:14Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ bedb55572ddd5f99af0c16f073dded6816633b17
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q bedb55572ddd5f99af0c16f073dded6816633b17
+CHECK ok   HEAD = bedb55572ddd5f99af0c16f073dded6816633b17
+$ (cd reviews/pr693-fastpay-account-routing && sha256sum -c SHA256SUMS)
+.gitignore: OK
+Dockerfile.node-py: OK
+README.md: OK
+claims.sh: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+review-run.sh: OK
+tests/routing_edges.js: OK
+tests/suite.sh: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh npm cache)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr693-fastpay-account-routing/review-run.sh <tmp>/l1v2 <tmp>/scratch
+
+## 1. guard, pins  (2026-12-14T00:02:51Z)
+# live node containers (before): read-only docker inspect
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+merge-base=c845b063211e3fe728813d6d34cfa17b9f028632 head=ef7ee0f1c2fc91f986300fd580957df70dc1c40e main(pinned)=117110071ef4c5d02be62879de93528f64d82955
+CHECK ok   commit c845b063211e3fe728813d6d34cfa17b9f028632 present
+CHECK ok   commit ef7ee0f1c2fc91f986300fd580957df70dc1c40e present
+CHECK ok   commit 117110071ef4c5d02be62879de93528f64d82955 present
+CHECK ok   commit 0a5b305a269acb48a864017b839162d49ccc380a present
+CHECK ok   commit a524a9ded97b860b5d3662e4584a045cad1e6785 present
+CHECK ok   merge-base(head, main) = c845b063211e3fe728813d6d34cfa17b9f028632
+PR commit ef7ee0f1c goodalexander Exercise both direct reads with configured replicas
+PR commit 2dbd2a368 goodalexander Read native balances from validators alongside FastPay objects
+ wallet-proxy/rpc-routing.js               |  5 ++-
+ wallet-proxy/test_read_replica_routing.js | 54 ++++++++++++++++++++++---------
+ 2 files changed, 43 insertions(+), 16 deletions(-)
+# PR content already on main: two cherry-picks (merged with PR #713)
+CHECK ok   0a5b305a269acb48a864017b839162d49ccc380a is an ancestor of main
+0a5b305a2 2026-12-13T01:01:47+00:00 Read native balances from validators alongside FastPay objects | (cherry picked from commit 2dbd2a3686250b2890131fac107ae4a72dd912ae) 
+CHECK ok   a524a9ded97b860b5d3662e4584a045cad1e6785 is an ancestor of main
+a524a9ded 2026-12-13T01:01:47+00:00 Exercise both direct reads with configured replicas | (cherry picked from commit ef7ee0f1c2fc91f986300fd580957df70dc1c40e) 
+first merge on main carrying them: b8794b597 2026-12-13T03:23:15+00:00 Merge pull request #713 from postfiatorg/fix/vault-bridge-route-and-proxy-sync
+CHECK ok   wallet-proxy/test_read_replica_routing.js identical on head and main
+
+## 2. claim table (claims.sh)  (2026-12-14T00:03:02Z)
+| claim | merge-base c845b063 | head ef7ee0f1 | main 11711007 |
+|---|---|---|---|
+| 1 old set: account is a replica method (removed by the PR) | c845b063:wallet-proxy/rpc-routing.js:1671 | absent | absent |
+| 1 new set: account dropped, reason comment | absent | ef7ee0f1:wallet-proxy/rpc-routing.js:1672 | 11711007:wallet-proxy/rpc-routing.js:1676 |
+| 1 new set first line (no account, no owned_objects) | absent | ef7ee0f1:wallet-proxy/rpc-routing.js:1674 | 11711007:wallet-proxy/rpc-routing.js:1678 |
+| 2 resolveRpcTarget/majority gate: replica only for set members | c845b063:wallet-proxy/rpc-routing.js:1696 | ef7ee0f1:wallet-proxy/rpc-routing.js:1699 | 11711007:wallet-proxy/rpc-routing.js:1703 |
+| 2 rpcForwardLine: replica preferredEndpoint used only for set members | c845b063:wallet-proxy/rpc-routing.js:1774 | ef7ee0f1:wallet-proxy/rpc-routing.js:1777 | 11711007:wallet-proxy/rpc-routing.js:1781 |
+| 3 subscription snapshot: account via readFleetRpcMajority | c845b063:wallet-proxy/rpc-routing.js:2365 | ef7ee0f1:wallet-proxy/rpc-routing.js:2368 | 11711007:wallet-proxy/rpc-routing.js:2372 |
+| 3 subscription snapshot: owned_objects via readFleetRpcMajority | c845b063:wallet-proxy/rpc-routing.js:2368 | ef7ee0f1:wallet-proxy/rpc-routing.js:2371 | 11711007:wallet-proxy/rpc-routing.js:2375 |
+| R residual: include_assets reads account_assets (still a replica method) | c845b063:wallet-proxy/rpc-routing.js:2379 | ef7ee0f1:wallet-proxy/rpc-routing.js:2382 | 11711007:wallet-proxy/rpc-routing.js:2386 |
+| R residual: issued FastPay unwrap touches the recipient trustline | c845b063:crates/node/src/fastpay_recovery_node.rs:3707 | ef7ee0f1:crates/node/src/fastpay_recovery_node.rs:3707 | 11711007:crates/node/src/fastpay_recovery_node.rs:3729 |
+| R issued-asset unwrap only on new-devnet-accounts builds with everyday-key owners | c845b063:crates/execution/src/owned_transfer.rs:1084 | ef7ee0f1:crates/execution/src/owned_transfer.rs:1084 | 11711007:crates/execution/src/owned_transfer.rs:1084 |
+| R account_assets reads the FastPay view (read_fastpay_ledger 3 lines below) | c845b063:crates/node/src/lifecycle_queries.rs:4946 | ef7ee0f1:crates/node/src/lifecycle_queries.rs:4946 | 11711007:crates/node/src/lifecycle_queries.rs:4956 |
+| R non-transactional storage: FastPay view = stored ledger | c845b063:crates/node/src/fastpay_recovery_node.rs:1566 | ef7ee0f1:crates/node/src/fastpay_recovery_node.rs:1566 | 11711007:crates/node/src/fastpay_recovery_node.rs:1567 |
+| R non-transactional storage: FastPay apply writes the stored ledger | c845b063:crates/node/src/fastpay_recovery_node.rs:3587 | ef7ee0f1:crates/node/src/fastpay_recovery_node.rs:3587 | 11711007:crates/node/src/fastpay_recovery_node.rs:3609 |
+| T new test: direct account target must be a validator | absent | ef7ee0f1:wallet-proxy/test_read_replica_routing.js:161 | 11711007:wallet-proxy/test_read_replica_routing.js:161 |
+| T new test: direct owned_objects target must be a validator | absent | ef7ee0f1:wallet-proxy/test_read_replica_routing.js:175 | 11711007:wallet-proxy/test_read_replica_routing.js:175 |
+| T new test: replica request count unchanged by these reads | absent | ef7ee0f1:wallet-proxy/test_read_replica_routing.js:172 | 11711007:wallet-proxy/test_read_replica_routing.js:172 |
+| T unchanged: replica count before writes | c845b063:wallet-proxy/test_read_replica_routing.js:164 | ef7ee0f1:wallet-proxy/test_read_replica_routing.js:188 | 11711007:wallet-proxy/test_read_replica_routing.js:188 |
+CLAIMS rows=17 base_present=12 head_present=16 main_present=16
+CHECK ok   claims.sh ran
+CHECK ok   claims: base lacks the 4 PR lines and has the old set line; head and main have all but the old set line
+CHECK ok   base: account_assets reads read_fastpay_ledger at lifecycle_queries.rs:4949
+base REPLICA_READ_METHODS (23): account account_assets account_bridge_holds account_escrows account_lines account_nfts account_offers account_tx asset_info blocks book_offers bridge_status fee ledger nav_reserve_proof_status navcoin_bridge_routes navcoin_bridge_supply_status offer_info receipts tx validators vault_bridge_route vault_bridge_status 
+CHECK ok   head: account_assets reads read_fastpay_ledger at lifecycle_queries.rs:4949
+head REPLICA_READ_METHODS (22): account_assets account_bridge_holds account_escrows account_lines account_nfts account_offers account_tx asset_info blocks book_offers bridge_status fee ledger nav_reserve_proof_status navcoin_bridge_routes navcoin_bridge_supply_status offer_info receipts tx validators vault_bridge_route vault_bridge_status 
+CHECK ok   main: account_assets reads read_fastpay_ledger at lifecycle_queries.rs:4959
+main REPLICA_READ_METHODS (22): account_assets account_bridge_holds account_escrows account_lines account_nfts account_offers account_tx asset_info blocks book_offers bridge_status fee ledger nav_reserve_proof_status navcoin_bridge_routes navcoin_bridge_supply_status offer_info receipts tx validators vault_bridge_route vault_bridge_status 
+# set diff base -> head (< removed, > added):
+< account
+CHECK ok   set change base -> head is exactly: account removed
+CHECK ok   set identical on head and main
+CHECK ok   owned_objects was not a replica method on the merge-base either
+
+## 3. dependencies (network): test image, npm ci per tree  (2026-12-14T00:03:03Z)
+# node 22 + python3 for the wallet-proxy suite (test_gate8 zips wallet-extension with python3).
+# Built once by review-run.sh (network only at build time); every test run is --network none.
+FROM node@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+CHECK ok   docker build pr693-node-py
+node v22.24.0 python Python 3.11.2
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  base/wallet-proxy/package-lock.json
+CHECK ok   base: npm ci
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  head/wallet-proxy/package-lock.json
+CHECK ok   head: npm ci
+f02671537ab9951365e7c9c2efdbfbdd0471c788f7bb2622f1aa7525bfe17a72  main/wallet-proxy/package-lock.json
+CHECK ok   main: npm ci
+
+## 4. touched test and full wallet-proxy suite per tree (offline)  (2026-12-14T00:03:11Z)
+ff0ef8ec9e21398cf30a0537747e485a0f8feda5c980ca54225d977bb23e13d1  tests/routing_edges.js
+d9c4758fd4fe565101d68c9ccdfc7d7c3e543ce055709e9869135092fbf86e6f  tests/suite.sh
+TOUCHED base exit=0 lines=1
+base touched: PASS test_read_replica_routing
+CHECK ok   base: wallet-proxy/test_read_replica_routing.js exit 0
+base FILE test_a666_roundtrip.js rc=0 0s
+base FILE test_authenticated_edge_profile.js rc=0 0s
+base FILE test_b23_offer_finality_routing.js rc=0 0s
+base FILE test_bridge_destination_config.js rc=0 1s
+base FILE test_eth_fast_lane_driver.js rc=0 14s
+base FILE test_fastpay_certificate_finality.js rc=0 0s
+base FILE test_fastpay_certificate_outbox.js rc=0 1s
+base FILE test_fastpay_channel_isolation.js rc=0 0s
+base FILE test_fastpay_committee_quorum.js rc=0 1s
+base FILE test_fastpay_fence_status_admission.js rc=0 1s
+base FILE test_fastpay_fence_status_budget.js rc=0 2s
+base FILE test_fastpay_fence_status_fanout.js rc=0 0s
+base FILE test_fastpay_instant_push.js rc=0 3s
+base FILE test_fastpay_quorum.js rc=0 0s
+base FILE test_fastpay_route_warmup.js rc=0 0s
+base FILE test_fastpay_v3_certificate_finality.js rc=0 1s
+base FILE test_fastpay_v3_held_effect_delivery.js rc=0 3s
+base FILE test_full_pipeline.js rc=0 1s
+base FILE test_gate3.js rc=0 1s
+base FILE test_gate4.js rc=0 0s
+base FILE test_gate5.js rc=0 1s
+base FILE test_gate6_7.js rc=0 0s
+base FILE test_gate8.js rc=0 1s
+base FILE test_http_route_auth_inventory.js rc=0 0s
+base FILE test_ingress_permit_activate.js rc=0 18s
+base FILE test_large_supply_json_exactness.js rc=0 0s
+base FILE test_legacy_shielded_certification.js rc=0 2s
+base FILE test_legacy_shielded_certification_node_binary.js rc=0 0s
+base FILE test_live_bridge_wrapper_regression.js rc=0 0s
+base FILE test_message_protocol.js rc=0 1s
+base FILE test_mutation_admission_queue.js rc=0 1s
+base FILE test_native_session.js rc=0 2s
+base FILE test_navcoin_export_jobs.js rc=0 0s
+base FILE test_navcoin_market_data.js rc=0 0s
+base FILE test_navcoin_return_jobs.js rc=0 0s
+base FILE test_navcoin_return_relay_driver.js rc=0 0s
+base FILE test_navswap_adapter.js rc=0 1s
+base FILE test_navswap_atomic.js rc=0 0s
+base FILE test_navswap_env.js rc=0 1s
+base FILE test_navswap_onoff_settings.js rc=0 0s
+base FILE test_navswap_policy_persistence.js rc=0 0s
+base FILE test_navswap_request_boolean_config.js rc=0 0s
+base FILE test_owned_objects_cursor_passthrough.js rc=0 0s
+base FILE test_owned_objects_fleet_agreement.js rc=0 0s
+base FILE test_p0_crash_and_resource_caps.js rc=0 2s
+base FILE test_pftl_private_swap.js rc=0 0s
+base FILE test_pfusdc_withdrawal_jobs.js rc=0 0s
+base FILE test_pnok_fix_jobs.js rc=0 0s
+base FILE test_pnok_worker_timeout_limits.js rc=0 0s
+base FILE test_private_actions.js rc=0 5s
+base FILE test_proposer_routing.js rc=0 9s
+base FILE test_public_auth_boundary_regression.js rc=0 0s
+base FILE test_public_read_cache.js rc=0 0s
+base FILE test_read_replica_routing.js rc=0 1s
+base FILE test_rpc_connection_lifecycle.js rc=0 1s
+base FILE test_security.js rc=0 1s
+base FILE test_shielded_round_prewarm.js rc=0 0s
+base FILE test_solana_root_recipient_discovery.js rc=0 1s
+base FILE test_trustless_bridge_http_v2.js rc=0 4s
+base FILE test_trustless_bridge_jobs_v2.js rc=0 22s
+base FILE test_wallet_feed_owned_completeness.js rc=0 0s
+base FILE test_wallet_feed_revision_notification.js rc=0 0s
+base FILE test_wallet_static_security.js rc=0 0s
+base FILE test_wallet_upstream_concurrency.js rc=0 9s
+base FILE test_wave2_security_hardening.js rc=0 1s
+base FILE test_websocket_mutation_concurrency.js rc=0 0s
+base SUITE files=66 pass=66 fail=0
+SUITECOUNT base SUITE files=66 pass=66 fail=0 exit=0
+CHECK ok   base: full wallet-proxy suite, every test file exit 0
+TOUCHED head exit=0 lines=1
+head touched: PASS test_read_replica_routing
+CHECK ok   head: wallet-proxy/test_read_replica_routing.js exit 0
+head FILE test_a666_roundtrip.js rc=0 0s
+head FILE test_authenticated_edge_profile.js rc=0 0s
+head FILE test_b23_offer_finality_routing.js rc=0 0s
+head FILE test_bridge_destination_config.js rc=0 1s
+head FILE test_eth_fast_lane_driver.js rc=0 14s
+head FILE test_fastpay_certificate_finality.js rc=0 0s
+head FILE test_fastpay_certificate_outbox.js rc=0 0s
+head FILE test_fastpay_channel_isolation.js rc=0 0s
+head FILE test_fastpay_committee_quorum.js rc=0 2s
+head FILE test_fastpay_fence_status_admission.js rc=0 1s
+head FILE test_fastpay_fence_status_budget.js rc=0 2s
+head FILE test_fastpay_fence_status_fanout.js rc=0 0s
+head FILE test_fastpay_instant_push.js rc=0 2s
+head FILE test_fastpay_quorum.js rc=0 1s
+head FILE test_fastpay_route_warmup.js rc=0 0s
+head FILE test_fastpay_v3_certificate_finality.js rc=0 1s
+head FILE test_fastpay_v3_held_effect_delivery.js rc=0 3s
+head FILE test_full_pipeline.js rc=0 1s
+head FILE test_gate3.js rc=0 0s
+head FILE test_gate4.js rc=0 1s
+head FILE test_gate5.js rc=0 1s
+head FILE test_gate6_7.js rc=0 0s
+head FILE test_gate8.js rc=0 1s
+head FILE test_http_route_auth_inventory.js rc=0 0s
+head FILE test_ingress_permit_activate.js rc=0 19s
+head FILE test_large_supply_json_exactness.js rc=0 0s
+head FILE test_legacy_shielded_certification.js rc=0 2s
+head FILE test_legacy_shielded_certification_node_binary.js rc=0 0s
+head FILE test_live_bridge_wrapper_regression.js rc=0 0s
+head FILE test_message_protocol.js rc=0 2s
+head FILE test_mutation_admission_queue.js rc=0 1s
+head FILE test_native_session.js rc=0 2s
+head FILE test_navcoin_export_jobs.js rc=0 0s
+head FILE test_navcoin_market_data.js rc=0 0s
+head FILE test_navcoin_return_jobs.js rc=0 0s
+head FILE test_navcoin_return_relay_driver.js rc=0 0s
+head FILE test_navswap_adapter.js rc=0 2s
+head FILE test_navswap_atomic.js rc=0 0s
+head FILE test_navswap_env.js rc=0 0s
+head FILE test_navswap_onoff_settings.js rc=0 0s
+head FILE test_navswap_policy_persistence.js rc=0 0s
+head FILE test_navswap_request_boolean_config.js rc=0 0s
+head FILE test_owned_objects_cursor_passthrough.js rc=0 1s
+head FILE test_owned_objects_fleet_agreement.js rc=0 0s
+head FILE test_p0_crash_and_resource_caps.js rc=0 2s
+head FILE test_pftl_private_swap.js rc=0 0s
+head FILE test_pfusdc_withdrawal_jobs.js rc=0 0s
+head FILE test_pnok_fix_jobs.js rc=0 0s
+head FILE test_pnok_worker_timeout_limits.js rc=0 0s
+head FILE test_private_actions.js rc=0 5s
+head FILE test_proposer_routing.js rc=0 9s
+head FILE test_public_auth_boundary_regression.js rc=0 0s
+head FILE test_public_read_cache.js rc=0 1s
+head FILE test_read_replica_routing.js rc=0 0s
+head FILE test_rpc_connection_lifecycle.js rc=0 2s
+head FILE test_security.js rc=0 0s
+head FILE test_shielded_round_prewarm.js rc=0 0s
+head FILE test_solana_root_recipient_discovery.js rc=0 2s
+head FILE test_trustless_bridge_http_v2.js rc=0 3s
+head FILE test_trustless_bridge_jobs_v2.js rc=0 23s
+head FILE test_wallet_feed_owned_completeness.js rc=0 0s
+head FILE test_wallet_feed_revision_notification.js rc=0 0s
+head FILE test_wallet_static_security.js rc=0 0s
+head FILE test_wallet_upstream_concurrency.js rc=0 8s
+head FILE test_wave2_security_hardening.js rc=0 1s
+head FILE test_websocket_mutation_concurrency.js rc=0 0s
+head SUITE files=66 pass=66 fail=0
+SUITECOUNT head SUITE files=66 pass=66 fail=0 exit=0
+CHECK ok   head: full wallet-proxy suite, every test file exit 0
+TOUCHED main exit=0 lines=1
+main touched: PASS test_read_replica_routing
+CHECK ok   main: wallet-proxy/test_read_replica_routing.js exit 0
+main FILE test_a666_roundtrip.js rc=0 0s
+main FILE test_authenticated_edge_profile.js rc=0 0s
+main FILE test_authorization.js rc=0 1s
+main FILE test_b23_offer_finality_routing.js rc=0 0s
+main FILE test_bridge_destination_config.js rc=0 0s
+main FILE test_eth_fast_lane_driver.js rc=0 13s
+main FILE test_fastpay_certificate_finality.js rc=0 1s
+main FILE test_fastpay_certificate_outbox.js rc=0 0s
+main FILE test_fastpay_channel_isolation.js rc=0 0s
+main FILE test_fastpay_committee_quorum.js rc=0 1s
+main FILE test_fastpay_fence_status_admission.js rc=0 1s
+main FILE test_fastpay_fence_status_budget.js rc=0 2s
+main FILE test_fastpay_fence_status_fanout.js rc=0 1s
+main FILE test_fastpay_instant_push.js rc=0 2s
+main FILE test_fastpay_quorum.js rc=0 0s
+main FILE test_fastpay_route_warmup.js rc=0 1s
+main FILE test_fastpay_v3_certificate_finality.js rc=0 1s
+main FILE test_fastpay_v3_held_effect_delivery.js rc=0 2s
+main FILE test_full_pipeline.js rc=0 1s
+main FILE test_gate3.js rc=0 1s
+main FILE test_gate4.js rc=0 0s
+main FILE test_gate5.js rc=0 1s
+main FILE test_gate6_7.js rc=0 0s
+main FILE test_gate8.js rc=0 1s
+main FILE test_http_route_auth_inventory.js rc=0 1s
+main FILE test_ingress_permit_activate.js rc=0 17s
+main FILE test_large_supply_json_exactness.js rc=0 0s
+main FILE test_legacy_shielded_certification.js rc=0 2s
+main FILE test_legacy_shielded_certification_node_binary.js rc=0 1s
+main FILE test_live_bridge_wrapper_regression.js rc=0 0s
+main FILE test_message_protocol.js rc=0 1s
+main FILE test_mutation_admission_queue.js rc=0 2s
+main FILE test_native_session.js rc=0 1s
+main FILE test_navcoin_export_jobs.js rc=0 1s
+main FILE test_navcoin_market_data.js rc=0 0s
+main FILE test_navcoin_return_jobs.js rc=0 0s
+main FILE test_navcoin_return_relay_driver.js rc=0 0s
+main FILE test_navswap_adapter.js rc=0 1s
+main FILE test_navswap_atomic.js rc=0 0s
+main FILE test_navswap_env.js rc=0 0s
+main FILE test_navswap_onoff_settings.js rc=0 0s
+main FILE test_navswap_policy_persistence.js rc=0 1s
+main FILE test_navswap_request_boolean_config.js rc=0 0s
+main FILE test_owned_objects_cursor_passthrough.js rc=0 0s
+main FILE test_owned_objects_fleet_agreement.js rc=0 0s
+main FILE test_p0_crash_and_resource_caps.js rc=0 2s
+main FILE test_partitioned_admission.js rc=0 1s
+main FILE test_pftl_private_swap.js rc=0 0s
+main FILE test_pfusdc_withdrawal_jobs.js rc=0 0s
+main FILE test_pnok_fix_jobs.js rc=0 0s
+main FILE test_pnok_worker_timeout_limits.js rc=0 0s
+main FILE test_private_actions.js rc=0 5s
+main FILE test_proposer_routing.js rc=0 9s
+main FILE test_public_auth_boundary_regression.js rc=0 1s
+main FILE test_public_read_cache.js rc=0 0s
+main FILE test_read_replica_routing.js rc=0 1s
+main FILE test_rpc_connection_lifecycle.js rc=0 1s
+main FILE test_security.js rc=0 1s
+main FILE test_shielded_round_prewarm.js rc=0 0s
+main FILE test_solana_root_recipient_discovery.js rc=0 3s
+main FILE test_trustless_bridge_http_v2.js rc=0 4s
+main FILE test_trustless_bridge_jobs_v2.js rc=0 25s
+main FILE test_wallet_feed_owned_completeness.js rc=0 1s
+main FILE test_wallet_feed_revision_notification.js rc=0 0s
+main FILE test_wallet_static_security.js rc=0 0s
+main FILE test_wallet_upstream_concurrency.js rc=0 8s
+main FILE test_wave2_security_hardening.js rc=0 1s
+main FILE test_websocket_mutation_concurrency.js rc=0 0s
+main SUITE files=68 pass=68 fail=0
+SUITECOUNT main SUITE files=68 pass=68 fail=0 exit=0
+CHECK ok   main: full wallet-proxy suite, every test file exit 0
+# test files base -> main (< only base, > only main):
+2a3
+> test_authorization.js
+45a47
+> test_partitioned_admission.js
+CHECK ok   base and head run the same test files
+
+## 5. red/green: head's wallet-proxy/test_read_replica_routing.js against the merge-base routing  (2026-12-14T00:09:12Z)
+# tree: merge-base c845b063211e3fe728813d6d34cfa17b9f028632 with only wallet-proxy/test_read_replica_routing.js from head ef7ee0f1c2fc91f986300fd580957df70dc1c40e
+RED 1:AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+RED 5:    at testReadRoutingAndWriteIsolation (/src/wallet-proxy/test_read_replica_routing.js:162:12)
+RED 7:    at async main (/src/wallet-proxy/test_read_replica_routing.js:667:3) {
+RED exit=1
+CHECK ok   RED: head test fails on merge-base routing at L162 (direct account target is a replica)
+head L161-162:     const accountTarget = await routing.resolveRpcTarget('account');
+head L161-162:     assert.ok(accountTarget.endpoint.validatorId.startsWith('validator-'));
+GREEN exit=0 output_lines=1
+GREEN PASS test_read_replica_routing
+CHECK ok   GREEN: same test on head exit 0
+head replica-count check L172:    assert.strictEqual(replica0.requests.length + replica1.requests.length, before);
+head replica-count check L182:    assert.strictEqual(replica0.requests.length + replica1.requests.length, before);
+head unchanged replica-count-before-writes L188:    const replicaCountBeforeWrites = replica0.requests.length + replica1.requests.length;
+head unchanged replica-count-before-writes L243:      replicaCountBeforeWrites,
+base unchanged replica-count-before-writes L164:    const replicaCountBeforeWrites = replica0.requests.length + replica1.requests.length;
+base unchanged replica-count-before-writes L219:      replicaCountBeforeWrites,
+CHECK ok   replica-count-before-writes block (21 lines) unchanged base -> head
+
+## 6. mutants on head (scratch copies): put account / owned_objects back on replicas  (2026-12-14T00:09:14Z)
+CHECK ok   M1 applied to scratch copy
+-        'account_assets', 'account_bridge_holds', 'account_escrows',
++        'account', 'account_assets', 'account_bridge_holds', 'account_escrows',
+MUTANT M1 own test exit=1 at test_read_replica_routing.js:162; edges exit=8 FAIL [E01 E02 E03 E04 E05 E11 E12 E13]
+CHECK ok   M1 killed by the PR's own test (test_read_replica_routing.js:162)
+CHECK ok   M1 killed by the out-of-tree edge cases
+CHECK ok   M2 applied to scratch copy
+-        'account_assets', 'account_bridge_holds', 'account_escrows',
++        'owned_objects', 'account_assets', 'account_bridge_holds', 'account_escrows',
+MUTANT M2 own test exit=1 at test_read_replica_routing.js:176; edges exit=3 FAIL [CTRL2 E05 E13]
+CHECK ok   M2 killed by the PR's own test (test_read_replica_routing.js:176)
+CHECK ok   M2 killed by the out-of-tree edge cases
+
+## 7. out-of-tree edge cases on merge-base (RED where the PR changes behaviour), head and main  (2026-12-14T00:09:17Z)
+base CASE CTRL1 control: tx resolves to a replica expected="replica" actual="replica" -> PASS
+base CASE CTRL2 control: owned_objects resolves to a validator (not a replica method on any tree) expected="validator" actual="validator" -> PASS
+base CASE E01 account: resolveRpcTarget picks a validator, not a replica expected="validator" actual="replica" -> FAIL
+base CASE E02 account: direct forward via the resolved target returns the post-unwrap balance expected="150" actual="100" -> FAIL
+base CASE E03 account: a replica passed as preferredEndpoint (target resolved before an upgrade) is not used expected="validator" actual="replica" -> FAIL
+base CASE E04 account: readFleetRpcMajority = fresh balance from all 3 validators, no read_replica flag expected=["150",3,3,null] actual=["100",1,1,true] -> FAIL
+base CASE E05 wallet_subscribe snapshot (address + owner key): account and owned both from validators, 0 replica requests expected=["150",1,null,null,0] actual=["100",1,true,null,1] -> FAIL
+base CASE E06 [residual] wallet_subscribe include_assets: assets read from a replica (stale trustline 5, validators have 9) expected=["5",true] actual=["5",true] -> PASS
+base CASE E07 [residual] account_lines direct read: resolves to a replica (trustlines; FastPay-mutable only in the code-read cases of the README) expected="replica" actual="replica" -> PASS
+base CASE E08a casing/whitespace 'Account': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+base CASE E08b casing/whitespace 'ACCOUNT': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+base CASE E08c casing/whitespace 'account_LINES': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+base CASE E08d casing/whitespace ' account': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+base CASE E09 unknown method account_balance_v9: resolves to a validator, never a replica expected=["validator",0] actual=["validator",0] -> PASS
+base CASE E10 moved-method failover: account with validator 0 refusing connections fails over to another validator, not a replica expected=["validator","150",0] actual=["validator","150",0] -> PASS
+base CASE E11 majority read account, 3 validators, 1 down: ok, fresh, consensus 2 of 3, no replica expected=[true,"150",2,3,null] actual=[true,"100",1,1,true] -> FAIL
+base CASE E12 majority read account, 2 validators, 1 down: answered by 1 of 2 (ok, consensus 1) - recorded, pre-existing expected=[true,"150",1,2] actual=[true,"100",1,1] -> FAIL
+base CASE E13 account + owned_objects direct and majority reads add 0 replica requests expected=0 actual=2 -> FAIL
+base EDGES total=18 failed=8
+EDGESRUN base exit=8
+CHECK ok   base: controls CTRL1 + CTRL2 PASS
+base FAIL set: [E01 E02 E03 E04 E05 E11 E12 E13] expected [E01 E02 E03 E04 E05 E11 E12 E13]
+CHECK ok   base RED: fails exactly the 8 cases PR #693 changes (assertions, exit 8)
+head CASE CTRL1 control: tx resolves to a replica expected="replica" actual="replica" -> PASS
+head CASE CTRL2 control: owned_objects resolves to a validator (not a replica method on any tree) expected="validator" actual="validator" -> PASS
+head CASE E01 account: resolveRpcTarget picks a validator, not a replica expected="validator" actual="validator" -> PASS
+head CASE E02 account: direct forward via the resolved target returns the post-unwrap balance expected="150" actual="150" -> PASS
+head CASE E03 account: a replica passed as preferredEndpoint (target resolved before an upgrade) is not used expected="validator" actual="validator" -> PASS
+head CASE E04 account: readFleetRpcMajority = fresh balance from all 3 validators, no read_replica flag expected=["150",3,3,null] actual=["150",3,3,null] -> PASS
+head CASE E05 wallet_subscribe snapshot (address + owner key): account and owned both from validators, 0 replica requests expected=["150",1,null,null,0] actual=["150",1,null,null,0] -> PASS
+head CASE E06 [residual] wallet_subscribe include_assets: assets read from a replica (stale trustline 5, validators have 9) expected=["5",true] actual=["5",true] -> PASS
+head CASE E07 [residual] account_lines direct read: resolves to a replica (trustlines; FastPay-mutable only in the code-read cases of the README) expected="replica" actual="replica" -> PASS
+head CASE E08a casing/whitespace 'Account': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+head CASE E08b casing/whitespace 'ACCOUNT': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+head CASE E08c casing/whitespace 'account_LINES': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+head CASE E08d casing/whitespace ' account': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+head CASE E09 unknown method account_balance_v9: resolves to a validator, never a replica expected=["validator",0] actual=["validator",0] -> PASS
+head CASE E10 moved-method failover: account with validator 0 refusing connections fails over to another validator, not a replica expected=["validator","150",0] actual=["validator","150",0] -> PASS
+head CASE E11 majority read account, 3 validators, 1 down: ok, fresh, consensus 2 of 3, no replica expected=[true,"150",2,3,null] actual=[true,"150",2,3,null] -> PASS
+head CASE E12 majority read account, 2 validators, 1 down: answered by 1 of 2 (ok, consensus 1) - recorded, pre-existing expected=[true,"150",1,2] actual=[true,"150",1,2] -> PASS
+head CASE E13 account + owned_objects direct and majority reads add 0 replica requests expected=0 actual=0 -> PASS
+head EDGES total=18 failed=0
+EDGESRUN head exit=0
+CHECK ok   head: controls CTRL1 + CTRL2 PASS
+CHECK ok   head GREEN: 18/18
+main CASE CTRL1 control: tx resolves to a replica expected="replica" actual="replica" -> PASS
+main CASE CTRL2 control: owned_objects resolves to a validator (not a replica method on any tree) expected="validator" actual="validator" -> PASS
+main CASE E01 account: resolveRpcTarget picks a validator, not a replica expected="validator" actual="validator" -> PASS
+main CASE E02 account: direct forward via the resolved target returns the post-unwrap balance expected="150" actual="150" -> PASS
+main CASE E03 account: a replica passed as preferredEndpoint (target resolved before an upgrade) is not used expected="validator" actual="validator" -> PASS
+main CASE E04 account: readFleetRpcMajority = fresh balance from all 3 validators, no read_replica flag expected=["150",3,3,null] actual=["150",3,3,null] -> PASS
+main CASE E05 wallet_subscribe snapshot (address + owner key): account and owned both from validators, 0 replica requests expected=["150",1,null,null,0] actual=["150",1,null,null,0] -> PASS
+main CASE E06 [residual] wallet_subscribe include_assets: assets read from a replica (stale trustline 5, validators have 9) expected=["5",true] actual=["5",true] -> PASS
+main CASE E07 [residual] account_lines direct read: resolves to a replica (trustlines; FastPay-mutable only in the code-read cases of the README) expected="replica" actual="replica" -> PASS
+main CASE E08a casing/whitespace 'Account': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+main CASE E08b casing/whitespace 'ACCOUNT': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+main CASE E08c casing/whitespace 'account_LINES': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+main CASE E08d casing/whitespace ' account': not a replica method, resolves to a validator expected="validator" actual="validator" -> PASS
+main CASE E09 unknown method account_balance_v9: resolves to a validator, never a replica expected=["validator",0] actual=["validator",0] -> PASS
+main CASE E10 moved-method failover: account with validator 0 refusing connections fails over to another validator, not a replica expected=["validator","150",0] actual=["validator","150",0] -> PASS
+main CASE E11 majority read account, 3 validators, 1 down: ok, fresh, consensus 2 of 3, no replica expected=[true,"150",2,3,null] actual=[true,"150",2,3,null] -> PASS
+main CASE E12 majority read account, 2 validators, 1 down: answered by 1 of 2 (ok, consensus 1) - recorded, pre-existing expected=[true,"150",1,2] actual=[true,"150",1,2] -> PASS
+main CASE E13 account + owned_objects direct and majority reads add 0 replica requests expected=0 actual=0 -> PASS
+main EDGES total=18 failed=0
+EDGESRUN main exit=0
+CHECK ok   main: controls CTRL1 + CTRL2 PASS
+CHECK ok   main GREEN: 18/18
+
+## 8. guard after  (2026-12-14T00:09:19Z)
+CHECK ok   head worktree clean after the run
+CHECK ok   main worktree clean after the run
+/postfiatd running 2026-12-10T05:45:51.657792938Z
+CHECK ok   live node containers unchanged (same state and start time)
+
+RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 46 ok, 0 FAIL
+## C. raw URLs pinned to bedb55572ddd5f99af0c16f073dded6816633b17 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/.gitignore
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/Dockerfile.node-py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/claims.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/tests/routing_edges.js
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/bedb55572ddd5f99af0c16f073dded6816633b17/reviews/pr693-fastpay-account-routing/tests/suite.sh
+# raw URLs checked: 10
+
+FRESH CLONE bedb55572ddd5f99af0c16f073dded6816633b17 failures=0
+exit=0
