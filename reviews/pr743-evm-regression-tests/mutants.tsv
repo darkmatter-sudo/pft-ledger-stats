@@ -1,0 +1,22 @@
+# id	behavior	file (crates/ethereum-contracts/src/)	old text (must occur exactly once)	new text
+M01	bridge-backing	WETHBridgeVaultL1.sol	totalObligations += amount;	totalObligations += 0;
+M02	bridge-backing	WETHBridgeVaultL1.sol	totalObligations -= amount;	totalObligations -= 0;
+M03	unsolicited-weth	WETHBridgeVaultL1.sol	uint256 received = token.balanceOf(address(this)) - beforeBalance;	uint256 received = token.balanceOf(address(this));
+M04	vault-reuse	WETHBridgeVaultL1.sol	if (amount > totalObligations)	if (amount >= totalObligations)
+M05	exit-error	ExitExecutorV1.sol	if (!ok) revert CallFailed(i, c.to, ret);	if (!ok) revert CallFailed(i, c.to, "");
+M06	exit-atomic	ExitExecutorV1.sol	if (!ok) revert CallFailed(i, c.to, ret);	if (!ok) continue;
+M07	exit-nonce	ExitExecutorV1.sol	s.nonce = nonce_ + 1;	s.nonce = nonce_ + 2;
+M08	nav-wrap	NAVGuardHook.sol	return swap_observations[pool_id][(pool.swap_count - 1) % swap_observation_capacity];	return swap_observations[pool_id][pool.swap_count % swap_observation_capacity];
+M09	nav-wrap	NAVGuardHook.sol	return depth_observations[pool_id][(pool.depth_count - 1) % depth_observation_capacity];	return depth_observations[pool_id][pool.depth_count % depth_observation_capacity];
+M10	nav-checkpoint	NAVGuardHook.sol	pool.swap_root = keccak256(abi.encode(pool.swap_root, observation_hash));	pool.swap_root = observation_hash;
+M11	nav-checkpoint	NAVGuardHook.sol	pool.depth_root = keccak256(abi.encode(pool.depth_root, observation_hash));	pool.depth_root = observation_hash;
+M12	nav-wrap	NAVGuardHook.sol	swap_observations[input.pool_id][pool.swap_count % swap_observation_capacity] = observation;	swap_observations[input.pool_id][pool.swap_count % (swap_observation_capacity + 1)] = observation;
+M13	migration-rounding	A651ToA666MigrationV1.sol	return (a651Amount * a666NumeratorAtoms) / a651DenominatorAtoms;	return (a651Amount * a666NumeratorAtoms - 1) / a651DenominatorAtoms + 1;
+M14	arc-sha256	ArcConformanceProbe.sol	digest = sha256(input);	digest = keccak256(input);
+M15	arc-sha256	ArcConformanceProbe.sol	digest = sha256(input);	digest = sha256(input.length > 64 ? input[:64] : input);
+M16	usdc-pull	ArcUsdcPullProbe.sol	emit Pulled(token, msg.sender, amount);	emit Pulled(token, address(this), amount);
+M17	usdc-pull	ArcUsdcPullProbe.sol	if (received != amount) revert BalanceDeltaMismatch(amount, received);	if (received > amount) revert BalanceDeltaMismatch(amount, received);
+M18	policy-isolation	PolicyRegistry.sol	abi.encode(program_id, policy_hash, parameter_hash, venue_id, pool_config_hash, hook_code_hash)	abi.encode(program_id, policy_hash, parameter_hash, bytes32(0), pool_config_hash, hook_code_hash)
+M19	policy-isolation	PolicyRegistry.sol	return keccak256(abi.encode(program_id, policy_hash, venue_id, pool_config_hash, hook_code_hash));	return keccak256(abi.encode(program_id, policy_hash, bytes32(0), pool_config_hash, hook_code_hash));
+M20	policy-isolation	PolicyRegistry.sol	if (existing_parameter_hash != bytes32(0) && existing_parameter_hash != parameter_hash) {	if (existing_parameter_hash != bytes32(0) && existing_parameter_hash == bytes32(0)) {
+M21	exit-deadline	ExitExecutorV1.sol	if (block.timestamp > deadline) revert Expired(deadline, block.timestamp);	if (block.timestamp >= deadline) revert Expired(deadline, block.timestamp);
