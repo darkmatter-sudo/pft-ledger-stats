@@ -1,0 +1,73 @@
+## 1. worktree at the pinned head, test binaries  (2026-12-15T20:21:06Z)
+CHECK ok   commit f45e96af2739ea0bb63988d339c5afb59231a77a present
+CHECK ok   worktree HEAD = f45e96af2739ea0bb63988d339c5afb59231a77a
+image rust@sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+CHECK ok   test binary postfiat_execution-43cb2535b08bba4f present
+BIN postfiat_execution-43cb2535b08bba4f sha256=0f437cc16ea78bccd02f5924eedcf1b4288fb915bff4b137ec8f14d61ffbd004 bytes=26787072 built=2026-12-15T07:25:12Z
+CHECK ok   test binary postfiat_node-2120e7e61cde5bba present
+BIN postfiat_node-2120e7e61cde5bba sha256=e6cf833a0b0b4b726f370d6f8f3f5738b62a45c48e29e04841dfe4e193648d01 bytes=118210968 built=2026-12-15T19:46:05Z
+CHECK ok   test binary postfiat_node-5b9809f389ca587f present
+BIN postfiat_node-5b9809f389ca587f sha256=08ddb3c6cce4a7995a23d3f6c0014002280db55417691a50b3845b66d78e933d bytes=123373008 built=2026-12-15T17:51:53Z
+ENV-SKIP postfiat_node-5b9809f389ca587f pq_payment_local_chain_tests::six_validators_finalize_and_replay_the_published_hop: needs a Go 1.25.1 toolchain (GO_BIN) and a Go module download for 'go run' of tools/pft-binius-shielded-pq/go-verifier (crates/node/src/main_parts/tests/pq_payment_local_chain_tests.rs:913-920); not in the PR diff
+CHECK ok   the skipped test exists in postfiat_node-5b9809f389ca587f (exact name listed once)
+
+## 2. selections: non-ignored tests listed, then run  (2026-12-15T20:21:14Z)
+SELECT replay-exec (execution) filter=replay listed=25 ignored=0 to_run=25 list_exit=0/0
+CHECK ok   replay-exec: name filter listed (0 tests allowed in this binary)
+RUN replay-exec exit=0 passed=25 failed=0 seconds=3
+RUN replay-exec test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 477 filtered out; finished in 1.92s
+CHECK ok   replay-exec: 25/25 passed, 0 failed
+SELECT replay-node (node) filter=replay listed=91 ignored=5 to_run=86 list_exit=0/0
+CHECK ok   replay-node: name filter listed (0 tests allowed in this binary)
+RUN replay-node exit=0 passed=86 failed=0 seconds=153
+RUN replay-node test result: ok. 86 passed; 0 failed; 5 ignored; 0 measured; 1124 filtered out; finished in 152.21s
+CHECK ok   replay-node: 86/86 passed, 0 failed
+SELECT replay-node-bin (node) filter=replay listed=9 ignored=0 to_run=9 list_exit=0/0
+CHECK ok   replay-node-bin: name filter listed (0 tests allowed in this binary)
+RUN replay-node-bin exit=0 passed=9 failed=0 seconds=190
+RUN replay-node-bin test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 471 filtered out; finished in 188.90s
+CHECK ok   replay-node-bin: 9/9 passed, 0 failed
+SELECT fee-exec (execution) filter=fee listed=24 ignored=5 to_run=19 list_exit=0/0
+CHECK ok   fee-exec: name filter listed (0 tests allowed in this binary)
+RUN fee-exec exit=0 passed=19 failed=0 seconds=1
+RUN fee-exec test result: ok. 19 passed; 0 failed; 5 ignored; 0 measured; 478 filtered out; finished in 0.20s
+CHECK ok   fee-exec: 19/19 passed, 0 failed
+SELECT fee-node (node) filter=fee listed=42 ignored=3 to_run=39 list_exit=0/0
+CHECK ok   fee-node: name filter listed (0 tests allowed in this binary)
+RUN fee-node exit=0 passed=39 failed=0 seconds=63
+RUN fee-node test result: ok. 39 passed; 0 failed; 3 ignored; 0 measured; 1173 filtered out; finished in 61.76s
+CHECK ok   fee-node: 39/39 passed, 0 failed
+SELECT fee-node-bin (node) filter=fee listed=6 ignored=1 to_run=5 list_exit=0/0
+CHECK ok   fee-node-bin: name filter listed (0 tests allowed in this binary)
+RUN fee-node-bin exit=0 passed=5 failed=0 seconds=1
+RUN fee-node-bin test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 474 filtered out; finished in 0.14s
+CHECK ok   fee-node-bin: 5/5 passed, 0 failed
+SELECT governance_amendment_replay_tests (node) filter=governance_amendment_replay_tests:: listed=7 ignored=1 to_run=6 list_exit=0/0
+CHECK ok   governance_amendment_replay_tests: module selection lists > 0 non-ignored tests
+RUN governance_amendment_replay_tests exit=0 passed=6 failed=0 seconds=31
+RUN governance_amendment_replay_tests test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 1208 filtered out; finished in 30.88s
+CHECK ok   governance_amendment_replay_tests: 6/6 passed, 0 failed
+SELECT recovery_v2 (execution) filter=recovery_v2:: listed=20 ignored=2 to_run=18 list_exit=0/0
+CHECK ok   recovery_v2: module selection lists > 0 non-ignored tests
+RUN recovery_v2 exit=0 passed=18 failed=0 seconds=3
+RUN recovery_v2 test result: ok. 18 passed; 0 failed; 2 ignored; 0 measured; 482 filtered out; finished in 2.59s
+CHECK ok   recovery_v2: 18/18 passed, 0 failed
+SELECT navcoin_vault_safety (execution) filter=navcoin_vault_safety:: listed=16 ignored=1 to_run=15 list_exit=0/0
+CHECK ok   navcoin_vault_safety: module selection lists > 0 non-ignored tests
+RUN navcoin_vault_safety exit=0 passed=15 failed=0 seconds=1
+RUN navcoin_vault_safety test result: ok. 15 passed; 0 failed; 1 ignored; 0 measured; 486 filtered out; finished in 0.77s
+CHECK ok   navcoin_vault_safety: 15/15 passed, 0 failed
+SELECT fastswap_service (node) filter=fastswap_service::tests:: listed=30 ignored=3 to_run=27 list_exit=0/0
+CHECK ok   fastswap_service: module selection lists > 0 non-ignored tests
+RUN fastswap_service exit=0 passed=27 failed=0 seconds=5
+RUN fastswap_service test result: ok. 27 passed; 0 failed; 3 ignored; 0 measured; 450 filtered out; finished in 4.06s
+CHECK ok   fastswap_service: 27/27 passed, 0 failed
+TOTAL passed=249 failed=0 (selections overlap; a test can count more than once)
+FINDING the PR's '18/18 replay/fee tests' does not name its tests; none of the selections above is claimed to be that set
+
+## 3. cleanup  (2026-12-15T20:28:57Z)
+CHECK ok   worktree removed
+CHECK ok   no rust:1.95.0-bookworm container left running
+
+RESULT fails=0
+EXIT=0

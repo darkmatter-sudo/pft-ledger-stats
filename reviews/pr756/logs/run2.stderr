@@ -1,0 +1,44 @@
+    Finished `release` profile [optimized] target(s) in 1.76s
+     Running unittests src/lib.rs (/target/release/deps/postfiat_execution-43cb2535b08bba4f)
+
+running 5 tests
+test b23_facility_tests::navcoin_vault_safety::empirical_fee_mint ... 
+ok
+test owned_transfer_recovery_tests::recovery_v2::empirical_fee_fastpay ... 
+
+ok
+test tests::empirical_fee_tests::nft ... 
+
+ok
+test tests::empirical_fee_tests::reserve ... 
+ok
+test tests::empirical_fee_tests::transparent ... 
+
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+    Finished `release` profile [optimized] target(s) in 64m 59s
+     Running unittests src/lib.rs (/target/release/deps/postfiat_node-2120e7e61cde5bba)
+     Running unittests src/main.rs (/target/release/deps/postfiat_node-5b9809f389ca587f)
+
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 497 filtered out; finished in 99.05s
+
+
+running 3 tests
+test tests::empirical_fee::asset_orchard ... 
+
+ok
+test tests::empirical_fee::native_orchard ... 
+ok
+test tests::governance_amendment_replay_tests::empirical_fee_governance ... 
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1212 filtered out; finished in 648.69s
+
+
+running 1 test
+test fastswap_service::tests::empirical_fee_fastswap ... 
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 479 filtered out; finished in 8.98s
+

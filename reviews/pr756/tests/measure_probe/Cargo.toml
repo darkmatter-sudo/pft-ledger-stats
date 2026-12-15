@@ -1,0 +1,12 @@
+[package]
+name = "measure_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Out-of-tree probe of postfiatl1v2 PR #756 benchmarks/fee-sizing/measure.rs.
+# review-run.sh copies the PR's measure.rs next to src/lib.rs before building (offline, cached registry).
+[dependencies]
+serde_json = "1"
+
+[workspace]

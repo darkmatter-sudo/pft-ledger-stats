@@ -1,0 +1,63 @@
+INPUT run1 = <out>/run1.jsonl
+INPUT run2 = <out>/run2.jsonl
+INPUT run3 = <out>/run3.jsonl
+ROW run1 asset_orchard_egress deterministic=match p50=245.677007 (base 77.477582, x3.171 OUTSIDE) p95=320.383146 (base 82.942789, x3.863) rel_cost=440.25 (base 357.00)
+ROW run2 asset_orchard_egress deterministic=match p50=301.493172 (base 77.477582, x3.891 OUTSIDE) p95=493.826812 (base 82.942789, x5.954) rel_cost=524.17 (base 357.00)
+ROW run3 asset_orchard_egress deterministic=match p50=239.479894 (base 77.477582, x3.091 OUTSIDE) p95=431.260389 (base 82.942789, x5.199) rel_cost=474.35 (base 357.00)
+SPREAD asset_orchard_egress p50 min=239.479894 median=245.677007 max=301.493172 spread=25.24% of median over 3 runs
+ROW run1 asset_orchard_swap deterministic=match p50=298.624468 (base 77.689671, x3.844 OUTSIDE) p95=357.498507 (base 95.088822, x3.760) rel_cost=535.13 (base 357.97)
+ROW run2 asset_orchard_swap deterministic=match p50=328.248912 (base 77.689671, x4.225 OUTSIDE) p95=606.543422 (base 95.088822, x6.379) rel_cost=570.69 (base 357.97)
+ROW run3 asset_orchard_swap deterministic=match p50=264.803880 (base 77.689671, x3.408 OUTSIDE) p95=332.014778 (base 95.088822, x3.492) rel_cost=524.51 (base 357.97)
+SPREAD asset_orchard_swap p50 min=264.803880 median=298.624468 max=328.248912 spread=21.25% of median over 3 runs
+ROW run1 everyday deterministic=match p50=0.685930 (base 0.293531, x2.337 OUTSIDE) p95=0.928283 (base 0.324127, x2.864) rel_cost=1.23 (base 1.35)
+ROW run2 everyday deterministic=match p50=0.777151 (base 0.293531, x2.648 OUTSIDE) p95=0.917572 (base 0.324127, x2.831) rel_cost=1.35 (base 1.35)
+ROW run3 everyday deterministic=match p50=0.662586 (base 0.293531, x2.257 OUTSIDE) p95=2.153377 (base 0.324127, x6.644) rel_cost=1.31 (base 1.35)
+SPREAD everyday p50 min=0.662586 median=0.685930 max=0.777151 spread=16.70% of median over 3 runs
+ROW run1 fastpay_certificate deterministic=match p50=2.979278 (base 1.486366, x2.004 OUTSIDE) p95=4.017947 (base 1.577704, x2.547) rel_cost=5.34 (base 6.85)
+ROW run2 fastpay_certificate deterministic=match p50=2.790095 (base 1.486366, x1.877) p95=3.303333 (base 1.577704, x2.094) rel_cost=4.85 (base 6.85)
+ROW run3 fastpay_certificate deterministic=match p50=2.858713 (base 1.486366, x1.923) p95=5.675931 (base 1.577704, x3.598) rel_cost=5.66 (base 6.85)
+SPREAD fastpay_certificate p50 min=2.790095 median=2.858713 max=2.979278 spread=6.62% of median over 3 runs
+ROW run1 fastpay_unwrap deterministic=match p50=2.722731 (base 1.333147, x2.042 OUTSIDE) p95=4.238748 (base 1.358202, x3.121) rel_cost=4.88 (base 6.14)
+ROW run2 fastpay_unwrap deterministic=match p50=2.850629 (base 1.333147, x2.138 OUTSIDE) p95=6.521299 (base 1.358202, x4.801) rel_cost=4.96 (base 6.14)
+ROW run3 fastpay_unwrap deterministic=match p50=2.460110 (base 1.333147, x1.845) p95=4.636461 (base 1.358202, x3.414) rel_cost=4.87 (base 6.14)
+SPREAD fastpay_unwrap p50 min=2.460110 median=2.722731 max=2.850629 spread=14.34% of median over 3 runs
+ROW run1 fastswap deterministic=match p50=49.070468 (base 19.541347, x2.511 OUTSIDE) p95=95.219164 (base 23.173134, x4.109) rel_cost=87.93 (base 90.04)
+ROW run2 fastswap deterministic=match p50=99.622765 (base 19.541347, x5.098 OUTSIDE) p95=395.142833 (base 23.173134, x17.052) rel_cost=173.20 (base 90.04)
+ROW run3 fastswap deterministic=match p50=38.304309 (base 19.541347, x1.960) p95=67.647001 (base 23.173134, x2.919) rel_cost=75.87 (base 90.04)
+SPREAD fastswap p50 min=38.304309 median=49.070468 max=99.622765 spread=124.96% of median over 3 runs
+ROW run1 governance deterministic=match p50=3.029302 (base 1.478205, x2.049 OUTSIDE) p95=7.876657 (base 3.118384, x2.526) rel_cost=5.43 (base 6.81)
+ROW run2 governance deterministic=match p50=8.362002 (base 1.478205, x5.657 OUTSIDE) p95=24.134310 (base 3.118384, x7.739) rel_cost=14.54 (base 6.81)
+ROW run3 governance deterministic=match p50=2.558413 (base 1.478205, x1.731) p95=2.973117 (base 3.118384, x0.953) rel_cost=5.07 (base 6.81)
+SPREAD governance p50 min=2.558413 median=3.029302 max=8.362002 spread=191.58% of median over 3 runs
+ROW run1 nav_mint deterministic=match p50=0.633292 (base 0.654024, x0.968) p95=0.952597 (base 0.710139, x1.341) rel_cost=1.13 (base 3.01)
+ROW run2 nav_mint deterministic=match p50=0.523537 (base 0.654024, x0.800) p95=0.709574 (base 0.710139, x0.999) rel_cost=0.91 (base 3.01)
+ROW run3 nav_mint deterministic=match p50=0.638001 (base 0.654024, x0.976) p95=0.776038 (base 0.710139, x1.093) rel_cost=1.26 (base 3.01)
+SPREAD nav_mint p50 min=0.523537 median=0.633292 max=0.638001 spread=18.07% of median over 3 runs
+ROW run1 nav_reserve deterministic=match p50=729.195005 (base 325.362810, x2.241 OUTSIDE) p95=990.816893 (base 328.149691, x3.019) rel_cost=1306.70 (base 1499.19)
+ROW run2 nav_reserve deterministic=match p50=907.239763 (base 325.362810, x2.788 OUTSIDE) p95=1301.458526 (base 328.149691, x3.966) rel_cost=1577.31 (base 1499.19)
+ROW run3 nav_reserve deterministic=match p50=804.597898 (base 325.362810, x2.473 OUTSIDE) p95=1080.004127 (base 328.149691, x3.291) rel_cost=1593.70 (base 1499.19)
+SPREAD nav_reserve p50 min=729.195005 median=804.597898 max=907.239763 spread=22.13% of median over 3 runs
+ROW run1 nft_mint deterministic=match p50=0.486888 (base 0.243145, x2.002 OUTSIDE) p95=0.592405 (base 0.286801, x2.066) rel_cost=0.87 (base 1.12)
+ROW run2 nft_mint deterministic=match p50=1.234975 (base 0.243145, x5.079 OUTSIDE) p95=6.980314 (base 0.286801, x24.339) rel_cost=2.15 (base 1.12)
+ROW run3 nft_mint deterministic=match p50=0.625927 (base 0.243145, x2.574 OUTSIDE) p95=2.789395 (base 0.286801, x9.726) rel_cost=1.24 (base 1.12)
+SPREAD nft_mint p50 min=0.486888 median=0.625927 max=1.234975 spread=119.52% of median over 3 runs
+ROW run1 nft_offer deterministic=match p50=0.481618 (base 0.264298, x1.822) p95=0.570985 (base 0.420612, x1.358) rel_cost=0.86 (base 1.22)
+ROW run2 nft_offer deterministic=match p50=0.548382 (base 0.264298, x2.075 OUTSIDE) p95=1.003523 (base 0.420612, x2.386) rel_cost=0.95 (base 1.22)
+ROW run3 nft_offer deterministic=match p50=0.587446 (base 0.264298, x2.223 OUTSIDE) p95=1.129788 (base 0.420612, x2.686) rel_cost=1.16 (base 1.22)
+SPREAD nft_offer p50 min=0.481618 median=0.548382 max=0.587446 spread=19.30% of median over 3 runs
+ROW run1 orchard deterministic=match p50=67.389287 (base 19.866307, x3.392 OUTSIDE) p95=131.272414 (base 33.455263, x3.924) rel_cost=120.76 (base 91.54)
+ROW run2 orchard deterministic=match p50=117.678161 (base 19.866307, x5.924 OUTSIDE) p95=373.877967 (base 33.455263, x11.175) rel_cost=204.59 (base 91.54)
+ROW run3 orchard deterministic=match p50=41.201747 (base 19.866307, x2.074 OUTSIDE) p95=65.592358 (base 33.455263, x1.961) rel_cost=81.61 (base 91.54)
+SPREAD orchard p50 min=41.201747 median=67.389287 max=117.678161 spread=113.48% of median over 3 runs
+ROW run1 root_payment deterministic=match p50=3.040002 (base 1.734128, x1.753) p95=4.163277 (base 1.770995, x2.351) rel_cost=5.45 (base 7.99)
+ROW run2 root_payment deterministic=match p50=3.182579 (base 1.734128, x1.835) p95=5.051005 (base 1.770995, x2.852) rel_cost=5.53 (base 7.99)
+ROW run3 root_payment deterministic=match p50=3.138145 (base 1.734128, x1.810) p95=4.373149 (base 1.770995, x2.469) rel_cost=6.22 (base 7.99)
+SPREAD root_payment p50 min=3.040002 median=3.138145 max=3.182579 spread=4.54% of median over 3 runs
+ROW run1 transparent deterministic=match p50=0.558042 (base 0.217026, x2.571 OUTSIDE) p95=0.703292 (base 0.239631, x2.935) rel_cost=1.00 (base 1.00)
+ROW run2 transparent deterministic=match p50=0.575183 (base 0.217026, x2.650 OUTSIDE) p95=0.804191 (base 0.239631, x3.356) rel_cost=1.00 (base 1.00)
+ROW run3 transparent deterministic=match p50=0.504862 (base 0.217026, x2.326 OUTSIDE) p95=0.660212 (base 0.239631, x2.755) rel_cost=1.00 (base 1.00)
+SPREAD transparent p50 min=0.504862 median=0.558042 max=0.575183 spread=12.60% of median over 3 runs
+RANK run1 spearman_p50=0.9736 identical_order=no positions_differing=6 transparent,nft_offer,everyday,nav_mint,governance,fastpay_certificate
+RANK run2 spearman_p50=0.9121 identical_order=no positions_differing=8 transparent,nft_mint,nft_offer,nav_mint,fastpay_unwrap,governance,fastpay_certificate,root_payment
+RANK run3 spearman_p50=0.9912 identical_order=no positions_differing=4 nft_mint,nft_offer,everyday,nav_mint
+COMPARE runs=3 families=14 deterministic_discrepancies=0 p50_outside_tolerance=30 tolerance=x2 min_spearman=0.9121
