@@ -1,0 +1,681 @@
+pr769-doctor-command-error fresh clone - 2026-12-15T23:55:19Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 7158097e9ac0106a0cd1a402f2c402881dd6dfd7
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 7158097e9ac0106a0cd1a402f2c402881dd6dfd7
+CHECK ok   HEAD = 7158097e9ac0106a0cd1a402f2c402881dd6dfd7
+$ (cd reviews/pr769-doctor-command-error && sha256sum -c SHA256SUMS)
+README.md: OK
+child.py: OK
+compare.py: OK
+fresh-clone.sh: OK
+harness.py: OK
+logs/01-review-run.log: OK
+mutants.py: OK
+review-run.sh: OK
+tests/test_mutants.py: OK
+usage_from_source.py: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh scratch)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr769-doctor-command-error/review-run.sh <tmp>/l1v2 <tmp>/scratch
+pr769 doctor command-error review run - 2026-12-15T23:55:59Z
+base 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+head 58975ad245345ec99c10e81e9ddd6ef785adc8ea
+host python: Python 3.10.12 (/usr/bin/python3)
+
+## 1. pins, merge state, PR diff
+ls-remote 2449b304bb087eac56c1e31291bc5eea5d4d7a68	refs/heads/main
+ls-remote 58975ad245345ec99c10e81e9ddd6ef785adc8ea	refs/pull/769/head
+CHECK ok   refs/pull/769/head = pinned head
+PR_STATE open merged=false merge_commit=1fae9487a69c0f7806f909e49d883b315c86a9b4 base_ref_sha=2449b304bb087eac56c1e31291bc5eea5d4d7a68 head_sha=58975ad245345ec99c10e81e9ddd6ef785adc8ea
+merge-base(base, head) = 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+CHECK ok   merge-base of head and pinned base = pinned base
+main = pinned base
+NUMSTAT 173	0	python/tests/test_validator_doctor_command_error.py
+NUMSTAT 8	0	scripts/testnet-validator-doctor
+CHECK ok   PR = +173 python/tests/test_validator_doctor_command_error.py and +8 -0 scripts/testnet-validator-doctor, nothing else
+DIFF diff --git a/scripts/testnet-validator-doctor b/scripts/testnet-validator-doctor
+DIFF index e120832e7..c9261b039 100755
+DIFF --- a/scripts/testnet-validator-doctor
+DIFF +++ b/scripts/testnet-validator-doctor
+DIFF @@ -143,6 +143,14 @@ def run_command(
+DIFF      }
+DIFF      if completed.returncode != 0:
+DIFF          message = (completed.stderr or completed.stdout).strip()
+DIFF +        # On a failed command postfiat-node prints `error: ...`, then its whole
+DIFF +        # usage text (a `usage:` line and about 70 KB), then sometimes a second
+DIFF +        # `error: ...` line (crates/node/src/main_parts/cli_dispatch.rs). Keep
+DIFF +        # the error lines, not the tail of the usage text.
+DIFF +        before, usage_line, usage = message.rpartition("\nusage:\n")
+DIFF +        if usage_line:
+DIFF +            closing = [line for line in usage.splitlines() if line.startswith("error: ")]
+DIFF +            message = "\n".join([before.rstrip(), *closing])
+DIFF          result["error"] = redact_text(message[-1000:] if message else "command failed")
+DIFF      return result
+DIFF  
+CHECK ok   doctor diff is one hunk, 8 added lines inside run_command (redact_text and the rest unchanged)
+
+## 2. trees, interpreters, file hashes
+CHECK ok   red tree = base doctor + head python/tests/test_validator_doctor_command_error.py
+SHA256 base d1ed90a4c054243af481d2658ad9ab32cb1f87d461b7c0ef6c6f32d967c5b2fa scripts/testnet-validator-doctor
+SHA256 base 8a44904beb781cf0d96b3724127bdd944581b808892122e90abbff8743b3ed06 python/tests/test_validator_doctor_latest_block.py
+SHA256 base 12454054d099307f50fd59beabbcfb2eda72aa46cb76ed50a96782b09085cd22 python/tests/test_validator_doctor_node_state.py
+SHA256 base 7b20498fbf085976427960493b789dcf1c5bd2bec348004b304d2d67149e1b0d crates/node/src/main_parts/runtime_helpers.rs
+SHA256 head a605a280bb6724bc5816e62b3d3a7f74cd6850984d66c78e782acc428d0becc9 scripts/testnet-validator-doctor
+SHA256 head 77372863f53ccd8b0c6dcb4ecade64b3d5cc8cd9fcc2ce4feda0f1a5bc2ac1bb python/tests/test_validator_doctor_command_error.py
+SHA256 head 8a44904beb781cf0d96b3724127bdd944581b808892122e90abbff8743b3ed06 python/tests/test_validator_doctor_latest_block.py
+SHA256 head 12454054d099307f50fd59beabbcfb2eda72aa46cb76ed50a96782b09085cd22 python/tests/test_validator_doctor_node_state.py
+SHA256 head 7b20498fbf085976427960493b789dcf1c5bd2bec348004b304d2d67149e1b0d crates/node/src/main_parts/runtime_helpers.rs
+CHECK ok   python/tests/test_validator_doctor_latest_block.py identical at base and head
+CHECK ok   python/tests/test_validator_doctor_node_state.py identical at base and head
+CHECK ok   crates/node/src/main_parts/runtime_helpers.rs identical at base and head
+CHECK ok   python/tests/test_validator_doctor_command_error.py does not exist at base
+SHIM #!/bin/sh
+SHIM echo "fatal: not a git repository (or any of the parent directories): .git" >&2
+SHIM exit 128
+host git in the head tree: fatal: not a git repository (or any of the parent directories): .git rc=128 
+CHECK ok   host git outside a checkout = the shim's answer (same line, exit 128)
+docker image python:3.12-slim: sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 Python 3.12.15
+
+## 3. doctor tests at base, head and red (head tests against the base doctor)
+SUITE base host | test_compact_certificate_votes_are_counted (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE base host | test_empty_chain_is_genesis_not_an_error (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE base host | test_node_command_failure_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE base host | test_rpc_error_reply_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE base host | test_trailer_tagged_store_reports_the_nodes_last_block (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE base host | test_tagged_node_state_gives_the_node_id_when_status_fails (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE base host | test_untagged_node_state_still_gives_the_node_id (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE base host | 
+SUITE base host | ----------------------------------------------------------------------
+SUITE base host | Ran 7 tests in 2.367s
+SUITE base host | 
+SUITE base host | OK
+SUITE head host | test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) ... ok
+SUITE head host | test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE head host | test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE head host | test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE head host | test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE head host | test_long_error_without_usage_keeps_the_last_1000_characters (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE head host | test_no_output_reports_command_failed (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE head host | test_stdout_is_used_when_stderr_is_empty (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE head host | test_compact_certificate_votes_are_counted (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE head host | test_empty_chain_is_genesis_not_an_error (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE head host | test_node_command_failure_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE head host | test_rpc_error_reply_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE head host | test_trailer_tagged_store_reports_the_nodes_last_block (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE head host | test_tagged_node_state_gives_the_node_id_when_status_fails (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE head host | test_untagged_node_state_still_gives_the_node_id (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE head host | 
+SUITE head host | ----------------------------------------------------------------------
+SUITE head host | Ran 15 tests in 3.658s
+SUITE head host | 
+SUITE head host | OK
+SUITE red host | test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) ... FAIL
+SUITE red host | test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... FAIL
+SUITE red host | test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... FAIL
+SUITE red host | test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... FAIL
+SUITE red host | test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... FAIL
+SUITE red host | test_long_error_without_usage_keeps_the_last_1000_characters (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE red host | test_no_output_reports_command_failed (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE red host | test_stdout_is_used_when_stderr_is_empty (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='status')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(commands[name]["error"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='verify_state')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(commands[name]["error"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='metrics')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(commands[name]["error"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='history_status')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(commands[name]["error"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='account_tx_index_status')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(commands[name]["error"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='validate_local_keys')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(commands[name]["error"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 109, in test_every_failed_node_command_reports_both_error_lines
+SUITE red host |     self.assertEqual(validator["account_tx_index"]["reason"], expected)
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red host | Diff is 1154 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 142, in test_error_lines_are_still_redacted
+SUITE red host |     self.assertEqual(
+SUITE red host | AssertionError: 'stfiat-node example-command-387 --data-di[970 chars]nly.' != 'error: peer <ip> rejected {"<redacted-sec[22 chars]d>"}'
+SUITE red host | Diff is 1102 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 134, in test_error_text_containing_usage_is_kept
+SUITE red host |     self.assertEqual(
+SUITE red host | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: missing value for --data-dir; usag[77 chars]held'
+SUITE red host | Diff is 1095 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 123, in test_usage_text_after_the_error_is_dropped
+SUITE red host |     self.assertEqual(self.error(ERROR_LINE + "\n" + USAGE), ERROR_LINE)
+SUITE red host | AssertionError: 'stfiat-node example-command-387 --data-di[970 chars]nly.' != 'error: status failed: integrity MAC misma[73 chars]tate'
+SUITE red host | Diff is 1153 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_validator_doctor_command_error.py", line 127, in test_warnings_before_the_error_are_kept
+SUITE red host |     self.assertEqual(
+SUITE red host | AssertionError: 'stfiat-node example-command-387 --data-di[970 chars]nly.' != 'warning: storage format v2 is deprecated\[115 chars]tate'
+SUITE red host | Diff is 1196 characters long. Set self.maxDiff to None to see it.
+SUITE red host | 
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Ran 8 tests in 0.818s
+SUITE red host | 
+SUITE red host | FAILED (failures=11)
+TESTS base host: Ran 7 tests in 2.367s / OK / failing=[]
+TESTS head host: Ran 15 tests in 3.658s / OK / failing=[]
+TESTS red host: Ran 8 tests in 0.818s / FAILED (failures=11) / failing=[test_error_lines_are_still_redacted test_error_text_containing_usage_is_kept test_every_failed_node_command_reports_both_error_lines test_usage_text_after_the_error_is_dropped test_warnings_before_the_error_are_kept]
+CHECK ok   host: base, existing doctor tests: Ran 7, OK
+CHECK ok   host: head, new + existing doctor tests: Ran 15, OK (green, no regression)
+CHECK ok   host: red, new tests on the base doctor: Ran 8, FAILED (failures=11), exactly the 5 tests the PR names
+CHECK ok   host: red failures are assertion failures, no ERROR (no crash/import problem)
+SUITE base docker | test_compact_certificate_votes_are_counted (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_compact_certificate_votes_are_counted) ... ok
+SUITE base docker | test_empty_chain_is_genesis_not_an_error (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_empty_chain_is_genesis_not_an_error) ... ok
+SUITE base docker | test_node_command_failure_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_node_command_failure_is_unavailable_with_a_reason) ... ok
+SUITE base docker | test_rpc_error_reply_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_rpc_error_reply_is_unavailable_with_a_reason) ... ok
+SUITE base docker | test_trailer_tagged_store_reports_the_nodes_last_block (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_trailer_tagged_store_reports_the_nodes_last_block) ... ok
+SUITE base docker | test_tagged_node_state_gives_the_node_id_when_status_fails (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest.test_tagged_node_state_gives_the_node_id_when_status_fails) ... ok
+SUITE base docker | test_untagged_node_state_still_gives_the_node_id (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest.test_untagged_node_state_still_gives_the_node_id) ... ok
+SUITE base docker | 
+SUITE base docker | ----------------------------------------------------------------------
+SUITE base docker | Ran 7 tests in 8.072s
+SUITE base docker | 
+SUITE base docker | OK
+SUITE head docker | test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) ... ok
+SUITE head docker | test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_error_lines_are_still_redacted) ... ok
+SUITE head docker | test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_error_text_containing_usage_is_kept) ... ok
+SUITE head docker | test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_usage_text_after_the_error_is_dropped) ... ok
+SUITE head docker | test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_warnings_before_the_error_are_kept) ... ok
+SUITE head docker | test_long_error_without_usage_keeps_the_last_1000_characters (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest.test_long_error_without_usage_keeps_the_last_1000_characters) ... ok
+SUITE head docker | test_no_output_reports_command_failed (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest.test_no_output_reports_command_failed) ... ok
+SUITE head docker | test_stdout_is_used_when_stderr_is_empty (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest.test_stdout_is_used_when_stderr_is_empty) ... ok
+SUITE head docker | test_compact_certificate_votes_are_counted (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_compact_certificate_votes_are_counted) ... ok
+SUITE head docker | test_empty_chain_is_genesis_not_an_error (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_empty_chain_is_genesis_not_an_error) ... ok
+SUITE head docker | test_node_command_failure_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_node_command_failure_is_unavailable_with_a_reason) ... ok
+SUITE head docker | test_rpc_error_reply_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_rpc_error_reply_is_unavailable_with_a_reason) ... ok
+SUITE head docker | test_trailer_tagged_store_reports_the_nodes_last_block (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest.test_trailer_tagged_store_reports_the_nodes_last_block) ... ok
+SUITE head docker | test_tagged_node_state_gives_the_node_id_when_status_fails (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest.test_tagged_node_state_gives_the_node_id_when_status_fails) ... ok
+SUITE head docker | test_untagged_node_state_still_gives_the_node_id (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest.test_untagged_node_state_still_gives_the_node_id) ... ok
+SUITE head docker | 
+SUITE head docker | ----------------------------------------------------------------------
+SUITE head docker | Ran 15 tests in 8.226s
+SUITE head docker | 
+SUITE head docker | OK
+SUITE red docker | test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) ... 
+SUITE red docker |   test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='status') ... FAIL
+SUITE red docker |   test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='verify_state') ... FAIL
+SUITE red docker |   test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='metrics') ... FAIL
+SUITE red docker |   test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='history_status') ... FAIL
+SUITE red docker |   test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='account_tx_index_status') ... FAIL
+SUITE red docker |   test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='validate_local_keys') ... FAIL
+SUITE red docker | test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) ... FAIL
+SUITE red docker | test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_error_lines_are_still_redacted) ... FAIL
+SUITE red docker | test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_error_text_containing_usage_is_kept) ... FAIL
+SUITE red docker | test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_usage_text_after_the_error_is_dropped) ... FAIL
+SUITE red docker | test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_warnings_before_the_error_are_kept) ... FAIL
+SUITE red docker | test_long_error_without_usage_keeps_the_last_1000_characters (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest.test_long_error_without_usage_keeps_the_last_1000_characters) ... ok
+SUITE red docker | test_no_output_reports_command_failed (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest.test_no_output_reports_command_failed) ... ok
+SUITE red docker | test_stdout_is_used_when_stderr_is_empty (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest.test_stdout_is_used_when_stderr_is_empty) ... ok
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='status')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(commands[name]["error"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='verify_state')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(commands[name]["error"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='metrics')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(commands[name]["error"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='history_status')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(commands[name]["error"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='account_tx_index_status')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(commands[name]["error"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines) (command='validate_local_keys')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 108, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(commands[name]["error"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest.test_every_failed_node_command_reports_both_error_lines)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 109, in test_every_failed_node_command_reports_both_error_lines
+SUITE red docker |     self.assertEqual(validator["account_tx_index"]["reason"], expected)
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: status failed: integrity MAC misma[136 chars]held'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_error_lines_are_still_redacted)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 142, in test_error_lines_are_still_redacted
+SUITE red docker |     self.assertEqual(
+SUITE red docker | AssertionError: 'stfiat-node example-command-387 --data-di[970 chars]nly.' != 'error: peer <ip> rejected {"<redacted-sec[22 chars]d>"}'
+SUITE red docker | Diff is 1104 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_error_text_containing_usage_is_kept)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 134, in test_error_text_containing_usage_is_kept
+SUITE red docker |     self.assertEqual(
+SUITE red docker | AssertionError: ' postfiat-node example-command-388 --data[970 chars]held' != 'error: missing value for --data-dir; usag[77 chars]held'
+SUITE red docker | Diff is 1096 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_usage_text_after_the_error_is_dropped)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 123, in test_usage_text_after_the_error_is_dropped
+SUITE red docker |     self.assertEqual(self.error(ERROR_LINE + "\n" + USAGE), ERROR_LINE)
+SUITE red docker | AssertionError: 'stfiat-node example-command-387 --data-di[970 chars]nly.' != 'error: status failed: integrity MAC misma[73 chars]tate'
+SUITE red docker | Diff is 1155 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest.test_warnings_before_the_error_are_kept)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_validator_doctor_command_error.py", line 127, in test_warnings_before_the_error_are_kept
+SUITE red docker |     self.assertEqual(
+SUITE red docker | AssertionError: 'stfiat-node example-command-387 --data-di[970 chars]nly.' != 'warning: storage format v2 is deprecated\[115 chars]tate'
+SUITE red docker | Diff is 1198 characters long. Set self.maxDiff to None to see it.
+SUITE red docker | 
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Ran 8 tests in 0.944s
+SUITE red docker | 
+SUITE red docker | FAILED (failures=11)
+TESTS base docker: Ran 7 tests in 8.072s / OK / failing=[]
+TESTS head docker: Ran 15 tests in 8.226s / OK / failing=[]
+TESTS red docker: Ran 8 tests in 0.944s / FAILED (failures=11) / failing=[test_error_lines_are_still_redacted test_error_text_containing_usage_is_kept test_every_failed_node_command_reports_both_error_lines test_usage_text_after_the_error_is_dropped test_warnings_before_the_error_are_kept]
+CHECK ok   docker: base, existing doctor tests: Ran 7, OK
+CHECK ok   docker: head, new + existing doctor tests: Ran 15, OK (green, no regression)
+CHECK ok   docker: red, new tests on the base doctor: Ran 8, FAILED (failures=11), exactly the 5 tests the PR names
+CHECK ok   docker: red failures are assertion failures, no ERROR (no crash/import problem)
+RED       1 FAIL: test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+RED       1 FAIL: test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest)
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='account_tx_index_status')
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='history_status')
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='metrics')
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='status')
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='validate_local_keys')
+RED       1 FAIL: test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) (command='verify_state')
+RED       1 FAIL: test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+RED       1 FAIL: test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest)
+
+## 4. the node's real usage text, rebuilt from crates/node/src/main_parts/runtime_helpers.rs (usage_from_source.py)
+USAGE base {"blank_lines": 1, "bytes": 69827, "contains_newline_usage_newline": 0, "error_anywhere": 0, "error_space_lines": 0, "lines": 418, "print_usage_line": 649, "profile": "debug", "sha256": "8694d971f15f1689be40db09a94c8dfd5a89ffd5773c19212d25f22ecc1221c1", "unindented_nonblank": ["usage:", "postfiat-node transfer [--data-dir PATH] [--key-file PATH] -", "postfiat-node batch-transfer [--data-dir PATH] [--key-file P", "postfiat-node mempool-submit-transfer [--data-dir PATH] [--k", "Direct state mutation commands require POSTFIAT_ALLOW_DIRECT"], "usage_lines": 1}
+USAGE base {"blank_lines": 1, "bytes": 69762, "contains_newline_usage_newline": 0, "error_anywhere": 0, "error_space_lines": 0, "lines": 417, "print_usage_line": 649, "profile": "release", "sha256": "bf55587524cad43de20006c72ef288c30cf0c6751007c5ec976fd39f44b5fef8", "unindented_nonblank": ["usage:", "postfiat-node transfer [--data-dir PATH] --key-file PATH --t", "postfiat-node batch-transfer [--data-dir PATH] --key-file PA", "postfiat-node mempool-submit-transfer [--data-dir PATH] --ke", "Direct state mutation commands require POSTFIAT_ALLOW_DIRECT"], "usage_lines": 1}
+USAGE head {"blank_lines": 1, "bytes": 69827, "contains_newline_usage_newline": 0, "error_anywhere": 0, "error_space_lines": 0, "lines": 418, "print_usage_line": 649, "profile": "debug", "sha256": "8694d971f15f1689be40db09a94c8dfd5a89ffd5773c19212d25f22ecc1221c1", "unindented_nonblank": ["usage:", "postfiat-node transfer [--data-dir PATH] [--key-file PATH] -", "postfiat-node batch-transfer [--data-dir PATH] [--key-file P", "postfiat-node mempool-submit-transfer [--data-dir PATH] [--k", "Direct state mutation commands require POSTFIAT_ALLOW_DIRECT"], "usage_lines": 1}
+USAGE head {"blank_lines": 1, "bytes": 69762, "contains_newline_usage_newline": 0, "error_anywhere": 0, "error_space_lines": 0, "lines": 417, "print_usage_line": 649, "profile": "release", "sha256": "bf55587524cad43de20006c72ef288c30cf0c6751007c5ec976fd39f44b5fef8", "unindented_nonblank": ["usage:", "postfiat-node transfer [--data-dir PATH] --key-file PATH --t", "postfiat-node batch-transfer [--data-dir PATH] --key-file PA", "postfiat-node mempool-submit-transfer [--data-dir PATH] --ke", "Direct state mutation commands require POSTFIAT_ALLOW_DIRECT"], "usage_lines": 1}
+CHECK ok   usage block (debug 418 lines, as the PR's --help count; release too): one 'usage:' line, no line starting 'error: ', no 'error:' at all
+SRC cli_dispatch.rs:516:                eprintln!("rpc error serialization failed: {print_error}");
+SRC cli_dispatch.rs:517:            }
+SRC cli_dispatch.rs:518:        } else if is_rpc_probe {
+SRC cli_dispatch.rs:519:            eprintln!("{}", error.replace(['\r', '\n'], " "));
+SRC cli_dispatch.rs:520:        } else {
+SRC cli_dispatch.rs:521:            eprintln!("error: {error}");
+SRC cli_dispatch.rs:522:            print_usage();
+SRC cli_dispatch.rs:523:        }
+SRC cli_dispatch.rs:524:        if let Err(close_error) = close_result {
+SRC cli_dispatch.rs:525:            eprintln!("error: {close_error}");
+SRC cli_dispatch.rs:526:        }
+SRC cli_dispatch.rs:527:        process::exit(if error == "pq_policy_invalid" { 2 } else { 1 });
+CHECK ok   cli_dispatch.rs L520-L526 at base: error line, print_usage(), then the optional close error (the order the PR relies on)
+
+## 5. real-child-process harness at base and head (harness.py, compare.py)
+CHECK ok   harness ran at base (125 cases, empty stderr)
+CHECK ok   harness ran at head (125 cases, empty stderr)
+CHECK ok   at least 60 stdout/stderr shapes (125)
+CASE ok   m-err-none-none kind=unchanged base=ok head=ok same len base=118 head=118
+CASE ok   m-err-none-close1 kind=unchanged base=ok head=ok same len base=180 head=180
+CASE ok   m-err-none-close2 kind=unchanged base=ok head=ok same len base=250 head=250
+CASE ok   m-err-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=118 usage_text base=True head=False
+CASE ok   m-err-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   m-err-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=250 usage_text base=True head=False
+CASE ok   m-err-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=118 usage_text base=True head=False
+CASE ok   m-err-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   m-err-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=250 usage_text base=True head=False
+CASE ok   m-err-short-none kind=fixed base=ok head=ok CHANGED len base=214 head=118
+CASE ok   m-err-short-close1 kind=fixed base=ok head=ok CHANGED len base=276 head=180
+CASE ok   m-err-short-close2 kind=fixed base=ok head=ok CHANGED len base=346 head=250
+CASE ok   m-warn_err-none-none kind=unchanged base=ok head=ok same len base=177 head=177
+CASE ok   m-warn_err-none-close1 kind=unchanged base=ok head=ok same len base=239 head=239
+CASE ok   m-warn_err-none-close2 kind=unchanged base=ok head=ok same len base=309 head=309
+CASE ok   m-warn_err-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=177 usage_text base=True head=False
+CASE ok   m-warn_err-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=239 usage_text base=True head=False
+CASE ok   m-warn_err-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=309 usage_text base=True head=False
+CASE ok   m-warn_err-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=177 usage_text base=True head=False
+CASE ok   m-warn_err-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=239 usage_text base=True head=False
+CASE ok   m-warn_err-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=309 usage_text base=True head=False
+CASE ok   m-warn_err-short-none kind=fixed base=ok head=ok CHANGED len base=273 head=177
+CASE ok   m-warn_err-short-close1 kind=fixed base=ok head=ok CHANGED len base=335 head=239
+CASE ok   m-warn_err-short-close2 kind=fixed base=ok head=ok CHANGED len base=405 head=309
+CASE ok   m-multiline_err-none-none kind=unchanged base=ok head=ok same len base=77 head=77
+CASE ok   m-multiline_err-none-close1 kind=unchanged base=ok head=ok same len base=139 head=139
+CASE ok   m-multiline_err-none-close2 kind=unchanged base=ok head=ok same len base=209 head=209
+CASE ok   m-multiline_err-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=77 usage_text base=True head=False
+CASE ok   m-multiline_err-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=139 usage_text base=True head=False
+CASE ok   m-multiline_err-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=209 usage_text base=True head=False
+CASE ok   m-multiline_err-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=77 usage_text base=True head=False
+CASE ok   m-multiline_err-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=139 usage_text base=True head=False
+CASE ok   m-multiline_err-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=209 usage_text base=True head=False
+CASE ok   m-multiline_err-short-none kind=fixed base=ok head=ok CHANGED len base=173 head=77
+CASE ok   m-multiline_err-short-close1 kind=fixed base=ok head=ok CHANGED len base=235 head=139
+CASE ok   m-multiline_err-short-close2 kind=fixed base=ok head=ok CHANGED len base=305 head=209
+CASE ok   m-long_err-none-none kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-long_err-none-close1 kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-long_err-none-close2 kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-long_err-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   m-long_err-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   m-long_err-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   m-long_err-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   m-long_err-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   m-long_err-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   m-long_err-short-none kind=fixed base=ok head=ok CHANGED len base=1000 head=1000
+CASE ok   m-long_err-short-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=1000
+CASE ok   m-long_err-short-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=1000
+CASE ok   m-quoted_usage_err-none-none kind=other base=ok head=ok CHANGED len base=44 head=19
+CASE ok   m-quoted_usage_err-none-close1 kind=other base=ok head=ok CHANGED len base=106 head=81
+CASE ok   m-quoted_usage_err-none-close2 kind=other base=ok head=ok CHANGED len base=176 head=151
+CASE ok   m-quoted_usage_err-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=44 usage_text base=True head=False
+CASE ok   m-quoted_usage_err-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=106 usage_text base=True head=False
+CASE ok   m-quoted_usage_err-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=176 usage_text base=True head=False
+CASE ok   m-quoted_usage_err-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=44 usage_text base=True head=False
+CASE ok   m-quoted_usage_err-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=106 usage_text base=True head=False
+CASE ok   m-quoted_usage_err-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=176 usage_text base=True head=False
+CASE ok   m-quoted_usage_err-short-none kind=fixed base=ok head=ok CHANGED len base=140 head=44
+CASE ok   m-quoted_usage_err-short-close1 kind=fixed base=ok head=ok CHANGED len base=202 head=106
+CASE ok   m-quoted_usage_err-short-close2 kind=fixed base=ok head=ok CHANGED len base=272 head=176
+CASE ok   m-blank_before_usage-none-none kind=unchanged base=ok head=ok same len base=118 head=118
+CASE ok   m-blank_before_usage-none-close1 kind=unchanged base=ok head=ok same len base=181 head=181
+CASE ok   m-blank_before_usage-none-close2 kind=unchanged base=ok head=ok same len base=251 head=251
+CASE ok   m-blank_before_usage-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=118 usage_text base=True head=False
+CASE ok   m-blank_before_usage-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   m-blank_before_usage-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=250 usage_text base=True head=False
+CASE ok   m-blank_before_usage-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=118 usage_text base=True head=False
+CASE ok   m-blank_before_usage-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   m-blank_before_usage-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=250 usage_text base=True head=False
+CASE ok   m-blank_before_usage-short-none kind=fixed base=ok head=ok CHANGED len base=215 head=118
+CASE ok   m-blank_before_usage-short-close1 kind=fixed base=ok head=ok CHANGED len base=277 head=180
+CASE ok   m-blank_before_usage-short-close2 kind=fixed base=ok head=ok CHANGED len base=347 head=250
+CASE ok   m-warn_only-none-none kind=unchanged base=ok head=ok same len base=23 head=23
+CASE ok   m-warn_only-none-close1 kind=unchanged base=ok head=ok same len base=85 head=85
+CASE ok   m-warn_only-none-close2 kind=unchanged base=ok head=ok same len base=155 head=155
+CASE ok   m-warn_only-debug-none kind=fixed base=ok head=ok CHANGED len base=1000 head=23 usage_text base=True head=False
+CASE ok   m-warn_only-debug-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=85 usage_text base=True head=False
+CASE ok   m-warn_only-debug-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=155 usage_text base=True head=False
+CASE ok   m-warn_only-release-none kind=fixed base=ok head=ok CHANGED len base=1000 head=23 usage_text base=True head=False
+CASE ok   m-warn_only-release-close1 kind=fixed base=ok head=ok CHANGED len base=1000 head=85 usage_text base=True head=False
+CASE ok   m-warn_only-release-close2 kind=fixed base=ok head=ok CHANGED len base=1000 head=155 usage_text base=True head=False
+CASE ok   m-warn_only-short-none kind=fixed base=ok head=ok CHANGED len base=119 head=23
+CASE ok   m-warn_only-short-close1 kind=fixed base=ok head=ok CHANGED len base=181 head=85
+CASE ok   m-warn_only-short-close2 kind=fixed base=ok head=ok CHANGED len base=251 head=155
+CASE ok   m-nothing-none-none kind=unchanged base=ok head=ok same len base=14 head=14
+CASE ok   m-nothing-none-close1 kind=unchanged base=ok head=ok same len base=61 head=61
+CASE ok   m-nothing-none-close2 kind=unchanged base=ok head=ok same len base=131 head=131
+CASE ok   m-nothing-debug-none kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-nothing-debug-close1 kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-nothing-debug-close2 kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-nothing-release-none kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-nothing-release-close1 kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-nothing-release-close2 kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   m-nothing-short-none kind=unchanged base=ok head=ok same len base=95 head=95
+CASE ok   m-nothing-short-close1 kind=unchanged base=ok head=ok same len base=157 head=157
+CASE ok   m-nothing-short-close2 kind=unchanged base=ok head=ok same len base=227 head=227
+CASE ok   e-crlf kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   e-cr_only kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   e-stdout_only kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   e-stderr_ws_stdout_err kind=unchanged base=ok head=ok same len base=14 head=14
+CASE ok   e-stderr_ws_only kind=unchanged base=ok head=ok same len base=14 head=14
+CASE ok   e-empty kind=unchanged base=ok head=ok same len base=14 head=14
+CASE ok   e-stderr_wins_over_stdout kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   e-two_usage_blocks kind=other base=ok head=ok CHANGED len base=1000 head=1000
+CASE ok   e-usage_trailing_space kind=unchanged base=ok head=ok same len base=192 head=192
+CASE ok   e-usage_capital kind=unchanged base=ok head=ok same len base=191 head=191
+CASE ok   e-usage_last_line kind=unchanged base=ok head=ok same len base=125 head=125
+CASE ok   e-usage_first_then_close kind=unchanged base=ok head=ok same len base=1000 head=1000
+CASE ok   e-closing_indented kind=fixed base=ok head=ok CHANGED len base=232 head=118
+CASE ok   e-closing_no_space kind=fixed base=ok head=ok CHANGED len base=228 head=118
+CASE ok   e-closing_capital kind=fixed base=ok head=ok CHANGED len base=229 head=118
+CASE ok   e-closing_errors_word kind=fixed base=ok head=ok CHANGED len base=224 head=118
+CASE ok   e-closing_between_usage_lines kind=fixed base=ok head=ok CHANGED len base=147 head=132
+CASE ok   e-redact_in_prefix kind=fixed base=ok head=ok CHANGED len base=159 head=63
+CASE ok   e-redact_in_closing kind=fixed base=ok head=ok CHANGED len base=243 head=147
+CASE ok   e-localhost_kept kind=fixed base=ok head=ok CHANGED len base=129 head=33
+CASE ok   e-cap_cuts_first_line kind=fixed base=ok head=ok CHANGED len base=1000 head=1000 usage_text base=True head=False
+CASE ok   e-unicode_path kind=fixed base=ok head=ok CHANGED len base=149 head=53
+CASE ok   e-rc2_pq_policy kind=fixed base=ok head=ok CHANGED len base=1000 head=24 usage_text base=True head=False
+CASE ok   e-rc101_panic kind=unchanged base=ok head=ok same len base=79 head=79
+CASE ok   e-killed kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   e-exit0_with_usage kind=no-error base=ok head=ok same len base=0 head=0
+CASE ok   e-big_stdout kind=fixed base=ok head=ok CHANGED len base=1000 head=180 usage_text base=True head=False
+CASE ok   e-timeout kind=unchanged base=ok head=ok same len base=28 head=28
+CASE ok   e-non_utf8 kind=exception base=ok head=ok same len base=22 head=22
+CASES total=125
+TABLE kind=exception observed=same n=1
+TABLE kind=fixed observed=changed n=80
+TABLE kind=no-error observed=same n=1
+TABLE kind=other observed=changed n=4
+TABLE kind=unchanged observed=same n=39
+CHANGED_OUTSIDE_FIX n=4 ids=m-quoted_usage_err-none-none,m-quoted_usage_err-none-close1,m-quoted_usage_err-none-close2,e-two_usage_blocks
+COMPARE fails=0
+CHECK ok   compare.py fails=0 (every base and head result equals its written want)
+NOTE m-quoted_usage_err-none-none other - quoted usage: line in the error text, no node usage block after it
+NOTE m-quoted_usage_err-none-close1 other - quoted usage: line in the error text, no node usage block after it
+NOTE m-quoted_usage_err-none-close2 other - quoted usage: line in the error text, no node usage block after it
+NOTE e-crlf fixed - CRLF line ends: text mode turns them into \n
+NOTE e-cr_only fixed - bare CR line ends, same
+NOTE e-stdout_only fixed - stderr empty: the same parse runs on stdout
+NOTE e-stderr_ws_stdout_err unchanged - stderr is one newline (truthy) so stdout is never read: 'command failed' at base and head
+NOTE e-stderr_ws_only unchanged - whitespace only: 'command failed'
+NOTE e-empty unchanged - no output at all
+NOTE e-stderr_wins_over_stdout fixed - stdout ignored when stderr has text
+NOTE e-two_usage_blocks other - two full usage blocks: the LAST one is cut, so the first block's tail is what remains
+NOTE e-usage_trailing_space unchanged - 'usage: ' with a trailing space is not the node's marker
+NOTE e-usage_capital unchanged - 'Usage:' is not the marker
+NOTE e-usage_last_line unchanged - 'usage:' as the very last line: strip() removes its newline, so no match
+NOTE e-usage_first_then_close unchanged - usage first (the `help` command with a close error): no line before it, unchanged
+NOTE e-closing_indented fixed - indented error line after usage is dropped
+NOTE e-closing_no_space fixed - 'error:' without space dropped
+NOTE e-closing_capital fixed - 'Error: ' dropped
+NOTE e-closing_errors_word fixed - 'errors: ' dropped
+NOTE e-closing_between_usage_lines fixed - an error: line anywhere after the marker is kept, in order
+NOTE e-redact_in_prefix fixed - IP and secret field in the kept error line are redacted
+NOTE e-redact_in_closing fixed - IP in the kept closing line is redacted
+NOTE e-localhost_kept fixed - 127.0.0.1 is not redacted (unchanged rule)
+NOTE e-cap_cuts_first_line fixed - joined text > 1000: the cap drops the start of the first error line, closing line kept whole
+NOTE e-unicode_path fixed - non-ASCII UTF-8 kept
+NOTE e-rc2_pq_policy fixed - exit 2 (pq_policy_invalid) goes through the same branch
+NOTE e-rc101_panic unchanged - panic text, no usage block
+NOTE e-killed fixed - SIGKILL after writing: returncode -9, same branch
+NOTE e-exit0_with_usage no-error - exit 0: no error key at base or head
+NOTE e-big_stdout fixed - 1 MiB on stdout and 70 KB on stderr through the pipes
+NOTE e-timeout unchanged - timeout path: own message, untouched
+NOTE e-non_utf8 exception - invalid UTF-8 byte: subprocess.run(text=True) raises before run_command parses (pre-existing)
+sha256 head.cases.jsonl c6b61a1187b7e40b9495b74b5b8887f601240b61fb3a8943a5971bf4ad4faba2
+sha256 base.cases.jsonl 521e0ad473e5d7db8d12a9fd4cde539d10ee2504931f387b3752287bb0fb36f2
+
+## 6. mutants of run_command (mutants.py): PR doctor tests vs this harness
+SELFTEST ok   M1 occurrences=1 differs=True compiles=True
+SELFTEST ok   M2 occurrences=1 differs=True compiles=True
+SELFTEST ok   M3 occurrences=1 differs=True compiles=True
+SELFTEST ok   M4 occurrences=1 differs=True compiles=True
+SELFTEST ok   M5 occurrences=1 differs=True compiles=True
+SELFTEST ok   M6 occurrences=1 differs=True compiles=True
+SELFTEST ok   M7 occurrences=1 differs=True compiles=True
+SELFTEST ok   M8 occurrences=1 differs=True compiles=True
+SELFTEST ok   M9 occurrences=1 differs=True compiles=True
+SELFTEST ok   M10 occurrences=1 differs=True compiles=True
+SELFTEST selftest bad=0
+CHECK ok   mutant self-test: each old text once in head, mutated file compiles
+MUTANT M1	before, usage_line, usage = message.rpartition("\nusage:\n")	->	before, usage_line, usage = message.partition("\nusage:\n")	# cut at the FIRST marker, not the last
+MUTANT M2	before, usage_line, usage = message.rpartition("\nusage:\n")	->	before, usage_line, usage = message.rpartition("usage:\n")	# marker without the leading newline
+MUTANT M3	closing = [line for line in usage.splitlines() if line.startswith("error: ")]	->	closing = [line for line in usage.splitlines() if line.startswith("error")]	# keep any line starting 'error' (error:x, errors:)
+MUTANT M4	closing = [line for line in usage.splitlines() if line.startswith("error: ")]	->	closing = [line for line in usage.splitlines() if line.lstrip().startswith("error: ")]	# keep indented error lines too
+MUTANT M5	closing = [line for line in usage.splitlines() if line.startswith("error: ")]	->	closing = []	# drop the closing error lines
+MUTANT M6	message = "\n".join([before.rstrip(), *closing])	->	message = "\n".join([before, *closing])	# no rstrip of the text before the marker
+MUTANT M7	message = "\n".join([before.rstrip(), *closing])	->	message = "\n".join([*closing, before.rstrip()])	# closing lines first
+MUTANT M8	result["error"] = redact_text(message[-1000:] if message else "command failed")	->	result["error"] = redact_text(message[:1000] if message else "command failed")	# cap keeps the first 1000 characters
+MUTANT M9	if usage_line:	->	if usage:	# test the remainder instead of the separator
+MUTANT M10	closing = [line for line in usage.splitlines() if line.startswith("error: ")]	->	closing = [line for line in usage.split("\n") if line.startswith("error: ")]	# split on \n only [equivalent]
+MUTANT_RESULT M1 pr_tests=SURVIVED harness=KILLED(10/125 cases differ from head: m-quoted_usage_err-debug-none,m-quoted_usage_err-debug-close1,m-quoted_usage_err-debug-close2,m-quoted_usage_err-release-none,...) killed_by=harness-only
+MUTANT_RESULT M2 pr_tests=SURVIVED harness=KILLED(10/125 cases differ from head: m-nothing-debug-none,m-nothing-debug-close1,m-nothing-debug-close2,m-nothing-release-none,...) killed_by=harness-only
+MUTANT_RESULT M3 pr_tests=SURVIVED harness=KILLED(2/125 cases differ from head: e-closing_no_space,e-closing_errors_word) killed_by=harness-only
+MUTANT_RESULT M4 pr_tests=SURVIVED harness=KILLED(1/125 cases differ from head: e-closing_indented) killed_by=harness-only
+MUTANT_RESULT M5 pr_tests=KILLED(test_error_text_containing_usage_is_kept,test_every_failed_node_command_reports_both_error_lines) harness=KILLED(54/125 cases differ from head: m-err-debug-close1,m-err-debug-close2,m-err-release-close1,m-err-release-close2,...) killed_by=pr-tests
+MUTANT_RESULT M6 pr_tests=SURVIVED harness=KILLED(9/125 cases differ from head: m-blank_before_usage-debug-none,m-blank_before_usage-debug-close1,m-blank_before_usage-debug-close2,m-blank_before_usage-release-none,...) killed_by=harness-only
+MUTANT_RESULT M7 pr_tests=KILLED(test_error_text_containing_usage_is_kept,test_every_failed_node_command_reports_both_error_lines) harness=KILLED(54/125 cases differ from head: m-err-debug-close1,m-err-debug-close2,m-err-release-close1,m-err-release-close2,...) killed_by=pr-tests
+MUTANT_RESULT M8 pr_tests=KILLED(test_long_error_without_usage_keeps_the_last_1000_characters) harness=KILLED(21/125 cases differ from head: m-long_err-none-none,m-long_err-none-close1,m-long_err-none-close2,m-long_err-debug-none,...) killed_by=pr-tests
+MUTANT_RESULT M9 pr_tests=KILLED(test_node_command_failure_is_unavailable_with_a_reason,test_stdout_is_used_when_stderr_is_empty) harness=KILLED(31/125 cases differ from head: m-err-none-none,m-err-none-close1,m-err-none-close2,m-warn_err-none-none,...) killed_by=pr-tests
+MUTANT_RESULT M10 pr_tests=SURVIVED harness=SURVIVED killed_by=none
+CHECK ok   M10 (declared equivalent) survives the PR tests and all 125 cases
+MUTANTS non-equivalent killed=9 of 9; killed only by this harness (PR test gaps): M1 M2 M3 M4 M6
+CHECK ok   every non-equivalent mutant killed (at least 5)
+
+## 7. the PR's 'Not in this PR' list, checked at the pinned base (and unchanged at head)
+LINE base scripts/block-byte-account-local:34: raise SystemExit(f"{args[0]} failed ({result.returncode}): {result.stderr.strip()[-2000:]}")
+CHECK ok   scripts/block-byte-account-local:34 holds 'result.stderr.strip()[-2000:]' (file unchanged at head)
+LINE base scripts/one-validator-off-local-check:48: f"{' '.join(args[:1])} failed ({result.returncode}): {result.stderr.strip()[-2000:]}"
+CHECK ok   scripts/one-validator-off-local-check:48 holds 'result.stderr.strip()[-2000:]' (file unchanged at head)
+LINE base scripts/native_campaign_driver.py:120: raise StopError(f"command failed ({completed.returncode}): {' '.join(argv)}\n{completed.stderr[-500:]}")
+CHECK ok   scripts/native_campaign_driver.py:120 holds 'completed.stderr[-500:]' (file unchanged at head)
+LINE base ops/b23/submit_transfer.py:53: raise SystemExit("signing failed: " + run.stderr[-500:])
+CHECK ok   ops/b23/submit_transfer.py:53 holds 'run.stderr[-500:]' (file unchanged at head)
+LINE base ops/b23/submit_asset_op.py:56: raise SystemExit("signing failed: " + (signed_run.stderr or "")[-600:])
+CHECK ok   ops/b23/submit_asset_op.py:56 holds '(signed_run.stderr or "")[-600:]' (file unchanged at head)
+LINE base ops/b23/offer_op.py:53: raise SystemExit("signing failed: " + (signed_run.stderr or "")[-600:])
+CHECK ok   ops/b23/offer_op.py:53 holds '(signed_run.stderr or "")[-600:]' (file unchanged at head)
+# the two side claims
+LINE head scripts/testnet-validator-doctor:322: "reason": redact_text((completed.stderr or completed.stdout).strip()[-500:]),
+CHECK ok   scripts/testnet-validator-doctor:322 (head numbering; base L314) is the journalctl reason [-500:], not a node command
+LINE base ops/release6/historical-transfer.py:19: raise RuntimeError(f"{command[1]}: {result.stderr.split('usage:')[0][-1300:]}")
+CHECK ok   ops/release6/historical-transfer.py:19 already cuts at usage:
+# not in the PR's list: another postfiat-node command whose stderr tail is shown
+LINE base ops/sol-live/exit_review.py:587: raise RpcError(f"sign: the node's signing command failed: {(result.stderr or '').strip()[-300:]}")
+LINE base ops/sol-live/exit_review.py:574:    command = [str(resident_binary(cfg)), "governance-authorization-sign", "--data-dir", str(cfg.data_dir),
+LINE base ops/sol-live/exit_review.py:575:               "--amendment-file", str(amendment_file), "--validator", cfg.validator,
+CHECK ok   ops/sol-live/exit_review.py:587 shows the last 300 chars of 'postfiat-node governance-authorization-sign' stderr (a 7th site)
+
+## 8. cleanup
+scratch trees removed
+
+RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 36 ok, 0 FAIL
+## C. raw URLs pinned to 7158097e9ac0106a0cd1a402f2c402881dd6dfd7 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/child.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/compare.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/harness.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/mutants.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/tests/test_mutants.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/7158097e9ac0106a0cd1a402f2c402881dd6dfd7/reviews/pr769-doctor-command-error/usage_from_source.py
+# raw URLs checked: 11
+## D. PR #769 review 6362394583 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/769#pullrequestreview-6362394583
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/769/reviews/6362394583
+review state=COMMENTED user=darkmatter-sudo commit_id=58975ad245345ec99c10e81e9ddd6ef785adc8ea submitted_at=2026-12-15T23:55:15Z
+
+FRESH CLONE 7158097e9ac0106a0cd1a402f2c402881dd6dfd7 failures=0
