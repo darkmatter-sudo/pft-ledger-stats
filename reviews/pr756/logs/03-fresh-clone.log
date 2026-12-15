@@ -1,0 +1,100 @@
+pr756 fresh clone - 2026-12-15T20:36:51Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 114d4f69985b3b4c16af6d6a919e12705a1246e7
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 114d4f69985b3b4c16af6d6a919e12705a1246e7
+CHECK ok   HEAD = 114d4f69985b3b4c16af6d6a919e12705a1246e7
+$ (cd reviews/pr756 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+claims.py: OK
+compare.py: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+logs/02-replay-fee-run.log: OK
+logs/claims.txt: OK
+logs/compare.txt: OK
+logs/comparison.csv: OK
+logs/rayon3.jsonl: OK
+logs/rayon8.jsonl: OK
+logs/run1.jsonl: OK
+logs/run1.stderr: OK
+logs/run2.jsonl: OK
+logs/run2.stderr: OK
+logs/run3.jsonl: OK
+logs/run3.stderr: OK
+replay-fee-run.sh: OK
+review-run.sh: OK
+tests/guard_test.sh: OK
+tests/measure_probe/Cargo.lock: OK
+tests/measure_probe/Cargo.toml: OK
+tests/measure_probe/src/lib.rs: OK
+tests/measure_probe/src/measure.rs: OK
+tests/test_claims.py: OK
+tests/test_compare.py: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. PR-head inputs as pinned raw files
+200 https://raw.githubusercontent.com/postfiatorg/postfiatl1v2/f45e96af2739ea0bb63988d339c5afb59231a77a/benchmarks/fee-sizing/baseline-20261215.jsonl sha256=8046640ea1a656993051a48ecf2b0020d172a26038ea761ebf8575aa689e61d4
+CHECK ok   benchmarks/fee-sizing/baseline-20261215.jsonl: HTTP 200 and sha256 = 8046640ea1a656993051a48ecf2b0020d172a26038ea761ebf8575aa689e61d4
+200 https://raw.githubusercontent.com/postfiatorg/postfiatl1v2/f45e96af2739ea0bb63988d339c5afb59231a77a/docs/status/empirical-fee-sizing-and-soak-20261215.md sha256=4a6021ffc27206a1db2b02ca0de93bfa197d228ee2615554aaf824819421af6b
+CHECK ok   docs/status/empirical-fee-sizing-and-soak-20261215.md: HTTP 200 and sha256 = 4a6021ffc27206a1db2b02ca0de93bfa197d228ee2615554aaf824819421af6b
+200 https://raw.githubusercontent.com/postfiatorg/postfiatl1v2/f45e96af2739ea0bb63988d339c5afb59231a77a/benchmarks/fee-sizing/run sha256=e7c2d12e1cadfefc00442ff533bc062a1fa4c1131cef0544487f7aa44c484ccf
+CHECK ok   benchmarks/fee-sizing/run: HTTP 200 and sha256 = e7c2d12e1cadfefc00442ff533bc062a1fa4c1131cef0544487f7aa44c484ccf
+## C. rerun the review scripts from the clone
+$ python3 -I -m unittest discover -s tests   (python:3.12-slim, --network none)
+Ran 32 tests in 0.088s
+
+OK
+CHECK ok   compare.py unit tests pass
+$ tests/guard_test.sh <PR run script> <scratch>   (rust:1.95.0-bookworm, --network none)
+GUARD rows14 rows=14 (exec 9 + node 5) cargo_rc=0 -> exit=0 stdout_rows=14 stdout_non_row_lines=0 stderr_lines=20 rayon_seen=rayon=8  -> ok (want exit 0, 14 rows on stdout)
+GUARD rows13 rows=13 (exec 9 + node 4) cargo_rc=0 -> exit=1 stdout_rows=13 stdout_non_row_lines=0 stderr_lines=19 rayon_seen=rayon=8  -> ok (want exit !=0, 13 rows on stdout)
+GUARD rows15 rows=15 (exec 9 + node 6) cargo_rc=0 -> exit=1 stdout_rows=15 stdout_non_row_lines=0 stderr_lines=21 rayon_seen=rayon=8  -> ok (want exit !=0, 15 rows on stdout)
+GUARD rows0 rows=0 (exec 0 + node 0) cargo_rc=0 -> exit=1 stdout_rows=0 stdout_non_row_lines=0 stderr_lines=6 rayon_seen=rayon=8  -> ok (want exit !=0, 0 rows on stdout)
+GUARD cargo_fail_exec rows=14 (exec 9 + node 5) cargo_rc=101 -> exit=1 stdout_rows=9 stdout_non_row_lines=0 stderr_lines=12 rayon_seen=rayon=8  -> ok (want exit !=0, 9 rows on stdout)
+GUARD rayon: caller exported RAYON_NUM_THREADS=3, cargo saw rayon=8 -> ok (script overrides the caller)
+GUARD_RESULT fails=0
+CHECK ok   guard_test.sh GUARD_RESULT fails=0
+$ python3 -I claims.py <report> <baseline> <run>
+CLAIMS total=99 discrepancies=0
+CHECK ok   claims.py exit 0
+CHECK ok   claims.txt byte-identical
+$ python3 -I compare.py <baseline> logs/run1.jsonl logs/run2.jsonl logs/run3.jsonl --csv <tmp>/comparison.csv
+RANK run1 spearman_p50=0.9736 identical_order=no positions_differing=6 transparent,nft_offer,everyday,nav_mint,governance,fastpay_certificate
+RANK run2 spearman_p50=0.9121 identical_order=no positions_differing=8 transparent,nft_mint,nft_offer,nav_mint,fastpay_unwrap,governance,fastpay_certificate,root_payment
+RANK run3 spearman_p50=0.9912 identical_order=no positions_differing=4 nft_mint,nft_offer,everyday,nav_mint
+COMPARE runs=3 families=14 deterministic_discrepancies=0 p50_outside_tolerance=30 tolerance=x2 min_spearman=0.9121
+CHECK ok   compare.py exit 0
+CHECK ok   compare.txt byte-identical to published logs/compare.txt
+CHECK ok   comparison.csv byte-identical to published logs/comparison.csv
+## D. raw URLs pinned to 114d4f69985b3b4c16af6d6a919e12705a1246e7 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/.gitignore
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/claims.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/compare.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/02-replay-fee-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/claims.txt
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/compare.txt
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/comparison.csv
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/rayon3.jsonl
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/rayon8.jsonl
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/run1.jsonl
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/run1.stderr
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/run2.jsonl
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/run2.stderr
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/run3.jsonl
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/logs/run3.stderr
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/replay-fee-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/guard_test.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/measure_probe/Cargo.lock
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/measure_probe/Cargo.toml
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/measure_probe/src/lib.rs
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/measure_probe/src/measure.rs
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/test_claims.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/114d4f69985b3b4c16af6d6a919e12705a1246e7/reviews/pr756/tests/test_compare.py
+# raw URLs checked: 28
+
+FRESH CLONE 114d4f69985b3b4c16af6d6a919e12705a1246e7 failures=0
