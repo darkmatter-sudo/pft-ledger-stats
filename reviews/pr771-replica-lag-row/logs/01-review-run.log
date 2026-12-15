@@ -1,0 +1,358 @@
+pr771 replica-lag review run - 2026-12-15T22:13:37Z
+base 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+head b4e85a00c23037ee2ca525617273b8249e1a2463
+python: Python 3.10.12 (/usr/bin/python3)
+
+## 1. pins, merge state, PR diff
+ls-remote 2449b304bb087eac56c1e31291bc5eea5d4d7a68	refs/heads/main
+ls-remote b4e85a00c23037ee2ca525617273b8249e1a2463	refs/pull/771/head
+CHECK ok   refs/pull/771/head = pinned head
+PR_STATE open merged=false merge_commit=c698dd74b4639584672a1b6780a38a7df4e27031 base_ref_sha=2449b304bb087eac56c1e31291bc5eea5d4d7a68 head_sha=b4e85a00c23037ee2ca525617273b8249e1a2463
+merge-base(base, head) = 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+CHECK ok   merge-base of head and pinned base = pinned base
+main = pinned base
+ benchmarks/live-network/run         |  5 +++--
+ benchmarks/live-network/test_run.py | 25 +++++++++++++++++++++++++
+ 2 files changed, 28 insertions(+), 2 deletions(-)
+CHECK ok   PR touches only benchmarks/live-network/run and benchmarks/live-network/test_run.py
+DIFF diff --git a/benchmarks/live-network/run b/benchmarks/live-network/run
+DIFF index a9a346fee..a53ad42eb 100755
+DIFF --- a/benchmarks/live-network/run
+DIFF +++ b/benchmarks/live-network/run
+DIFF @@ -317,8 +317,9 @@ def collect(config, args):
+DIFF          sample, info = read_status(node, args, i, replica=True)
+DIFF          if info and info[1] == genesis:
+DIFF              replica_samples.append(sample)
+DIFF -    if replica_samples:
+DIFF -        worst = max(s[LAG_FIELD] for s in replica_samples)
+DIFF +    if replicas:
+DIFF +        # Also record a set with no usable sample: replicas down or unable to tell their lag.
+DIFF +        worst = max((s[LAG_FIELD] for s in replica_samples), default=None)
+DIFF          lag = {LAG_FIELD: worst, "replica_count": len(replicas),
+DIFF                 "replica_ready": (len(replica_samples) == len(replicas)
+DIFF                                   and all(s["replica_ready"] for s in replica_samples)),
+
+## 2. PR test suite at base, at head, and the head tests against the base reader (red/green)
+CHECK ok   red tree = base reader + head test_run.py
+SUITE base | test_25_validators_use_their_own_profile (__main__.ReaderTests) ... ok
+SUITE base | test_cli_json_lines_and_sanitized_samples (__main__.ReaderTests) ... ok
+SUITE base | test_conflicting_heights_and_no_empty_blocks (__main__.ReaderTests) ... ok
+SUITE base | test_duplicate_and_mixed_inputs (__main__.ReaderTests) ... ok
+SUITE base | test_empty_round_minimum_sample_count (__main__.ReaderTests) ... ok
+SUITE base | test_fractional_local_apply_ms (__main__.ReaderTests) ... ok
+SUITE base | test_incomplete_and_failed_reads (__main__.ReaderTests) ... ok
+SUITE base | test_keep_alive_rpc_timeout_requires_a_complete_reply (__main__.ReaderTests) ... ok
+SUITE base | test_partial_replica_and_wrong_log (__main__.ReaderTests) ... ok
+SUITE base | test_rounds_intervals_and_growth (__main__.ReaderTests) ... ok
+SUITE base | test_status_and_replicas (__main__.ReaderTests) ... ok
+SUITE base | 
+SUITE base | ----------------------------------------------------------------------
+SUITE base | Ran 11 tests in 0.123s
+SUITE base | 
+SUITE base | OK
+SUITE head | test_25_validators_use_their_own_profile (__main__.ReaderTests) ... ok
+SUITE head | test_cli_json_lines_and_sanitized_samples (__main__.ReaderTests) ... ok
+SUITE head | test_conflicting_heights_and_no_empty_blocks (__main__.ReaderTests) ... ok
+SUITE head | test_down_replica_still_reports_replica_lag (__main__.ReaderTests) ... ok
+SUITE head | test_duplicate_and_mixed_inputs (__main__.ReaderTests) ... ok
+SUITE head | test_empty_round_minimum_sample_count (__main__.ReaderTests) ... ok
+SUITE head | test_fractional_local_apply_ms (__main__.ReaderTests) ... ok
+SUITE head | test_incomplete_and_failed_reads (__main__.ReaderTests) ... ok
+SUITE head | test_keep_alive_rpc_timeout_requires_a_complete_reply (__main__.ReaderTests) ... ok
+SUITE head | test_partial_replica_and_wrong_log (__main__.ReaderTests) ... ok
+SUITE head | test_rounds_intervals_and_growth (__main__.ReaderTests) ... ok
+SUITE head | test_status_and_replicas (__main__.ReaderTests) ... ok
+SUITE head | test_unready_replica_set_still_reports_replica_lag (__main__.ReaderTests) ... ok
+SUITE head | 
+SUITE head | ----------------------------------------------------------------------
+SUITE head | Ran 13 tests in 0.139s
+SUITE head | 
+SUITE head | OK
+SUITE red | test_25_validators_use_their_own_profile (__main__.ReaderTests) ... ok
+SUITE red | test_cli_json_lines_and_sanitized_samples (__main__.ReaderTests) ... ok
+SUITE red | test_conflicting_heights_and_no_empty_blocks (__main__.ReaderTests) ... ok
+SUITE red | test_down_replica_still_reports_replica_lag (__main__.ReaderTests) ... ERROR
+SUITE red | test_duplicate_and_mixed_inputs (__main__.ReaderTests) ... ok
+SUITE red | test_empty_round_minimum_sample_count (__main__.ReaderTests) ... ok
+SUITE red | test_fractional_local_apply_ms (__main__.ReaderTests) ... ok
+SUITE red | test_incomplete_and_failed_reads (__main__.ReaderTests) ... ok
+SUITE red | test_keep_alive_rpc_timeout_requires_a_complete_reply (__main__.ReaderTests) ... ok
+SUITE red | test_partial_replica_and_wrong_log (__main__.ReaderTests) ... ok
+SUITE red | test_rounds_intervals_and_growth (__main__.ReaderTests) ... ok
+SUITE red | test_status_and_replicas (__main__.ReaderTests) ... ok
+SUITE red | test_unready_replica_set_still_reports_replica_lag (__main__.ReaderTests) ... ERROR
+SUITE red | 
+SUITE red | ======================================================================
+SUITE red | ERROR: test_down_replica_still_reports_replica_lag (__main__.ReaderTests)
+SUITE red | ----------------------------------------------------------------------
+SUITE red | Traceback (most recent call last):
+SUITE red |   File "<scratch>/red/benchmarks/live-network/test_run.py", line 254, in test_down_replica_still_reports_replica_lag
+SUITE red |     self.assertEqual(rows["replica-lag"]["summary"], {"sample_count": 0})
+SUITE red | KeyError: 'replica-lag'
+SUITE red | 
+SUITE red | ======================================================================
+SUITE red | ERROR: test_unready_replica_set_still_reports_replica_lag (__main__.ReaderTests)
+SUITE red | ----------------------------------------------------------------------
+SUITE red | Traceback (most recent call last):
+SUITE red |   File "<scratch>/red/benchmarks/live-network/test_run.py", line 240, in test_unready_replica_set_still_reports_replica_lag
+SUITE red |     self.assertEqual(rows["replica-lag"]["summary"], {"sample_count": 0})
+SUITE red | KeyError: 'replica-lag'
+SUITE red | 
+SUITE red | ----------------------------------------------------------------------
+SUITE red | Ran 13 tests in 0.141s
+SUITE red | 
+SUITE red | FAILED (errors=2)
+TESTS base: Ran 11 tests in 0.123s OK rc=0
+TESTS head: Ran 13 tests in 0.139s OK rc=0
+TESTS red (head tests, base reader): Ran 13 tests in 0.141s FAILED (errors=2) rc=1 failing=[test_down_replica_still_reports_replica_lag test_unready_replica_set_still_reports_replica_lag]
+CHECK ok   base suite: 11 tests OK
+CHECK ok   head suite: 13 tests OK (green)
+CHECK ok   red: exactly the 2 new tests fail at the base reader
+RED ERROR: test_down_replica_still_reports_replica_lag (__main__.ReaderTests)
+RED     self.assertEqual(rows["replica-lag"]["summary"], {"sample_count": 0})
+RED KeyError: 'replica-lag'
+RED ERROR: test_unready_replica_set_still_reports_replica_lag (__main__.ReaderTests)
+RED     self.assertEqual(rows["replica-lag"]["summary"], {"sample_count": 0})
+RED KeyError: 'replica-lag'
+CHECK ok   red cause: both new tests stop at rows["replica-lag"] with KeyError (row missing), not at another line
+
+## 3. matrix (120 cases) and edge cases at base and head (harness.py, compare.py)
+CHECK ok   harness ran at base (matrix 120 lines, edges 10 lines)
+CHECK ok   harness ran at head (matrix 120 lines, edges 10 lines)
+CHECK ok   both revisions ran 120 cases in the same order
+CASE   1 validators=up   max=None replicas=ready             base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=True samples=1 meets=absent
+CASE   2 validators=up   max=None replicas=lagging           base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=1 meets=absent
+CASE   3 validators=up   max=None replicas=nulllag           base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=absent
+CASE   4 validators=up   max=None replicas=down              base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=absent
+CASE   5 validators=up   max=None replicas=othergen          base=none head=row class=no-row-to-row stderr_lines=0 head_lag=None ready=False samples=0 meets=absent
+CASE   6 validators=up   max=None replicas=ready,ready       base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=True samples=2 meets=absent
+CASE   7 validators=up   max=None replicas=ready,lagging     base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=2 meets=absent
+CASE   8 validators=up   max=None replicas=ready,nulllag     base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=absent
+CASE   9 validators=up   max=None replicas=ready,down        base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=absent
+CASE  10 validators=up   max=None replicas=ready,othergen    base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=False samples=1 meets=absent
+CASE  11 validators=up   max=None replicas=lagging,ready     base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=2 meets=absent
+CASE  12 validators=up   max=None replicas=lagging,lagging   base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=2 meets=absent
+CASE  13 validators=up   max=None replicas=lagging,nulllag   base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=absent
+CASE  14 validators=up   max=None replicas=lagging,down      base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=absent
+CASE  15 validators=up   max=None replicas=lagging,othergen  base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=1 meets=absent
+CASE  16 validators=up   max=None replicas=nulllag,ready     base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=absent
+CASE  17 validators=up   max=None replicas=nulllag,lagging   base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=absent
+CASE  18 validators=up   max=None replicas=nulllag,nulllag   base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=absent
+CASE  19 validators=up   max=None replicas=nulllag,down      base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=absent
+CASE  20 validators=up   max=None replicas=nulllag,othergen  base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=absent
+CASE  21 validators=up   max=None replicas=down,ready        base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=absent
+CASE  22 validators=up   max=None replicas=down,lagging      base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=absent
+CASE  23 validators=up   max=None replicas=down,nulllag      base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=absent
+CASE  24 validators=up   max=None replicas=down,down         base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=absent
+CASE  25 validators=up   max=None replicas=down,othergen     base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=absent
+CASE  26 validators=up   max=None replicas=othergen,ready    base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=False samples=1 meets=absent
+CASE  27 validators=up   max=None replicas=othergen,lagging  base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=1 meets=absent
+CASE  28 validators=up   max=None replicas=othergen,nulllag  base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=absent
+CASE  29 validators=up   max=None replicas=othergen,down     base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=absent
+CASE  30 validators=up   max=None replicas=othergen,othergen base=none head=row class=no-row-to-row stderr_lines=0 head_lag=None ready=False samples=0 meets=absent
+CASE  31 validators=up   max=5    replicas=ready             base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=True samples=1 meets=True
+CASE  32 validators=up   max=5    replicas=lagging           base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=1 meets=False
+CASE  33 validators=up   max=5    replicas=nulllag           base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=None
+CASE  34 validators=up   max=5    replicas=down              base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=None
+CASE  35 validators=up   max=5    replicas=othergen          base=none head=row class=no-row-to-row stderr_lines=0 head_lag=None ready=False samples=0 meets=None
+CASE  36 validators=up   max=5    replicas=ready,ready       base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=True samples=2 meets=True
+CASE  37 validators=up   max=5    replicas=ready,lagging     base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=2 meets=False
+CASE  38 validators=up   max=5    replicas=ready,nulllag     base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=None
+CASE  39 validators=up   max=5    replicas=ready,down        base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=None
+CASE  40 validators=up   max=5    replicas=ready,othergen    base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=False samples=1 meets=None
+CASE  41 validators=up   max=5    replicas=lagging,ready     base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=2 meets=False
+CASE  42 validators=up   max=5    replicas=lagging,lagging   base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=2 meets=False
+CASE  43 validators=up   max=5    replicas=lagging,nulllag   base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=None
+CASE  44 validators=up   max=5    replicas=lagging,down      base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=None
+CASE  45 validators=up   max=5    replicas=lagging,othergen  base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=1 meets=None
+CASE  46 validators=up   max=5    replicas=nulllag,ready     base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=None
+CASE  47 validators=up   max=5    replicas=nulllag,lagging   base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=None
+CASE  48 validators=up   max=5    replicas=nulllag,nulllag   base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=None
+CASE  49 validators=up   max=5    replicas=nulllag,down      base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=None
+CASE  50 validators=up   max=5    replicas=nulllag,othergen  base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=None
+CASE  51 validators=up   max=5    replicas=down,ready        base=row head=row class=unchanged stderr_lines=1 head_lag=0 ready=False samples=1 meets=None
+CASE  52 validators=up   max=5    replicas=down,lagging      base=row head=row class=unchanged stderr_lines=1 head_lag=7 ready=False samples=1 meets=None
+CASE  53 validators=up   max=5    replicas=down,nulllag      base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=None
+CASE  54 validators=up   max=5    replicas=down,down         base=none head=row class=no-row-to-row stderr_lines=2 head_lag=None ready=False samples=0 meets=None
+CASE  55 validators=up   max=5    replicas=down,othergen     base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=None
+CASE  56 validators=up   max=5    replicas=othergen,ready    base=row head=row class=unchanged stderr_lines=0 head_lag=0 ready=False samples=1 meets=None
+CASE  57 validators=up   max=5    replicas=othergen,lagging  base=row head=row class=unchanged stderr_lines=0 head_lag=7 ready=False samples=1 meets=None
+CASE  58 validators=up   max=5    replicas=othergen,nulllag  base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=None
+CASE  59 validators=up   max=5    replicas=othergen,down     base=none head=row class=no-row-to-row stderr_lines=1 head_lag=None ready=False samples=0 meets=None
+CASE  60 validators=up   max=5    replicas=othergen,othergen base=none head=row class=no-row-to-row stderr_lines=0 head_lag=None ready=False samples=0 meets=None
+CASE  61 validators=down max=None replicas=ready             base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  62 validators=down max=None replicas=lagging           base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  63 validators=down max=None replicas=nulllag           base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  64 validators=down max=None replicas=down              base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  65 validators=down max=None replicas=othergen          base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  66 validators=down max=None replicas=ready,ready       base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  67 validators=down max=None replicas=ready,lagging     base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  68 validators=down max=None replicas=ready,nulllag     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  69 validators=down max=None replicas=ready,down        base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  70 validators=down max=None replicas=ready,othergen    base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  71 validators=down max=None replicas=lagging,ready     base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  72 validators=down max=None replicas=lagging,lagging   base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  73 validators=down max=None replicas=lagging,nulllag   base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  74 validators=down max=None replicas=lagging,down      base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  75 validators=down max=None replicas=lagging,othergen  base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  76 validators=down max=None replicas=nulllag,ready     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  77 validators=down max=None replicas=nulllag,lagging   base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  78 validators=down max=None replicas=nulllag,nulllag   base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=absent
+CASE  79 validators=down max=None replicas=nulllag,down      base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=absent
+CASE  80 validators=down max=None replicas=nulllag,othergen  base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  81 validators=down max=None replicas=down,ready        base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  82 validators=down max=None replicas=down,lagging      base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  83 validators=down max=None replicas=down,nulllag      base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=absent
+CASE  84 validators=down max=None replicas=down,down         base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=absent
+CASE  85 validators=down max=None replicas=down,othergen     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  86 validators=down max=None replicas=othergen,ready    base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  87 validators=down max=None replicas=othergen,lagging  base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  88 validators=down max=None replicas=othergen,nulllag  base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  89 validators=down max=None replicas=othergen,down     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=absent
+CASE  90 validators=down max=None replicas=othergen,othergen base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=absent
+CASE  91 validators=down max=5    replicas=ready             base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE  92 validators=down max=5    replicas=lagging           base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE  93 validators=down max=5    replicas=nulllag           base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE  94 validators=down max=5    replicas=down              base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE  95 validators=down max=5    replicas=othergen          base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE  96 validators=down max=5    replicas=ready,ready       base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE  97 validators=down max=5    replicas=ready,lagging     base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE  98 validators=down max=5    replicas=ready,nulllag     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE  99 validators=down max=5    replicas=ready,down        base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 100 validators=down max=5    replicas=ready,othergen    base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE 101 validators=down max=5    replicas=lagging,ready     base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE 102 validators=down max=5    replicas=lagging,lagging   base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE 103 validators=down max=5    replicas=lagging,nulllag   base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 104 validators=down max=5    replicas=lagging,down      base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 105 validators=down max=5    replicas=lagging,othergen  base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE 106 validators=down max=5    replicas=nulllag,ready     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 107 validators=down max=5    replicas=nulllag,lagging   base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 108 validators=down max=5    replicas=nulllag,nulllag   base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=None
+CASE 109 validators=down max=5    replicas=nulllag,down      base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=None
+CASE 110 validators=down max=5    replicas=nulllag,othergen  base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 111 validators=down max=5    replicas=down,ready        base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 112 validators=down max=5    replicas=down,lagging      base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 113 validators=down max=5    replicas=down,nulllag      base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=None
+CASE 114 validators=down max=5    replicas=down,down         base=none head=row class=no-row-to-row stderr_lines=9 head_lag=None ready=False samples=0 meets=None
+CASE 115 validators=down max=5    replicas=down,othergen     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 116 validators=down max=5    replicas=othergen,ready    base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE 117 validators=down max=5    replicas=othergen,lagging  base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+CASE 118 validators=down max=5    replicas=othergen,nulllag  base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 119 validators=down max=5    replicas=othergen,down     base=none head=row class=no-row-to-row stderr_lines=8 head_lag=None ready=False samples=0 meets=None
+CASE 120 validators=down max=5    replicas=othergen,othergen base=none head=row class=no-row-to-row stderr_lines=7 head_lag=None ready=False samples=0 meets=None
+TOTAL cases=120 exceptions_base=0 exceptions_head=0 unchanged=36 unchanged_with_sample=36 no_row_to_row=84 other=0
+TOTAL PR #771 claim: 36 unchanged (>=1 usable sample) / 84 no row -> row
+CHECK ok   zero exceptions at base and head
+CHECK ok   zero 'other' classifications (other rows and stderr identical, no other value change)
+CHECK ok   unchanged = 36 and every unchanged row has >= 1 sample
+CHECK ok   no-row-to-row = 84
+CHECK ok   base writes no replica-lag row with 0 samples (assertion-red for every changed case)
+BASELINE rows=2 benchmark_ids=['validators-online', 'empty-round-time']
+BASELINE replica-lag rows=0
+BASELINE top-level key sets=[('benchmark_id', 'commit_sha', 'is_rehearsal', 'measured_at', 'metrics', 'release_tag', 'summary', 'topology_profile', 'triggered_by')]
+EDGE base empty-replicas-list argv=--max-replica-lag 5 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=[]
+CHECK ok   base empty-replicas-list: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base missing-replicas-key argv=--max-replica-lag 5 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=[]
+CHECK ok   base missing-replicas-key: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base lag0-ready argv=--max-replica-lag 5 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": true, "replica_count": 1, "replica_lag_blocks": 0, "replica_ready": true, "sample_count": 1, "targets": {"replica_lag_blocks_max": 5}} stderr=[]
+CHECK ok   base lag0-ready: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base lag0-ready-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": true, "replica_count": 1, "replica_lag_blocks": 0, "replica_ready": true, "sample_count": 1, "targets": {"replica_lag_blocks_max": 0}} stderr=[]
+CHECK ok   base lag0-ready-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base lagging-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": false, "replica_count": 1, "replica_lag_blocks": 7, "replica_ready": false, "sample_count": 1, "targets": {"replica_lag_blocks_max": 0}} stderr=[]
+CHECK ok   base lagging-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base nulllag-unready-max0 argv=--max-replica-lag 0 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=['Status unavailable or invalid for input 0']
+CHECK ok   base nulllag-unready-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base down-max0 argv=--max-replica-lag 0 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=['Status unavailable or invalid for input 0']
+CHECK ok   base down-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base nulllag-plus-ready-true argv=--max-replica-lag 5 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=['Status unavailable or invalid for input 0']
+CHECK ok   base nulllag-plus-ready-true: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base nulllag-plus-ready-true-nomax argv=- exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=['Status unavailable or invalid for input 0']
+CHECK ok   base nulllag-plus-ready-true-nomax: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE base ready-plus-nulllag-ready-true-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": null, "replica_count": 2, "replica_lag_blocks": 0, "replica_ready": false, "sample_count": 1, "targets": {"replica_lag_blocks_max": 0}} stderr=['Status unavailable or invalid for input 1']
+CHECK ok   base ready-plus-nulllag-ready-true-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head empty-replicas-list argv=--max-replica-lag 5 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=[]
+CHECK ok   head empty-replicas-list: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head missing-replicas-key argv=--max-replica-lag 5 exception=None lines=2 json_strict_bad=0 ids=['validators-online', 'empty-round-time'] replica_lag=null stderr=[]
+CHECK ok   head missing-replicas-key: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head lag0-ready argv=--max-replica-lag 5 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": true, "replica_count": 1, "replica_lag_blocks": 0, "replica_ready": true, "sample_count": 1, "targets": {"replica_lag_blocks_max": 5}} stderr=[]
+CHECK ok   head lag0-ready: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head lag0-ready-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": true, "replica_count": 1, "replica_lag_blocks": 0, "replica_ready": true, "sample_count": 1, "targets": {"replica_lag_blocks_max": 0}} stderr=[]
+CHECK ok   head lag0-ready-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head lagging-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": false, "replica_count": 1, "replica_lag_blocks": 7, "replica_ready": false, "sample_count": 1, "targets": {"replica_lag_blocks_max": 0}} stderr=[]
+CHECK ok   head lagging-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head nulllag-unready-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": null, "replica_count": 1, "replica_lag_blocks": null, "replica_ready": false, "sample_count": 0, "targets": {"replica_lag_blocks_max": 0}} stderr=['Status unavailable or invalid for input 0']
+CHECK ok   head nulllag-unready-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head down-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": null, "replica_count": 1, "replica_lag_blocks": null, "replica_ready": false, "sample_count": 0, "targets": {"replica_lag_blocks_max": 0}} stderr=['Status unavailable or invalid for input 0']
+CHECK ok   head down-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head nulllag-plus-ready-true argv=--max-replica-lag 5 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": null, "replica_count": 1, "replica_lag_blocks": null, "replica_ready": false, "sample_count": 0, "targets": {"replica_lag_blocks_max": 5}} stderr=['Status unavailable or invalid for input 0']
+CHECK ok   head nulllag-plus-ready-true: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head nulllag-plus-ready-true-nomax argv=- exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"replica_count": 1, "replica_lag_blocks": null, "replica_ready": false, "sample_count": 0} stderr=['Status unavailable or invalid for input 0']
+CHECK ok   head nulllag-plus-ready-true-nomax: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+EDGE head ready-plus-nulllag-ready-true-max0 argv=--max-replica-lag 0 exception=None lines=3 json_strict_bad=0 ids=['replica-lag', 'validators-online', 'empty-round-time'] replica_lag={"meets_target": null, "replica_count": 2, "replica_lag_blocks": 0, "replica_ready": false, "sample_count": 1, "targets": {"replica_lag_blocks_max": 0}} stderr=['Status unavailable or invalid for input 1']
+CHECK ok   head ready-plus-nulllag-ready-true-max0: no exception, >=1 line, every line json.loads (no NaN/Infinity)
+CHECK ok   base empty replicas list -> no replica-lag row
+CHECK ok   base missing replicas key -> no replica-lag row
+CHECK ok   base lag 0 ready -> lag 0, ready true, meets_target true
+CHECK ok   base --max-replica-lag 0 with lag 0 -> meets_target true (0 <= 0)
+CHECK ok   base --max-replica-lag 0 with lag 7 -> meets_target false
+CHECK ok   base 2 replicas (lag 0 + null lag/ready true), max 0 -> lag 0, ready false, meets null
+CHECK ok   head empty replicas list -> no replica-lag row
+CHECK ok   head missing replicas key -> no replica-lag row
+CHECK ok   head lag 0 ready -> lag 0, ready true, meets_target true
+CHECK ok   head --max-replica-lag 0 with lag 0 -> meets_target true (0 <= 0)
+CHECK ok   head --max-replica-lag 0 with lag 7 -> meets_target false
+CHECK ok   head 2 replicas (lag 0 + null lag/ready true), max 0 -> lag 0, ready false, meets null
+CHECK ok   base nulllag-unready-max0 -> no replica-lag row
+CHECK ok   head nulllag-unready-max0 -> row lag null, ready false, sample_count 0, meets_target null
+CHECK ok   base down-max0 -> no replica-lag row
+CHECK ok   head down-max0 -> row lag null, ready false, sample_count 0, meets_target null
+CHECK ok   base nulllag-plus-ready-true -> no replica-lag row
+CHECK ok   head nulllag-plus-ready-true -> row lag null, ready false, sample_count 0, meets_target null
+CHECK ok   base nulllag-plus-ready-true-nomax -> no replica-lag row
+CHECK ok   head nulllag-plus-ready-true-nomax -> row lag null, ready false, sample_count 0, no targets/meets_target
+KEYS empty-sample row top-level=['benchmark_id', 'commit_sha', 'is_rehearsal', 'measured_at', 'metrics', 'release_tag', 'summary', 'topology_profile', 'triggered_by']
+KEYS empty-sample metrics=['meets_target', 'replica_count', 'replica_lag_blocks', 'replica_ready', 'samples', 'targets', 'validator_count', 'window'] summary=['sample_count']
+KEYS 1-sample row (same flags) metrics=['meets_target', 'replica_count', 'replica_lag_blocks', 'replica_ready', 'samples', 'targets', 'validator_count', 'window'] summary=['sample_count']
+CHECK ok   empty-sample row top-level keys == every baseline-20261215.jsonl row's top-level keys
+CHECK ok   empty-sample row metrics keys == the 1-sample replica-lag row's metrics keys (same flags)
+CHECK ok   empty-sample row summary keys == the 1-sample row's summary keys
+COMPARE fails=0
+CHECK ok   compare.py fails=0
+sha256 head.matrix.jsonl d7f87976069034a7510f818a1804fae0360a576afd07e5fa9337ebd4f2b32173
+
+## 4. mutants of the changed lines (mutants.py)
+SELFTEST .
+SELFTEST ----------------------------------------------------------------------
+SELFTEST Ran 1 test in 0.050s
+SELFTEST 
+SELFTEST OK
+CHECK ok   mutant self-test: each old text once in head run, mutated file compiles
+MUTANT M1	if replicas:	->	if replica_samples:	# revert the guard to the base condition
+MUTANT M2	if replicas:	->	if True:	# write the row even with no replicas configured
+MUTANT M3	if replicas:	->	if len(replicas) > 1:	# only for two or more replicas
+MUTANT M4	worst = max((s[LAG_FIELD] for s in replica_samples), default=None)	->	worst = max((s[LAG_FIELD] for s in replica_samples), default=0)	# empty set reports lag 0
+MUTANT M5	worst = max((s[LAG_FIELD] for s in replica_samples), default=None)	->	worst = max((s[LAG_FIELD] for s in replica_samples), default=-1)	# empty set reports lag -1
+MUTANT M6	worst = max((s[LAG_FIELD] for s in replica_samples), default=None)	->	worst = max((s[LAG_FIELD] for s in replica_samples if s[LAG_FIELD]), default=None)	# drop lag-0 samples from the max (truthiness slip)
+MUTANT M7	worst = max((s[LAG_FIELD] for s in replica_samples), default=None)	->	worst = min((s[LAG_FIELD] for s in replica_samples), default=None)	# min instead of max
+MUTANT M8	if replicas:	->	if config.get("replicas") is not None:	# row for an empty replicas list too
+MUTANT M9	if replicas:	->	if replicas or replica_samples:	# redundant extra condition
+MUTANT M10	if replicas:	->	if replicas and validators:	# redundant extra condition
+MUTANT_RESULT M1 pr_tests=KILLED(test_down_replica_still_reports_replica_lag,test_unready_replica_set_still_reports_replica_lag) matrix=KILLED(84/120 cases differ) edges=KILLED(nulllag-unready-max0,down-max0,nulllag-plus-ready-true,nulllag-plus-ready-true-nomax) killed_by=pr-tests
+MUTANT_RESULT M2 pr_tests=KILLED(test_incomplete_and_failed_reads) matrix=SURVIVED edges=KILLED(empty-replicas-list,missing-replicas-key) killed_by=pr-tests
+MUTANT_RESULT M3 pr_tests=KILLED(test_cli_json_lines_and_sanitized_samples,test_down_replica_still_reports_replica_lag,test_unready_replica_set_still_reports_replica_lag) matrix=KILLED(20/120 cases differ) edges=KILLED(lag0-ready,lag0-ready-max0,lagging-max0,nulllag-unready-max0,down-max0,nulllag-plus-ready-true,nulllag-plus-ready-true-nomax) killed_by=pr-tests
+MUTANT_RESULT M4 pr_tests=KILLED(test_down_replica_still_reports_replica_lag,test_unready_replica_set_still_reports_replica_lag) matrix=KILLED(84/120 cases differ) edges=KILLED(nulllag-unready-max0,down-max0,nulllag-plus-ready-true,nulllag-plus-ready-true-nomax) killed_by=pr-tests
+MUTANT_RESULT M5 pr_tests=KILLED(test_down_replica_still_reports_replica_lag,test_unready_replica_set_still_reports_replica_lag) matrix=KILLED(84/120 cases differ) edges=KILLED(nulllag-unready-max0,down-max0,nulllag-plus-ready-true,nulllag-plus-ready-true-nomax) killed_by=pr-tests
+MUTANT_RESULT M6 pr_tests=SURVIVED matrix=KILLED(16/120 cases differ) edges=KILLED(lag0-ready,lag0-ready-max0,ready-plus-nulllag-ready-true-max0) killed_by=matrix-only
+MUTANT_RESULT M7 pr_tests=KILLED(test_status_and_replicas) matrix=KILLED(4/120 cases differ) edges=SURVIVED killed_by=pr-tests
+MUTANT_RESULT M8 pr_tests=SURVIVED matrix=SURVIVED edges=KILLED(empty-replicas-list) killed_by=edges-only
+MUTANT_RESULT M9 pr_tests=SURVIVED matrix=SURVIVED edges=SURVIVED killed_by=none
+CHECK ok   M9 (declared equivalent) survives everything
+MUTANT_RESULT M10 pr_tests=SURVIVED matrix=SURVIVED edges=SURVIVED killed_by=none
+CHECK ok   M10 (declared equivalent) survives everything
+MUTANTS non-equivalent killed=8 of 8
+CHECK ok   at least 5 non-equivalent mutants killed
+
+## 5. cleanup
+scratch trees removed
+
+RESULT fails=0
