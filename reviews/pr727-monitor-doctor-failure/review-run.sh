@@ -230,7 +230,7 @@ check "$(git -C "$REPO" show "$HEAD:$RB" | sed -n 9p | grep -q 'postfiat.monitor
 echo "# the doctor exit the PR relies on (quoted in the PR text as L794-L797 at $BASE)"
 git -C "$REPO" show "$BASE:$DOC" | grep -n '' | sed -n '794,797p' | sed "s|^|LINE base $DOC:|"
 check "$(git -C "$REPO" show "$BASE:$DOC" | sed -n 797p | grep -qx '    return 0 if report\["doctor_ok"\] else 1'; echo $?)" \
-  "$DOC:797 at base: return 0 if report[\"doctor_ok\"] else 1 (report written at L795 first)"
+  "$DOC:797 at base: return 0 if report[\"doctor_ok\"] else 1 (report written at L794 first)"
 
 step "8. cleanup"
 rm -rf "$SCR"/base "$SCR"/head "$SCR"/merged "$SCR"/red "$SCR"/merge "$SCR"/mut-* "$SCR"/h-* "$SCR"/x "$SCR"/tmp
