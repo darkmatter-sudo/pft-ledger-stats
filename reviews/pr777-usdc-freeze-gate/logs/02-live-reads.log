@@ -1,0 +1,8 @@
+pr777 live reads - 2026-12-16T07:30:07Z - https://ethereum-rpc.publicnode.com
+REQUEST isBlacklisted(vault) {"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","data":"0xfe575a87000000000000000000000000e7a432a28b20621a70e845c7f202004cf98e7a2c"},"latest"]}
+ANSWER  isBlacklisted(vault) {"jsonrpc":"2.0","id":1,"result":"0x0000000000000000000000000000000000000000000000000000000000000000"}
+DECODED isBlacklisted(vault) bool=false
+REQUEST usdc.paused() {"jsonrpc":"2.0","id":1,"method":"eth_call","params":[{"to":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","data":"0x5c975abb"},"latest"]}
+ANSWER  usdc.paused() {"jsonrpc":"2.0","id":1,"result":"0x0000000000000000000000000000000000000000000000000000000000000000"}
+DECODED usdc.paused() bool=false
+LIVE fails=0

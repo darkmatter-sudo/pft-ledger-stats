@@ -1,0 +1,2054 @@
+pr777 usdc freeze gate review run - 2026-12-16T07:23:04Z
+base 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+head 32ba6859ad2a6409b9b1c7bdee79bf939ee5cc98
+main 5119754781f4fbdc0f1d84fe2acfde0b76fee4fb
+host python: Python 3.10.12 (/usr/bin/python3)
+git: git version 2.34.1
+
+## 1. pins, PR state, PR diff
+ls-remote 5119754781f4fbdc0f1d84fe2acfde0b76fee4fb	refs/heads/main
+ls-remote 32ba6859ad2a6409b9b1c7bdee79bf939ee5cc98	refs/pull/777/head
+CHECK ok   refs/pull/777/head = pinned head
+PR_STATE open merged=false base_ref=main head_sha=32ba6859ad2a6409b9b1c7bdee79bf939ee5cc98
+CHECK ok   2449b304bb087eac56c1e31291bc5eea5d4d7a68 is a commit in the clone
+CHECK ok   32ba6859ad2a6409b9b1c7bdee79bf939ee5cc98 is a commit in the clone
+CHECK ok   5119754781f4fbdc0f1d84fe2acfde0b76fee4fb is a commit in the clone
+merge-base(main 5119754781f4fbdc0f1d84fe2acfde0b76fee4fb, head) = 2449b304bb087eac56c1e31291bc5eea5d4d7a68; main is 2 commits ahead of it
+CHECK ok   merge-base of pinned main and head = pinned base
+main today = pinned main
+NUMSTAT 3	1	tools/nav-proof-watch/README.md
+NUMSTAT 44	1	tools/nav-proof-watch/exit_capacity.py
+NUMSTAT 71	2	tools/nav-proof-watch/test_nav_proof_watch.py
+CHECK ok   PR = +3 -1 tools/nav-proof-watch/README.md, +44 -1 tools/nav-proof-watch/exit_capacity.py, +71 -2 tools/nav-proof-watch/test_nav_proof_watch.py, nothing else
+DIFF diff --git a/tools/nav-proof-watch/exit_capacity.py b/tools/nav-proof-watch/exit_capacity.py
+DIFF index c94bc9a04..71c393471 100644
+DIFF --- a/tools/nav-proof-watch/exit_capacity.py
+DIFF +++ b/tools/nav-proof-watch/exit_capacity.py
+DIFF @@ -9,7 +9,8 @@ It performs exactly two kinds of network I/O, both reads:
+DIFF  1. HTTP GET of the wallet API routes endpoint (`postfiat.navcoin.routes.v1`,
+DIFF     ``--routes-url``, required, no default);
+DIFF  2. read-only `eth_call` against an Ethereum RPC for the pfUSDC vault's
+DIFF -   USDC balance, its `totalObligations()` and `paused()`.
+DIFF +   USDC balance, its `totalObligations()` and `paused()`, and for the USDC
+DIFF +   token's `isBlacklisted(vault)` and `paused()` (an issuer freeze).
+DIFF  
+DIFF  It never signs, submits, pauses, proposes or deploys anything.
+DIFF  
+DIFF @@ -91,8 +92,12 @@ def selector(signature: str) -> str:
+DIFF          #   totalObligations() -> 0xfbe1f9eb
+DIFF          #   paused()           -> 0x5c975abb
+DIFF          #   balanceOf(address) -> 0x70a08231 (used inline above)
+DIFF +        # Derived 2026-12-16 as the first 4 bytes of Keccak-256 of the
+DIFF +        # signature, with a Keccak checked against the three selectors above:
+DIFF +        #   isBlacklisted(address) -> 0xfe575a87 (USDC FiatToken)
+DIFF          "totalObligations()": "0x" + "fbe1f9eb",
+DIFF          "paused()": "0x" + "5c975abb",
+DIFF +        "isBlacklisted(address)": "0x" + "fe575a87",
+DIFF      }
+DIFF      if signature in known:
+DIFF          return known[signature]
+DIFF @@ -104,10 +109,28 @@ def balance_of_data(address: str) -> str:
+DIFF      return "0x70a08231" + address.lower().replace("0x", "").rjust(64, "0")
+DIFF  
+DIFF  
+DIFF +def is_blacklisted_data(address: str) -> str:
+DIFF +    return (selector("isBlacklisted(address)")
+DIFF +            + address.lower().replace("0x", "").rjust(64, "0"))
+DIFF +
+DIFF +
+DIFF  def read_uint(result: str) -> int:
+DIFF      return int(result, 16)
+DIFF  
+DIFF  
+DIFF +def read_bool(result: str) -> bool:
+DIFF +    # A boolean return is one 32-byte word holding 0 or 1. Anything else (the
+DIFF +    # empty "0x" of a contract without the function, a short or long answer,
+DIFF +    # another value) is unreadable: raise, so the run exits 4 instead of
+DIFF +    # passing a gate on a guessed answer.
+DIFF +    if len(result) != 66:
+DIFF +        raise ValueError(f"expected one 32-byte boolean word, got {result!r}")
+DIFF +    value = int(result, 16)
+DIFF +    if value not in (0, 1):
+DIFF +        raise ValueError(f"boolean word holds {value}, not 0 or 1")
+DIFF +    return value == 1
+DIFF +
+DIFF +
+DIFF  # ---------------------------------------------------------------------------
+DIFF  # Lane status input (operator-supplied; never invented)
+DIFF  # ---------------------------------------------------------------------------
+DIFF @@ -184,6 +207,12 @@ def check(routes_url: str, eth_rpc: str, config: dict[str, Any],
+DIFF                                           timeout))
+DIFF      paused = read_uint(eth_call(eth_rpc, vault, selector("paused()"),
+DIFF                                  timeout)) == 1
+DIFF +    # Issuer freeze: the USDC issuer can blacklist any address or pause the
+DIFF +    # token. Either leaves the vault's balance on chain but unable to move.
+DIFF +    vault_blacklisted = read_bool(eth_call(eth_rpc, usdc,
+DIFF +                                           is_blacklisted_data(vault), timeout))
+DIFF +    usdc_paused = read_bool(eth_call(eth_rpc, usdc, selector("paused()"),
+DIFF +                                     timeout))
+DIFF      ethereum = {
+DIFF          "rpc": eth_rpc,
+DIFF          "pfusdc_vault": vault,
+DIFF @@ -238,6 +267,20 @@ def check(routes_url: str, eth_rpc: str, config: dict[str, Any],
+DIFF          ),
+DIFF      }
+DIFF  
+DIFF +    gates["usdc_issuer_freeze"] = {
+DIFF +        "pass": not vault_blacklisted and not usdc_paused,
+DIFF +        "measured": {
+DIFF +            "usdc_token": usdc,
+DIFF +            "pfusdc_vault": vault,
+DIFF +            "vault_blacklisted": vault_blacklisted,
+DIFF +            "usdc_paused": usdc_paused,
+DIFF +        },
+DIFF +        "why": (
+DIFF +            "the USDC issuer must not have blacklisted the vault or paused "
+DIFF +            "USDC; either freezes the vault's USDC, so it cannot pay exits"
+DIFF +        ),
+DIFF +    }
+DIFF +
+DIFF      verified = all(g["pass"] for g in gates.values())
+DIFF      capacity = {
+DIFF          "redemption_at_nav_pfusdc_total": sum(
+CHECK ok   main changed nothing under tools/nav-proof-watch since the merge base (none)
+
+## 2. head merged onto pinned main (scratch clone, fixed identity and dates)
+MERGE Merge made by the 'ort' strategy.
+MERGE  tools/nav-proof-watch/README.md               |  4 +-
+MERGE  tools/nav-proof-watch/exit_capacity.py        | 45 ++++++++++++++++-
+MERGE  tools/nav-proof-watch/test_nav_proof_watch.py | 73 ++++++++++++++++++++++++++-
+MERGE  3 files changed, 118 insertions(+), 4 deletions(-)
+CHECK ok   git merge --no-ff of head into main: clean (exit 0, no conflicts)
+merged tree 09e366b14841d711b7741ecc193e9afcec27bd3d (local merge commit cb031562e65817b9e664f8b698b0bbaa5b870246, parents 5119754781f4fbdc0f1d84fe2acfde0b76fee4fb 32ba6859ad2a6409b9b1c7bdee79bf939ee5cc98)
+CHECK ok   merged tree differs from main only in the PR's three files
+
+## 3. trees, interpreters, file hashes
+CHECK ok   red tree = base tools/nav-proof-watch + head tools/nav-proof-watch/test_nav_proof_watch.py
+SHA256 base 95d5449684cb999c059c0081190c843d0ac111abefa566c9ea912b97ec0cade8 tools/nav-proof-watch/exit_capacity.py
+SHA256 base dfe3254a7406554680f994a4d20461b2c5c2d1fcb2ec4da8d98baa5b80de2455 tools/nav-proof-watch/test_nav_proof_watch.py
+SHA256 base d85995251267141e0e97a8ed68a6bbe1bf7881ac394d1f114c5e84f74d230048 tools/nav-proof-watch/README.md
+SHA256 head 581d220550ada1e6690ebb576f36fb3cf71b555740beb56809b3790cdf80e857 tools/nav-proof-watch/exit_capacity.py
+SHA256 head f8318f4bf4f429110c708df4c1d123f407b9533650e6ab61c81707756197deb6 tools/nav-proof-watch/test_nav_proof_watch.py
+SHA256 head 4424b9be46d840269d31f45b9b13c1157aa7a776640331ef86f382fa6876c2aa tools/nav-proof-watch/README.md
+SHA256 merged 581d220550ada1e6690ebb576f36fb3cf71b555740beb56809b3790cdf80e857 tools/nav-proof-watch/exit_capacity.py
+SHA256 merged f8318f4bf4f429110c708df4c1d123f407b9533650e6ab61c81707756197deb6 tools/nav-proof-watch/test_nav_proof_watch.py
+SHA256 merged 4424b9be46d840269d31f45b9b13c1157aa7a776640331ef86f382fa6876c2aa tools/nav-proof-watch/README.md
+CHECK ok   tools/nav-proof-watch identical at head and merged
+docker image python:3.12-slim: sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 Python 3.12.15
+
+## 4. PR unittest suite: base, head, merged, red (head tests against the base tool)
+SUITE base host | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests) ... ok
+SUITE base host | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests)
+SUITE base host | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE base host | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests) ... ok
+SUITE base host | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests) ... ok
+SUITE base host | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE base host | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE base host | test_live_state_alarms (test_nav_proof_watch.EvaluationTests)
+SUITE base host | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE base host | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE base host | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE base host | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE base host | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests)
+SUITE base host | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE base host | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE base host | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE base host | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE base host | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE base host | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE base host | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE base host | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE base host | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE base host | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE base host | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE base host | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE base host | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE base host | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE base host | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE base host | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE base host | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE base host | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE base host | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE base host | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE base host | 
+SUITE base host | ----------------------------------------------------------------------
+SUITE base host | Ran 30 tests in 9.637s
+SUITE base host | 
+SUITE base host | OK
+SUITE head host | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests) ... ok
+SUITE head host | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests)
+SUITE head host | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE head host | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests) ... ok
+SUITE head host | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests) ... ok
+SUITE head host | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE head host | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE head host | test_live_state_alarms (test_nav_proof_watch.EvaluationTests)
+SUITE head host | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE head host | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE head host | test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE head host | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE head host | test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE head host | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE head host | test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE head host | test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE head host | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests)
+SUITE head host | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE head host | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE head host | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE head host | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE head host | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE head host | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE head host | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE head host | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE head host | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE head host | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE head host | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE head host | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE head host | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE head host | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE head host | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE head host | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE head host | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE head host | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE head host | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE head host | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE head host | 
+SUITE head host | ----------------------------------------------------------------------
+SUITE head host | Ran 34 tests in 13.792s
+SUITE head host | 
+SUITE head host | OK
+SUITE merged host | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests) ... ok
+SUITE merged host | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests)
+SUITE merged host | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE merged host | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests) ... ok
+SUITE merged host | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests) ... ok
+SUITE merged host | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE merged host | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE merged host | test_live_state_alarms (test_nav_proof_watch.EvaluationTests)
+SUITE merged host | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE merged host | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE merged host | test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE merged host | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE merged host | test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE merged host | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE merged host | test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE merged host | test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE merged host | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests)
+SUITE merged host | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE merged host | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE merged host | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE merged host | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE merged host | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE merged host | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE merged host | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE merged host | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE merged host | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE merged host | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE merged host | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE merged host | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE merged host | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE merged host | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE merged host | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE merged host | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE merged host | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE merged host | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE merged host | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE merged host | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE merged host | 
+SUITE merged host | ----------------------------------------------------------------------
+SUITE merged host | Ran 34 tests in 9.295s
+SUITE merged host | 
+SUITE merged host | OK
+SUITE red host | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests) ... ok
+SUITE red host | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests)
+SUITE red host | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE red host | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests) ... ok
+SUITE red host | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests) ... ok
+SUITE red host | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE red host | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE red host | test_live_state_alarms (test_nav_proof_watch.EvaluationTests)
+SUITE red host | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE red host | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests) ... ok
+SUITE red host | test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... FAIL
+SUITE red host | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE red host | test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... FAIL
+SUITE red host | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests) ... ok
+SUITE red host | test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests) ... ERROR
+SUITE red host | test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) ... test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests)
+SUITE red host | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE red host | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE red host | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE red host | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests) ... ERROR
+SUITE red host | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests) ... ok
+SUITE red host | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE red host | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE red host | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE red host | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE red host | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests) ... ok
+SUITE red host | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE red host | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE red host | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests) ... ok
+SUITE red host | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE red host | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests) ... ok
+SUITE red host | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE red host | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests) ... ok
+SUITE red host | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE red host | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE red host | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests) ... ok
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | ERROR: test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 601, in test_unfrozen_vault_passes_issuer_freeze_gate
+SUITE red host |     gate = verdict["gates"]["usdc_issuer_freeze"]
+SUITE red host | KeyError: 'usdc_issuer_freeze'
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | ERROR: test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 380, in test_selectors_match_cast_derivation
+SUITE red host |     self.assertEqual(ec.selector("isBlacklisted(address)"), "0xfe575a87")
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/exit_capacity.py", line 99, in selector
+SUITE red host |     raise ValueError(f"selector not pre-derived for {signature}; derive it "
+SUITE red host | ValueError: selector not pre-derived for isBlacklisted(address); derive it with cast keccak/sig and add it explicitly
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 568, in test_blacklisted_vault_fails_issuer_freeze_gate
+SUITE red host |     self.assertEqual(code, 2, out)
+SUITE red host | AssertionError: 0 != 2 : {
+SUITE red host |   "buyer_exit_verified": true,
+SUITE red host |   "evaluated_at_unix_ms": 1797405842057,
+SUITE red host |   "gates": {
+SUITE red host |     "route_redemption_lane": {
+SUITE red host |       "measured": [
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         },
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         }
+SUITE red host |       ],
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "sell lane open with measured reserve"
+SUITE red host |     },
+SUITE red host |     "usdc_exit_lane": {
+SUITE red host |       "measured": {
+SUITE red host |         "live_value_enabled": true,
+SUITE red host |         "observed_at_unix_ms": 1794340224000,
+SUITE red host |         "operator_test_only": false,
+SUITE red host |         "source": "synthetic test"
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "lane reports live for users"
+SUITE red host |     },
+SUITE red host |     "vault_usdc_coverage": {
+SUITE red host |       "measured": {
+SUITE red host |         "obligations_covered": true,
+SUITE red host |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red host |         "rpc": "file://eth",
+SUITE red host |         "vault_paused": false,
+SUITE red host |         "vault_total_obligations_usdc": 76.06714,
+SUITE red host |         "vault_usdc": 76.06714
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red host |     }
+SUITE red host |   },
+SUITE red host |   "measured_capacity": {
+SUITE red host |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red host |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red host |     "usdc_exit_backing_usdc": 76.06714
+SUITE red host |   },
+SUITE red host |   "routes": [
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "Post Fiat NAVCoin a666",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red host |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     },
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "BMNR Carry NAVCoin",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "0",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red host |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     }
+SUITE red host |   ],
+SUITE red host |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red host | }
+SUITE red host | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 574, in test_paused_usdc_token_fails_issuer_freeze_gate
+SUITE red host |     self.assertEqual(code, 2, out)
+SUITE red host | AssertionError: 0 != 2 : {
+SUITE red host |   "buyer_exit_verified": true,
+SUITE red host |   "evaluated_at_unix_ms": 1797405842071,
+SUITE red host |   "gates": {
+SUITE red host |     "route_redemption_lane": {
+SUITE red host |       "measured": [
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         },
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         }
+SUITE red host |       ],
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "sell lane open with measured reserve"
+SUITE red host |     },
+SUITE red host |     "usdc_exit_lane": {
+SUITE red host |       "measured": {
+SUITE red host |         "live_value_enabled": true,
+SUITE red host |         "observed_at_unix_ms": 1794340224000,
+SUITE red host |         "operator_test_only": false,
+SUITE red host |         "source": "synthetic test"
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "lane reports live for users"
+SUITE red host |     },
+SUITE red host |     "vault_usdc_coverage": {
+SUITE red host |       "measured": {
+SUITE red host |         "obligations_covered": true,
+SUITE red host |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red host |         "rpc": "file://eth",
+SUITE red host |         "vault_paused": false,
+SUITE red host |         "vault_total_obligations_usdc": 76.06714,
+SUITE red host |         "vault_usdc": 76.06714
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red host |     }
+SUITE red host |   },
+SUITE red host |   "measured_capacity": {
+SUITE red host |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red host |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red host |     "usdc_exit_backing_usdc": 76.06714
+SUITE red host |   },
+SUITE red host |   "routes": [
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "Post Fiat NAVCoin a666",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red host |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     },
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "BMNR Carry NAVCoin",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "0",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red host |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     }
+SUITE red host |   ],
+SUITE red host |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red host | }
+SUITE red host | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) (answer='0x')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red host |     self.assertEqual(code, 4, out + err)
+SUITE red host | AssertionError: 0 != 4 : {
+SUITE red host |   "buyer_exit_verified": true,
+SUITE red host |   "evaluated_at_unix_ms": 1797405842083,
+SUITE red host |   "gates": {
+SUITE red host |     "route_redemption_lane": {
+SUITE red host |       "measured": [
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         },
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         }
+SUITE red host |       ],
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "sell lane open with measured reserve"
+SUITE red host |     },
+SUITE red host |     "usdc_exit_lane": {
+SUITE red host |       "measured": {
+SUITE red host |         "live_value_enabled": true,
+SUITE red host |         "observed_at_unix_ms": 1794340224000,
+SUITE red host |         "operator_test_only": false,
+SUITE red host |         "source": "synthetic test"
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "lane reports live for users"
+SUITE red host |     },
+SUITE red host |     "vault_usdc_coverage": {
+SUITE red host |       "measured": {
+SUITE red host |         "obligations_covered": true,
+SUITE red host |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red host |         "rpc": "file://eth",
+SUITE red host |         "vault_paused": false,
+SUITE red host |         "vault_total_obligations_usdc": 76.06714,
+SUITE red host |         "vault_usdc": 76.06714
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red host |     }
+SUITE red host |   },
+SUITE red host |   "measured_capacity": {
+SUITE red host |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red host |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red host |     "usdc_exit_backing_usdc": 76.06714
+SUITE red host |   },
+SUITE red host |   "routes": [
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "Post Fiat NAVCoin a666",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red host |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     },
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "BMNR Carry NAVCoin",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "0",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red host |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     }
+SUITE red host |   ],
+SUITE red host |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red host | }
+SUITE red host | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) (answer='0x00000000000000000000000000000000000000000000000000000000000000')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red host |     self.assertEqual(code, 4, out + err)
+SUITE red host | AssertionError: 0 != 4 : {
+SUITE red host |   "buyer_exit_verified": true,
+SUITE red host |   "evaluated_at_unix_ms": 1797405842092,
+SUITE red host |   "gates": {
+SUITE red host |     "route_redemption_lane": {
+SUITE red host |       "measured": [
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         },
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         }
+SUITE red host |       ],
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "sell lane open with measured reserve"
+SUITE red host |     },
+SUITE red host |     "usdc_exit_lane": {
+SUITE red host |       "measured": {
+SUITE red host |         "live_value_enabled": true,
+SUITE red host |         "observed_at_unix_ms": 1794340224000,
+SUITE red host |         "operator_test_only": false,
+SUITE red host |         "source": "synthetic test"
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "lane reports live for users"
+SUITE red host |     },
+SUITE red host |     "vault_usdc_coverage": {
+SUITE red host |       "measured": {
+SUITE red host |         "obligations_covered": true,
+SUITE red host |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red host |         "rpc": "file://eth",
+SUITE red host |         "vault_paused": false,
+SUITE red host |         "vault_total_obligations_usdc": 76.06714,
+SUITE red host |         "vault_usdc": 76.06714
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red host |     }
+SUITE red host |   },
+SUITE red host |   "measured_capacity": {
+SUITE red host |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red host |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red host |     "usdc_exit_backing_usdc": 76.06714
+SUITE red host |   },
+SUITE red host |   "routes": [
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "Post Fiat NAVCoin a666",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red host |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     },
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "BMNR Carry NAVCoin",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "0",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red host |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     }
+SUITE red host |   ],
+SUITE red host |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red host | }
+SUITE red host | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) (answer='0x0000000000000000000000000000000000000000000000000000000000000002')
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red host |     self.assertEqual(code, 4, out + err)
+SUITE red host | AssertionError: 0 != 4 : {
+SUITE red host |   "buyer_exit_verified": true,
+SUITE red host |   "evaluated_at_unix_ms": 1797405842099,
+SUITE red host |   "gates": {
+SUITE red host |     "route_redemption_lane": {
+SUITE red host |       "measured": [
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         },
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         }
+SUITE red host |       ],
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "sell lane open with measured reserve"
+SUITE red host |     },
+SUITE red host |     "usdc_exit_lane": {
+SUITE red host |       "measured": {
+SUITE red host |         "live_value_enabled": true,
+SUITE red host |         "observed_at_unix_ms": 1794340224000,
+SUITE red host |         "operator_test_only": false,
+SUITE red host |         "source": "synthetic test"
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "lane reports live for users"
+SUITE red host |     },
+SUITE red host |     "vault_usdc_coverage": {
+SUITE red host |       "measured": {
+SUITE red host |         "obligations_covered": true,
+SUITE red host |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red host |         "rpc": "file://eth",
+SUITE red host |         "vault_paused": false,
+SUITE red host |         "vault_total_obligations_usdc": 76.06714,
+SUITE red host |         "vault_usdc": 76.06714
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red host |     }
+SUITE red host |   },
+SUITE red host |   "measured_capacity": {
+SUITE red host |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red host |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red host |     "usdc_exit_backing_usdc": 76.06714
+SUITE red host |   },
+SUITE red host |   "routes": [
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "Post Fiat NAVCoin a666",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red host |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     },
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "BMNR Carry NAVCoin",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "0",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red host |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     }
+SUITE red host |   ],
+SUITE red host |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red host | }
+SUITE red host | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests) (answer=ValueError('eth_call error: execution reverted'))
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red host |     self.assertEqual(code, 4, out + err)
+SUITE red host | AssertionError: 0 != 4 : {
+SUITE red host |   "buyer_exit_verified": true,
+SUITE red host |   "evaluated_at_unix_ms": 1797405842114,
+SUITE red host |   "gates": {
+SUITE red host |     "route_redemption_lane": {
+SUITE red host |       "measured": [
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         },
+SUITE red host |         {
+SUITE red host |           "capacity_pfusdc": 50.0,
+SUITE red host |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |           "state_reason": null
+SUITE red host |         }
+SUITE red host |       ],
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "sell lane open with measured reserve"
+SUITE red host |     },
+SUITE red host |     "usdc_exit_lane": {
+SUITE red host |       "measured": {
+SUITE red host |         "live_value_enabled": true,
+SUITE red host |         "observed_at_unix_ms": 1794340224000,
+SUITE red host |         "operator_test_only": false,
+SUITE red host |         "source": "synthetic test"
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "lane reports live for users"
+SUITE red host |     },
+SUITE red host |     "vault_usdc_coverage": {
+SUITE red host |       "measured": {
+SUITE red host |         "obligations_covered": true,
+SUITE red host |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red host |         "rpc": "file://eth",
+SUITE red host |         "vault_paused": false,
+SUITE red host |         "vault_total_obligations_usdc": 76.06714,
+SUITE red host |         "vault_usdc": 76.06714
+SUITE red host |       },
+SUITE red host |       "pass": true,
+SUITE red host |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red host |     }
+SUITE red host |   },
+SUITE red host |   "measured_capacity": {
+SUITE red host |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red host |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red host |     "usdc_exit_backing_usdc": 76.06714
+SUITE red host |   },
+SUITE red host |   "routes": [
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "Post Fiat NAVCoin a666",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red host |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     },
+SUITE red host |     {
+SUITE red host |       "buy_allowed": true,
+SUITE red host |       "name": "BMNR Carry NAVCoin",
+SUITE red host |       "redemption_capacity_pfusdc": 50.0,
+SUITE red host |       "reserve_backed_redeem_atoms": "0",
+SUITE red host |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red host |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red host |       "sell_allowed": true,
+SUITE red host |       "settlement_asset_code": "PFUSDC",
+SUITE red host |       "settlement_reserve_atoms": "50000000",
+SUITE red host |       "state_label": "Open",
+SUITE red host |       "state_reason": null
+SUITE red host |     }
+SUITE red host |   ],
+SUITE red host |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red host | }
+SUITE red host | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Ran 34 tests in 14.878s
+SUITE red host | 
+SUITE red host | FAILED (failures=6, errors=2)
+TESTS base host(py3.10): Ran 30 tests in 9.637s / OK / rc=0 / failing=[]
+TESTS head host(py3.10): Ran 34 tests in 13.792s / OK / rc=0 / failing=[]
+TESTS merged host(py3.10): Ran 34 tests in 9.295s / OK / rc=0 / failing=[]
+TESTS red host(py3.10): Ran 34 tests in 14.878s / FAILED (failures=6, errors=2) / rc=1 / failing=[test_blacklisted_vault_fails_issuer_freeze_gate test_paused_usdc_token_fails_issuer_freeze_gate test_selectors_match_cast_derivation test_unfrozen_vault_passes_issuer_freeze_gate test_unreadable_freeze_answer_exits_4]
+CHECK ok   host(py3.10): base: Ran 30, OK
+CHECK ok   host(py3.10): head: Ran 34 (30 existing + 4 new), OK
+CHECK ok   host(py3.10): merged: Ran 34 (30 existing + 4 new), OK
+CHECK ok   host(py3.10): test_blacklisted_vault_fails_issuer_freeze_gate: new at head (absent at base), ok
+CHECK ok   host(py3.10): test_paused_usdc_token_fails_issuer_freeze_gate: new at head (absent at base), ok
+CHECK ok   host(py3.10): test_unreadable_freeze_answer_exits_4: new at head (absent at base), ok
+CHECK ok   host(py3.10): test_unfrozen_vault_passes_issuer_freeze_gate: new at head (absent at base), ok
+CHECK ok   host(py3.10): red: Ran 34, FAILED (failures=6, errors=2) = exactly the 4 new tests + the extended selector test
+CHECK ok   host(py3.10): red: test_unreadable_freeze_answer_exits_4 fails in all 4 subtests (base exits 0 on every unreadable answer)
+CHECK ok   host(py3.10): red errors = base selector() refusing isBlacklisted(address) and the missing usdc_issuer_freeze gate
+SUITE base docker | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests.test_first_sample_alone_is_not_a_gap_and_not_idle) ... ok
+SUITE base docker | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests.test_old_epoch_displayed_all_window_alarms)
+SUITE base docker | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE base docker | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests.test_route_that_appears_mid_window_has_no_gap_before_it) ... ok
+SUITE base docker | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests.test_terms_that_could_never_alarm_are_refused) ... ok
+SUITE base docker | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests.test_evaluate_refuses_on_empty_log) ... ok
+SUITE base docker | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests.test_healthy_synthetic_window_passes) ... ok
+SUITE base docker | test_live_state_alarms (test_nav_proof_watch.EvaluationTests.test_live_state_alarms)
+SUITE base docker | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE base docker | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests.test_stale_nav_alarms_when_observation_time_exists) ... ok
+SUITE base docker | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests.test_missing_settlement_precision_is_a_read_error) ... ok
+SUITE base docker | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests.test_paused_vault_alarms_even_without_lane_status) ... ok
+SUITE base docker | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests.test_live_state_not_verified_operator_test_only)
+SUITE base docker | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE base docker | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests.test_measured_live_capacity) ... ok
+SUITE base docker | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests.test_refuses_without_operator_lane_status) ... ok
+SUITE base docker | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests.test_selectors_match_cast_derivation) ... ok
+SUITE base docker | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests.test_synthetic_healthy_exit_verifies) ... ok
+SUITE base docker | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests.test_duplicate_key_is_refused) ... ok
+SUITE base docker | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests.test_malformed_api_answer_exits_4) ... ok
+SUITE base docker | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests.test_observe_requires_an_endpoint) ... ok
+SUITE base docker | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests.test_torn_last_line_is_reported_and_repairable) ... ok
+SUITE base docker | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests.test_truncated_tail_is_detected) ... ok
+SUITE base docker | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests.test_observe_appends_hash_chained_records) ... ok
+SUITE base docker | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests.test_sampler_stale_flag_raises_its_own_alarm) ... ok
+SUITE base docker | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests.test_verify_log_detects_tampering) ... ok
+SUITE base docker | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests.test_no_terms_values_are_shipped) ... ok
+SUITE base docker | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests.test_tool_directory_has_no_private_references) ... ok
+SUITE base docker | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests.test_log_that_stopped_days_ago_alarms) ... ok
+SUITE base docker | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests.test_one_missed_run_is_tolerated) ... ok
+SUITE base docker | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_on_partial_or_zero_terms) ... ok
+SUITE base docker | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_without_terms_file) ... ok
+SUITE base docker | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests.test_terms_template_ships_unset) ... ok
+SUITE base docker | 
+SUITE base docker | ----------------------------------------------------------------------
+SUITE base docker | Ran 30 tests in 14.009s
+SUITE base docker | 
+SUITE base docker | OK
+SUITE head docker | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests.test_first_sample_alone_is_not_a_gap_and_not_idle) ... ok
+SUITE head docker | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests.test_old_epoch_displayed_all_window_alarms)
+SUITE head docker | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE head docker | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests.test_route_that_appears_mid_window_has_no_gap_before_it) ... ok
+SUITE head docker | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests.test_terms_that_could_never_alarm_are_refused) ... ok
+SUITE head docker | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests.test_evaluate_refuses_on_empty_log) ... ok
+SUITE head docker | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests.test_healthy_synthetic_window_passes) ... ok
+SUITE head docker | test_live_state_alarms (test_nav_proof_watch.EvaluationTests.test_live_state_alarms)
+SUITE head docker | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE head docker | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests.test_stale_nav_alarms_when_observation_time_exists) ... ok
+SUITE head docker | test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_blacklisted_vault_fails_issuer_freeze_gate) ... ok
+SUITE head docker | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests.test_missing_settlement_precision_is_a_read_error) ... ok
+SUITE head docker | test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_paused_usdc_token_fails_issuer_freeze_gate) ... ok
+SUITE head docker | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests.test_paused_vault_alarms_even_without_lane_status) ... ok
+SUITE head docker | test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_unfrozen_vault_passes_issuer_freeze_gate) ... ok
+SUITE head docker | test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) ... ok
+SUITE head docker | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests.test_live_state_not_verified_operator_test_only)
+SUITE head docker | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE head docker | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests.test_measured_live_capacity) ... ok
+SUITE head docker | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests.test_refuses_without_operator_lane_status) ... ok
+SUITE head docker | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests.test_selectors_match_cast_derivation) ... ok
+SUITE head docker | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests.test_synthetic_healthy_exit_verifies) ... ok
+SUITE head docker | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests.test_duplicate_key_is_refused) ... ok
+SUITE head docker | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests.test_malformed_api_answer_exits_4) ... ok
+SUITE head docker | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests.test_observe_requires_an_endpoint) ... ok
+SUITE head docker | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests.test_torn_last_line_is_reported_and_repairable) ... ok
+SUITE head docker | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests.test_truncated_tail_is_detected) ... ok
+SUITE head docker | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests.test_observe_appends_hash_chained_records) ... ok
+SUITE head docker | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests.test_sampler_stale_flag_raises_its_own_alarm) ... ok
+SUITE head docker | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests.test_verify_log_detects_tampering) ... ok
+SUITE head docker | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests.test_no_terms_values_are_shipped) ... ok
+SUITE head docker | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests.test_tool_directory_has_no_private_references) ... ok
+SUITE head docker | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests.test_log_that_stopped_days_ago_alarms) ... ok
+SUITE head docker | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests.test_one_missed_run_is_tolerated) ... ok
+SUITE head docker | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_on_partial_or_zero_terms) ... ok
+SUITE head docker | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_without_terms_file) ... ok
+SUITE head docker | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests.test_terms_template_ships_unset) ... ok
+SUITE head docker | 
+SUITE head docker | ----------------------------------------------------------------------
+SUITE head docker | Ran 34 tests in 10.218s
+SUITE head docker | 
+SUITE head docker | OK
+SUITE merged docker | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests.test_first_sample_alone_is_not_a_gap_and_not_idle) ... ok
+SUITE merged docker | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests.test_old_epoch_displayed_all_window_alarms)
+SUITE merged docker | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE merged docker | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests.test_route_that_appears_mid_window_has_no_gap_before_it) ... ok
+SUITE merged docker | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests.test_terms_that_could_never_alarm_are_refused) ... ok
+SUITE merged docker | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests.test_evaluate_refuses_on_empty_log) ... ok
+SUITE merged docker | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests.test_healthy_synthetic_window_passes) ... ok
+SUITE merged docker | test_live_state_alarms (test_nav_proof_watch.EvaluationTests.test_live_state_alarms)
+SUITE merged docker | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE merged docker | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests.test_stale_nav_alarms_when_observation_time_exists) ... ok
+SUITE merged docker | test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_blacklisted_vault_fails_issuer_freeze_gate) ... ok
+SUITE merged docker | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests.test_missing_settlement_precision_is_a_read_error) ... ok
+SUITE merged docker | test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_paused_usdc_token_fails_issuer_freeze_gate) ... ok
+SUITE merged docker | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests.test_paused_vault_alarms_even_without_lane_status) ... ok
+SUITE merged docker | test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_unfrozen_vault_passes_issuer_freeze_gate) ... ok
+SUITE merged docker | test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) ... ok
+SUITE merged docker | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests.test_live_state_not_verified_operator_test_only)
+SUITE merged docker | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE merged docker | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests.test_measured_live_capacity) ... ok
+SUITE merged docker | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests.test_refuses_without_operator_lane_status) ... ok
+SUITE merged docker | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests.test_selectors_match_cast_derivation) ... ok
+SUITE merged docker | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests.test_synthetic_healthy_exit_verifies) ... ok
+SUITE merged docker | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests.test_duplicate_key_is_refused) ... ok
+SUITE merged docker | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests.test_malformed_api_answer_exits_4) ... ok
+SUITE merged docker | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests.test_observe_requires_an_endpoint) ... ok
+SUITE merged docker | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests.test_torn_last_line_is_reported_and_repairable) ... ok
+SUITE merged docker | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests.test_truncated_tail_is_detected) ... ok
+SUITE merged docker | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests.test_observe_appends_hash_chained_records) ... ok
+SUITE merged docker | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests.test_sampler_stale_flag_raises_its_own_alarm) ... ok
+SUITE merged docker | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests.test_verify_log_detects_tampering) ... ok
+SUITE merged docker | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests.test_no_terms_values_are_shipped) ... ok
+SUITE merged docker | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests.test_tool_directory_has_no_private_references) ... ok
+SUITE merged docker | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests.test_log_that_stopped_days_ago_alarms) ... ok
+SUITE merged docker | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests.test_one_missed_run_is_tolerated) ... ok
+SUITE merged docker | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_on_partial_or_zero_terms) ... ok
+SUITE merged docker | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_without_terms_file) ... ok
+SUITE merged docker | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests.test_terms_template_ships_unset) ... ok
+SUITE merged docker | 
+SUITE merged docker | ----------------------------------------------------------------------
+SUITE merged docker | Ran 34 tests in 9.872s
+SUITE merged docker | 
+SUITE merged docker | OK
+SUITE red docker | test_first_sample_alone_is_not_a_gap_and_not_idle (test_nav_proof_watch.CadenceTests.test_first_sample_alone_is_not_a_gap_and_not_idle) ... ok
+SUITE red docker | test_old_epoch_displayed_all_window_alarms (test_nav_proof_watch.CadenceTests.test_old_epoch_displayed_all_window_alarms)
+SUITE red docker | Dated live shape: the October epoch shown for the whole window. ... ok
+SUITE red docker | test_route_that_appears_mid_window_has_no_gap_before_it (test_nav_proof_watch.CadenceTests.test_route_that_appears_mid_window_has_no_gap_before_it) ... ok
+SUITE red docker | test_terms_that_could_never_alarm_are_refused (test_nav_proof_watch.CadenceTests.test_terms_that_could_never_alarm_are_refused) ... ok
+SUITE red docker | test_evaluate_refuses_on_empty_log (test_nav_proof_watch.EvaluationTests.test_evaluate_refuses_on_empty_log) ... ok
+SUITE red docker | test_healthy_synthetic_window_passes (test_nav_proof_watch.EvaluationTests.test_healthy_synthetic_window_passes) ... ok
+SUITE red docker | test_live_state_alarms (test_nav_proof_watch.EvaluationTests.test_live_state_alarms)
+SUITE red docker | The dated live capture must alarm: no observation time, one stale ... ok
+SUITE red docker | test_stale_nav_alarms_when_observation_time_exists (test_nav_proof_watch.EvaluationTests.test_stale_nav_alarms_when_observation_time_exists) ... ok
+SUITE red docker | test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_blacklisted_vault_fails_issuer_freeze_gate) ... FAIL
+SUITE red docker | test_missing_settlement_precision_is_a_read_error (test_nav_proof_watch.ExitCapacityGateTests.test_missing_settlement_precision_is_a_read_error) ... ok
+SUITE red docker | test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_paused_usdc_token_fails_issuer_freeze_gate) ... FAIL
+SUITE red docker | test_paused_vault_alarms_even_without_lane_status (test_nav_proof_watch.ExitCapacityGateTests.test_paused_vault_alarms_even_without_lane_status) ... ok
+SUITE red docker | test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_unfrozen_vault_passes_issuer_freeze_gate) ... ERROR
+SUITE red docker | test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) ... 
+SUITE red docker |   test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer='0x') ... FAIL
+SUITE red docker |   test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer='0x00000000000000000000000000000000000000000000000000000000000000') ... FAIL
+SUITE red docker |   test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer='0x0000000000000000000000000000000000000000000000000000000000000002') ... FAIL
+SUITE red docker |   test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer=ValueError('eth_call error: execution reverted')) ... FAIL
+SUITE red docker | test_live_state_not_verified_operator_test_only (test_nav_proof_watch.ExitCapacityTests.test_live_state_not_verified_operator_test_only)
+SUITE red docker | Dated live state: the lane was operator-test-only on 2026-11-10, ... ok
+SUITE red docker | test_measured_live_capacity (test_nav_proof_watch.ExitCapacityTests.test_measured_live_capacity) ... ok
+SUITE red docker | test_refuses_without_operator_lane_status (test_nav_proof_watch.ExitCapacityTests.test_refuses_without_operator_lane_status) ... ok
+SUITE red docker | test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests.test_selectors_match_cast_derivation) ... ERROR
+SUITE red docker | test_synthetic_healthy_exit_verifies (test_nav_proof_watch.ExitCapacityTests.test_synthetic_healthy_exit_verifies) ... ok
+SUITE red docker | test_duplicate_key_is_refused (test_nav_proof_watch.LogIntegrityTests.test_duplicate_key_is_refused) ... ok
+SUITE red docker | test_malformed_api_answer_exits_4 (test_nav_proof_watch.LogIntegrityTests.test_malformed_api_answer_exits_4) ... ok
+SUITE red docker | test_observe_requires_an_endpoint (test_nav_proof_watch.LogIntegrityTests.test_observe_requires_an_endpoint) ... ok
+SUITE red docker | test_torn_last_line_is_reported_and_repairable (test_nav_proof_watch.LogIntegrityTests.test_torn_last_line_is_reported_and_repairable) ... ok
+SUITE red docker | test_truncated_tail_is_detected (test_nav_proof_watch.LogIntegrityTests.test_truncated_tail_is_detected) ... ok
+SUITE red docker | test_observe_appends_hash_chained_records (test_nav_proof_watch.ObservationLogTests.test_observe_appends_hash_chained_records) ... ok
+SUITE red docker | test_sampler_stale_flag_raises_its_own_alarm (test_nav_proof_watch.ObservationLogTests.test_sampler_stale_flag_raises_its_own_alarm) ... ok
+SUITE red docker | test_verify_log_detects_tampering (test_nav_proof_watch.ObservationLogTests.test_verify_log_detects_tampering) ... ok
+SUITE red docker | test_no_terms_values_are_shipped (test_nav_proof_watch.PublicTreeTests.test_no_terms_values_are_shipped) ... ok
+SUITE red docker | test_tool_directory_has_no_private_references (test_nav_proof_watch.PublicTreeTests.test_tool_directory_has_no_private_references) ... ok
+SUITE red docker | test_log_that_stopped_days_ago_alarms (test_nav_proof_watch.StoppedLogTests.test_log_that_stopped_days_ago_alarms) ... ok
+SUITE red docker | test_one_missed_run_is_tolerated (test_nav_proof_watch.StoppedLogTests.test_one_missed_run_is_tolerated) ... ok
+SUITE red docker | test_evaluate_refuses_on_partial_or_zero_terms (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_on_partial_or_zero_terms) ... ok
+SUITE red docker | test_evaluate_refuses_without_terms_file (test_nav_proof_watch.TermsRefusalTests.test_evaluate_refuses_without_terms_file) ... ok
+SUITE red docker | test_terms_template_ships_unset (test_nav_proof_watch.TermsRefusalTests.test_terms_template_ships_unset) ... ok
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | ERROR: test_unfrozen_vault_passes_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_unfrozen_vault_passes_issuer_freeze_gate)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 601, in test_unfrozen_vault_passes_issuer_freeze_gate
+SUITE red docker |     gate = verdict["gates"]["usdc_issuer_freeze"]
+SUITE red docker |            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+SUITE red docker | KeyError: 'usdc_issuer_freeze'
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | ERROR: test_selectors_match_cast_derivation (test_nav_proof_watch.ExitCapacityTests.test_selectors_match_cast_derivation)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 380, in test_selectors_match_cast_derivation
+SUITE red docker |     self.assertEqual(ec.selector("isBlacklisted(address)"), "0xfe575a87")
+SUITE red docker |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SUITE red docker |   File "/w/tools/nav-proof-watch/exit_capacity.py", line 99, in selector
+SUITE red docker |     raise ValueError(f"selector not pre-derived for {signature}; derive it "
+SUITE red docker | ValueError: selector not pre-derived for isBlacklisted(address); derive it with cast keccak/sig and add it explicitly
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_blacklisted_vault_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_blacklisted_vault_fails_issuer_freeze_gate)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 568, in test_blacklisted_vault_fails_issuer_freeze_gate
+SUITE red docker |     self.assertEqual(code, 2, out)
+SUITE red docker | AssertionError: 0 != 2 : {
+SUITE red docker |   "buyer_exit_verified": true,
+SUITE red docker |   "evaluated_at_unix_ms": 1797405901450,
+SUITE red docker |   "gates": {
+SUITE red docker |     "route_redemption_lane": {
+SUITE red docker |       "measured": [
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         },
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         }
+SUITE red docker |       ],
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "sell lane open with measured reserve"
+SUITE red docker |     },
+SUITE red docker |     "usdc_exit_lane": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "live_value_enabled": true,
+SUITE red docker |         "observed_at_unix_ms": 1794340224000,
+SUITE red docker |         "operator_test_only": false,
+SUITE red docker |         "source": "synthetic test"
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "lane reports live for users"
+SUITE red docker |     },
+SUITE red docker |     "vault_usdc_coverage": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "obligations_covered": true,
+SUITE red docker |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red docker |         "rpc": "file://eth",
+SUITE red docker |         "vault_paused": false,
+SUITE red docker |         "vault_total_obligations_usdc": 76.06714,
+SUITE red docker |         "vault_usdc": 76.06714
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red docker |     }
+SUITE red docker |   },
+SUITE red docker |   "measured_capacity": {
+SUITE red docker |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red docker |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red docker |     "usdc_exit_backing_usdc": 76.06714
+SUITE red docker |   },
+SUITE red docker |   "routes": [
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "Post Fiat NAVCoin a666",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red docker |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     },
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "BMNR Carry NAVCoin",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "0",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red docker |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     }
+SUITE red docker |   ],
+SUITE red docker |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red docker | }
+SUITE red docker | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_paused_usdc_token_fails_issuer_freeze_gate (test_nav_proof_watch.ExitCapacityGateTests.test_paused_usdc_token_fails_issuer_freeze_gate)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 574, in test_paused_usdc_token_fails_issuer_freeze_gate
+SUITE red docker |     self.assertEqual(code, 2, out)
+SUITE red docker | AssertionError: 0 != 2 : {
+SUITE red docker |   "buyer_exit_verified": true,
+SUITE red docker |   "evaluated_at_unix_ms": 1797405901461,
+SUITE red docker |   "gates": {
+SUITE red docker |     "route_redemption_lane": {
+SUITE red docker |       "measured": [
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         },
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         }
+SUITE red docker |       ],
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "sell lane open with measured reserve"
+SUITE red docker |     },
+SUITE red docker |     "usdc_exit_lane": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "live_value_enabled": true,
+SUITE red docker |         "observed_at_unix_ms": 1794340224000,
+SUITE red docker |         "operator_test_only": false,
+SUITE red docker |         "source": "synthetic test"
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "lane reports live for users"
+SUITE red docker |     },
+SUITE red docker |     "vault_usdc_coverage": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "obligations_covered": true,
+SUITE red docker |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red docker |         "rpc": "file://eth",
+SUITE red docker |         "vault_paused": false,
+SUITE red docker |         "vault_total_obligations_usdc": 76.06714,
+SUITE red docker |         "vault_usdc": 76.06714
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red docker |     }
+SUITE red docker |   },
+SUITE red docker |   "measured_capacity": {
+SUITE red docker |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red docker |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red docker |     "usdc_exit_backing_usdc": 76.06714
+SUITE red docker |   },
+SUITE red docker |   "routes": [
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "Post Fiat NAVCoin a666",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red docker |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     },
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "BMNR Carry NAVCoin",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "0",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red docker |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     }
+SUITE red docker |   ],
+SUITE red docker |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red docker | }
+SUITE red docker | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer='0x')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red docker |     self.assertEqual(code, 4, out + err)
+SUITE red docker | AssertionError: 0 != 4 : {
+SUITE red docker |   "buyer_exit_verified": true,
+SUITE red docker |   "evaluated_at_unix_ms": 1797405901637,
+SUITE red docker |   "gates": {
+SUITE red docker |     "route_redemption_lane": {
+SUITE red docker |       "measured": [
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         },
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         }
+SUITE red docker |       ],
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "sell lane open with measured reserve"
+SUITE red docker |     },
+SUITE red docker |     "usdc_exit_lane": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "live_value_enabled": true,
+SUITE red docker |         "observed_at_unix_ms": 1794340224000,
+SUITE red docker |         "operator_test_only": false,
+SUITE red docker |         "source": "synthetic test"
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "lane reports live for users"
+SUITE red docker |     },
+SUITE red docker |     "vault_usdc_coverage": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "obligations_covered": true,
+SUITE red docker |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red docker |         "rpc": "file://eth",
+SUITE red docker |         "vault_paused": false,
+SUITE red docker |         "vault_total_obligations_usdc": 76.06714,
+SUITE red docker |         "vault_usdc": 76.06714
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red docker |     }
+SUITE red docker |   },
+SUITE red docker |   "measured_capacity": {
+SUITE red docker |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red docker |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red docker |     "usdc_exit_backing_usdc": 76.06714
+SUITE red docker |   },
+SUITE red docker |   "routes": [
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "Post Fiat NAVCoin a666",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red docker |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     },
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "BMNR Carry NAVCoin",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "0",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red docker |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     }
+SUITE red docker |   ],
+SUITE red docker |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red docker | }
+SUITE red docker | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer='0x00000000000000000000000000000000000000000000000000000000000000')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red docker |     self.assertEqual(code, 4, out + err)
+SUITE red docker | AssertionError: 0 != 4 : {
+SUITE red docker |   "buyer_exit_verified": true,
+SUITE red docker |   "evaluated_at_unix_ms": 1797405901642,
+SUITE red docker |   "gates": {
+SUITE red docker |     "route_redemption_lane": {
+SUITE red docker |       "measured": [
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         },
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         }
+SUITE red docker |       ],
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "sell lane open with measured reserve"
+SUITE red docker |     },
+SUITE red docker |     "usdc_exit_lane": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "live_value_enabled": true,
+SUITE red docker |         "observed_at_unix_ms": 1794340224000,
+SUITE red docker |         "operator_test_only": false,
+SUITE red docker |         "source": "synthetic test"
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "lane reports live for users"
+SUITE red docker |     },
+SUITE red docker |     "vault_usdc_coverage": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "obligations_covered": true,
+SUITE red docker |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red docker |         "rpc": "file://eth",
+SUITE red docker |         "vault_paused": false,
+SUITE red docker |         "vault_total_obligations_usdc": 76.06714,
+SUITE red docker |         "vault_usdc": 76.06714
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red docker |     }
+SUITE red docker |   },
+SUITE red docker |   "measured_capacity": {
+SUITE red docker |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red docker |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red docker |     "usdc_exit_backing_usdc": 76.06714
+SUITE red docker |   },
+SUITE red docker |   "routes": [
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "Post Fiat NAVCoin a666",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red docker |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     },
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "BMNR Carry NAVCoin",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "0",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red docker |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     }
+SUITE red docker |   ],
+SUITE red docker |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red docker | }
+SUITE red docker | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer='0x0000000000000000000000000000000000000000000000000000000000000002')
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red docker |     self.assertEqual(code, 4, out + err)
+SUITE red docker | AssertionError: 0 != 4 : {
+SUITE red docker |   "buyer_exit_verified": true,
+SUITE red docker |   "evaluated_at_unix_ms": 1797405901646,
+SUITE red docker |   "gates": {
+SUITE red docker |     "route_redemption_lane": {
+SUITE red docker |       "measured": [
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         },
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         }
+SUITE red docker |       ],
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "sell lane open with measured reserve"
+SUITE red docker |     },
+SUITE red docker |     "usdc_exit_lane": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "live_value_enabled": true,
+SUITE red docker |         "observed_at_unix_ms": 1794340224000,
+SUITE red docker |         "operator_test_only": false,
+SUITE red docker |         "source": "synthetic test"
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "lane reports live for users"
+SUITE red docker |     },
+SUITE red docker |     "vault_usdc_coverage": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "obligations_covered": true,
+SUITE red docker |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red docker |         "rpc": "file://eth",
+SUITE red docker |         "vault_paused": false,
+SUITE red docker |         "vault_total_obligations_usdc": 76.06714,
+SUITE red docker |         "vault_usdc": 76.06714
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red docker |     }
+SUITE red docker |   },
+SUITE red docker |   "measured_capacity": {
+SUITE red docker |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red docker |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red docker |     "usdc_exit_backing_usdc": 76.06714
+SUITE red docker |   },
+SUITE red docker |   "routes": [
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "Post Fiat NAVCoin a666",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red docker |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     },
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "BMNR Carry NAVCoin",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "0",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red docker |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     }
+SUITE red docker |   ],
+SUITE red docker |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red docker | }
+SUITE red docker | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_unreadable_freeze_answer_exits_4 (test_nav_proof_watch.ExitCapacityGateTests.test_unreadable_freeze_answer_exits_4) (answer=ValueError('eth_call error: execution reverted'))
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/tools/nav-proof-watch/test_nav_proof_watch.py", line 593, in test_unreadable_freeze_answer_exits_4
+SUITE red docker |     self.assertEqual(code, 4, out + err)
+SUITE red docker | AssertionError: 0 != 4 : {
+SUITE red docker |   "buyer_exit_verified": true,
+SUITE red docker |   "evaluated_at_unix_ms": 1797405901650,
+SUITE red docker |   "gates": {
+SUITE red docker |     "route_redemption_lane": {
+SUITE red docker |       "measured": [
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         },
+SUITE red docker |         {
+SUITE red docker |           "capacity_pfusdc": 50.0,
+SUITE red docker |           "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |           "state_reason": null
+SUITE red docker |         }
+SUITE red docker |       ],
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "sell lane open with measured reserve"
+SUITE red docker |     },
+SUITE red docker |     "usdc_exit_lane": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "live_value_enabled": true,
+SUITE red docker |         "observed_at_unix_ms": 1794340224000,
+SUITE red docker |         "operator_test_only": false,
+SUITE red docker |         "source": "synthetic test"
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "lane reports live for users"
+SUITE red docker |     },
+SUITE red docker |     "vault_usdc_coverage": {
+SUITE red docker |       "measured": {
+SUITE red docker |         "obligations_covered": true,
+SUITE red docker |         "pfusdc_vault": "0xe7a432a28b20621a70e845c7f202004cf98e7a2c",
+SUITE red docker |         "rpc": "file://eth",
+SUITE red docker |         "vault_paused": false,
+SUITE red docker |         "vault_total_obligations_usdc": 76.06714,
+SUITE red docker |         "vault_usdc": 76.06714
+SUITE red docker |       },
+SUITE red docker |       "pass": true,
+SUITE red docker |       "why": "the vault must hold at least its obligations in physical USDC and not be paused"
+SUITE red docker |     }
+SUITE red docker |   },
+SUITE red docker |   "measured_capacity": {
+SUITE red docker |     "note": "measured facts only: route settlement reserves and vault USDC. Any stated capacity above these comes from the product owner's settlement terms; this tool reports what the chain actually pays.",
+SUITE red docker |     "redemption_at_nav_pfusdc_total": 100.0,
+SUITE red docker |     "usdc_exit_backing_usdc": 76.06714
+SUITE red docker |   },
+SUITE red docker |   "routes": [
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "Post Fiat NAVCoin a666",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "120222695",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 120.222695,
+SUITE red docker |       "route_id": "pftl-a666-ethereum-wA666-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     },
+SUITE red docker |     {
+SUITE red docker |       "buy_allowed": true,
+SUITE red docker |       "name": "BMNR Carry NAVCoin",
+SUITE red docker |       "redemption_capacity_pfusdc": 50.0,
+SUITE red docker |       "reserve_backed_redeem_atoms": "0",
+SUITE red docker |       "reserve_backed_redeem_pfusdc": 0.0,
+SUITE red docker |       "route_id": "pftl-bmnrc-ethereum-wBMNRC-usdc-v1",
+SUITE red docker |       "sell_allowed": true,
+SUITE red docker |       "settlement_asset_code": "PFUSDC",
+SUITE red docker |       "settlement_reserve_atoms": "50000000",
+SUITE red docker |       "state_label": "Open",
+SUITE red docker |       "state_reason": null
+SUITE red docker |     }
+SUITE red docker |   ],
+SUITE red docker |   "schema": "postfiat.nav-proof-watch.exit-capacity.v1"
+SUITE red docker | }
+SUITE red docker | VERDICT: buyer exit VERIFIED within measured capacity
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Ran 34 tests in 16.276s
+SUITE red docker | 
+SUITE red docker | FAILED (failures=6, errors=2)
+TESTS base docker(py3.12): Ran 30 tests in 14.009s / OK / rc=0 / failing=[]
+TESTS head docker(py3.12): Ran 34 tests in 10.218s / OK / rc=0 / failing=[]
+TESTS merged docker(py3.12): Ran 34 tests in 9.872s / OK / rc=0 / failing=[]
+TESTS red docker(py3.12): Ran 34 tests in 16.276s / FAILED (failures=6, errors=2) / rc=1 / failing=[test_blacklisted_vault_fails_issuer_freeze_gate test_paused_usdc_token_fails_issuer_freeze_gate test_selectors_match_cast_derivation test_unfrozen_vault_passes_issuer_freeze_gate test_unreadable_freeze_answer_exits_4]
+CHECK ok   docker(py3.12): base: Ran 30, OK
+CHECK ok   docker(py3.12): head: Ran 34 (30 existing + 4 new), OK
+CHECK ok   docker(py3.12): merged: Ran 34 (30 existing + 4 new), OK
+CHECK ok   docker(py3.12): test_blacklisted_vault_fails_issuer_freeze_gate: new at head (absent at base), ok
+CHECK ok   docker(py3.12): test_paused_usdc_token_fails_issuer_freeze_gate: new at head (absent at base), ok
+CHECK ok   docker(py3.12): test_unreadable_freeze_answer_exits_4: new at head (absent at base), ok
+CHECK ok   docker(py3.12): test_unfrozen_vault_passes_issuer_freeze_gate: new at head (absent at base), ok
+CHECK ok   docker(py3.12): red: Ran 34, FAILED (failures=6, errors=2) = exactly the 4 new tests + the extended selector test
+CHECK ok   docker(py3.12): red: test_unreadable_freeze_answer_exits_4 fails in all 4 subtests (base exits 0 on every unreadable answer)
+CHECK ok   docker(py3.12): red errors = base selector() refusing isBlacklisted(address) and the missing usdc_issuer_freeze gate
+
+## 5. selectors: stdlib Keccak-256 (keccak.py) against published vectors, then the PR's constants
+KAT ok   keccak256('' len=0) = c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470
+KAT ok   keccak256('abc' len=3) = 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45
+KAT ok   keccak256('aaaaaaaa...' len=200) = 96ea54061def936c4be90b518992fdc6f12f535068a256229aca54267b4d084d
+NOTE hashlib.sha3_256(b'') = a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a (NIST SHA3, differs: not usable)
+SELECTOR ok   known   totalObligations() = 0xfbe1f9eb (expected 0xfbe1f9eb)
+SELECTOR ok   known   paused() = 0x5c975abb (expected 0x5c975abb)
+SELECTOR ok   known   balanceOf(address) = 0x70a08231 (expected 0x70a08231)
+SELECTOR ok   known   transfer(address,uint256) = 0xa9059cbb (expected 0xa9059cbb)
+SELECTOR ok   derived isBlacklisted(address) = 0xfe575a87 (PR #777 constant 0xfe575a87)
+SELECTOR ok   derived paused() = 0x5c975abb (PR #777 constant 0x5c975abb)
+SELECTOR ok   distinct 'isBlackListed(address)' = 0xe47d6060 (must differ)
+SELECTOR ok   distinct 'isBlacklisted(address )' = 0x76b4f86b (must differ)
+SELECTOR ok   distinct 'blacklisted(address)' = 0xdbac26e9 (must differ)
+KECCAK fails=0
+CHECK ok   3.10: keccak.py KECCAK fails=0
+py3.12 KAT ok   keccak256('' len=0) = c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470
+py3.12 KAT ok   keccak256('abc' len=3) = 4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45
+py3.12 KAT ok   keccak256('aaaaaaaa...' len=200) = 96ea54061def936c4be90b518992fdc6f12f535068a256229aca54267b4d084d
+py3.12 NOTE hashlib.sha3_256(b'') = a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a (NIST SHA3, differs: not usable)
+py3.12 SELECTOR ok   known   totalObligations() = 0xfbe1f9eb (expected 0xfbe1f9eb)
+py3.12 SELECTOR ok   known   paused() = 0x5c975abb (expected 0x5c975abb)
+py3.12 SELECTOR ok   known   balanceOf(address) = 0x70a08231 (expected 0x70a08231)
+py3.12 SELECTOR ok   known   transfer(address,uint256) = 0xa9059cbb (expected 0xa9059cbb)
+py3.12 SELECTOR ok   derived isBlacklisted(address) = 0xfe575a87 (PR #777 constant 0xfe575a87)
+py3.12 SELECTOR ok   derived paused() = 0x5c975abb (PR #777 constant 0x5c975abb)
+py3.12 SELECTOR ok   distinct 'isBlackListed(address)' = 0xe47d6060 (must differ)
+py3.12 SELECTOR ok   distinct 'isBlacklisted(address )' = 0x76b4f86b (must differ)
+py3.12 SELECTOR ok   distinct 'blacklisted(address)' = 0xdbac26e9 (must differ)
+py3.12 KECCAK fails=0
+CHECK ok   3.12: keccak.py KECCAK fails=0
+LINE head tools/nav-proof-watch/exit_capacity.py:90:    known = {
+LINE head tools/nav-proof-watch/exit_capacity.py:91:        # Derived 2026-11-10 with `cast sig`:
+LINE head tools/nav-proof-watch/exit_capacity.py:92:        #   totalObligations() -> 0xfbe1f9eb
+LINE head tools/nav-proof-watch/exit_capacity.py:93:        #   paused()           -> 0x5c975abb
+LINE head tools/nav-proof-watch/exit_capacity.py:94:        #   balanceOf(address) -> 0x70a08231 (used inline above)
+LINE head tools/nav-proof-watch/exit_capacity.py:95:        # Derived 2026-12-16 as the first 4 bytes of Keccak-256 of the
+LINE head tools/nav-proof-watch/exit_capacity.py:96:        # signature, with a Keccak checked against the three selectors above:
+LINE head tools/nav-proof-watch/exit_capacity.py:97:        #   isBlacklisted(address) -> 0xfe575a87 (USDC FiatToken)
+LINE head tools/nav-proof-watch/exit_capacity.py:98:        "totalObligations()": "0x" + "fbe1f9eb",
+LINE head tools/nav-proof-watch/exit_capacity.py:99:        "paused()": "0x" + "5c975abb",
+LINE head tools/nav-proof-watch/exit_capacity.py:100:        "isBlacklisted(address)": "0x" + "fe575a87",
+LINE head tools/nav-proof-watch/exit_capacity.py:101:    }
+LINE head tools/nav-proof-watch/exit_capacity.py:112:def is_blacklisted_data(address: str) -> str:
+LINE head tools/nav-proof-watch/exit_capacity.py:113:    return (selector("isBlacklisted(address)")
+LINE head tools/nav-proof-watch/exit_capacity.py:114:            + address.lower().replace("0x", "").rjust(64, "0"))
+
+## 6. real-child-process harness at base, head and merged (harness.py)
+CHECK ok   at least 40 cases (51)
+CHECK ok   3.10: harness ran at base (51 cases, empty stderr)
+CHECK ok   3.10: harness ran at head (51 cases, empty stderr)
+CHECK ok   3.10: harness ran at merged (51 cases, empty stderr)
+CMP ok   base   a01-healthy | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a01-healthy | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   merged a01-healthy | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   base   a02-bl1 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a02-bl1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged a02-bl1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   a03-up1 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a03-up1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+CMP ok   merged a03-up1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+CMP ok   base   a04-bl1-up1 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a04-bl1-up1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,1 out=-
+CMP ok   merged a04-bl1-up1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,1 out=-
+CMP ok   base   a05-bl-empty | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a05-bl-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a05-bl-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a06-bl-31bytes | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a06-bl-31bytes | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a06-bl-31bytes | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a07-bl-2 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a07-bl-2 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a07-bl-2 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a08-bl-2words | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a08-bl-2words | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a08-bl-2words | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a09-bl-revert | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a09-bl-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a09-bl-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a10-bl-null | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a10-bl-null | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a10-bl-null | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a11-bl-number | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a11-bl-number | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a11-bl-number | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a12-bl-0X | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a12-bl-0X | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a12-bl-0X | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a13-bl-max | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a13-bl-max | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a13-bl-max | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a14-bl-dirty | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a14-bl-dirty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a14-bl-dirty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a15-bl-space | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a15-bl-space | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   merged a15-bl-space | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   base   a16-bl-underscore | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a16-bl-underscore | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged a16-bl-underscore | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   a17-bl-nonhex | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a17-bl-nonhex | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a17-bl-nonhex | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a18-bl-http500 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a18-bl-http500 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a18-bl-http500 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a19-bl-notjson | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a19-bl-notjson | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a19-bl-notjson | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a20-bl-result-and-error | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a20-bl-result-and-error | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged a20-bl-result-and-error | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   a21-bl1-wrong-id | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   a21-bl1-wrong-id | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged a21-bl1-wrong-id | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   b01-up-empty | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b01-up-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b01-up-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   b02-up-2 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b02-up-2 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b02-up-2 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   b03-up-revert | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b03-up-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b03-up-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   b04-up-31bytes | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b04-up-31bytes | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b04-up-31bytes | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   b05-up-2words | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b05-up-2words | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b05-up-2words | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   b06-up-null | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b06-up-null | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b06-up-null | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   b07-up-http500 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   b07-up-http500 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged b07-up-http500 | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   c01-bl1-lane-missing | rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c01-bl1-lane-missing | rc=2 failed=usdc_issuer_freeze refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged c01-bl1-lane-missing | rc=2 failed=usdc_issuer_freeze refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   c02-lane-missing | rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c02-lane-missing | rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   merged c02-lane-missing | rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   base   c03-bl1-vault-paused | rc=2 failed=vault_usdc_coverage refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c03-bl1-vault-paused | rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged c03-bl1-vault-paused | rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   c04-bl1-routes-closed | rc=2 failed=route_redemption_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c04-bl1-routes-closed | rc=2 failed=route_redemption_lane,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged c04-bl1-routes-closed | rc=2 failed=route_redemption_lane,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   c05-bl1-lane-notlive | rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c05-bl1-lane-notlive | rc=2 failed=usdc_exit_lane,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged c05-bl1-lane-notlive | rc=2 failed=usdc_exit_lane,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   c06-up1-uncovered | rc=2 failed=vault_usdc_coverage refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c06-up1-uncovered | rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+CMP ok   merged c06-up1-uncovered | rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+CMP ok   base   c07-lane-notlive | rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c07-lane-notlive | rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   merged c07-lane-notlive | rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   base   c08-bl-empty-routes-closed | rc=2 failed=route_redemption_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c08-bl-empty-routes-closed | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged c08-bl-empty-routes-closed | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   c09-bl-empty-lane-missing | rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c09-bl-empty-lane-missing | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   merged c09-bl-empty-lane-missing | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-
+CMP ok   base   c10-config-usdc-bl1 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c10-config-usdc-bl1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   merged c10-config-usdc-bl1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+CMP ok   base   c11-config-vault-mixedcase | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c11-config-vault-mixedcase | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   merged c11-config-vault-mixedcase | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   base   c12-up1-lane-missing | rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   c12-up1-lane-missing | rc=2 failed=usdc_issuer_freeze refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+CMP ok   merged c12-up1-lane-missing | rc=2 failed=usdc_issuer_freeze refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+CMP ok   base   d01-bal-revert | rc=4 failed=- refused=- err=read_failed calls=bal freeze=absent out=-
+CMP ok   head   d01-bal-revert | rc=4 failed=- refused=- err=read_failed calls=bal freeze=absent out=-
+CMP ok   merged d01-bal-revert | rc=4 failed=- refused=- err=read_failed calls=bal freeze=absent out=-
+CMP ok   base   d02-tob-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob freeze=absent out=-
+CMP ok   head   d02-tob-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob freeze=absent out=-
+CMP ok   merged d02-tob-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob freeze=absent out=-
+CMP ok   base   d03-vpause-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   d03-vpause-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+CMP ok   merged d03-vpause-revert | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+CMP ok   base   d04-vpause-2 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   d04-vpause-2 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   merged d04-vpause-2 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+CMP ok   base   d05-routes-500 | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   head   d05-routes-500 | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   merged d05-routes-500 | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   base   d06-routes-badschema | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   head   d06-routes-badschema | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   merged d06-routes-badschema | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   base   d07-eth-down | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   head   d07-eth-down | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   merged d07-eth-down | rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CMP ok   base   d08-out-healthy | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=same
+CMP ok   head   d08-out-healthy | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=same
+CMP ok   merged d08-out-healthy | rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=same
+CMP ok   base   d09-out-bl1 | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=same
+CMP ok   head   d09-out-bl1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=same
+CMP ok   merged d09-out-bl1 | rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=same
+CMP ok   base   d10-up-notjson | rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   d10-up-notjson | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   merged d10-up-notjson | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-
+CMP ok   base   d11-vpause-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+CMP ok   head   d11-vpause-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+CMP ok   merged d11-vpause-empty | rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+COMPARE cases=51 trees=3 mismatches=0
+CHECK ok   3.10: compare: base, head and merged equal their written wants (merged = head wants)
+CHECK ok   3.12: harness ran at head (51 cases)
+CHECK ok   3.12: all 51 head labels identical to the 3.10 run
+sha256 base.cases.jsonl a873f37b410d14606a694f364edf10c08140d1d24e64c1ca3c020b61007ffa01
+sha256 head.cases.jsonl 16b27a2990291801a5747e04366439e3d5ab107b3d2fc2d0fea1268d4321c6f2
+sha256 merged.cases.jsonl 16b27a2990291801a5747e04366439e3d5ab107b3d2fc2d0fea1268d4321c6f2
+# head records with exit code, verdict line and stderr (every case)
+CASE head {"desc": "all reads healthy, lane live", "id": "a01-healthy", "label": "rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit VERIFIED within measured capacity"}
+CASE head {"desc": "isBlacklisted(vault) = true", "id": "a02-bl1", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "USDC paused() = true", "id": "a03-up1", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "both freeze reads true", "id": "a04-bl1-up1", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,1 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "isBlacklisted answers 0x (no such function)", "id": "a05-bl-empty", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x'", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted answers 31 bytes", "id": "a06-bl-31bytes", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x00000000000000000000000000000000000000000000000000000000000000'", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted word holds 2", "id": "a07-bl-2", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: boolean word holds 2, not 0 or 1", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted answers two words (second = 1)", "id": "a08-bl-2words", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001'", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted JSON-RPC error (execution reverted)", "id": "a09-bl-revert", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: eth_call error: {'code': 3, 'message': 'execution reverted'}", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted result null", "id": "a10-bl-null", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: eth_call returned None", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted result is a JSON number", "id": "a11-bl-number", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: eth_call returned 1", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted result with upper-case 0X prefix", "id": "a12-bl-0X", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: eth_call returned '0X0000000000000000000000000000000000000000000000000000000000000001'", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted word = 2**256-1", "id": "a13-bl-max", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: boolean word holds 115792089237316195423570985008687907853269984665640564039457584007913129639935, not 0 or 1", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted word with dirty high byte and low bit 1", "id": "a14-bl-dirty", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: boolean word holds 7237005577332262213973186563042994240829374041602535252466099000494570602497, not 0 or 1", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted 63 hex digits + trailing space (66 chars)", "id": "a15-bl-space", "label": "rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit VERIFIED within measured capacity"}
+CASE head {"desc": "isBlacklisted 0x + 61 zeros + _01 (66 chars)", "id": "a16-bl-underscore", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "isBlacklisted 64 non-hex chars", "id": "a17-bl-nonhex", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: invalid literal for int() with base 16: '0xgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg'", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted call gets HTTP 500", "id": "a18-bl-http500", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: HTTP Error 500: Internal Server Error", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted call gets a non-JSON body", "id": "a19-bl-notjson", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: Expecting value: line 1 column 1 (char 0)", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted answer has result 0 and error", "id": "a20-bl-result-and-error", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: eth_call error: {'code': -32000, 'message': 'x'}", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted = true with JSON-RPC id 99", "id": "a21-bl1-wrong-id", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "USDC paused() answers 0x", "id": "b01-up-empty", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x'", "verdict_line": ""}
+CASE head {"desc": "USDC paused() word holds 2", "id": "b02-up-2", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: boolean word holds 2, not 0 or 1", "verdict_line": ""}
+CASE head {"desc": "USDC paused() JSON-RPC error", "id": "b03-up-revert", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: eth_call error: {'code': 3, 'message': 'execution reverted'}", "verdict_line": ""}
+CASE head {"desc": "USDC paused() answers 31 bytes", "id": "b04-up-31bytes", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x00000000000000000000000000000000000000000000000000000000000000'", "verdict_line": ""}
+CASE head {"desc": "USDC paused() answers two words (second = 1)", "id": "b05-up-2words", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001'", "verdict_line": ""}
+CASE head {"desc": "USDC paused() result null", "id": "b06-up-null", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: eth_call returned None", "verdict_line": ""}
+CASE head {"desc": "USDC paused() call gets HTTP 500", "id": "b07-up-http500", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: HTTP Error 500: Internal Server Error", "verdict_line": ""}
+CASE head {"desc": "blacklisted + no lane file", "id": "c01-bl1-lane-missing", "label": "rc=2 failed=usdc_issuer_freeze refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze; operator input also missing for: usdc_exit_lane"}
+CASE head {"desc": "healthy + no lane file", "id": "c02-lane-missing", "label": "rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-", "stderr": "", "verdict_line": "VERDICT: REFUSED \u2014 operator input missing for: usdc_exit_lane; nothing guessed"}
+CASE head {"desc": "blacklisted + vault paused", "id": "c03-bl1-vault-paused", "label": "rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: vault_usdc_coverage, usdc_issuer_freeze"}
+CASE head {"desc": "blacklisted + no sell lane", "id": "c04-bl1-routes-closed", "label": "rc=2 failed=route_redemption_lane,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: route_redemption_lane, usdc_issuer_freeze"}
+CASE head {"desc": "blacklisted + lane not live", "id": "c05-bl1-lane-notlive", "label": "rc=2 failed=usdc_exit_lane,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_exit_lane, usdc_issuer_freeze"}
+CASE head {"desc": "USDC paused + obligations above balance", "id": "c06-up1-uncovered", "label": "rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: vault_usdc_coverage, usdc_issuer_freeze"}
+CASE head {"desc": "healthy + lane not live", "id": "c07-lane-notlive", "label": "rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_exit_lane"}
+CASE head {"desc": "isBlacklisted 0x + no sell lane", "id": "c08-bl-empty-routes-closed", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x'", "verdict_line": ""}
+CASE head {"desc": "isBlacklisted 0x + no lane file", "id": "c09-bl-empty-lane-missing", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=-", "stderr": "ERROR: read failed: expected one 32-byte boolean word, got '0x'", "verdict_line": ""}
+CASE head {"desc": "--config usdc_token override, blacklisted there", "id": "c10-config-usdc-bl1", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "--config pfusdc_vault in mixed case, healthy", "id": "c11-config-vault-mixedcase", "label": "rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit VERIFIED within measured capacity"}
+CASE head {"desc": "USDC paused + no lane file", "id": "c12-up1-lane-missing", "label": "rc=2 failed=usdc_issuer_freeze refused=usdc_exit_lane err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze; operator input also missing for: usdc_exit_lane"}
+CASE head {"desc": "balanceOf JSON-RPC error (first call)", "id": "d01-bal-revert", "label": "rc=4 failed=- refused=- err=read_failed calls=bal freeze=absent out=-", "stderr": "ERROR: read failed: eth_call error: {'code': 3, 'message': 'boom'}", "verdict_line": ""}
+CASE head {"desc": "totalObligations answers 0x", "id": "d02-tob-empty", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob freeze=absent out=-", "stderr": "ERROR: read failed: invalid literal for int() with base 16: '0x'", "verdict_line": ""}
+CASE head {"desc": "vault paused() JSON-RPC error", "id": "d03-vpause-revert", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-", "stderr": "ERROR: read failed: eth_call error: {'code': 3, 'message': 'boom'}", "verdict_line": ""}
+CASE head {"desc": "vault paused() word holds 2 (read_uint, pre-existing)", "id": "d04-vpause-2", "label": "rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-", "stderr": "", "verdict_line": "VERDICT: buyer exit VERIFIED within measured capacity"}
+CASE head {"desc": "routes endpoint HTTP 500", "id": "d05-routes-500", "label": "rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-", "stderr": "ERROR: read failed: HTTP Error 500: Internal Server Error", "verdict_line": ""}
+CASE head {"desc": "routes answer with another schema", "id": "d06-routes-badschema", "label": "rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-", "stderr": "ERROR: read failed: unexpected routes schema: 'postfiat.navcoin.routes.v0'", "verdict_line": ""}
+CASE head {"desc": "Ethereum RPC port closed", "id": "d07-eth-down", "label": "rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-", "stderr": "ERROR: read failed: <urlopen error [Errno 111] Connection refused>", "verdict_line": ""}
+CASE head {"desc": "--out file, healthy", "id": "d08-out-healthy", "label": "rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=same", "stderr": "", "verdict_line": "VERDICT: buyer exit VERIFIED within measured capacity"}
+CASE head {"desc": "--out file, blacklisted", "id": "d09-out-bl1", "label": "rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=same", "stderr": "", "verdict_line": "VERDICT: buyer exit NOT VERIFIED; failed gates: usdc_issuer_freeze"}
+CASE head {"desc": "USDC paused() call gets a non-JSON body", "id": "d10-up-notjson", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=-", "stderr": "ERROR: read failed: Expecting value: line 1 column 1 (char 0)", "verdict_line": ""}
+CASE head {"desc": "vault paused() answers 0x", "id": "d11-vpause-empty", "label": "rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-", "stderr": "ERROR: read failed: invalid literal for int() with base 16: '0x'", "verdict_line": ""}
+# base records (labels only)
+CASE base a01-healthy rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a02-bl1 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a03-up1 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a04-bl1-up1 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a05-bl-empty rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a06-bl-31bytes rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a07-bl-2 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a08-bl-2words rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a09-bl-revert rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a10-bl-null rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a11-bl-number rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a12-bl-0X rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a13-bl-max rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a14-bl-dirty rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a15-bl-space rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a16-bl-underscore rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a17-bl-nonhex rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a18-bl-http500 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a19-bl-notjson rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a20-bl-result-and-error rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base a21-bl1-wrong-id rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b01-up-empty rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b02-up-2 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b03-up-revert rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b04-up-31bytes rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b05-up-2words rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b06-up-null rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base b07-up-http500 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c01-bl1-lane-missing rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c02-lane-missing rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c03-bl1-vault-paused rc=2 failed=vault_usdc_coverage refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c04-bl1-routes-closed rc=2 failed=route_redemption_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c05-bl1-lane-notlive rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c06-up1-uncovered rc=2 failed=vault_usdc_coverage refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c07-lane-notlive rc=2 failed=usdc_exit_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c08-bl-empty-routes-closed rc=2 failed=route_redemption_lane refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c09-bl-empty-lane-missing rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c10-config-usdc-bl1 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c11-config-vault-mixedcase rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base c12-up1-lane-missing rc=3 failed=- refused=usdc_exit_lane err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base d01-bal-revert rc=4 failed=- refused=- err=read_failed calls=bal freeze=absent out=-
+CASE base d02-tob-empty rc=4 failed=- refused=- err=read_failed calls=bal,tob freeze=absent out=-
+CASE base d03-vpause-revert rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+CASE base d04-vpause-2 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base d05-routes-500 rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CASE base d06-routes-badschema rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CASE base d07-eth-down rc=4 failed=- refused=- err=read_failed calls=- freeze=absent out=-
+CASE base d08-out-healthy rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=same
+CASE base d09-out-bl1 rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=same
+CASE base d10-up-notjson rc=0 failed=- refused=- err=- calls=bal,tob,vpause freeze=absent out=-
+CASE base d11-vpause-empty rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause freeze=absent out=-
+
+## 7. mutants of the PR's gate (mutants.py): PR tests vs this harness
+SELFTEST ok   M1 old text once, on head L271: True; mutated file compiles
+SELFTEST ok   M2 old text once, on head L271: True; mutated file compiles
+SELFTEST ok   M3 old text once, on head L126: True; mutated file compiles
+SELFTEST ok   M4 old text once, on head L129: True; mutated file compiles
+SELFTEST ok   M5 old text once, on head L214: True; mutated file compiles
+SELFTEST ok   M6 old text once, on head L214: True; mutated file compiles
+SELFTEST ok   M7 old text once, on head L213: True; mutated file compiles
+SELFTEST ok   M8 old text once, on head L100: True; mutated file compiles
+SELFTEST ok   M9 old text once, on head L126: True; mutated file compiles
+SELFTEST fails=0
+CHECK ok   mutant self-test: each old text once at its head line, mutated file compiles
+MUTANT M1	L271	'"pass": not vault_blacklisted and not usdc_paused,'	'"pass": not vault_blacklisted,'	gate ignores a paused USDC token
+MUTANT M2	L271	'"pass": not vault_blacklisted and not usdc_paused,'	'"pass": not usdc_paused,'	gate ignores a blacklisted vault
+MUTANT M3	L126	'if len(result) != 66:'	'if False:'	read_bool accepts answers of any length
+MUTANT M4	L129	'if value not in (0, 1):'	'if value < 0:'	read_bool accepts any value; only 1 means true
+MUTANT M5	L214	'usdc_paused = read_bool(eth_call(eth_rpc, usdc, selector("paused()"),'	'usdc_paused = bool(read_uint(eth_call(eth_rpc, usdc, selector("paused()"),'	USDC paused() read leniently with read_uint (as the vault's paused() is): unreadable -> guessed
+MUTANT M6	L214	'usdc_paused = read_bool(eth_call(eth_rpc, usdc, selector("paused()"),'	'usdc_paused = read_bool(eth_call(eth_rpc, vault, selector("paused()"),'	USDC paused() asked of the vault instead of the USDC token
+MUTANT M7	L213	'is_blacklisted_data(vault), timeout))'	'is_blacklisted_data(usdc), timeout))'	isBlacklisted asked about the USDC token address instead of the vault
+MUTANT M8	L100	'"isBlacklisted(address)": "0x" + "fe575a87",'	'"isBlacklisted(address)": "0x" + "fe575a88",'	wrong isBlacklisted selector
+MUTANT M9	L126	'if len(result) != 66:'	'if len(result) < 66:'	read_bool accepts answers longer than one word
+MUTDIFF M1 @@ -268,7 +268,7 @@
+MUTDIFF M1      }
+MUTDIFF M1  
+MUTDIFF M1      gates["usdc_issuer_freeze"] = {
+MUTDIFF M1 -        "pass": not vault_blacklisted and not usdc_paused,
+MUTDIFF M1 +        "pass": not vault_blacklisted,
+MUTDIFF M1          "measured": {
+MUTDIFF M1              "usdc_token": usdc,
+MUTDIFF M1              "pfusdc_vault": vault,
+MUTANT_PRTESTS M1 Ran 34 tests in 12.550s / FAILED (failures=1) / failing=[test_paused_usdc_token_fails_issuer_freeze_gate]
+MUTANT_CASES M1 differ_from_head=3/51 [a03-up1,c06-up1-uncovered,c12-up1-lane-missing]
+MUTANT_EXAMPLE M1 a03-up1 head: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+MUTANT_EXAMPLE M1 c06-up1-uncovered head: rc=2 failed=vault_usdc_coverage,usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=- | mutant: rc=2 failed=vault_usdc_coverage refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+MUTANT_RESULT M1 pr_tests=KILLED harness=KILLED(3/51) killed_by=both
+MUTDIFF M2 @@ -268,7 +268,7 @@
+MUTDIFF M2      }
+MUTDIFF M2  
+MUTDIFF M2      gates["usdc_issuer_freeze"] = {
+MUTDIFF M2 -        "pass": not vault_blacklisted and not usdc_paused,
+MUTDIFF M2 +        "pass": not usdc_paused,
+MUTDIFF M2          "measured": {
+MUTDIFF M2              "usdc_token": usdc,
+MUTDIFF M2              "pfusdc_vault": vault,
+MUTANT_PRTESTS M2 Ran 34 tests in 12.177s / FAILED (failures=1) / failing=[test_blacklisted_vault_fails_issuer_freeze_gate]
+MUTANT_CASES M2 differ_from_head=9/51 [a02-bl1,a16-bl-underscore,a21-bl1-wrong-id,c01-bl1-lane-missing,c03-bl1-vault-paused,c04-bl1-routes-closed,c05-bl1-lane-notlive,c10-config-usdc-bl1,d09-out-bl1]
+MUTANT_EXAMPLE M2 a02-bl1 head: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+MUTANT_EXAMPLE M2 a16-bl-underscore head: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+MUTANT_RESULT M2 pr_tests=KILLED harness=KILLED(9/51) killed_by=both
+MUTDIFF M3 @@ -123,7 +123,7 @@
+MUTDIFF M3      # empty "0x" of a contract without the function, a short or long answer,
+MUTDIFF M3      # another value) is unreadable: raise, so the run exits 4 instead of
+MUTDIFF M3      # passing a gate on a guessed answer.
+MUTDIFF M3 -    if len(result) != 66:
+MUTDIFF M3 +    if False:
+MUTDIFF M3          raise ValueError(f"expected one 32-byte boolean word, got {result!r}")
+MUTDIFF M3      value = int(result, 16)
+MUTDIFF M3      if value not in (0, 1):
+MUTANT_PRTESTS M3 Ran 34 tests in 8.731s / FAILED (failures=1) / failing=[test_unreadable_freeze_answer_exits_4]
+MUTANT_CASES M3 differ_from_head=4/51 [a06-bl-31bytes,a08-bl-2words,b04-up-31bytes,b05-up-2words]
+MUTANT_EXAMPLE M3 a06-bl-31bytes head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+MUTANT_EXAMPLE M3 a08-bl-2words head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=- | mutant: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+MUTANT_RESULT M3 pr_tests=KILLED harness=KILLED(4/51) killed_by=both
+MUTDIFF M4 @@ -126,7 +126,7 @@
+MUTDIFF M4      if len(result) != 66:
+MUTDIFF M4          raise ValueError(f"expected one 32-byte boolean word, got {result!r}")
+MUTDIFF M4      value = int(result, 16)
+MUTDIFF M4 -    if value not in (0, 1):
+MUTDIFF M4 +    if value < 0:
+MUTDIFF M4          raise ValueError(f"boolean word holds {value}, not 0 or 1")
+MUTDIFF M4      return value == 1
+MUTDIFF M4  
+MUTANT_PRTESTS M4 Ran 34 tests in 10.686s / FAILED (failures=1) / failing=[test_unreadable_freeze_answer_exits_4]
+MUTANT_CASES M4 differ_from_head=4/51 [a07-bl-2,a13-bl-max,a14-bl-dirty,b02-up-2]
+MUTANT_EXAMPLE M4 a07-bl-2 head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+MUTANT_EXAMPLE M4 a13-bl-max head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+MUTANT_RESULT M4 pr_tests=KILLED harness=KILLED(4/51) killed_by=both
+MUTDIFF M5 @@ -211,8 +211,8 @@
+MUTDIFF M5      # token. Either leaves the vault's balance on chain but unable to move.
+MUTDIFF M5      vault_blacklisted = read_bool(eth_call(eth_rpc, usdc,
+MUTDIFF M5                                             is_blacklisted_data(vault), timeout))
+MUTDIFF M5 -    usdc_paused = read_bool(eth_call(eth_rpc, usdc, selector("paused()"),
+MUTDIFF M5 -                                     timeout))
+MUTDIFF M5 +    usdc_paused = bool(read_uint(eth_call(eth_rpc, usdc, selector("paused()"),
+MUTDIFF M5 +                                     timeout)))
+MUTDIFF M5      ethereum = {
+MUTDIFF M5          "rpc": eth_rpc,
+MUTDIFF M5          "pfusdc_vault": vault,
+MUTANT_PRTESTS M5 Ran 34 tests in 8.986s / OK / failing=[]
+MUTANT_CASES M5 differ_from_head=3/51 [b02-up-2,b04-up-31bytes,b05-up-2words]
+MUTANT_EXAMPLE M5 b02-up-2 head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=- | mutant: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+MUTANT_EXAMPLE M5 b04-up-31bytes head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=-
+MUTANT_RESULT M5 pr_tests=SURVIVED harness=KILLED(3/51) killed_by=harness-only
+MUTDIFF M6 @@ -211,7 +211,7 @@
+MUTDIFF M6      # token. Either leaves the vault's balance on chain but unable to move.
+MUTDIFF M6      vault_blacklisted = read_bool(eth_call(eth_rpc, usdc,
+MUTDIFF M6                                             is_blacklisted_data(vault), timeout))
+MUTDIFF M6 -    usdc_paused = read_bool(eth_call(eth_rpc, usdc, selector("paused()"),
+MUTDIFF M6 +    usdc_paused = read_bool(eth_call(eth_rpc, vault, selector("paused()"),
+MUTDIFF M6                                       timeout))
+MUTDIFF M6      ethereum = {
+MUTDIFF M6          "rpc": eth_rpc,
+MUTANT_PRTESTS M6 Ran 34 tests in 11.197s / FAILED (failures=1) / failing=[test_paused_usdc_token_fails_issuer_freeze_gate]
+MUTANT_CASES M6 differ_from_head=28/51 [a01-healthy,a02-bl1,a03-up1,a04-bl1-up1,a15-bl-space,a16-bl-underscore,a21-bl1-wrong-id,b01-up-empty,b02-up-2,b03-up-revert,b04-up-31bytes,b05-up-2words,b06-up-null,b07-up-http500,c01-bl1-lane-missing,c02-lane-missing,c03-bl1-vault-paused,c04-bl1-routes-closed,c05-bl1-lane-notlive,c06-up1-uncovered,c07-lane-notlive,c10-config-usdc-bl1,c11-config-vault-mixedcase,c12-up1-lane-missing,d04-vpause-2,d08-out-healthy,d09-out-bl1,d10-up-notjson]
+MUTANT_EXAMPLE M6 a01-healthy head: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),vpause freeze=0,0 out=-
+MUTANT_EXAMPLE M6 a02-bl1 head: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=- | mutant: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),vpause freeze=1,0 out=-
+MUTANT_RESULT M6 pr_tests=KILLED harness=KILLED(28/51) killed_by=both
+MUTDIFF M7 @@ -210,7 +210,7 @@
+MUTDIFF M7      # Issuer freeze: the USDC issuer can blacklist any address or pause the
+MUTDIFF M7      # token. Either leaves the vault's balance on chain but unable to move.
+MUTDIFF M7      vault_blacklisted = read_bool(eth_call(eth_rpc, usdc,
+MUTDIFF M7 -                                           is_blacklisted_data(vault), timeout))
+MUTDIFF M7 +                                           is_blacklisted_data(usdc), timeout))
+MUTDIFF M7      usdc_paused = read_bool(eth_call(eth_rpc, usdc, selector("paused()"),
+MUTDIFF M7                                       timeout))
+MUTDIFF M7      ethereum = {
+MUTANT_PRTESTS M7 Ran 34 tests in 11.484s / OK / failing=[]
+MUTANT_CASES M7 differ_from_head=44/51 [a01-healthy,a02-bl1,a03-up1,a04-bl1-up1,a05-bl-empty,a06-bl-31bytes,a07-bl-2,a08-bl-2words,a09-bl-revert,a10-bl-null,a11-bl-number,a12-bl-0X,a13-bl-max,a14-bl-dirty,a15-bl-space,a16-bl-underscore,a17-bl-nonhex,a18-bl-http500,a19-bl-notjson,a20-bl-result-and-error,a21-bl1-wrong-id,b01-up-empty,b02-up-2,b03-up-revert,b04-up-31bytes,b05-up-2words,b06-up-null,b07-up-http500,c01-bl1-lane-missing,c02-lane-missing,c03-bl1-vault-paused,c04-bl1-routes-closed,c05-bl1-lane-notlive,c06-up1-uncovered,c07-lane-notlive,c08-bl-empty-routes-closed,c09-bl-empty-lane-missing,c10-config-usdc-bl1,c11-config-vault-mixedcase,c12-up1-lane-missing,d04-vpause-2,d08-out-healthy,d09-out-bl1,d10-up-notjson]
+MUTANT_EXAMPLE M7 a01-healthy head: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=- | mutant: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(other),upause freeze=0,0 out=-
+MUTANT_EXAMPLE M7 a02-bl1 head: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=- | mutant: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(other),upause freeze=1,0 out=-
+MUTANT_RESULT M7 pr_tests=SURVIVED harness=KILLED(44/51) killed_by=harness-only
+MUTDIFF M8 @@ -97,7 +97,7 @@
+MUTDIFF M8          #   isBlacklisted(address) -> 0xfe575a87 (USDC FiatToken)
+MUTDIFF M8          "totalObligations()": "0x" + "fbe1f9eb",
+MUTDIFF M8          "paused()": "0x" + "5c975abb",
+MUTDIFF M8 -        "isBlacklisted(address)": "0x" + "fe575a87",
+MUTDIFF M8 +        "isBlacklisted(address)": "0x" + "fe575a88",
+MUTDIFF M8      }
+MUTDIFF M8      if signature in known:
+MUTDIFF M8          return known[signature]
+MUTANT_PRTESTS M8 Ran 34 tests in 10.132s / FAILED (failures=9) / failing=[test_blacklisted_vault_fails_issuer_freeze_gate,test_live_state_not_verified_operator_test_only,test_measured_live_capacity,test_paused_usdc_token_fails_issuer_freeze_gate,test_paused_vault_alarms_even_without_lane_status,test_refuses_without_operator_lane_status,test_selectors_match_cast_derivation,test_synthetic_healthy_exit_verifies,test_unfrozen_vault_passes_issuer_freeze_gate]
+MUTANT_CASES M8 differ_from_head=44/51 [a01-healthy,a02-bl1,a03-up1,a04-bl1-up1,a05-bl-empty,a06-bl-31bytes,a07-bl-2,a08-bl-2words,a09-bl-revert,a10-bl-null,a11-bl-number,a12-bl-0X,a13-bl-max,a14-bl-dirty,a15-bl-space,a16-bl-underscore,a17-bl-nonhex,a18-bl-http500,a19-bl-notjson,a20-bl-result-and-error,a21-bl1-wrong-id,b01-up-empty,b02-up-2,b03-up-revert,b04-up-31bytes,b05-up-2words,b06-up-null,b07-up-http500,c01-bl1-lane-missing,c02-lane-missing,c03-bl1-vault-paused,c04-bl1-routes-closed,c05-bl1-lane-notlive,c06-up1-uncovered,c07-lane-notlive,c08-bl-empty-routes-closed,c09-bl-empty-lane-missing,c10-config-usdc-bl1,c11-config-vault-mixedcase,c12-up1-lane-missing,d04-vpause-2,d08-out-healthy,d09-out-bl1,d10-up-notjson]
+MUTANT_EXAMPLE M8 a01-healthy head: rc=0 failed=- refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,0 out=- | mutant: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,unknown freeze=absent out=-
+MUTANT_EXAMPLE M8 a02-bl1 head: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=- | mutant: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,unknown freeze=absent out=-
+MUTANT_RESULT M8 pr_tests=KILLED harness=KILLED(44/51) killed_by=both
+MUTDIFF M9 @@ -123,7 +123,7 @@
+MUTDIFF M9      # empty "0x" of a contract without the function, a short or long answer,
+MUTDIFF M9      # another value) is unreadable: raise, so the run exits 4 instead of
+MUTDIFF M9      # passing a gate on a guessed answer.
+MUTDIFF M9 -    if len(result) != 66:
+MUTDIFF M9 +    if len(result) < 66:
+MUTDIFF M9          raise ValueError(f"expected one 32-byte boolean word, got {result!r}")
+MUTDIFF M9      value = int(result, 16)
+MUTDIFF M9      if value not in (0, 1):
+MUTANT_PRTESTS M9 Ran 34 tests in 11.421s / OK / failing=[]
+MUTANT_CASES M9 differ_from_head=2/51 [a08-bl-2words,b05-up-2words]
+MUTANT_EXAMPLE M9 a08-bl-2words head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault) freeze=absent out=- | mutant: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=1,0 out=-
+MUTANT_EXAMPLE M9 b05-up-2words head: rc=4 failed=- refused=- err=read_failed calls=bal,tob,vpause,isbl(vault),upause freeze=absent out=- | mutant: rc=2 failed=usdc_issuer_freeze refused=- err=- calls=bal,tob,vpause,isbl(vault),upause freeze=0,1 out=-
+MUTANT_RESULT M9 pr_tests=SURVIVED harness=KILLED(2/51) killed_by=harness-only
+MUTANTS killed=9 of 9; killed only by this harness (PR test gaps): M5 M7 M9
+CHECK ok   every mutant killed (at least 6)
+
+## 8. cleanup
+scratch trees removed
+
+RESULT fails=0
