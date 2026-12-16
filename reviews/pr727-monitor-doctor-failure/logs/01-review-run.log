@@ -1,0 +1,595 @@
+pr727 monitor doctor-failure review run - 2026-12-16T01:43:07Z
+base b8794b5979c5d8aa2c30bcf6d2a15f88e9f10535
+head b9d77ce167d26d2d89fe32299183dd2a70985e8a
+main 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+host python: Python 3.10.12 (/usr/bin/python3)
+git: git version 2.34.1
+
+## 1. pins, PR state, PR diff
+ls-remote 2449b304bb087eac56c1e31291bc5eea5d4d7a68	refs/heads/main
+ls-remote b9d77ce167d26d2d89fe32299183dd2a70985e8a	refs/pull/727/head
+CHECK ok   refs/pull/727/head = pinned head
+PR_STATE open merged=false base_ref=main head_sha=b9d77ce167d26d2d89fe32299183dd2a70985e8a
+CHECK ok   b8794b5979c5d8aa2c30bcf6d2a15f88e9f10535 is a commit in the clone
+CHECK ok   b9d77ce167d26d2d89fe32299183dd2a70985e8a is a commit in the clone
+CHECK ok   2449b304bb087eac56c1e31291bc5eea5d4d7a68 is a commit in the clone
+merge-base(main 2449b304bb087eac56c1e31291bc5eea5d4d7a68, head) = b8794b5979c5d8aa2c30bcf6d2a15f88e9f10535; main is 137 commits ahead of it
+CHECK ok   merge-base of pinned main and head = pinned base
+main today = pinned main
+NUMSTAT 85	0	python/tests/test_monitor_snapshot.py
+NUMSTAT 10	1	scripts/testnet-monitor-snapshot
+CHECK ok   PR = +85 python/tests/test_monitor_snapshot.py and +10 -1 scripts/testnet-monitor-snapshot, nothing else
+DIFF diff --git a/scripts/testnet-monitor-snapshot b/scripts/testnet-monitor-snapshot
+DIFF index 39111892f..bf7134c96 100755
+DIFF --- a/scripts/testnet-monitor-snapshot
+DIFF +++ b/scripts/testnet-monitor-snapshot
+DIFF @@ -895,7 +895,16 @@ def main(argv: list[str]) -> int:
+DIFF              command.extend(["--account-tx-to-height", str(args.account_tx_to_height)])
+DIFF      if args.no_build:
+DIFF          command.append("--no-build")
+DIFF -    run_local(command)
+DIFF +    # testnet-rpc-doctor writes its report and then exits 1 when doctor_ok is
+DIFF +    # false (an endpoint down, lagging or disagreeing); monitor_checks turns that
+DIFF +    # report into the rpc_doctor_failed critical. A failure that wrote no report
+DIFF +    # still raises. Remove an earlier run's report first so it is never read.
+DIFF +    doctor_report.unlink(missing_ok=True)
+DIFF +    try:
+DIFF +        run_local(command)
+DIFF +    except RuntimeError:
+DIFF +        if not doctor_report.is_file():
+DIFF +            raise
+DIFF      doctor = load_json(doctor_report)
+DIFF      account_tx_history = (
+DIFF          run_account_tx_history(args)
+CHECK ok   monitor diff is one hunk in main() (L898, -1 +10)
+CHECK ok   main changed none of scripts/testnet-monitor-snapshot scripts/testnet-rpc-doctor python/tests/test_monitor_snapshot.py docs/runbooks/incident-response.md since the merge base (none)
+
+## 2. head merged onto pinned main (scratch clone, fixed identity and dates)
+MERGE Merge made by the 'ort' strategy.
+MERGE  python/tests/test_monitor_snapshot.py | 85 +++++++++++++++++++++++++++++++++++
+MERGE  scripts/testnet-monitor-snapshot      | 11 ++++-
+MERGE  2 files changed, 95 insertions(+), 1 deletion(-)
+CHECK ok   git merge --no-ff of head into main: clean (exit 0, no conflicts)
+merged tree 818ac65ab16d6ebdb8c4c87daab92251d766025c (merge commit 3f34ee72df7ed7b66ca820f637d1dcc395b4460b, parents 2449b304bb087eac56c1e31291bc5eea5d4d7a68 b9d77ce167d26d2d89fe32299183dd2a70985e8a)
+MERGED_VS_MAIN 85	0	python/tests/test_monitor_snapshot.py
+MERGED_VS_MAIN 10	1	scripts/testnet-monitor-snapshot
+CHECK ok   merged tree differs from main only in the PR's two files
+
+## 3. trees, interpreters, file hashes
+CHECK ok   red tree = base monitor + head python/tests/test_monitor_snapshot.py
+SHA256 base 862767b91d44a69e4802e3b860dcd65fdcd96fdbaeea5e823feac8839399ad13 scripts/testnet-monitor-snapshot
+SHA256 base 0a721d1fc31e091ee5af9164a475d66dee57f15adaff3fa8da01c70cf6922e42 scripts/testnet-rpc-doctor
+SHA256 base a01e6f204e6b1090bb5f785ae9d7757506e16e154043f821be2036ac7c3209ed python/tests/test_monitor_snapshot.py
+SHA256 base 976080eaedeb541bf47caf070632b3dc26eb67a18940b941dfed3d8b19a36077 docs/runbooks/incident-response.md
+SHA256 head 8825de7febab20a106e258028ae1b729904b484d8b492111ecaea747b6828e41 scripts/testnet-monitor-snapshot
+SHA256 head 0a721d1fc31e091ee5af9164a475d66dee57f15adaff3fa8da01c70cf6922e42 scripts/testnet-rpc-doctor
+SHA256 head 6383057fe8d1d762d61d5938c69b208d6686be06d8f5726f0e3280cb545659be python/tests/test_monitor_snapshot.py
+SHA256 head 976080eaedeb541bf47caf070632b3dc26eb67a18940b941dfed3d8b19a36077 docs/runbooks/incident-response.md
+SHA256 merged 8825de7febab20a106e258028ae1b729904b484d8b492111ecaea747b6828e41 scripts/testnet-monitor-snapshot
+SHA256 merged 0a721d1fc31e091ee5af9164a475d66dee57f15adaff3fa8da01c70cf6922e42 scripts/testnet-rpc-doctor
+SHA256 merged 6383057fe8d1d762d61d5938c69b208d6686be06d8f5726f0e3280cb545659be python/tests/test_monitor_snapshot.py
+SHA256 merged 976080eaedeb541bf47caf070632b3dc26eb67a18940b941dfed3d8b19a36077 docs/runbooks/incident-response.md
+CHECK ok   scripts/testnet-monitor-snapshot identical at head and merged
+CHECK ok   scripts/testnet-rpc-doctor identical at head and merged
+CHECK ok   python/tests/test_monitor_snapshot.py identical at head and merged
+CHECK ok   docs/runbooks/incident-response.md identical at head and merged
+CHECK ok   scripts/testnet-rpc-doctor identical at base and head
+CHECK ok   docs/runbooks/incident-response.md identical at base and head
+docker image python:3.12-slim: sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 Python 3.12.15
+
+## 4. monitor tests: base, head, merged, red (head tests against the base monitor)
+SUITE base host | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE base host | 
+SUITE base host | ----------------------------------------------------------------------
+SUITE base host | Ran 15 tests in 0.080s
+SUITE base host | 
+SUITE base host | OK
+SUITE head host | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE head host | 
+SUITE head host | ----------------------------------------------------------------------
+SUITE head host | Ran 17 tests in 0.158s
+SUITE head host | 
+SUITE head host | OK
+SUITE_STDOUT head host | testnet_monitor_snapshot=<scratch>/tmp/tmpeci5dc6n/snapshot.json
+SUITE_STDOUT head host | testnet_monitor_snapshot_status=critical
+SUITE merged host | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE merged host | 
+SUITE merged host | ----------------------------------------------------------------------
+SUITE merged host | Ran 17 tests in 0.102s
+SUITE merged host | 
+SUITE merged host | OK
+SUITE_STDOUT merged host | testnet_monitor_snapshot=<scratch>/tmp/tmpkg_y5ht9/snapshot.json
+SUITE_STDOUT merged host | testnet_monitor_snapshot_status=critical
+SUITE red host | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ERROR
+SUITE red host | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report (python.tests.test_monitor_snapshot.MonitorSnapshotTest) ... ok
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | ERROR: test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_monitor_snapshot.py", line 548, in test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert
+SUITE red host |     code = self.run_main_with_doctor(root, fake_doctor)
+SUITE red host |   File "<scratch>/red/python/tests/test_monitor_snapshot.py", line 512, in run_main_with_doctor
+SUITE red host |     return self.module["main"]([
+SUITE red host |   File "<scratch>/red/scripts/testnet-monitor-snapshot", line 898, in main
+SUITE red host |     run_local(command)
+SUITE red host |   File "<scratch>/red/scripts/testnet-monitor-snapshot", line 55, in run_local
+SUITE red host |     raise RuntimeError(
+SUITE red host | RuntimeError: command failed (scripts/testnet-rpc-doctor --output <scratch>/tmp/tmpbewbz4la/logs/rpc-doctor.json --log-dir <scratch>/tmp/tmpbewbz4la/logs/rpc-doctor --timeout-seconds 8.0 --endpoint validator-0=127.0.0.1:1 --endpoint validator-1=127.0.0.1:2 --no-build):
+SUITE red host | testnet_rpc_doctor_status=failed
+SUITE red host | 
+SUITE red host | 
+SUITE red host | 
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Ran 17 tests in 0.124s
+SUITE red host | 
+SUITE red host | FAILED (errors=1)
+TESTS base host: Ran 15 tests in 0.080s / OK / failing=[]
+TESTS head host: Ran 17 tests in 0.158s / OK / failing=[]
+TESTS merged host: Ran 17 tests in 0.102s / OK / failing=[]
+TESTS red host: Ran 17 tests in 0.124s / FAILED (errors=1) / failing=[test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert]
+CHECK ok   host: base: Ran 15, OK
+CHECK ok   host: head: Ran 17 (15 existing + 2 new), OK
+CHECK ok   host: merged: Ran 17 (15 existing + 2 new), OK
+CHECK ok   host: test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert: new at head (absent at base), ok
+CHECK ok   host: test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report: new at head (absent at base), ok
+CHECK ok   host: red: Ran 17, FAILED (errors=1) = test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert raising the base RuntimeError (the bug); the stale-report test passes on base too
+SUITE base docker | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_is_private_durable_and_contains_semantics) ... ok
+SUITE base docker | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_rejects_symlink_directory) ... ok
+SUITE base docker | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_endpoint_monitor_reads_metrics_from_their_actual_sections) ... ok
+SUITE base docker | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_finite_ordered_latency_thresholds_reach_network_step) ... ok
+SUITE base docker | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_high_rpc_latency_alerts_with_valid_thresholds) ... ok
+SUITE base docker | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_thresholds_unchanged_for_valid_readings) ... ok
+SUITE base docker | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds) ... ok
+SUITE base docker | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_or_invalid_is_critical) ... ok
+SUITE base docker | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_section_missing_or_not_object_is_critical) ... ok
+SUITE base docker | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_nonfinite_latency_thresholds_rejected_before_network) ... ok
+SUITE base docker | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_operational_thresholds_fail_closed) ... ok
+SUITE base docker | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_all_zero_no_history_stays_ok) ... ok
+SUITE base docker | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_distinguishes_no_history_from_unavailable) ... ok
+SUITE base docker | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_thresholds_apply_across_endpoints) ... ok
+SUITE base docker | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing) ... ok
+SUITE base docker | 
+SUITE base docker | ----------------------------------------------------------------------
+SUITE base docker | Ran 15 tests in 0.106s
+SUITE base docker | 
+SUITE base docker | OK
+SUITE head docker | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_is_private_durable_and_contains_semantics) ... ok
+SUITE head docker | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_rejects_symlink_directory) ... ok
+SUITE head docker | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_endpoint_monitor_reads_metrics_from_their_actual_sections) ... ok
+SUITE head docker | test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert) ... ok
+SUITE head docker | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_finite_ordered_latency_thresholds_reach_network_step) ... ok
+SUITE head docker | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_high_rpc_latency_alerts_with_valid_thresholds) ... ok
+SUITE head docker | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_thresholds_unchanged_for_valid_readings) ... ok
+SUITE head docker | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds) ... ok
+SUITE head docker | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_or_invalid_is_critical) ... ok
+SUITE head docker | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_section_missing_or_not_object_is_critical) ... ok
+SUITE head docker | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_nonfinite_latency_thresholds_rejected_before_network) ... ok
+SUITE head docker | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_operational_thresholds_fail_closed) ... ok
+SUITE head docker | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_all_zero_no_history_stays_ok) ... ok
+SUITE head docker | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_distinguishes_no_history_from_unavailable) ... ok
+SUITE head docker | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_thresholds_apply_across_endpoints) ... ok
+SUITE head docker | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing) ... ok
+SUITE head docker | test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) ... ok
+SUITE head docker | 
+SUITE head docker | ----------------------------------------------------------------------
+SUITE head docker | Ran 17 tests in 0.086s
+SUITE head docker | 
+SUITE head docker | OK
+SUITE_STDOUT head docker | testnet_monitor_snapshot=/tmp/tmp3_dtl3bu/snapshot.json
+SUITE_STDOUT head docker | testnet_monitor_snapshot_status=critical
+SUITE merged docker | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_is_private_durable_and_contains_semantics) ... ok
+SUITE merged docker | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_rejects_symlink_directory) ... ok
+SUITE merged docker | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_endpoint_monitor_reads_metrics_from_their_actual_sections) ... ok
+SUITE merged docker | test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert) ... ok
+SUITE merged docker | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_finite_ordered_latency_thresholds_reach_network_step) ... ok
+SUITE merged docker | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_high_rpc_latency_alerts_with_valid_thresholds) ... ok
+SUITE merged docker | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_thresholds_unchanged_for_valid_readings) ... ok
+SUITE merged docker | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds) ... ok
+SUITE merged docker | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_or_invalid_is_critical) ... ok
+SUITE merged docker | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_section_missing_or_not_object_is_critical) ... ok
+SUITE merged docker | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_nonfinite_latency_thresholds_rejected_before_network) ... ok
+SUITE merged docker | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_operational_thresholds_fail_closed) ... ok
+SUITE merged docker | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_all_zero_no_history_stays_ok) ... ok
+SUITE merged docker | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_distinguishes_no_history_from_unavailable) ... ok
+SUITE merged docker | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_thresholds_apply_across_endpoints) ... ok
+SUITE merged docker | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing) ... ok
+SUITE merged docker | test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) ... ok
+SUITE merged docker | 
+SUITE merged docker | ----------------------------------------------------------------------
+SUITE merged docker | Ran 17 tests in 0.087s
+SUITE merged docker | 
+SUITE merged docker | OK
+SUITE_STDOUT merged docker | testnet_monitor_snapshot=/tmp/tmpwinm0mh6/snapshot.json
+SUITE_STDOUT merged docker | testnet_monitor_snapshot_status=critical
+SUITE red docker | test_alert_event_spool_is_private_durable_and_contains_semantics (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_is_private_durable_and_contains_semantics) ... ok
+SUITE red docker | test_alert_event_spool_rejects_symlink_directory (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_alert_event_spool_rejects_symlink_directory) ... ok
+SUITE red docker | test_endpoint_monitor_reads_metrics_from_their_actual_sections (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_endpoint_monitor_reads_metrics_from_their_actual_sections) ... ok
+SUITE red docker | test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert) ... ERROR
+SUITE red docker | test_finite_ordered_latency_thresholds_reach_network_step (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_finite_ordered_latency_thresholds_reach_network_step) ... ok
+SUITE red docker | test_high_rpc_latency_alerts_with_valid_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_high_rpc_latency_alerts_with_valid_thresholds) ... ok
+SUITE red docker | test_mempool_pending_thresholds_unchanged_for_valid_readings (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_thresholds_unchanged_for_valid_readings) ... ok
+SUITE red docker | test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_on_any_endpoint_skips_thresholds) ... ok
+SUITE red docker | test_mempool_pending_unavailable_or_invalid_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_pending_unavailable_or_invalid_is_critical) ... ok
+SUITE red docker | test_mempool_section_missing_or_not_object_is_critical (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_mempool_section_missing_or_not_object_is_critical) ... ok
+SUITE red docker | test_nonfinite_latency_thresholds_rejected_before_network (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_nonfinite_latency_thresholds_rejected_before_network) ... ok
+SUITE red docker | test_operational_thresholds_fail_closed (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_operational_thresholds_fail_closed) ... ok
+SUITE red docker | test_proof_latency_all_zero_no_history_stays_ok (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_all_zero_no_history_stays_ok) ... ok
+SUITE red docker | test_proof_latency_distinguishes_no_history_from_unavailable (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_distinguishes_no_history_from_unavailable) ... ok
+SUITE red docker | test_proof_latency_thresholds_apply_across_endpoints (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_thresholds_apply_across_endpoints) ... ok
+SUITE red docker | test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_proof_latency_unavailable_when_any_endpoint_lacks_valid_timing) ... ok
+SUITE red docker | test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) ... ok
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | ERROR: test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert (python.tests.test_monitor_snapshot.MonitorSnapshotTest.test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_monitor_snapshot.py", line 548, in test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert
+SUITE red docker |     code = self.run_main_with_doctor(root, fake_doctor)
+SUITE red docker |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SUITE red docker |   File "/w/python/tests/test_monitor_snapshot.py", line 512, in run_main_with_doctor
+SUITE red docker |     return self.module["main"]([
+SUITE red docker |            ^^^^^^^^^^^^^^^^^^^^^
+SUITE red docker |   File "/w/scripts/testnet-monitor-snapshot", line 898, in main
+SUITE red docker |     run_local(command)
+SUITE red docker |   File "/w/scripts/testnet-monitor-snapshot", line 55, in run_local
+SUITE red docker |     raise RuntimeError(
+SUITE red docker | RuntimeError: command failed (scripts/testnet-rpc-doctor --output /tmp/tmp6_uzg_2j/logs/rpc-doctor.json --log-dir /tmp/tmp6_uzg_2j/logs/rpc-doctor --timeout-seconds 8.0 --endpoint validator-0=127.0.0.1:1 --endpoint validator-1=127.0.0.1:2 --no-build):
+SUITE red docker | testnet_rpc_doctor_status=failed
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | 
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Ran 17 tests in 0.116s
+SUITE red docker | 
+SUITE red docker | FAILED (errors=1)
+TESTS base docker: Ran 15 tests in 0.106s / OK / failing=[]
+TESTS head docker: Ran 17 tests in 0.086s / OK / failing=[]
+TESTS merged docker: Ran 17 tests in 0.087s / OK / failing=[]
+TESTS red docker: Ran 17 tests in 0.116s / FAILED (errors=1) / failing=[test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert]
+CHECK ok   docker: base: Ran 15, OK
+CHECK ok   docker: head: Ran 17 (15 existing + 2 new), OK
+CHECK ok   docker: merged: Ran 17 (15 existing + 2 new), OK
+CHECK ok   docker: test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert: new at head (absent at base), ok
+CHECK ok   docker: test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report: new at head (absent at base), ok
+CHECK ok   docker: red: Ran 17, FAILED (errors=1) = test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert raising the base RuntimeError (the bug); the stale-report test passes on base too
+
+## 5. real-child-process harness at base, head and merged (harness.py, compare.py)
+CHECK ok   harness ran at base (52 cases, empty stderr)
+CHECK ok   harness ran at head (52 cases, empty stderr)
+CHECK ok   harness ran at merged (52 cases, empty stderr)
+CHECK ok   at least 40 cases (52)
+CASE ok   f01-down-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f02-down-exit1-quiet [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f03-chain-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | also chain_inconsistent
+CASE ok   f04-registry-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | also registry_root_inconsistent
+CASE ok   f05-lag-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f06-no-endpoints-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f07-no-doctor_ok-key-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | absent doctor_ok -> rpc_doctor_failed (is not True)
+CASE ok   f08-string-true-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | "true" string is not True
+CASE ok   f09-down-exit2 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f10-down-exit255 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f11-down-sigkill [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | killed after a complete write
+CASE ok   f12-down-stderr-1MiB [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   f13-ok-report-exit1 [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=n|spool=1 merged==head | OTHER: non-zero doctor exit with doctor_ok true is not alerted as rpc_doctor_failed
+CASE ok   f14-ok-report-sigkill [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=n|spool=1 merged==head | OTHER: same, doctor killed by a signal after writing a passing report
+CASE ok   f15-ok-exit0 [fake] class=unchanged base=exit1|snap=critical|rdf=n|spool=1 head=exit1|snap=critical|rdf=n|spool=1 merged==head | control: fake reports carry no method data, so other criticals fire
+CASE ok   f16-down-exit0 [fake] class=unchanged base=exit1|snap=critical|rdf=y|spool=1 head=exit1|snap=critical|rdf=y|spool=1 merged==head | control: doctor_ok false with exit 0 already alerted at base
+CASE ok   f17-no-report-exit0 [fake] class=unchanged base=FileNotFoundError|snap=-|rdf=n|spool=0 head=FileNotFoundError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:153 load_json
+CASE ok   f18-no-report-exit1-sdk-missing [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local
+CASE ok   f19-no-report-exit2-argparse [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local
+CASE ok   f20-no-report-sigkill [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local
+CASE ok   f21-invalid-json-exit1 [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=JSONDecodeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:153 load_json | OTHER: truncated report -> JSONDecodeError instead of RuntimeError; no snapshot, no alert either way
+CASE ok   f22-empty-file-exit1 [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=JSONDecodeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:153 load_json | OTHER: as f21
+CASE ok   f23-json-list-exit1 [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=AttributeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:924 main | OTHER: non-object report -> AttributeError
+CASE ok   f24-json-null-exit1 [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=AttributeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:924 main | OTHER: as f23
+CASE ok   f25-report-is-dir-exit1 [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | is_file() false for a directory -> re-raise
+CASE ok   f26-stale-ok-no-report-exit1 [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | stale passing report never read
+CASE ok   f27-stale-ok-no-report-exit0 [fake] class=fixed base=exit1|snap=critical|rdf=n|spool=1 head=FileNotFoundError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:153 load_json | FIXED too: base read the stale report as this run's
+CASE ok   f28-stale-ok-down-exit1 [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | fresh report wins
+CASE ok   f29-stale-down-ok-exit0 [fake] class=unchanged base=exit1|snap=critical|rdf=n|spool=1 head=exit1|snap=critical|rdf=n|spool=1 merged==head | control: fresh passing report wins
+CASE ok   f30-stale-symlink-no-report-exit1 [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | head unlinks the link, not its target
+CASE ok   f31-stale-dir-no-report-exit1 [fake] class=other base=RuntimeError|snap=-|rdf=n|spool=0 head=IsADirectoryError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:902 main | OTHER: a directory at the report path now fails in unlink() before the doctor runs
+CASE ok   f32-down-exit1-no-spool-flag [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=0 merged==head | no --alert-spool-dir
+CASE ok   f33-down-exit1-spool-existing [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | existing private spool with one older event
+CASE ok   f34-down-exit1-spool-symlink [fake] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:195 write_alert_event | spool symlink refused (existing guard) before the snapshot is written
+CASE ok   f35-seq-down-then-no-report [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=1 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | 2nd run: doctor writes nothing, exit 1; head deletes run 1's report and raises (spool = run 1's alert)
+CASE ok   f36-seq-down-then-ok [fake] class=fixed base=exit1|snap=critical|rdf=n|spool=1 head=exit1|snap=critical|rdf=n|spool=2 merged==head | 2nd run passes; spool counts both runs
+CASE ok   f37-seq-ok-then-down [fake] class=fixed base=RuntimeError|snap=-|rdf=n|spool=1 head=exit1|snap=critical|rdf=y|spool=2 merged==head | 2nd run fails with a report
+CASE ok   r01-healthy-healthy [real] class=unchanged base=exit1|snap=critical|rdf=n|spool=1 head=exit1|snap=critical|rdf=n|spool=1 merged==head | control: doctor exits 0; stub metrics are thin, so other criticals fire
+CASE ok   r02-healthy-closed [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head | the PR's case B: one endpoint where nothing listens
+CASE ok   r03-closed-closed [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r04-healthy-lagging [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r05-healthy-otherchain [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r06-healthy-otherroot [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r07-healthy-writecapable [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r08-healthy-okfalse [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r09-healthy-secretkey [real] class=fixed base=RuntimeError|snap=-|rdf=n|spool=0 head=exit1|snap=critical|rdf=y|spool=1 merged==head
+CASE ok   r10-healthy-emptyreply [real] class=gap base=RuntimeError|snap=-|rdf=n|spool=0 head=JSONDecodeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:153 load_json | GAP: doctor saved a 0-byte response file; endpoint_monitor load_json() raises, no snapshot/alert
+CASE ok   r11-healthy-http502 [real] class=gap base=RuntimeError|snap=-|rdf=n|spool=0 head=JSONDecodeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:153 load_json | GAP: as r10 with a non-JSON reply
+CASE ok   r12-healthy-jsonarray [real] class=gap base=RuntimeError|snap=-|rdf=n|spool=0 head=AttributeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:322 method_result | GAP: JSON array reply; method_result() calls .get on a list
+CASE ok   r13-no-sdk [nosdk] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | real doctor SystemExit before any report
+CASE ok   r14-stale-ok-no-sdk [nosdk] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | stale passing report not read
+CASE ok   r15-duplicate-label [real] class=unchanged base=RuntimeError|snap=-|rdf=n|spool=0 head=RuntimeError|snap=-|rdf=n|spool=0 merged==head head_crash_at=scripts/testnet-monitor-snapshot:55 run_local | real doctor 'duplicate endpoint label' SystemExit
+CASES total=52 fake=37 real_doctor=15
+TABLE class=fixed n=27 ids=f01-down-exit1,f02-down-exit1-quiet,f03-chain-exit1,f04-registry-exit1,f05-lag-exit1,f06-no-endpoints-exit1,f07-no-doctor_ok-key-exit1,f08-string-true-exit1,f09-down-exit2,f10-down-exit255,f11-down-sigkill,f12-down-stderr-1MiB,f27-stale-ok-no-report-exit0,f28-stale-ok-down-exit1,f32-down-exit1-no-spool-flag,f33-down-exit1-spool-existing,f35-seq-down-then-no-report,f36-seq-down-then-ok,f37-seq-ok-then-down,r02-healthy-closed,r03-closed-closed,r04-healthy-lagging,r05-healthy-otherchain,r06-healthy-otherroot,r07-healthy-writecapable,r08-healthy-okfalse,r09-healthy-secretkey
+TABLE class=unchanged n=15 ids=f15-ok-exit0,f16-down-exit0,f17-no-report-exit0,f18-no-report-exit1-sdk-missing,f19-no-report-exit2-argparse,f20-no-report-sigkill,f25-report-is-dir-exit1,f26-stale-ok-no-report-exit1,f29-stale-down-ok-exit0,f30-stale-symlink-no-report-exit1,f34-down-exit1-spool-symlink,r01-healthy-healthy,r13-no-sdk,r14-stale-ok-no-sdk,r15-duplicate-label
+TABLE class=other n=7 ids=f13-ok-report-exit1,f14-ok-report-sigkill,f21-invalid-json-exit1,f22-empty-file-exit1,f23-json-list-exit1,f24-json-null-exit1,f31-stale-dir-no-report-exit1
+TABLE class=gap n=3 ids=r10-healthy-emptyreply,r11-healthy-http502,r12-healthy-jsonarray
+CONTRACT head spooled alerts checked=33
+COMPARE fails=0
+CHECK ok   compare.py fails=0 (base, head and merged equal their written wants; every spooled alert meets the contract)
+sha256 base.cases.jsonl c052f585a1f8b2fb79382e4667ebed2136b7d1aac128a481f0fb0e468724de24
+sha256 head.cases.jsonl 726a4552e99d30726ee1df9b8ac8deaa1956fd5f558f6b3a18980dd06185b788
+sha256 merged.cases.jsonl ece978eec17f71e97c51ee0b692c4e1928f7831f94a25ff37a3ac57502cb12f2
+# one full head record (the PR's case: real doctor, one endpoint where nothing listens)
+RECORD head {"alert_link": "ok", "contract": {"16760ff263f5": []}, "crash_at": null, "criticals": ["rpc_doctor_failed", "rpc_saturation_unavailable", "mempool_pending_unavailable", "disk_capacity_unavailable"], "doctor_ok": false, "exception": null, "exit": 1, "fake_doctor_calls": null, "id": "r02-healthy-closed", "label": "exit1|snap=critical|rdf=y|spool=1", "online": 1, "runs": [1], "snapshot": true, "spooled": 1, "status": "critical", "stderr_last": "", "warnings": ["proof_latency_unavailable", "write_capable_endpoint_observed", "account_tx_index_unusable"]}
+RECORD head {"alert_link": null, "contract": {}, "crash_at": "scripts/testnet-monitor-snapshot:153 load_json", "criticals": null, "doctor_ok": null, "exception": "JSONDecodeError", "exit": 1, "fake_doctor_calls": null, "id": "r10-healthy-emptyreply", "label": "JSONDecodeError|snap=-|rdf=n|spool=0", "online": null, "runs": [1], "snapshot": false, "spooled": 0, "status": null, "stderr_last": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)", "warnings": null}
+
+## 6. mutants of the PR hunk and the rule it relies on (mutants.py): PR tests vs this harness
+SELFTEST ok   M1 occurrences=1 differs=True compiles=True
+SELFTEST ok   M2 occurrences=1 differs=True compiles=True
+SELFTEST ok   M3 occurrences=1 differs=True compiles=True
+SELFTEST ok   M4 occurrences=1 differs=True compiles=True
+SELFTEST ok   M5 occurrences=1 differs=True compiles=True
+SELFTEST ok   M6 occurrences=1 differs=True compiles=True
+SELFTEST ok   M7 occurrences=1 differs=True compiles=True
+SELFTEST ok   M8 occurrences=1 differs=True compiles=True
+SELFTEST ok   M9 occurrences=1 differs=True compiles=True
+SELFTEST selftest bad=0
+CHECK ok   mutant self-test: each old text once in head, mutated file compiles
+MUTANT M1	doctor_report.unlink(missing_ok=True)	->	(deleted)	# keep an earlier run's report (no unlink)
+MUTANT M2	if not doctor_report.is_file(): / raise	->	pass	# never re-raise: a failure without a report reaches load_json
+MUTANT M3	except RuntimeError:	->	except Exception:	# catch every exception, not only RuntimeError [equivalent]
+MUTANT M4	try: / run_local(command) / except RuntimeError: / if not doctor_report.is_file(): / raise	->	run_local(command)	# drop the try/except (the base behaviour)
+MUTANT M5	doctor_report.unlink(missing_ok=True) / try: / run_local(command) / except RuntimeError: / if not doctor_report.is_file(): / raise	->	try: / run_local(command) / except RuntimeError: / if not doctor_report.is_file(): / raise / doctor_report.unlink(missing_ok=True)	# unlink AFTER the doctor ran (deletes this run's report)
+MUTANT M6	if not doctor_report.is_file(): / raise	->	if not doctor_report.exists(): / raise	# exists() instead of is_file()
+MUTANT M7	if not doctor_report.is_file(): / raise	->	if not doctor_report.is_file(): / return 1	# return 1 quietly instead of raising
+MUTANT M8	if doctor.get("doctor_ok") is not True:	->	if doctor.get("doctor_ok") is False:	# rpc_doctor_failed only for an explicit false
+MUTANT M9	doctor_report.unlink(missing_ok=True)	->	if doctor_report.is_file(): / doctor_report.unlink()	# unlink only regular files
+MUTDIFF M1 @@ -899,7 +899,6 @@
+MUTDIFF M1      # false (an endpoint down, lagging or disagreeing); monitor_checks turns that
+MUTDIFF M1      # report into the rpc_doctor_failed critical. A failure that wrote no report
+MUTDIFF M1      # still raises. Remove an earlier run's report first so it is never read.
+MUTDIFF M1 -    doctor_report.unlink(missing_ok=True)
+MUTDIFF M1      try:
+MUTDIFF M1          run_local(command)
+MUTDIFF M1      except RuntimeError:
+MUTANT_PRTESTS M1 Ran 17 tests in 0.123s / FAILED (failures=1) / failing=[test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report]
+MUTANT_CASES M1 differ_from_head=6 f26-stale-ok-no-report-exit1:exit1|snap=critical|rdf=n|spool=1;f27-stale-ok-no-report-exit0:exit1|snap=critical|rdf=n|spool=1;f30-stale-symlink-no-report-exit1:exit1|snap=critical|rdf=n|spool=1;f31-stale-dir-no-report-exit1:RuntimeError|snap=-|rdf=n|spool=0;f35-seq-down-then-no-report:exit1|snap=critical|rdf=y|spool=1;r14-stale-ok-no-sdk:exit1|snap=critical|rdf=n|spool=1
+MUTANT_RESULT M1 pr_tests=KILLED(test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) harness=KILLED(6/52) killed_by=pr-tests
+MUTDIFF M2 @@ -903,8 +903,7 @@
+MUTDIFF M2      try:
+MUTDIFF M2          run_local(command)
+MUTDIFF M2      except RuntimeError:
+MUTDIFF M2 -        if not doctor_report.is_file():
+MUTDIFF M2 -            raise
+MUTDIFF M2 +        pass
+MUTDIFF M2      doctor = load_json(doctor_report)
+MUTDIFF M2      account_tx_history = (
+MUTDIFF M2          run_account_tx_history(args)
+MUTANT_PRTESTS M2 Ran 17 tests in 0.487s / FAILED (errors=1) / failing=[test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report]
+MUTANT_CASES M2 differ_from_head=10 f18-no-report-exit1-sdk-missing:FileNotFoundError|snap=-|rdf=n|spool=0;f19-no-report-exit2-argparse:FileNotFoundError|snap=-|rdf=n|spool=0;f20-no-report-sigkill:FileNotFoundError|snap=-|rdf=n|spool=0;f25-report-is-dir-exit1:IsADirectoryError|snap=-|rdf=n|spool=0;f26-stale-ok-no-report-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f30-stale-symlink-no-report-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f35-seq-down-then-no-report:FileNotFoundError|snap=-|rdf=n|spool=1;r13-no-sdk:FileNotFoundError|snap=-|rdf=n|spool=0;r14-stale-ok-no-sdk:FileNotFoundError|snap=-|rdf=n|spool=0;r15-duplicate-label:FileNotFoundError|snap=-|rdf=n|spool=0
+MUTANT_RESULT M2 pr_tests=KILLED(test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) harness=KILLED(10/52) killed_by=pr-tests
+MUTDIFF M3 @@ -902,7 +902,7 @@
+MUTDIFF M3      doctor_report.unlink(missing_ok=True)
+MUTDIFF M3      try:
+MUTDIFF M3          run_local(command)
+MUTDIFF M3 -    except RuntimeError:
+MUTDIFF M3 +    except Exception:
+MUTDIFF M3          if not doctor_report.is_file():
+MUTDIFF M3              raise
+MUTDIFF M3      doctor = load_json(doctor_report)
+MUTANT_PRTESTS M3 Ran 17 tests in 0.106s / OK / failing=[]
+MUTANT_CASES M3 differ_from_head=0 -
+MUTANT_RESULT M3 pr_tests=SURVIVED harness=SURVIVED killed_by=none
+CHECK ok   M3 (declared equivalent) survives the PR tests and all 52 cases
+MUTDIFF M4 @@ -900,11 +900,7 @@
+MUTDIFF M4      # report into the rpc_doctor_failed critical. A failure that wrote no report
+MUTDIFF M4      # still raises. Remove an earlier run's report first so it is never read.
+MUTDIFF M4      doctor_report.unlink(missing_ok=True)
+MUTDIFF M4 -    try:
+MUTDIFF M4 -        run_local(command)
+MUTDIFF M4 -    except RuntimeError:
+MUTDIFF M4 -        if not doctor_report.is_file():
+MUTDIFF M4 -            raise
+MUTDIFF M4 +    run_local(command)
+MUTDIFF M4      doctor = load_json(doctor_report)
+MUTDIFF M4      account_tx_history = (
+MUTDIFF M4          run_account_tx_history(args)
+MUTANT_PRTESTS M4 Ran 17 tests in 0.094s / FAILED (errors=1) / failing=[test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert]
+MUTANT_CASES M4 differ_from_head=35 f01-down-exit1:RuntimeError|snap=-|rdf=n|spool=0;f02-down-exit1-quiet:RuntimeError|snap=-|rdf=n|spool=0;f03-chain-exit1:RuntimeError|snap=-|rdf=n|spool=0;f04-registry-exit1:RuntimeError|snap=-|rdf=n|spool=0;f05-lag-exit1:RuntimeError|snap=-|rdf=n|spool=0;f06-no-endpoints-exit1:RuntimeError|snap=-|rdf=n|spool=0;f07-no-doctor_ok-key-exit1:RuntimeError|snap=-|rdf=n|spool=0;f08-string-true-exit1:RuntimeError|snap=-|rdf=n|spool=0;f09-down-exit2:RuntimeError|snap=-|rdf=n|spool=0;f10-down-exit255:RuntimeError|snap=-|rdf=n|spool=0;f11-down-sigkill:RuntimeError|snap=-|rdf=n|spool=0;f12-down-stderr-1MiB:RuntimeError|snap=-|rdf=n|spool=0;f13-ok-report-exit1:RuntimeError|snap=-|rdf=n|spool=0;f14-ok-report-sigkill:RuntimeError|snap=-|rdf=n|spool=0;f21-invalid-json-exit1:RuntimeError|snap=-|rdf=n|spool=0;f22-empty-file-exit1:RuntimeError|snap=-|rdf=n|spool=0;f23-json-list-exit1:RuntimeError|snap=-|rdf=n|spool=0;f24-json-null-exit1:RuntimeError|snap=-|rdf=n|spool=0;f28-stale-ok-down-exit1:RuntimeError|snap=-|rdf=n|spool=0;f32-down-exit1-no-spool-flag:RuntimeError|snap=-|rdf=n|spool=0;f33-down-exit1-spool-existing:RuntimeError|snap=-|rdf=n|spool=0;f35-seq-down-then-no-report:RuntimeError|snap=-|rdf=n|spool=0;f36-seq-down-then-ok:exit1|snap=critical|rdf=n|spool=1;f37-seq-ok-then-down:RuntimeError|snap=-|rdf=n|spool=1;r02-healthy-closed:RuntimeError|snap=-|rdf=n|spool=0;r03-closed-closed:RuntimeError|snap=-|rdf=n|spool=0;r04-healthy-lagging:RuntimeError|snap=-|rdf=n|spool=0;r05-healthy-otherchain:RuntimeError|snap=-|rdf=n|spool=0;r06-healthy-otherroot:RuntimeError|snap=-|rdf=n|spool=0;r07-healthy-writecapable:RuntimeError|snap=-|rdf=n|spool=0;r08-healthy-okfalse:RuntimeError|snap=-|rdf=n|spool=0;r09-healthy-secretkey:RuntimeError|snap=-|rdf=n|spool=0;r10-healthy-emptyreply:RuntimeError|snap=-|rdf=n|spool=0;r11-healthy-http502:RuntimeError|snap=-|rdf=n|spool=0;r12-healthy-jsonarray:RuntimeError|snap=-|rdf=n|spool=0
+MUTANT_RESULT M4 pr_tests=KILLED(test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert) harness=KILLED(35/52) killed_by=pr-tests
+MUTDIFF M5 @@ -899,12 +899,12 @@
+MUTDIFF M5      # false (an endpoint down, lagging or disagreeing); monitor_checks turns that
+MUTDIFF M5      # report into the rpc_doctor_failed critical. A failure that wrote no report
+MUTDIFF M5      # still raises. Remove an earlier run's report first so it is never read.
+MUTDIFF M5 -    doctor_report.unlink(missing_ok=True)
+MUTDIFF M5      try:
+MUTDIFF M5          run_local(command)
+MUTDIFF M5      except RuntimeError:
+MUTDIFF M5          if not doctor_report.is_file():
+MUTDIFF M5              raise
+MUTDIFF M5 +    doctor_report.unlink(missing_ok=True)
+MUTDIFF M5      doctor = load_json(doctor_report)
+MUTDIFF M5      account_tx_history = (
+MUTDIFF M5          run_account_tx_history(args)
+MUTANT_PRTESTS M5 Ran 17 tests in 0.136s / FAILED (errors=2) / failing=[test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert,test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report]
+MUTANT_CASES M5 differ_from_head=44 f01-down-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f02-down-exit1-quiet:FileNotFoundError|snap=-|rdf=n|spool=0;f03-chain-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f04-registry-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f05-lag-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f06-no-endpoints-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f07-no-doctor_ok-key-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f08-string-true-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f09-down-exit2:FileNotFoundError|snap=-|rdf=n|spool=0;f10-down-exit255:FileNotFoundError|snap=-|rdf=n|spool=0;f11-down-sigkill:FileNotFoundError|snap=-|rdf=n|spool=0;f12-down-stderr-1MiB:FileNotFoundError|snap=-|rdf=n|spool=0;f13-ok-report-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f14-ok-report-sigkill:FileNotFoundError|snap=-|rdf=n|spool=0;f15-ok-exit0:FileNotFoundError|snap=-|rdf=n|spool=0;f16-down-exit0:FileNotFoundError|snap=-|rdf=n|spool=0;f21-invalid-json-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f22-empty-file-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f23-json-list-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f24-json-null-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f26-stale-ok-no-report-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f28-stale-ok-down-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f29-stale-down-ok-exit0:FileNotFoundError|snap=-|rdf=n|spool=0;f30-stale-symlink-no-report-exit1:FileNotFoundError|snap=-|rdf=n|spool=0;f31-stale-dir-no-report-exit1:RuntimeError|snap=-|rdf=n|spool=0;f32-down-exit1-no-spool-flag:FileNotFoundError|snap=-|rdf=n|spool=0;f33-down-exit1-spool-existing:FileNotFoundError|snap=-|rdf=n|spool=0;f34-down-exit1-spool-symlink:FileNotFoundError|snap=-|rdf=n|spool=0;f35-seq-down-then-no-report:RuntimeError|snap=-|rdf=n|spool=0;f36-seq-down-then-ok:FileNotFoundError|snap=-|rdf=n|spool=0;f37-seq-ok-then-down:FileNotFoundError|snap=-|rdf=n|spool=0;r01-healthy-healthy:FileNotFoundError|snap=-|rdf=n|spool=0;r02-healthy-closed:FileNotFoundError|snap=-|rdf=n|spool=0;r03-closed-closed:FileNotFoundError|snap=-|rdf=n|spool=0;r04-healthy-lagging:FileNotFoundError|snap=-|rdf=n|spool=0;r05-healthy-otherchain:FileNotFoundError|snap=-|rdf=n|spool=0;r06-healthy-otherroot:FileNotFoundError|snap=-|rdf=n|spool=0;r07-healthy-writecapable:FileNotFoundError|snap=-|rdf=n|spool=0;r08-healthy-okfalse:FileNotFoundError|snap=-|rdf=n|spool=0;r09-healthy-secretkey:FileNotFoundError|snap=-|rdf=n|spool=0;r10-healthy-emptyreply:FileNotFoundError|snap=-|rdf=n|spool=0;r11-healthy-http502:FileNotFoundError|snap=-|rdf=n|spool=0;r12-healthy-jsonarray:FileNotFoundError|snap=-|rdf=n|spool=0;r14-stale-ok-no-sdk:FileNotFoundError|snap=-|rdf=n|spool=0
+MUTANT_RESULT M5 pr_tests=KILLED(test_failed_rpc_doctor_report_still_writes_critical_snapshot_and_alert,test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) harness=KILLED(44/52) killed_by=pr-tests
+MUTDIFF M6 @@ -903,7 +903,7 @@
+MUTDIFF M6      try:
+MUTDIFF M6          run_local(command)
+MUTDIFF M6      except RuntimeError:
+MUTDIFF M6 -        if not doctor_report.is_file():
+MUTDIFF M6 +        if not doctor_report.exists():
+MUTDIFF M6              raise
+MUTDIFF M6      doctor = load_json(doctor_report)
+MUTDIFF M6      account_tx_history = (
+MUTANT_PRTESTS M6 Ran 17 tests in 0.106s / OK / failing=[]
+MUTANT_CASES M6 differ_from_head=1 f25-report-is-dir-exit1:IsADirectoryError|snap=-|rdf=n|spool=0
+MUTANT_RESULT M6 pr_tests=SURVIVED harness=KILLED(1/52) killed_by=harness-only
+MUTDIFF M7 @@ -904,7 +904,7 @@
+MUTDIFF M7          run_local(command)
+MUTDIFF M7      except RuntimeError:
+MUTDIFF M7          if not doctor_report.is_file():
+MUTDIFF M7 -            raise
+MUTDIFF M7 +            return 1
+MUTDIFF M7      doctor = load_json(doctor_report)
+MUTDIFF M7      account_tx_history = (
+MUTDIFF M7          run_account_tx_history(args)
+MUTANT_PRTESTS M7 Ran 17 tests in 0.113s / FAILED (failures=1) / failing=[test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report]
+MUTANT_CASES M7 differ_from_head=10 f18-no-report-exit1-sdk-missing:exit1|snap=-|rdf=n|spool=0;f19-no-report-exit2-argparse:exit1|snap=-|rdf=n|spool=0;f20-no-report-sigkill:exit1|snap=-|rdf=n|spool=0;f25-report-is-dir-exit1:exit1|snap=-|rdf=n|spool=0;f26-stale-ok-no-report-exit1:exit1|snap=-|rdf=n|spool=0;f30-stale-symlink-no-report-exit1:exit1|snap=-|rdf=n|spool=0;f35-seq-down-then-no-report:exit1|snap=-|rdf=n|spool=1;r13-no-sdk:exit1|snap=-|rdf=n|spool=0;r14-stale-ok-no-sdk:exit1|snap=-|rdf=n|spool=0;r15-duplicate-label:exit1|snap=-|rdf=n|spool=0
+MUTANT_RESULT M7 pr_tests=KILLED(test_rpc_doctor_failure_without_report_still_raises_and_ignores_stale_report) harness=KILLED(10/52) killed_by=pr-tests
+MUTDIFF M8 @@ -567,7 +567,7 @@
+MUTDIFF M8      )
+MUTDIFF M8      warnings = []
+MUTDIFF M8      criticals = []
+MUTDIFF M8 -    if doctor.get("doctor_ok") is not True:
+MUTDIFF M8 +    if doctor.get("doctor_ok") is False:
+MUTDIFF M8          criticals.append("rpc_doctor_failed")
+MUTDIFF M8      if height_lag is None:
+MUTDIFF M8          criticals.append("height_unavailable")
+MUTANT_PRTESTS M8 Ran 17 tests in 0.115s / OK / failing=[]
+MUTANT_CASES M8 differ_from_head=2 f07-no-doctor_ok-key-exit1:exit1|snap=critical|rdf=n|spool=1;f08-string-true-exit1:exit1|snap=critical|rdf=n|spool=1
+MUTANT_RESULT M8 pr_tests=SURVIVED harness=KILLED(2/52) killed_by=harness-only
+MUTDIFF M9 @@ -899,7 +899,8 @@
+MUTDIFF M9      # false (an endpoint down, lagging or disagreeing); monitor_checks turns that
+MUTDIFF M9      # report into the rpc_doctor_failed critical. A failure that wrote no report
+MUTDIFF M9      # still raises. Remove an earlier run's report first so it is never read.
+MUTDIFF M9 -    doctor_report.unlink(missing_ok=True)
+MUTDIFF M9 +    if doctor_report.is_file():
+MUTDIFF M9 +        doctor_report.unlink()
+MUTDIFF M9      try:
+MUTDIFF M9          run_local(command)
+MUTDIFF M9      except RuntimeError:
+MUTANT_PRTESTS M9 Ran 17 tests in 0.095s / OK / failing=[]
+MUTANT_CASES M9 differ_from_head=1 f31-stale-dir-no-report-exit1:RuntimeError|snap=-|rdf=n|spool=0
+MUTANT_RESULT M9 pr_tests=SURVIVED harness=KILLED(1/52) killed_by=harness-only
+MUTANTS non-equivalent killed=8 of 8; killed only by this harness (PR test gaps): M6 M8 M9
+CHECK ok   every non-equivalent mutant killed (at least 5)
+
+## 7. envelope contract: docs/runbooks/incident-response.md vs scripts/testnet-monitor-snapshot at the pinned head
+LINE head docs/runbooks/incident-response.md:6:## Machine contract
+LINE head docs/runbooks/incident-response.md:7:
+LINE head docs/runbooks/incident-response.md:8:`scripts/testnet-monitor-snapshot --alert-spool-dir PATH` emits private,
+LINE head docs/runbooks/incident-response.md:9:idempotent `postfiat.monitor-alert.v1` envelopes. Every envelope carries the
+LINE head docs/runbooks/incident-response.md:10:ordered monitor signals and one of these response policies:
+LINE head docs/runbooks/incident-response.md:11:
+LINE head docs/runbooks/incident-response.md:12:| Monitor state | Incident class | Acknowledge | Incident commander | First public update |
+LINE head docs/runbooks/incident-response.md:13:| --- | --- | ---: | ---: | ---: |
+LINE head docs/runbooks/incident-response.md:14:| critical | SEV-1 | 5 min | 10 min | 30 min |
+LINE head docs/runbooks/incident-response.md:15:| warning | SEV-2 | 15 min | 30 min | 120 min |
+LINE head docs/runbooks/incident-response.md:25:| Monitor collection freshness | 99.9% of scheduled 60-second samples complete within 120 seconds | missing sample is SEV-1 |
+LINE head docs/runbooks/incident-response.md:32:| Critical alert delivery | 99.9% delivered and acknowledged within 5 minutes | delivery or acknowledgement miss is a separate SEV-1 |
+LINE head docs/runbooks/incident-response.md:35:An external delivery agent must atomically claim events from the private spool,
+LINE head docs/runbooks/incident-response.md:36:deliver them to the configured primary on-call, record provider acknowledgement
+LINE head docs/runbooks/incident-response.md:37:and delivery latency, and escalate to the backup within the envelope deadline.
+LINE head docs/runbooks/incident-response.md:38:The repository does not embed pager credentials or execute arbitrary shell
+LINE head docs/runbooks/incident-response.md:39:hooks. A spooled event is not a delivered page.
+LINE head scripts/testnet-monitor-snapshot:183:    event = {
+LINE head scripts/testnet-monitor-snapshot:184:        "schema": "postfiat.monitor-alert.v1",
+LINE head scripts/testnet-monitor-snapshot:185:        "event_id": event_id,
+LINE head scripts/testnet-monitor-snapshot:186:        **identity,
+LINE head scripts/testnet-monitor-snapshot:187:        "source_schema": report.get("schema"),
+LINE head scripts/testnet-monitor-snapshot:188:        "incident": incident_policy(severity),
+LINE head scripts/testnet-monitor-snapshot:189:    }
+LINE head scripts/testnet-monitor-snapshot:227:def incident_policy(severity: str) -> dict[str, Any]:
+LINE head scripts/testnet-monitor-snapshot:228:    if severity == "critical":
+LINE head scripts/testnet-monitor-snapshot:229:        return {
+LINE head scripts/testnet-monitor-snapshot:230:            "severity": "SEV-1",
+LINE head scripts/testnet-monitor-snapshot:231:            "acknowledge_within_minutes": 5,
+LINE head scripts/testnet-monitor-snapshot:232:            "incident_commander_within_minutes": 10,
+LINE head scripts/testnet-monitor-snapshot:233:            "public_update_within_minutes": 30,
+LINE head scripts/testnet-monitor-snapshot:234:            "escalation": ["primary_on_call", "backup_on_call", "incident_commander"],
+LINE head scripts/testnet-monitor-snapshot:235:            "runbook": "docs/runbooks/incident-response.md",
+LINE head scripts/testnet-monitor-snapshot:236:        }
+LINE head scripts/testnet-monitor-snapshot:237:    if severity == "warning":
+LINE head scripts/testnet-monitor-snapshot:238:        return {
+LINE head scripts/testnet-monitor-snapshot:239:            "severity": "SEV-2",
+LINE head scripts/testnet-monitor-snapshot:240:            "acknowledge_within_minutes": 15,
+LINE head scripts/testnet-monitor-snapshot:241:            "incident_commander_within_minutes": 30,
+LINE head scripts/testnet-monitor-snapshot:242:            "public_update_within_minutes": 120,
+LINE head scripts/testnet-monitor-snapshot:243:            "escalation": ["primary_on_call", "backup_on_call"],
+LINE head scripts/testnet-monitor-snapshot:244:            "runbook": "docs/runbooks/incident-response.md",
+LINE head scripts/testnet-monitor-snapshot:245:        }
+LINE head scripts/testnet-monitor-snapshot:246:    raise ValueError("incident policy requires warning or critical severity")
+LINE head scripts/testnet-monitor-snapshot:570:    if doctor.get("doctor_ok") is not True:
+LINE head scripts/testnet-monitor-snapshot:571:        criticals.append("rpc_doctor_failed")
+LINE head scripts/testnet-monitor-snapshot:956:    if args.alert_spool_dir is not None and checks["status"] != "ok":
+LINE head scripts/testnet-monitor-snapshot:957:        report["alert_event"] = rel(write_alert_event(report, args.alert_spool_dir))
+CHECK ok   docs/runbooks/incident-response.md:14 critical row = scripts/testnet-monitor-snapshot:228-236 (SEV-1, 5/10/30 min)
+CHECK ok   docs/runbooks/incident-response.md:15 warning row = scripts/testnet-monitor-snapshot:237-245 (SEV-2, 15/30/120 min)
+CHECK ok   docs/runbooks/incident-response.md:9 schema postfiat.monitor-alert.v1 = scripts/testnet-monitor-snapshot:184
+# the doctor exit the PR relies on (quoted in the PR text as L794-L797 at b8794b5979c5d8aa2c30bcf6d2a15f88e9f10535)
+LINE base scripts/testnet-rpc-doctor:794:    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+LINE base scripts/testnet-rpc-doctor:795:    print(f"testnet_rpc_doctor={rel(args.output)}")
+LINE base scripts/testnet-rpc-doctor:796:    print(f"testnet_rpc_doctor_status={'passed' if report['doctor_ok'] else 'failed'}")
+LINE base scripts/testnet-rpc-doctor:797:    return 0 if report["doctor_ok"] else 1
+CHECK ok   scripts/testnet-rpc-doctor:797 at base: return 0 if report["doctor_ok"] else 1 (report written at L794 first)
+
+## 8. cleanup
+scratch trees removed
+
+RESULT fails=0
