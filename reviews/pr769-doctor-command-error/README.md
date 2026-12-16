@@ -84,6 +84,17 @@ head reports exactly the error lines (80 `fixed` cases incl. CRLF, bare CR, stdo
    so stdout is never read and the error is `command failed`; one invalid UTF-8 byte makes
    `subprocess.run(text=True)` raise `UnicodeDecodeError` out of `run_command`.
 
+## Verification follow-up (after pin 7158097e9ac0106a0cd1a402f2c402881dd6dfd7)
+
+`review-run.sh` step 6 prints only the first 4 differing case IDs per mutant. `verify-m2-m3.sh` re-runs M2 and
+M3 alone with the unchanged pinned `mutants.py` / `harness.py` and prints the full `unittest -v` output and
+every killing case (`logs/03-verify-m2-m3.log`, RESULT fails=0):
+
+- M2: Ran 15 tests, OK (L34, L36-L37); killed by 10 of 125 cases (L38-L68): the 9 `m-nothing-{debug,release,short}-*`
+  cases (usage block first, no text before it) and `e-usage_first_then_close`.
+- M3: Ran 15 tests, OK (L98, L100-L101); killed by 2 of 125 cases (L102-L108): `e-closing_no_space` (`error:nospace`)
+  and `e-closing_errors_word` (`errors: 3`).
+
 ## Deviations
 
 - The node was not built or run. Its usage text is rebuilt from the pinned Rust source

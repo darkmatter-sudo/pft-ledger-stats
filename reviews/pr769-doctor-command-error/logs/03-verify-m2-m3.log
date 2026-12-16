@@ -1,0 +1,110 @@
+verify-m2-m3 - 2026-12-16T00:13:00Z - head 58975ad245345ec99c10e81e9ddd6ef785adc8ea - Python 3.10.12
+bundle sha256 mutants.py 54dbb14ca3689aecf81495a17017c770149ae5d5f4365ea0fee0b863e09b6bd1
+bundle sha256 harness.py de3e33f568e659895c9a35be2528fe6e8a237a84074543f9d421b949870e9a8a
+head harness cases: 125
+
+## M2
+DEF M2	before, usage_line, usage = message.rpartition("\nusage:\n")	->	before, usage_line, usage = message.rpartition("usage:\n")	# marker without the leading newline
+APPLIED @@ -147,7 +147,7 @@
+APPLIED          # usage text (a `usage:` line and about 70 KB), then sometimes a second
+APPLIED          # `error: ...` line (crates/node/src/main_parts/cli_dispatch.rs). Keep
+APPLIED          # the error lines, not the tail of the usage text.
+APPLIED -        before, usage_line, usage = message.rpartition("\nusage:\n")
+APPLIED +        before, usage_line, usage = message.rpartition("usage:\n")
+APPLIED          if usage_line:
+APPLIED              closing = [line for line in usage.splitlines() if line.startswith("error: ")]
+APPLIED              message = "\n".join([before.rstrip(), *closing])
+SUITE test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) ... ok
+SUITE test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_long_error_without_usage_keeps_the_last_1000_characters (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE test_no_output_reports_command_failed (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE test_stdout_is_used_when_stderr_is_empty (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE test_compact_certificate_votes_are_counted (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_empty_chain_is_genesis_not_an_error (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_node_command_failure_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_rpc_error_reply_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_trailer_tagged_store_reports_the_nodes_last_block (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_tagged_node_state_gives_the_node_id_when_status_fails (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE test_untagged_node_state_still_gives_the_node_id (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE 
+SUITE ----------------------------------------------------------------------
+SUITE Ran 15 tests in 2.967s
+SUITE 
+SUITE OK
+CHECK ok   M2: all 15 PR doctor tests pass on the mutant (exit 0)
+KILL M2 m-nothing-debug-none
+  head   error="data-dir PATH]\n\nDirect state mutation commands require POSTFIAT_ALLOW_DIRECT_STATE=1 and are debug-only; ordered batch and mempool commands are the normal path."
+  mutant error="command failed"
+KILL M2 m-nothing-debug-close1
+  head   error="T_ALLOW_DIRECT_STATE=1 and are debug-only; ordered batch and mempool commands are the normal path.\nerror: transactional storage clean shutdown failed: lock held"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held"
+KILL M2 m-nothing-debug-close2
+  head   error="ommands are the normal path.\nerror: transactional storage clean shutdown failed: lock held\nerror: transactional storage clean shutdown failed: registry poisoned"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held\nerror: transactional storage clean shutdown failed: registry poisoned"
+KILL M2 m-nothing-release-none
+  head   error="data-dir PATH]\n\nDirect state mutation commands require POSTFIAT_ALLOW_DIRECT_STATE=1 and are debug-only; ordered batch and mempool commands are the normal path."
+  mutant error="command failed"
+KILL M2 m-nothing-release-close1
+  head   error="T_ALLOW_DIRECT_STATE=1 and are debug-only; ordered batch and mempool commands are the normal path.\nerror: transactional storage clean shutdown failed: lock held"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held"
+KILL M2 m-nothing-release-close2
+  head   error="ommands are the normal path.\nerror: transactional storage clean shutdown failed: lock held\nerror: transactional storage clean shutdown failed: registry poisoned"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held\nerror: transactional storage clean shutdown failed: registry poisoned"
+KILL M2 m-nothing-short-none
+  head   error="usage:\n  postfiat-node status [--data-dir PATH]\n\nDirect state mutation commands are debug-only."
+  mutant error="command failed"
+KILL M2 m-nothing-short-close1
+  head   error="usage:\n  postfiat-node status [--data-dir PATH]\n\nDirect state mutation commands are debug-only.\nerror: transactional storage clean shutdown failed: lock held"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held"
+KILL M2 m-nothing-short-close2
+  head   error="ion commands are debug-only.\nerror: transactional storage clean shutdown failed: lock held\nerror: transactional storage clean shutdown failed: registry poisoned"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held\nerror: transactional storage clean shutdown failed: registry poisoned"
+KILL M2 e-usage_first_then_close
+  head   error="T_ALLOW_DIRECT_STATE=1 and are debug-only; ordered batch and mempool commands are the normal path.\nerror: transactional storage clean shutdown failed: lock held"
+  mutant error="\nerror: transactional storage clean shutdown failed: lock held"
+KILLED_BY_CASES M2 10 of 125 m-nothing-debug-none m-nothing-debug-close1 m-nothing-debug-close2 m-nothing-release-none m-nothing-release-close1 m-nothing-release-close2 m-nothing-short-none m-nothing-short-close1 m-nothing-short-close2 e-usage_first_then_close
+
+## M3
+DEF M3	closing = [line for line in usage.splitlines() if line.startswith("error: ")]	->	closing = [line for line in usage.splitlines() if line.startswith("error")]	# keep any line starting 'error' (error:x, errors:)
+APPLIED @@ -149,7 +149,7 @@
+APPLIED          # the error lines, not the tail of the usage text.
+APPLIED          before, usage_line, usage = message.rpartition("\nusage:\n")
+APPLIED          if usage_line:
+APPLIED -            closing = [line for line in usage.splitlines() if line.startswith("error: ")]
+APPLIED +            closing = [line for line in usage.splitlines() if line.startswith("error")]
+APPLIED              message = "\n".join([before.rstrip(), *closing])
+APPLIED          result["error"] = redact_text(message[-1000:] if message else "command failed")
+APPLIED      return result
+SUITE test_every_failed_node_command_reports_both_error_lines (python.tests.test_validator_doctor_command_error.DoctorReportTest) ... ok
+SUITE test_error_lines_are_still_redacted (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_error_text_containing_usage_is_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_usage_text_after_the_error_is_dropped (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_warnings_before_the_error_are_kept (python.tests.test_validator_doctor_command_error.RunCommandErrorTest) ... ok
+SUITE test_long_error_without_usage_keeps_the_last_1000_characters (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE test_no_output_reports_command_failed (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE test_stdout_is_used_when_stderr_is_empty (python.tests.test_validator_doctor_command_error.RunCommandUnchangedGuardTest) ... ok
+SUITE test_compact_certificate_votes_are_counted (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_empty_chain_is_genesis_not_an_error (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_node_command_failure_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_rpc_error_reply_is_unavailable_with_a_reason (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_trailer_tagged_store_reports_the_nodes_last_block (python.tests.test_validator_doctor_latest_block.LatestCommittedBlockTest) ... ok
+SUITE test_tagged_node_state_gives_the_node_id_when_status_fails (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE test_untagged_node_state_still_gives_the_node_id (python.tests.test_validator_doctor_node_state.NodeStateFallbackTest) ... ok
+SUITE 
+SUITE ----------------------------------------------------------------------
+SUITE Ran 15 tests in 3.278s
+SUITE 
+SUITE OK
+CHECK ok   M3: all 15 PR doctor tests pass on the mutant (exit 0)
+KILL M3 e-closing_no_space
+  head   error="error: status failed: integrity MAC mismatch in genesis `/data/genesis.json`; refusing to load possibly tampered state"
+  mutant error="error: status failed: integrity MAC mismatch in genesis `/data/genesis.json`; refusing to load possibly tampered state\nerror:nospace"
+KILL M3 e-closing_errors_word
+  head   error="error: status failed: integrity MAC mismatch in genesis `/data/genesis.json`; refusing to load possibly tampered state"
+  mutant error="error: status failed: integrity MAC mismatch in genesis `/data/genesis.json`; refusing to load possibly tampered state\nerrors: 3"
+KILLED_BY_CASES M3 2 of 125 e-closing_no_space e-closing_errors_word
+
+RESULT fails=0
