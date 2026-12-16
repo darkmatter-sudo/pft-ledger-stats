@@ -1,0 +1,46 @@
+# pr760 shim demo - 2026-12-16T10:42:08Z: the add_edge() python of review-run.sh @ 4612aa40accb34f396daea76b8bf996bc8ca4da2 (L107-122) applied to head 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad files, then diff -u
+$ sha256sum add_edge.py (= review-run.sh L107-122 @ 4612aa40accb34f396daea76b8bf996bc8ca4da2)
+70205486e322e64ef383d55bca1dfd80089b28216ede532f01c2701184adde28  add_edge.py
+head aave_v3.rs sha256 2a37cbcc5f60bbd65d411a7f5c1503c2628489ae7df038503f167b8aea37fe50 lines 2224
+head hyperliquid_receipt.rs sha256 0538305ee1dffd673a94ddbf9634edef67052f86d88b0bd837a2976dc58a6a87 lines 1930
+$ python3 -I add_edge.py <src>
+edge tests inserted into aave_v3.rs mod tests (line 1384) via aave_guest_dispatch_case, leg "Aave proof"
+edge tests inserted into hyperliquid_receipt.rs mod tests (line 1184) via hyperliquid_guest_dispatch_case, leg "Hyperliquid receipt"
+$ diff -u head/aave_v3.rs inserted/aave_v3.rs
+--- head/aave_v3.rs
++++ inserted/aave_v3.rs
+@@ -2221,4 +2221,13 @@
+         assert_eq!(usd_e8_ceil(1, 1, 1).unwrap(), 1);
+         assert_eq!(checked_pow10(39), Err(AaveV3Error::ArithmeticOverflow));
+     }
++
++    // PR #760 review-only edge tests (inserted by review-run.sh; not part of the PR)
++    fn pr760_case() -> (ReserveProofContextV1, SourceManifestEntryV1, SourceObservationV1) {
++        aave_guest_dispatch_case()
++    }
++    const PR760_LEG: &str = "Aave proof";
++    mod pr760_edge {
++        include!("pr760_edge.rs");
++    }
+ }
+diff rc=1
+$ diff -u head/hyperliquid_receipt.rs inserted/hyperliquid_receipt.rs
+--- head/hyperliquid_receipt.rs
++++ inserted/hyperliquid_receipt.rs
+@@ -1927,4 +1927,13 @@
+             Err(HlReceiptLegError::DuplicateSnapshotLog)
+         );
+     }
++
++    // PR #760 review-only edge tests (inserted by review-run.sh; not part of the PR)
++    fn pr760_case() -> (ReserveProofContextV1, SourceManifestEntryV1, SourceObservationV1) {
++        hyperliquid_guest_dispatch_case()
++    }
++    const PR760_LEG: &str = "Hyperliquid receipt";
++    mod pr760_edge {
++        include!("pr760_edge.rs");
++    }
+ }
+diff rc=1
+$ grep -c '^#\[test\]' tests/pr760_edge.rs
+16
