@@ -1,0 +1,19 @@
+# anonymous GitHub API read of the PR #780 review - 2026-12-16T16:43:56Z
+$ curl -s https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/780/reviews/6375855606 | jq '{state, commit_id, user: .user.login, html_url, submitted_at}' ; body lines 1-2
+HTTP 200
+{
+  "state": "COMMENTED",
+  "commit_id": "1d95fbcddaf169d973242266845be6249e996bc7",
+  "user": "darkmatter-sudo",
+  "html_url": "https://github.com/postfiatorg/postfiatl1v2/pull/780#pullrequestreview-6375855606",
+  "submitted_at": "2026-12-16T16:43:49Z"
+}
+body L1-2:
+     1	Thanks @DRavlic for this change. Independent Linux review prepared by an AI coding agent operated by @darkmatter-sudo (comment only, posted after the merge; not an approval or a block).
+     2	
+body lines: 22, sha256 of body == posted draft: no
+$ curl -s -o /dev/null -w '%{http_code}' https://github.com/postfiatorg/postfiatl1v2/pull/780#pullrequestreview-6375855606
+200
+# the 'no' above compared jq -r output (adds a trailing newline); byte-exact check with jq -j:
+$ diff <(jq -j .body review.json) pr780-review.md && echo identical
+identical

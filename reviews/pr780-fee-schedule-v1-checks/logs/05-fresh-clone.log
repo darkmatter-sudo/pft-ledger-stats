@@ -1,0 +1,248 @@
+# runner limits: no MEM/CPUS/BUILD_JOBS override in the environment (0 set) -> review-run.sh L25 defaults: --memory 5500m, --cpus 2, CARGO_BUILD_JOBS=1
+pr780 fresh clone - 2026-12-16T16:42:57Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12
+CHECK ok   HEAD = eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12
+$ (cd reviews/pr780-fee-schedule-v1-checks && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+logs/02-revert-check.log: OK
+logs/03-pr-head-move.log: OK
+logs/04-pr-merged.log: OK
+mutants.py: OK
+red-shim.py: OK
+review-run.sh: OK
+tests/pr780_edge.rs: OK
+tests/pr780_edge_deposit.rs: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. rerun review-run.sh from the clone
+$ bash reviews/pr780-fee-schedule-v1-checks/review-run.sh <postfiatl1v2 clone> <tmp>/scratch
+## 1. guard, pins, environment  (2026-12-16T16:43:13Z)
+CHECK ok   commit 96acde6c4c2948e9d198839a17206b79ab2cf70a present
+CHECK ok   commit 1d95fbcddaf169d973242266845be6249e996bc7 present
+CHECK ok   commit b3460da876bedc49d0729fa7ac78b60c4d6ec889 present
+CHECK ok   PR head descends from merge base 96acde6c4c2948e9d198839a17206b79ab2cf70a
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+CHECK ok   checkout head
+CHECK ok   cargo fetch --locked (head lockfile; toolchain per rust-toolchain.toml)
+## 2. red/green: the PR's 5 tests on red, head, merged (default and new-devnet-accounts)  (2026-12-16T16:43:29Z)
+CHECK ok   tree red ready (HEAD 96acde6c4c2948e9d198839a17206b79ab2cf70a)
+RUN pr-red-default passed=0 failed=4 ignored=0 result_lines=2
+BIN pr-red-default unittests 0 4 0
+BIN pr-red-default tests/root_profile_fastlane.rs 0 0 0
+PRTEST pr-red-default FAILED tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-red-default FAILED tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-red-default FAILED nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-red-default FAILED train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-red-default NOT_RUN guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+RUN pr-red-nda passed=0 failed=5 ignored=0 result_lines=2
+BIN pr-red-nda unittests 0 4 0
+BIN pr-red-nda tests/root_profile_fastlane.rs 0 1 0
+PRTEST pr-red-nda FAILED tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-red-nda FAILED tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-red-nda FAILED nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-red-nda FAILED train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-red-nda FAILED guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+CHECK ok   tree head ready (HEAD 1d95fbcddaf169d973242266845be6249e996bc7)
+RUN pr-head-default passed=4 failed=0 ignored=0 result_lines=2
+BIN pr-head-default unittests 4 0 0
+BIN pr-head-default tests/root_profile_fastlane.rs 0 0 0
+PRTEST pr-head-default ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-head-default ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-head-default ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-head-default ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-head-default NOT_RUN guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+RUN pr-head-nda passed=5 failed=0 ignored=0 result_lines=2
+BIN pr-head-nda unittests 4 0 0
+BIN pr-head-nda tests/root_profile_fastlane.rs 1 0 0
+PRTEST pr-head-nda ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-head-nda ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-head-nda ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-head-nda ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-head-nda ok guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+CHECK ok   tree merged ready (HEAD 8bc1741181882e433b2660b20db15ce96ad93b5b)
+RUN pr-merged-default passed=4 failed=0 ignored=0 result_lines=2
+BIN pr-merged-default unittests 4 0 0
+BIN pr-merged-default tests/root_profile_fastlane.rs 0 0 0
+PRTEST pr-merged-default ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-merged-default ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-merged-default ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-merged-default ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-merged-default NOT_RUN guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+RUN pr-merged-nda passed=5 failed=0 ignored=0 result_lines=2
+BIN pr-merged-nda unittests 4 0 0
+BIN pr-merged-nda tests/root_profile_fastlane.rs 1 0 0
+PRTEST pr-merged-nda ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-merged-nda ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-merged-nda ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-merged-nda ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-merged-nda ok guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+CHECK ok   head default: the 4 compiled PR tests pass, nothing selected fails
+CHECK ok   merged default: the 4 compiled PR tests pass, nothing selected fails
+CHECK ok   red default: builds and at least one PR test fails (failed=4)
+CHECK ok   head nda: the 5 compiled PR tests pass, nothing selected fails
+CHECK ok   merged nda: the 5 compiled PR tests pass, nothing selected fails
+CHECK ok   red nda: builds and at least one PR test fails (failed=5)
+## 3. head: full postfiat-execution lib unittests and root_profile_fastlane binaries; cargo fmt --all -- --check  (2026-12-16T17:18:11Z)
+RUN full-head-default passed=476 failed=0 ignored=13 result_lines=2
+BIN full-head-default unittests 476 0 13
+BIN full-head-default tests/root_profile_fastlane.rs 0 0 0
+CHECK ok   head default: lib + root_profile_fastlane passed=476 failed=0 ignored=13 (2 binaries)
+RUN full-head-nda passed=504 failed=0 ignored=15 result_lines=2
+BIN full-head-nda unittests 503 0 15
+BIN full-head-nda tests/root_profile_fastlane.rs 1 0 0
+CHECK ok   head nda: lib + root_profile_fastlane passed=504 failed=0 ignored=15 (2 binaries)
+CHECK ok   head is rustfmt clean (rc 0, no diff lines)
+## 4. review-only edge tests (19 cases) at head and red, both feature sets  (2026-12-16T17:47:11Z)
+CHECK ok   head default: edge tests inserted
+CHECK ok   head nda: edge tests inserted
+CHECK ok   red default: edge tests inserted
+CHECK ok   red nda: edge tests inserted
+EDGE_TABLE id   features head    red     expected_red name
+EDGE_TABLE n01  default  ok      FAILED  FAILED  tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof
+CHECK ok   edge n01 default: head ok, red FAILED
+EDGE_TABLE n02  default  ok      FAILED  FAILED  tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof
+CHECK ok   edge n02 default: head ok, red FAILED
+EDGE_TABLE n03  default  ok      ok      ok      tests::pr780_edge::n03_pre_v1_invalid_proof_is_verified_in_legacy_order
+CHECK ok   edge n03 default: head ok, red ok
+EDGE_TABLE n04  default  ok      ok      ok      tests::pr780_edge::n04_pre_v1_price_mismatch_still_verifies_proof_first
+CHECK ok   edge n04 default: head ok, red ok
+EDGE_TABLE n05  default  ok      FAILED  FAILED  tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call
+CHECK ok   edge n05 default: head ok, red FAILED
+EDGE_TABLE n06  default  ok      FAILED  FAILED  tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+CHECK ok   edge n06 default: head ok, red FAILED
+EDGE_TABLE n07  default  ok      ok      ok      tests::pr780_edge::n07_v1_bad_proof_with_good_terms_burns_the_declared_fee_once
+CHECK ok   edge n07 default: head ok, red ok
+EDGE_TABLE p01  default  ok      ok      ok      tests::pr780_edge::p01_v1_existing_zero_balance_line_pays_no_record_charge
+CHECK ok   edge p01 default: head ok, red ok
+EDGE_TABLE p02  default  ok      FAILED  FAILED  tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution
+CHECK ok   edge p02 default: head ok, red FAILED
+EDGE_TABLE p03  default  ok      ok      ok      tests::pr780_edge::p03_pre_v1_gate_off_new_line_has_no_record_charge
+CHECK ok   edge p03 default: head ok, red ok
+EDGE_TABLE o01  default  ok      ok      ok      tests::pr780_edge::o01_v1_fully_crossed_order_has_no_record_charge
+CHECK ok   edge o01 default: head ok, red ok
+EDGE_TABLE o02  default  ok      ok      ok      tests::pr780_edge::o02_v1_partly_crossed_order_stays_on_book_and_pays_ten
+CHECK ok   edge o02 default: head ok, red ok
+EDGE_TABLE o03  default  ok      ok      ok      tests::pr780_edge::o03_v1_empty_book_order_pays_ten
+CHECK ok   edge o03 default: head ok, red ok
+EDGE_TABLE o04  default  ok      ok      ok      tests::pr780_edge::o04_v1_with_asset_gate_counts_only_eligible_makers
+CHECK ok   edge o04 default: head ok, red ok
+EDGE_TABLE o05  default  ok      ok      ok      tests::pr780_edge::o05_pre_v1_with_asset_gate_keeps_the_historical_every_maker_count
+CHECK ok   edge o05 default: head ok, red ok
+EDGE_TABLE d01  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d01_v1_deposit_one_below_its_floor_is_refused_before_signature_work
+CHECK ok   edge d01 default: head ok, red ok
+EDGE_TABLE d02  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d02_v1_deposit_at_its_floor_is_accepted
+CHECK ok   edge d02 default: head ok, red ok
+EDGE_TABLE d03  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d03_v1_deposit_at_floor_with_a_stale_signature_is_still_refused
+CHECK ok   edge d03 default: head ok, red ok
+EDGE_TABLE d04  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d04_root_algorithm_without_everyday_witness_prices_no_approval_atom
+CHECK ok   edge d04 default: head ok, red ok
+EDGE_TABLE n01  nda      ok      FAILED  FAILED  tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof
+CHECK ok   edge n01 nda: head ok, red FAILED
+EDGE_TABLE n02  nda      ok      FAILED  FAILED  tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof
+CHECK ok   edge n02 nda: head ok, red FAILED
+EDGE_TABLE n03  nda      ok      ok      ok      tests::pr780_edge::n03_pre_v1_invalid_proof_is_verified_in_legacy_order
+CHECK ok   edge n03 nda: head ok, red ok
+EDGE_TABLE n04  nda      ok      ok      ok      tests::pr780_edge::n04_pre_v1_price_mismatch_still_verifies_proof_first
+CHECK ok   edge n04 nda: head ok, red ok
+EDGE_TABLE n05  nda      ok      FAILED  FAILED  tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call
+CHECK ok   edge n05 nda: head ok, red FAILED
+EDGE_TABLE n06  nda      ok      FAILED  FAILED  tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+CHECK ok   edge n06 nda: head ok, red FAILED
+EDGE_TABLE n07  nda      ok      ok      ok      tests::pr780_edge::n07_v1_bad_proof_with_good_terms_burns_the_declared_fee_once
+CHECK ok   edge n07 nda: head ok, red ok
+EDGE_TABLE p01  nda      ok      ok      ok      tests::pr780_edge::p01_v1_existing_zero_balance_line_pays_no_record_charge
+CHECK ok   edge p01 nda: head ok, red ok
+EDGE_TABLE p02  nda      ok      FAILED  FAILED  tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution
+CHECK ok   edge p02 nda: head ok, red FAILED
+EDGE_TABLE p03  nda      ok      ok      ok      tests::pr780_edge::p03_pre_v1_gate_off_new_line_has_no_record_charge
+CHECK ok   edge p03 nda: head ok, red ok
+EDGE_TABLE o01  nda      ok      ok      ok      tests::pr780_edge::o01_v1_fully_crossed_order_has_no_record_charge
+CHECK ok   edge o01 nda: head ok, red ok
+EDGE_TABLE o02  nda      ok      ok      ok      tests::pr780_edge::o02_v1_partly_crossed_order_stays_on_book_and_pays_ten
+CHECK ok   edge o02 nda: head ok, red ok
+EDGE_TABLE o03  nda      ok      ok      ok      tests::pr780_edge::o03_v1_empty_book_order_pays_ten
+CHECK ok   edge o03 nda: head ok, red ok
+EDGE_TABLE o04  nda      ok      ok      ok      tests::pr780_edge::o04_v1_with_asset_gate_counts_only_eligible_makers
+CHECK ok   edge o04 nda: head ok, red ok
+EDGE_TABLE o05  nda      ok      ok      ok      tests::pr780_edge::o05_pre_v1_with_asset_gate_keeps_the_historical_every_maker_count
+CHECK ok   edge o05 nda: head ok, red ok
+EDGE_TABLE d01  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d01_v1_deposit_one_below_its_floor_is_refused_before_signature_work
+CHECK ok   edge d01 nda: head ok, red ok
+EDGE_TABLE d02  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d02_v1_deposit_at_its_floor_is_accepted
+CHECK ok   edge d02 nda: head ok, red ok
+EDGE_TABLE d03  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d03_v1_deposit_at_floor_with_a_stale_signature_is_still_refused
+CHECK ok   edge d03 nda: head ok, red ok
+EDGE_TABLE d04  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d04_root_algorithm_without_everyday_witness_prices_no_approval_atom
+CHECK ok   edge d04 nda: head ok, red ok
+## 5. mutants (mutants.py) on head + edge tests; PR tests + edge tests per mutant (nda and default)  (2026-12-16T17:53:26Z)
+CHECK ok   unmutated baseline default passes (23)
+CHECK ok   unmutated baseline nda passes (24)
+CHECK ok   M1 applied exactly once (nft_escrow_asset_execution.rs)
+CHECK ok   M1 builds and runs in both feature sets
+MUTANT_RESULT M1 -> KILLED by pr_tests=4 edge=2 other=0
+CHECK ok   M2 applied exactly once (entrypoints.rs)
+CHECK ok   M2 builds and runs in both feature sets
+MUTANT_RESULT M2 -> KILLED by pr_tests=2 edge=2 other=0
+CHECK ok   M3 applied exactly once (entrypoints.rs)
+CHECK ok   M3 builds and runs in both feature sets
+MUTANT_RESULT M3 -> KILLED by pr_tests=4 edge=6 other=0
+CHECK ok   M4 applied exactly once (fastswap_bridge.rs)
+CHECK ok   M4 builds and runs in both feature sets
+MUTANT_RESULT M4 -> KILLED by pr_tests=1 edge=4 other=0
+CHECK ok   M5 applied exactly once (fastlane_primary.rs)
+CHECK ok   M5 builds and runs in both feature sets
+MUTANT_RESULT M5 -> KILLED by pr_tests=1 edge=0 other=0
+CHECK ok   M6 applied exactly once (fees_offer_planning.rs)
+CHECK ok   M6 builds and runs in both feature sets
+MUTANT_RESULT M6 -> KILLED by pr_tests=2 edge=2 other=0
+CHECK ok   M7 applied exactly once (fees_offer_planning.rs)
+CHECK ok   M7 builds and runs in both feature sets
+MUTANT_RESULT M7 -> KILLED by pr_tests=2 edge=0 other=0
+CHECK ok   M8 applied exactly once (fees_offer_planning.rs)
+CHECK ok   M8 builds and runs in both feature sets
+MUTANT_RESULT M8 -> KILLED by pr_tests=2 edge=2 other=0
+CHECK ok   M9 applied exactly once (nav_overlay.rs)
+CHECK ok   M9 builds and runs in both feature sets
+MUTANT_RESULT M9 -> KILLED by pr_tests=2 edge=0 other=0
+MUTANTS total=9 killed=9 survived=0 killed_only_by_edge_tests=0
+CHECK ok   at least 6 mutants (9)
+CHECK ok   every mutant killed (9/9)
+## 6. live nodes untouched  (2026-12-16T20:12:27Z)
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+RESULT fails=0
+CHECK ok   review-run.sh from the clone exit 0
+CHECK ok   review-run.sh from the clone ends with RESULT fails=0
+## C. every folder file as a raw URL pinned to eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/.gitignore identical=yes
+CHECK ok   raw .gitignore: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/README.md identical=yes
+CHECK ok   raw README.md: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/SHA256SUMS identical=yes
+CHECK ok   raw SHA256SUMS: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/fresh-clone.sh identical=yes
+CHECK ok   raw fresh-clone.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/logs/01-review-run.log identical=yes
+CHECK ok   raw logs/01-review-run.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/logs/02-revert-check.log identical=yes
+CHECK ok   raw logs/02-revert-check.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/logs/03-pr-head-move.log identical=yes
+CHECK ok   raw logs/03-pr-head-move.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/logs/04-pr-merged.log identical=yes
+CHECK ok   raw logs/04-pr-merged.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/mutants.py identical=yes
+CHECK ok   raw mutants.py: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/red-shim.py identical=yes
+CHECK ok   raw red-shim.py: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/review-run.sh identical=yes
+CHECK ok   raw review-run.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/tests/pr780_edge.rs identical=yes
+CHECK ok   raw tests/pr780_edge.rs: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/eb91a7b2510dcd63eeabc7f4b15dd9e0c7cccd12/reviews/pr780-fee-schedule-v1-checks/tests/pr780_edge_deposit.rs identical=yes
+CHECK ok   raw tests/pr780_edge_deposit.rs: HTTP 200 and identical to the clone
+
+RESULT fails=0
+exit=0
