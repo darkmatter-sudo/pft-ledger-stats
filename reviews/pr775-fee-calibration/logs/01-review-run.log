@@ -1,0 +1,702 @@
+pr775 fee-calibration re-derivation run - 2026-12-16T03:18:31Z
+base 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+head 0da995383ee433f0febca36ebd7e449fee782b1f
+main 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+host python: Python 3.10.12 | git version 2.34.1
+bundle: check.py sha256 fc5174776e971d7845cefd04863f7becd45eaa7d3075b76f665b83ebcc003ca8
+bundle: mutants.py sha256 a7ecb89eaa176a1779ade0810dcfd2108a004d2b3a0943d91fc57d063f04c2fc
+
+## 1. pins and PR state
+ls-remote 2449b304bb087eac56c1e31291bc5eea5d4d7a68	refs/heads/main
+ls-remote 0da995383ee433f0febca36ebd7e449fee782b1f	refs/pull/775/head
+CHECK ok   refs/pull/775/head = pinned head
+PR #775 via unauthenticated API: open merged=false base_ref=main head_sha=0da995383ee433f0febca36ebd7e449fee782b1f
+CHECK ok   2449b304bb087eac56c1e31291bc5eea5d4d7a68 is a commit in the clone
+CHECK ok   0da995383ee433f0febca36ebd7e449fee782b1f is a commit in the clone
+CHECK ok   2449b304bb087eac56c1e31291bc5eea5d4d7a68 is a commit in the clone
+CHECK ok   merge-base(main, head) = pinned base (2449b304bb087eac56c1e31291bc5eea5d4d7a68)
+PR commits (base..head):
+  0da995383ee433f0febca36ebd7e449fee782b1f fix(clippy): box check_fee error receipts and simplify nonminimal bool
+  1c80bde946a40453d247efba74bb3db01d52989f fix(ci): rustfmt, explicit ML-DSA relayer context, solana_bridge import, proof inventory pins, and new-chain genesis hash
+  ba3ce40546734ff4dbbf49e9e2e6cd9707545518 feat(fees): implement calibrated fee-schedule-v1, Lean 4 proofs, empirical benchmarks, and r12 reset runbook
+INPUT_DIFF_BASE_HEAD A	benchmarks/fee-sizing/provisional-shapes-20261215.jsonl
+INPUT_DIFF_BASE_HEAD A	crates/execution/src/fee_schedule_v1.rs
+INPUT_DIFF_BASE_HEAD M	crates/types/src/core_chain.rs
+INPUT_DIFF_BASE_HEAD A	docs/specs/fee-schedule-v1.md
+INPUT_DIFF_BASE_HEAD A	docs/status/fee-schedule-v1-provisional-measurements-20261215.md
+INPUT_DIFF_BASE_HEAD A	formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean
+INPUT_DIFF_BASE_HEAD A	formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean
+INPUT_DIFF_BASE_HEAD A	formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean
+
+## 2. head merged onto pinned main (scratch clone, fixed identity and dates)
+merge: Updating 2449b304b..0da995383
+merge: Fast-forward
+merge:  .../fee-sizing/provisional-shapes-20261215.jsonl   |   13 +
+CHECK ok   git merge of head into pinned main: clean (exit 0, no conflicts)
+merge result 0da995383ee433f0febca36ebd7e449fee782b1f tree 677fd92021c99305b5ecdcaa141692ecab881136 (head tree 677fd92021c99305b5ecdcaa141692ecab881136)
+CHECK ok   main = base, so the merge is a fast-forward to head
+
+## 3. trees and SHA-256 of the calibration inputs
+base (2449b304bb087eac56c1e31291bc5eea5d4d7a68): 4/11 input files present
+head (0da995383ee433f0febca36ebd7e449fee782b1f): 11/11 input files present
+merged (677fd92021c99305b5ecdcaa141692ecab881136): 11/11 input files present
+SHA256 head 843a934a15e3d5c4f060e035c228a8f61258392f5ab0ccc5bf1124d50c028f91  benchmarks/fee-sizing/provisional-shapes-20261215.jsonl
+SHA256 merged 843a934a15e3d5c4f060e035c228a8f61258392f5ab0ccc5bf1124d50c028f91  benchmarks/fee-sizing/provisional-shapes-20261215.jsonl
+CHECK ok   benchmarks/fee-sizing/provisional-shapes-20261215.jsonl identical in head and merged
+SHA256 head 03c16fd04a3d47ade55ac6f31efbbfad69bead2c38c822e384d5f08e7409ab6c  docs/specs/fee-schedule-v1.md
+SHA256 merged 03c16fd04a3d47ade55ac6f31efbbfad69bead2c38c822e384d5f08e7409ab6c  docs/specs/fee-schedule-v1.md
+CHECK ok   docs/specs/fee-schedule-v1.md identical in head and merged
+SHA256 head b98ebf2ebb9be51ccc7f43ee16698ecc10066a47462f6ccdcf6e537153c655d9  docs/status/fee-schedule-v1-provisional-measurements-20261215.md
+SHA256 merged b98ebf2ebb9be51ccc7f43ee16698ecc10066a47462f6ccdcf6e537153c655d9  docs/status/fee-schedule-v1-provisional-measurements-20261215.md
+CHECK ok   docs/status/fee-schedule-v1-provisional-measurements-20261215.md identical in head and merged
+SHA256 head 15b764021b681d9dae2a8056fd397f220964b8f27a50ce6cda975232190ce5f0  benchmarks/fee-sizing/processor-time-20261215.jsonl
+SHA256 head 8046640ea1a656993051a48ecf2b0020d172a26038ea761ebf8575aa689e61d4  benchmarks/fee-sizing/baseline-20261215.jsonl
+SHA256 head 4b349fb61778073dbcff9caa84bcf90e63b73f083d5aa0e280607422707d1de1  benchmarks/fee-sizing/measure.rs
+SHA256 head 0779beb81c591415ce814d8030a06e3dee73f05a6cc8edae26bcc1d661a1e4c9  crates/types/src/core_chain.rs
+SHA256 head ade9dc1593accafa9203a93fb3d3f69b5a0553a936693bcc312c37e1b94a6913  crates/execution/src/fee_schedule_v1.rs
+SHA256 head f679aac9916ee421a61e7533e765db412d2502875decc2b8918bea152b418316  formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean
+SHA256 head daac4f68e8c7cca7aa468a0496ac4584504eb4245444779e610308825e5982cd  formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean
+SHA256 head 094b2ede47f20c638c8f9fcf384e3d7ca821d7d5fe719618da1b404f3950ecf1  formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean
+
+## 4. check.py on base (expected: exit 2, the PR adds the inputs)
+missing input: benchmarks/fee-sizing/provisional-shapes-20261215.jsonl
+CHECK ok   check.py on base exits 2 with 'missing input' (the calibration files are new in the PR)
+
+## 5. check.py on head
+## A. JSONL structure (benchmarks/fee-sizing/provisional-shapes-20261215.jsonl)
+STRUCT all 13 rows: 13 rows, 13 distinct families ok
+STRUCT fixture set = report/spec fixture set ok
+STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 keys = 12 expected keys ok
+STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 warmup=3 samples=40 ok
+STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_unwrap provisional-shapes-20261215.jsonl:2 keys = 12 expected keys ok
+STRUCT fastpay_unwrap provisional-shapes-20261215.jsonl:2 warmup=3 samples=40 ok
+STRUCT fastpay_unwrap provisional-shapes-20261215.jsonl:2 sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_unwrap provisional-shapes-20261215.jsonl:2 sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_unwrap provisional-shapes-20261215.jsonl:2 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_unwrap provisional-shapes-20261215.jsonl:2 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_certificate_compact_5 provisional-shapes-20261215.jsonl:3 keys = 12 expected keys ok
+STRUCT fastpay_certificate_compact_5 provisional-shapes-20261215.jsonl:3 warmup=3 samples=40 ok
+STRUCT fastpay_certificate_compact_5 provisional-shapes-20261215.jsonl:3 sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_certificate_compact_5 provisional-shapes-20261215.jsonl:3 sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_certificate_compact_5 provisional-shapes-20261215.jsonl:3 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_certificate_compact_5 provisional-shapes-20261215.jsonl:3 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_unwrap_compact_5 provisional-shapes-20261215.jsonl:4 keys = 12 expected keys ok
+STRUCT fastpay_unwrap_compact_5 provisional-shapes-20261215.jsonl:4 warmup=3 samples=40 ok
+STRUCT fastpay_unwrap_compact_5 provisional-shapes-20261215.jsonl:4 sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_unwrap_compact_5 provisional-shapes-20261215.jsonl:4 sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_unwrap_compact_5 provisional-shapes-20261215.jsonl:4 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_unwrap_compact_5 provisional-shapes-20261215.jsonl:4 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_certificate_compact_17 provisional-shapes-20261215.jsonl:5 keys = 12 expected keys ok
+STRUCT fastpay_certificate_compact_17 provisional-shapes-20261215.jsonl:5 warmup=3 samples=40 ok
+STRUCT fastpay_certificate_compact_17 provisional-shapes-20261215.jsonl:5 sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_certificate_compact_17 provisional-shapes-20261215.jsonl:5 sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_certificate_compact_17 provisional-shapes-20261215.jsonl:5 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_certificate_compact_17 provisional-shapes-20261215.jsonl:5 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_unwrap_compact_17 provisional-shapes-20261215.jsonl:6 keys = 12 expected keys ok
+STRUCT fastpay_unwrap_compact_17 provisional-shapes-20261215.jsonl:6 warmup=3 samples=40 ok
+STRUCT fastpay_unwrap_compact_17 provisional-shapes-20261215.jsonl:6 sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_unwrap_compact_17 provisional-shapes-20261215.jsonl:6 sorted_ns non-decreasing (first break at index -) ok
+STRUCT fastpay_unwrap_compact_17 provisional-shapes-20261215.jsonl:6 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT fastpay_unwrap_compact_17 provisional-shapes-20261215.jsonl:6 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT transparent provisional-shapes-20261215.jsonl:7 keys = 12 expected keys ok
+STRUCT transparent provisional-shapes-20261215.jsonl:7 warmup=3 samples=40 ok
+STRUCT transparent provisional-shapes-20261215.jsonl:7 sorted_ns: 40 positive integers = samples ok
+STRUCT transparent provisional-shapes-20261215.jsonl:7 sorted_ns non-decreasing (first break at index -) ok
+STRUCT transparent provisional-shapes-20261215.jsonl:7 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT transparent provisional-shapes-20261215.jsonl:7 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT orchard provisional-shapes-20261215.jsonl:8 keys = 12 expected keys ok
+STRUCT orchard provisional-shapes-20261215.jsonl:8 warmup=3 samples=40 ok
+STRUCT orchard provisional-shapes-20261215.jsonl:8 sorted_ns: 40 positive integers = samples ok
+STRUCT orchard provisional-shapes-20261215.jsonl:8 sorted_ns non-decreasing (first break at index -) ok
+STRUCT orchard provisional-shapes-20261215.jsonl:8 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT orchard provisional-shapes-20261215.jsonl:8 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT orchard_1 provisional-shapes-20261215.jsonl:9 keys = 12 expected keys ok
+STRUCT orchard_1 provisional-shapes-20261215.jsonl:9 warmup=3 samples=40 ok
+STRUCT orchard_1 provisional-shapes-20261215.jsonl:9 sorted_ns: 40 positive integers = samples ok
+STRUCT orchard_1 provisional-shapes-20261215.jsonl:9 sorted_ns non-decreasing (first break at index -) ok
+STRUCT orchard_1 provisional-shapes-20261215.jsonl:9 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT orchard_1 provisional-shapes-20261215.jsonl:9 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 keys = 12 expected keys ok
+STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 warmup=3 samples=40 ok
+STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 sorted_ns: 40 positive integers = samples ok
+STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 sorted_ns non-decreasing (first break at index -) ok
+STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT pq_binius_payment provisional-shapes-20261215.jsonl:11 keys = 12 expected keys ok
+STRUCT pq_binius_payment provisional-shapes-20261215.jsonl:11 warmup=3 samples=40 ok
+STRUCT pq_binius_payment provisional-shapes-20261215.jsonl:11 sorted_ns: 40 positive integers = samples ok
+STRUCT pq_binius_payment provisional-shapes-20261215.jsonl:11 sorted_ns non-decreasing (first break at index -) ok
+STRUCT pq_binius_payment provisional-shapes-20261215.jsonl:11 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT pq_binius_payment provisional-shapes-20261215.jsonl:11 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT asset_orchard_primary_issue provisional-shapes-20261215.jsonl:12 keys = 12 expected keys ok
+STRUCT asset_orchard_primary_issue provisional-shapes-20261215.jsonl:12 warmup=3 samples=40 ok
+STRUCT asset_orchard_primary_issue provisional-shapes-20261215.jsonl:12 sorted_ns: 40 positive integers = samples ok
+STRUCT asset_orchard_primary_issue provisional-shapes-20261215.jsonl:12 sorted_ns non-decreasing (first break at index -) ok
+STRUCT asset_orchard_primary_issue provisional-shapes-20261215.jsonl:12 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT asset_orchard_primary_issue provisional-shapes-20261215.jsonl:12 cpu_sorted_ns non-decreasing (first break at index -) ok
+STRUCT asset_orchard_primary_redeem provisional-shapes-20261215.jsonl:13 keys = 12 expected keys ok
+STRUCT asset_orchard_primary_redeem provisional-shapes-20261215.jsonl:13 warmup=3 samples=40 ok
+STRUCT asset_orchard_primary_redeem provisional-shapes-20261215.jsonl:13 sorted_ns: 40 positive integers = samples ok
+STRUCT asset_orchard_primary_redeem provisional-shapes-20261215.jsonl:13 sorted_ns non-decreasing (first break at index -) ok
+STRUCT asset_orchard_primary_redeem provisional-shapes-20261215.jsonl:13 cpu_sorted_ns: 40 positive integers = samples ok
+STRUCT asset_orchard_primary_redeem provisional-shapes-20261215.jsonl:13 cpu_sorted_ns non-decreasing (first break at index -) ok
+## B. percentile definition
+DEF    SAMPLES = 40 (benchmarks/fee-sizing/measure.rs:7) ok
+DEF    nearest-rank index ceil(percent*SAMPLES/100)-1, value ns/1e6 (benchmarks/fee-sizing/measure.rs:91) ok
+DEF    stated ranks 20/38 = derived 20/38 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:121) ok
+DEF    stated ranks 20/38 = derived 20/38 (docs/specs/fee-schedule-v1.md:104) ok
+DEF    p50 uses ms(&samples, 50) and ms(&cpu_samples, 50) (benchmarks/fee-sizing/measure.rs:95, 100) ok
+DEF    p95 uses ms(&samples, 95) and ms(&cpu_samples, 95) (benchmarks/fee-sizing/measure.rs:95, 101) ok
+## C. recomputed percentiles (52 values)
+PCT    transparent p50_ms sorted_ns[19]=225860 -> 0.22586 reported=0.22586 (jsonl:7) MATCH
+PCT    transparent p95_ms sorted_ns[37]=239060 -> 0.23906 reported=0.23906 (jsonl:7) MATCH
+PCT    transparent cpu_p50_ms cpu_sorted_ns[19]=230736 -> 0.230736 reported=0.230736 (jsonl:7) MATCH
+PCT    transparent cpu_p95_ms cpu_sorted_ns[37]=244006 -> 0.244006 reported=0.244006 (jsonl:7) MATCH
+PCT    fastpay_certificate p50_ms sorted_ns[19]=1469311 -> 1.469311 reported=1.469311 (jsonl:1) MATCH
+PCT    fastpay_certificate p95_ms sorted_ns[37]=1492616 -> 1.492616 reported=1.492616 (jsonl:1) MATCH
+PCT    fastpay_certificate cpu_p50_ms cpu_sorted_ns[19]=1474923 -> 1.474923 reported=1.474923 (jsonl:1) MATCH
+PCT    fastpay_certificate cpu_p95_ms cpu_sorted_ns[37]=1497787 -> 1.497787 reported=1.497787 (jsonl:1) MATCH
+PCT    fastpay_unwrap p50_ms sorted_ns[19]=1329091 -> 1.329091 reported=1.329091 (jsonl:2) MATCH
+PCT    fastpay_unwrap p95_ms sorted_ns[37]=1396963 -> 1.396963 reported=1.396963 (jsonl:2) MATCH
+PCT    fastpay_unwrap cpu_p50_ms cpu_sorted_ns[19]=1334212 -> 1.334212 reported=1.334212 (jsonl:2) MATCH
+PCT    fastpay_unwrap cpu_p95_ms cpu_sorted_ns[37]=1403936 -> 1.403936 reported=1.403936 (jsonl:2) MATCH
+PCT    fastpay_certificate_compact_5 p50_ms sorted_ns[19]=2399181 -> 2.399181 reported=2.399181 (jsonl:3) MATCH
+PCT    fastpay_certificate_compact_5 p95_ms sorted_ns[37]=2516107 -> 2.516107 reported=2.516107 (jsonl:3) MATCH
+PCT    fastpay_certificate_compact_5 cpu_p50_ms cpu_sorted_ns[19]=2404498 -> 2.404498 reported=2.404498 (jsonl:3) MATCH
+PCT    fastpay_certificate_compact_5 cpu_p95_ms cpu_sorted_ns[37]=2521864 -> 2.521864 reported=2.521864 (jsonl:3) MATCH
+PCT    fastpay_unwrap_compact_5 p50_ms sorted_ns[19]=2163095 -> 2.163095 reported=2.163095 (jsonl:4) MATCH
+PCT    fastpay_unwrap_compact_5 p95_ms sorted_ns[37]=2217808 -> 2.217808 reported=2.217808 (jsonl:4) MATCH
+PCT    fastpay_unwrap_compact_5 cpu_p50_ms cpu_sorted_ns[19]=2168604 -> 2.168604 reported=2.168604 (jsonl:4) MATCH
+PCT    fastpay_unwrap_compact_5 cpu_p95_ms cpu_sorted_ns[37]=2223166 -> 2.223166 reported=2.223166 (jsonl:4) MATCH
+PCT    fastpay_certificate_compact_17 p50_ms sorted_ns[19]=6674737 -> 6.674737 reported=6.674737 (jsonl:5) MATCH
+PCT    fastpay_certificate_compact_17 p95_ms sorted_ns[37]=6715158 -> 6.715158 reported=6.715158 (jsonl:5) MATCH
+PCT    fastpay_certificate_compact_17 cpu_p50_ms cpu_sorted_ns[19]=6680604 -> 6.680604 reported=6.680604 (jsonl:5) MATCH
+PCT    fastpay_certificate_compact_17 cpu_p95_ms cpu_sorted_ns[37]=6720884 -> 6.720884 reported=6.720884 (jsonl:5) MATCH
+PCT    fastpay_unwrap_compact_17 p50_ms sorted_ns[19]=6280303 -> 6.280303 reported=6.280303 (jsonl:6) MATCH
+PCT    fastpay_unwrap_compact_17 p95_ms sorted_ns[37]=6306101 -> 6.306101 reported=6.306101 (jsonl:6) MATCH
+PCT    fastpay_unwrap_compact_17 cpu_p50_ms cpu_sorted_ns[19]=6286252 -> 6.286252 reported=6.286252 (jsonl:6) MATCH
+PCT    fastpay_unwrap_compact_17 cpu_p95_ms cpu_sorted_ns[37]=6311700 -> 6.3117 reported=6.3117 (jsonl:6) MATCH
+PCT    orchard_1 p50_ms sorted_ns[19]=26295179 -> 26.295179 reported=26.295179 (jsonl:9) MATCH
+PCT    orchard_1 p95_ms sorted_ns[37]=29959035 -> 29.959035 reported=29.959035 (jsonl:9) MATCH
+PCT    orchard_1 cpu_p50_ms cpu_sorted_ns[19]=100721090 -> 100.72109 reported=100.72109 (jsonl:9) MATCH
+PCT    orchard_1 cpu_p95_ms cpu_sorted_ns[37]=114322839 -> 114.322839 reported=114.322839 (jsonl:9) MATCH
+PCT    orchard p50_ms sorted_ns[19]=32027247 -> 32.027247 reported=32.027247 (jsonl:8) MATCH
+PCT    orchard p95_ms sorted_ns[37]=39440535 -> 39.440535 reported=39.440535 (jsonl:8) MATCH
+PCT    orchard cpu_p50_ms cpu_sorted_ns[19]=108822574 -> 108.822574 reported=108.822574 (jsonl:8) MATCH
+PCT    orchard cpu_p95_ms cpu_sorted_ns[37]=144310237 -> 144.310237 reported=144.310237 (jsonl:8) MATCH
+PCT    orchard_8 p50_ms sorted_ns[19]=61821404 -> 61.821404 reported=61.821404 (jsonl:10) MATCH
+PCT    orchard_8 p95_ms sorted_ns[37]=66790945 -> 66.790945 reported=66.790945 (jsonl:10) MATCH
+PCT    orchard_8 cpu_p50_ms cpu_sorted_ns[19]=226117622 -> 226.117622 reported=226.117622 (jsonl:10) MATCH
+PCT    orchard_8 cpu_p95_ms cpu_sorted_ns[37]=257006787 -> 257.006787 reported=257.006787 (jsonl:10) MATCH
+PCT    pq_binius_payment p50_ms sorted_ns[19]=22371813 -> 22.371813 reported=22.371813 (jsonl:11) MATCH
+PCT    pq_binius_payment p95_ms sorted_ns[37]=22950004 -> 22.950004 reported=22.950004 (jsonl:11) MATCH
+PCT    pq_binius_payment cpu_p50_ms cpu_sorted_ns[19]=22377836 -> 22.377836 reported=22.377836 (jsonl:11) MATCH
+PCT    pq_binius_payment cpu_p95_ms cpu_sorted_ns[37]=22956465 -> 22.956465 reported=22.956465 (jsonl:11) MATCH
+PCT    asset_orchard_primary_issue p50_ms sorted_ns[19]=149613094 -> 149.613094 reported=149.613094 (jsonl:12) MATCH
+PCT    asset_orchard_primary_issue p95_ms sorted_ns[37]=187628175 -> 187.628175 reported=187.628175 (jsonl:12) MATCH
+PCT    asset_orchard_primary_issue cpu_p50_ms cpu_sorted_ns[19]=749187248 -> 749.187248 reported=749.187248 (jsonl:12) MATCH
+PCT    asset_orchard_primary_issue cpu_p95_ms cpu_sorted_ns[37]=857816479 -> 857.816479 reported=857.816479 (jsonl:12) MATCH
+PCT    asset_orchard_primary_redeem p50_ms sorted_ns[19]=161860456 -> 161.860456 reported=161.860456 (jsonl:13) MATCH
+PCT    asset_orchard_primary_redeem p95_ms sorted_ns[37]=195428207 -> 195.428207 reported=195.428207 (jsonl:13) MATCH
+PCT    asset_orchard_primary_redeem cpu_p50_ms cpu_sorted_ns[19]=774542416 -> 774.542416 reported=774.542416 (jsonl:13) MATCH
+PCT    asset_orchard_primary_redeem cpu_p95_ms cpu_sorted_ns[37]=876249625 -> 876.249625 reported=876.249625 (jsonl:13) MATCH
+## D. measurement-report table vs JSONL and the Section 4.2 formulas (docs/status/fee-schedule-v1-provisional-measurements-20261215.md)
+STRUCT report table has 13 fixture rows (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:25) ok
+FLOOR  transparent payload stated=11,022 jsonl=11022 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  transparent stateDelta stated=-1 jsonl=-1 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  transparent cpu_p50_ms/cpu_p95_ms stated=0.230736 / 0.244006 jsonl=0.230736/0.244006 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  transparent p50_ms/p95_ms stated=0.225860 / 0.239060 jsonl=0.22586/0.23906 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  transparent baseline floor stated=22 jsonl current_min_fee_atoms=22 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  transparent original proposal stated=22 derived=22 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  transparent calibrated v1 stated=22 derived=22 = 22 + 0 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:27) MATCH
+FLOOR  fastpay_certificate payload stated=48,577 jsonl=48577 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_certificate stateDelta stated=+49,436 jsonl=49436 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_certificate cpu_p50_ms/cpu_p95_ms stated=1.474923 / 1.497787 jsonl=1.474923/1.497787 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_certificate p50_ms/p95_ms stated=1.469311 / 1.492616 jsonl=1.469311/1.492616 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_certificate baseline floor stated=35 jsonl current_min_fee_atoms=35 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_certificate original proposal stated=191 derived=191 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_certificate calibrated v1 stated=221 derived=221 = 25 + 95 + 80 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:28) MATCH
+FLOOR  fastpay_unwrap payload stated=44,696 jsonl=44696 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_unwrap stateDelta stated=+41,600 jsonl=41600 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_unwrap cpu_p50_ms/cpu_p95_ms stated=1.334212 / 1.403936 jsonl=1.334212/1.403936 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_unwrap p50_ms/p95_ms stated=1.329091 / 1.396963 jsonl=1.329091/1.396963 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_unwrap baseline floor stated=28 jsonl current_min_fee_atoms=28 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_unwrap original proposal stated=184 derived=184 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_unwrap calibrated v1 stated=214 derived=214 = 25 + 88 + 80 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:29) MATCH
+FLOOR  fastpay_certificate_compact_5 payload stated=66,973 jsonl=66973 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_certificate_compact_5 stateDelta stated=+67,832 jsonl=67832 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_certificate_compact_5 cpu_p50_ms/cpu_p95_ms stated=2.404498 / 2.521864 jsonl=2.404498/2.521864 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_certificate_compact_5 p50_ms/p95_ms stated=2.399181 / 2.516107 jsonl=2.399181/2.516107 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_certificate_compact_5 baseline floor stated=38 jsonl current_min_fee_atoms=38 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_certificate_compact_5 original proposal stated=227 derived=227 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_certificate_compact_5 calibrated v1 stated=257 derived=257 = 25 + 131 + 80 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:30) MATCH
+FLOOR  fastpay_unwrap_compact_5 payload stated=61,836 jsonl=61836 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_unwrap_compact_5 stateDelta stated=+57,269 jsonl=57269 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_unwrap_compact_5 cpu_p50_ms/cpu_p95_ms stated=2.168604 / 2.223166 jsonl=2.168604/2.223166 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_unwrap_compact_5 p50_ms/p95_ms stated=2.163095 / 2.217808 jsonl=2.163095/2.217808 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_unwrap_compact_5 baseline floor stated=28 jsonl current_min_fee_atoms=28 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_unwrap_compact_5 original proposal stated=217 derived=217 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_unwrap_compact_5 calibrated v1 stated=247 derived=247 = 25 + 121 + 80 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:31) MATCH
+FLOOR  fastpay_certificate_compact_17 payload stated=178,635 jsonl=178635 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_certificate_compact_17 stateDelta stated=+179,494 jsonl=179494 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_certificate_compact_17 cpu_p50_ms/cpu_p95_ms stated=6.680604 / 6.720884 jsonl=6.680604/6.720884 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_certificate_compact_17 p50_ms/p95_ms stated=6.674737 / 6.715158 jsonl=6.674737/6.715158 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_certificate_compact_17 baseline floor stated=38 jsonl current_min_fee_atoms=38 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_certificate_compact_17 original proposal stated=565 derived=565 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_certificate_compact_17 calibrated v1 stated=667 derived=667 = 25 + 349 + 272 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MATCH
+FLOOR  fastpay_unwrap_compact_17 payload stated=173,498 jsonl=173498 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  fastpay_unwrap_compact_17 stateDelta stated=+168,931 jsonl=168931 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  fastpay_unwrap_compact_17 cpu_p50_ms/cpu_p95_ms stated=6.286252 / 6.311700 jsonl=6.286252/6.3117 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  fastpay_unwrap_compact_17 p50_ms/p95_ms stated=6.280303 / 6.306101 jsonl=6.280303/6.306101 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  fastpay_unwrap_compact_17 baseline floor stated=28 jsonl current_min_fee_atoms=28 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  fastpay_unwrap_compact_17 original proposal stated=555 derived=555 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  fastpay_unwrap_compact_17 calibrated v1 stated=657 derived=657 = 25 + 339 + 272 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:33) MATCH
+FLOOR  orchard_1 payload stated=12,452 jsonl=12452 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard_1 stateDelta stated=+2,290 jsonl=2290 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard_1 cpu_p50_ms/cpu_p95_ms stated=100.721090 / 114.322839 jsonl=100.72109/114.322839 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard_1 p50_ms/p95_ms stated=26.295179 / 29.959035 jsonl=26.295179/29.959035 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard_1 baseline floor stated=0 jsonl current_min_fee_atoms=0 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard_1 original proposal stated=6,033 derived=6033 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard_1 calibrated v1 stated=14,033 derived=14033 = 25 + 14000 + 8 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MATCH
+FLOOR  orchard payload stated=18,929 jsonl=18929 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard stateDelta stated=+4,010 jsonl=4010 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard cpu_p50_ms/cpu_p95_ms stated=108.822574 / 144.310237 jsonl=108.822574/144.310237 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard p50_ms/p95_ms stated=32.027247 / 39.440535 jsonl=32.027247/39.440535 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard baseline floor stated=0 jsonl current_min_fee_atoms=0 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard original proposal stated=12,053 derived=12053 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard calibrated v1 stated=14,053 derived=14053 = 37 + 14000 + 16 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MATCH
+FLOOR  orchard_8 payload stated=57,791 jsonl=57791 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  orchard_8 stateDelta stated=+13,996 jsonl=13996 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  orchard_8 cpu_p50_ms/cpu_p95_ms stated=226.117622 / 257.006787 jsonl=226.117622/257.006787 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  orchard_8 p50_ms/p95_ms stated=61.821404 / 66.790945 jsonl=61.821404/66.790945 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  orchard_8 baseline floor stated=0 jsonl current_min_fee_atoms=0 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  orchard_8 original proposal stated=48,177 derived=48177 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  orchard_8 calibrated v1 stated=48,177 derived=48177 = 113 + 48000 + 64 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MATCH
+FLOOR  pq_binius_payment payload stated=199,455 jsonl=199455 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  pq_binius_payment stateDelta stated=+5,697 jsonl=5697 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  pq_binius_payment cpu_p50_ms/cpu_p95_ms stated=22.377836 / 22.956465 jsonl=22.377836/22.956465 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  pq_binius_payment p50_ms/p95_ms stated=22.371813 / 22.950004 jsonl=22.371813/22.950004 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  pq_binius_payment baseline floor stated=1 jsonl current_min_fee_atoms=1 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  pq_binius_payment original proposal stated=4,898 derived=4898 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  pq_binius_payment calibrated v1 stated=4,898 derived=4898 = 390 + 4500 + 8 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:37) MATCH
+FLOOR  asset_orchard_primary_issue payload stated=35,167 jsonl=35167 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_issue stateDelta stated=+3,487 jsonl=3487 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_issue cpu_p50_ms/cpu_p95_ms stated=749.187248 / 857.816479 jsonl=749.187248/857.816479 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_issue p50_ms/p95_ms stated=149.613094 / 187.628175 jsonl=149.613094/187.628175 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_issue baseline floor stated=0 jsonl current_min_fee_atoms=0 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_issue original proposal stated=76,085 derived=76085 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_issue calibrated v1 stated=84,085 derived=84085 = 69 + 84000 + 16 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:38) MATCH
+FLOOR  asset_orchard_primary_redeem payload stated=35,159 jsonl=35159 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+FLOOR  asset_orchard_primary_redeem stateDelta stated=+2,777 jsonl=2777 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+FLOOR  asset_orchard_primary_redeem cpu_p50_ms/cpu_p95_ms stated=774.542416 / 876.249625 jsonl=774.542416/876.249625 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+FLOOR  asset_orchard_primary_redeem p50_ms/p95_ms stated=161.860456 / 195.428207 jsonl=161.860456/195.428207 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+FLOOR  asset_orchard_primary_redeem baseline floor stated=0 jsonl current_min_fee_atoms=0 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+FLOOR  asset_orchard_primary_redeem original proposal stated=76,085 derived=76085 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+FLOOR  asset_orchard_primary_redeem calibrated v1 stated=84,085 derived=84085 = 69 + 84000 + 16 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MATCH
+## E. specification floor tables (docs/specs/fee-schedule-v1.md)
+FLOOR  spec 'Active FastPay cert, 5 votes' [fastpay_certificate_compact_5] terms [25, 131, 80, 1, 20] sum=257 floor=257 units=0 derived [25, 131, 80, 1, 20] = 257, units 0 (docs/specs/fee-schedule-v1.md:403) MATCH
+FLOOR  spec 'Active FastPay unwrap, 5 votes' [fastpay_unwrap_compact_5] terms [25, 121, 80, 1, 20] sum=247 floor=247 units=0 derived [25, 121, 80, 1, 20] = 247, units 0 (docs/specs/fee-schedule-v1.md:404) MATCH
+FLOOR  spec 'FastPay cert, 17 votes' [fastpay_certificate_compact_17] terms [25, 349, 272, 1, 20] sum=667 floor=667 units=0 derived [25, 349, 272, 1, 20] = 667, units 0 (docs/specs/fee-schedule-v1.md:405) MATCH
+FLOOR  spec 'FastPay unwrap, 17 votes' [fastpay_unwrap_compact_17] terms [25, 339, 272, 1, 20] sum=657 floor=657 units=0 derived [25, 339, 272, 1, 20] = 657, units 0 (docs/specs/fee-schedule-v1.md:406) MATCH
+FLOOR  spec 'Native Orchard, 1 action' [orchard_1] terms [25, 14000, 8] sum=14033 floor=14,033 units=325 derived [25, 14000, 8] = 14033, units 325 (docs/specs/fee-schedule-v1.md:407) MATCH
+FLOOR  spec 'Native Orchard, 2 actions' [orchard] terms [37, 14000, 16] sum=14053 floor=14,053 units=325 derived [37, 14000, 16] = 14053, units 325 (docs/specs/fee-schedule-v1.md:408) MATCH
+FLOOR  spec 'Native Orchard, 8 actions' [orchard_8] terms [113, 48000, 64] sum=48177 floor=48,177 units=1,000 derived [113, 48000, 64] = 48177, units 1000 (docs/specs/fee-schedule-v1.md:409) MATCH
+FLOOR  spec 'Private primary issue or redeem' [asset_orchard_primary_issue] terms [69, 84000, 16] sum=84085 floor=84,085 units=2,100 derived [69, 84000, 16] = 84085, units 2100 (docs/specs/fee-schedule-v1.md:410) MATCH
+FLOOR  spec 'Private primary issue or redeem' [asset_orchard_primary_redeem] terms [69, 84000, 16] sum=84085 floor=84,085 units=2,100 derived [69, 84000, 16] = 84085, units 2100 (docs/specs/fee-schedule-v1.md:410) MATCH
+FLOOR  spec 'Internal PQ Binius' [pq_binius_payment] terms [390, 4500, 8] sum=4898 floor=4,898 units=250 derived [390, 4500, 8] = 4898, units 250 (docs/specs/fee-schedule-v1.md:411) MATCH
+STRUCT spec follow-up table lists all 9 shapes (docs/specs/fee-schedule-v1.md:401) ok
+FLOOR  spec 4.3 transparent v1 floor stated=[22] derived=[22] (payload 11022) (docs/specs/fee-schedule-v1.md:378) MATCH
+FLOOR  spec 4.3 transparent Fee/22 stated=[1.0] derived=[1.0] (docs/specs/fee-schedule-v1.md:378) MATCH
+FLOOR  spec 4.3 fastpay_certificate v1 floor stated=[394, 221] derived=[394, 221] (payload 48577) (docs/specs/fee-schedule-v1.md:381) MATCH
+FLOOR  spec 4.3 fastpay_certificate Fee/22 stated=[17.91, 10.05] derived=[17.9091, 10.0455] (docs/specs/fee-schedule-v1.md:381) MATCH
+FLOOR  spec 4.3 fastpay_unwrap v1 floor stated=[356, 214] derived=[356, 214] (payload 44696) (docs/specs/fee-schedule-v1.md:382) MATCH
+FLOOR  spec 4.3 fastpay_unwrap Fee/22 stated=[16.18, 9.73] derived=[16.1818, 9.7273] (docs/specs/fee-schedule-v1.md:382) MATCH
+FLOOR  spec 4.3 orchard v1 floor stated=[14053] derived=[14053] (payload 18929) (docs/specs/fee-schedule-v1.md:386) MATCH
+FLOOR  spec 4.3 orchard Fee/22 stated=[638.77] derived=[638.7727] (docs/specs/fee-schedule-v1.md:386) MATCH
+## F. Lean / Rust fixture payloads and floors vs JSONL
+FLOOR  Lean benchPlain payload=11022 jsonl transparent=11022 (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:309) MATCH
+FLOOR  Lean benchFastPayCertPruned payload=48577 jsonl fastpay_certificate=48577 (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:321) MATCH
+FLOOR  Lean benchFastPayUnwrapPruned payload=44696 jsonl fastpay_unwrap=44696 (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:327) MATCH
+FLOOR  Lean benchOrchardNative payload=18929 jsonl orchard=18929 (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:339) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 66973 -> jsonl fixture fastpay_certificate_compact_5 (expected fastpay_certificate_compact_5) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:378) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 61836 -> jsonl fixture fastpay_unwrap_compact_5 (expected fastpay_unwrap_compact_5) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:379) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 178635 -> jsonl fixture fastpay_certificate_compact_17 (expected fastpay_certificate_compact_17) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:380) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 173498 -> jsonl fixture fastpay_unwrap_compact_17 (expected fastpay_unwrap_compact_17) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:381) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 12452 -> jsonl fixture orchard_1 (expected orchard_1) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:382) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 57791 -> jsonl fixture orchard_8 (expected orchard_8) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:383) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 35167 -> jsonl fixture asset_orchard_primary_issue (expected asset_orchard_primary_issue) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:384) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 35159 -> jsonl fixture asset_orchard_primary_redeem (expected asset_orchard_primary_redeem) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:385) MATCH
+FLOOR  Lean v1_calibrated_fixtures payload 199455 -> jsonl fixture pq_binius_payment (expected pq_binius_payment) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:386) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 66973 -> jsonl fixture fastpay_certificate_compact_5 (crates/execution/src/fee_schedule_v1.rs:261) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 61836 -> jsonl fixture fastpay_unwrap_compact_5 (crates/execution/src/fee_schedule_v1.rs:262) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 178635 -> jsonl fixture fastpay_certificate_compact_17 (crates/execution/src/fee_schedule_v1.rs:263) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 173498 -> jsonl fixture fastpay_unwrap_compact_17 (crates/execution/src/fee_schedule_v1.rs:264) MATCH
+FLOOR  Rust orchard fixture actions=1 payload 12452 -> jsonl fixture orchard_1 (crates/execution/src/fee_schedule_v1.rs:277) MATCH
+FLOOR  Rust orchard fixture actions=2 payload 18929 -> jsonl fixture orchard (crates/execution/src/fee_schedule_v1.rs:278) MATCH
+FLOOR  Rust orchard fixture actions=8 payload 57791 -> jsonl fixture orchard_8 (crates/execution/src/fee_schedule_v1.rs:280) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 35167 -> jsonl fixture asset_orchard_primary_issue (crates/execution/src/fee_schedule_v1.rs:290) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 35159 -> jsonl fixture asset_orchard_primary_redeem (crates/execution/src/fee_schedule_v1.rs:291) MATCH
+FLOOR  Rust calibrated_fixture_floors payload 199455 -> jsonl fixture pq_binius_payment (crates/execution/src/fee_schedule_v1.rs:293) MATCH
+## G. constants: specification vs Rust vs Lean vs measurement report
+CONST  BASE_TX_FEE_ATOMS spec=1@docs/specs/fee-schedule-v1.md:200 rust=1@crates/types/src/core_chain.rs:317 lean baseTxFee=1@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:85 MATCH
+CONST  PAYLOAD_BYTE_QUANTUM spec=512@docs/specs/fee-schedule-v1.md:201 rust=512@crates/types/src/core_chain.rs:318 lean payloadByteQuantum=512@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:86 MATCH
+CONST  STATE_BYTE_QUANTUM spec=256@docs/specs/fee-schedule-v1.md:202 rust=256@crates/types/src/core_chain.rs:319 lean stateByteQuantum=256@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:87 MATCH
+CONST  ML_DSA_65_VERIFY_FEE_ATOMS spec=0@docs/specs/fee-schedule-v1.md:203 rust=0@crates/types/src/core_chain.rs:320 lean mlDsa65VerifyFee=0@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:88 MATCH
+CONST  ML_DSA_87_VERIFY_FEE_ATOMS spec=10@docs/specs/fee-schedule-v1.md:204 rust=10@crates/types/src/core_chain.rs:321 lean mlDsa87VerifyFee=10@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:89 MATCH
+CONST  SLH_DSA_VERIFY_FEE_ATOMS spec=128@docs/specs/fee-schedule-v1.md:205 rust=128@crates/types/src/core_chain.rs:322 lean slhDsaVerifyFee=128@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:90 MATCH
+CONST  EVERYDAY_APPROVAL_FEE_ATOMS spec=1@docs/specs/fee-schedule-v1.md:206 rust=1@crates/types/src/core_chain.rs:323 lean everydayApprovalFee=1@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:91 MATCH
+CONST  FASTPAY_BASE_FEE_ATOMS spec=25@docs/specs/fee-schedule-v1.md:207 rust=25@crates/types/src/core_chain.rs:324 lean fastPayBaseFee=25@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:92 MATCH
+CONST  FASTPAY_VOTE_VERIFY_FEE_ATOMS spec=16@docs/specs/fee-schedule-v1.md:208 rust=16@crates/types/src/core_chain.rs:325 lean fastPayVoteVerifyFee=16@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:93 MATCH
+CONST  FASTPAY_INPUT_FEE_ATOMS spec=1@docs/specs/fee-schedule-v1.md:209 rust=1@crates/types/src/core_chain.rs:326 lean fastPayInputFee=1@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:94 MATCH
+CONST  FASTPAY_NEW_OBJECT_FEE_ATOMS spec=1000@docs/specs/fee-schedule-v1.md:210 rust=1000@crates/types/src/core_chain.rs:327 lean fastPayNewObjectFee=1000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:95 MATCH
+CONST  FASTPAY_PRUNABLE_STATE_FEE_ATOMS spec=20@docs/specs/fee-schedule-v1.md:211 rust=20@crates/types/src/core_chain.rs:328 lean fastPayPrunableStateFee=20@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:96 MATCH
+CONST  FASTPAY_DEPOSIT_MIN_FEE_ATOMS spec=22@docs/specs/fee-schedule-v1.md:212 rust=22@crates/types/src/core_chain.rs:329 lean fastPayDepositMinFee=22@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:97 MATCH
+CONST  FASTSWAP_EXEC_SURCHARGE_ATOMS spec=500@docs/specs/fee-schedule-v1.md:213 rust=500@crates/types/src/core_chain.rs:330 lean fastSwapExecSurcharge=500@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:98 MATCH
+CONST  FASTSWAP_SETTLEMENT_MIN_FEE_ATOMS spec=1000@docs/specs/fee-schedule-v1.md:214 rust=1000@crates/types/src/core_chain.rs:331 lean fastSwapSettlementMinFee=1000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:99 MATCH
+CONST  SP1_GROTH16_VERIFY_FEE_ATOMS spec=35000@docs/specs/fee-schedule-v1.md:215 rust=35000@crates/types/src/core_chain.rs:332 lean sp1Groth16VerifyFee=35000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:100 MATCH
+CONST  ORCHARD_ACTION_PROOF_FEE_ATOMS spec=6000@docs/specs/fee-schedule-v1.md:216 rust=6000@crates/types/src/core_chain.rs:333 lean orchardActionProofFee=6000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:101 MATCH
+CONST  ORCHARD_BUNDLE_PROOF_MIN_FEE_ATOMS spec=14000@docs/specs/fee-schedule-v1.md:217 rust=14000@crates/types/src/core_chain.rs:334 lean orchardBundleProofMinFee=14000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:102 MATCH
+CONST  ASSET_ORCHARD_PROOF_FEE_ATOMS spec=42000@docs/specs/fee-schedule-v1.md:218 rust=42000@crates/types/src/core_chain.rs:335 lean assetOrchardProofFee=42000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:103 MATCH
+CONST  PQ_BINIUS_PROOF_FEE_ATOMS spec=4500@docs/specs/fee-schedule-v1.md:219 rust=4500@crates/types/src/core_chain.rs:336 lean pqBiniusProofFee=4500@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:104 MATCH
+CONST  NAV_MINT_WORK_FEE_ATOMS spec=40@docs/specs/fee-schedule-v1.md:220 rust=40@crates/types/src/core_chain.rs:337 lean navMintWorkFee=40@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:105 MATCH
+CONST  NFT_MINT_WORK_FEE_ATOMS spec=40@docs/specs/fee-schedule-v1.md:221 rust=40@crates/types/src/core_chain.rs:338 lean nftMintWorkFee=40@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:106 MATCH
+CONST  NFT_OFFER_ACCEPT_WORK_FEE_ATOMS spec=20@docs/specs/fee-schedule-v1.md:222 rust=20@crates/types/src/core_chain.rs:339 lean nftOfferAcceptWorkFee=20@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:107 MATCH
+CONST  BLOCK_PROOF_COMPUTE_UNITS_MAX spec=4000@docs/specs/fee-schedule-v1.md:228 rust=4000@crates/types/src/core_chain.rs:340 lean blockProofComputeUnitsMax=4000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:108 MATCH
+CONST  BLOCK_DISCRETIONARY_PROOF_UNITS_MAX spec=3000@docs/specs/fee-schedule-v1.md:229 rust=3000@crates/types/src/core_chain.rs:341 lean blockDiscretionaryProofUnitsMax=3000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:109 MATCH
+CONST  SP1_GROTH16_PROOF_UNITS spec=1000@docs/specs/fee-schedule-v1.md:230 rust=1000@crates/types/src/core_chain.rs:342 lean sp1Groth16ProofUnits=1000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:110 MATCH
+CONST  ASSET_ORCHARD_PROOF_UNITS spec=1050@docs/specs/fee-schedule-v1.md:231 rust=1050@crates/types/src/core_chain.rs:343 lean assetOrchardProofUnits=1050@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:111 MATCH
+CONST  ORCHARD_ACTION_PROOF_UNITS spec=125@docs/specs/fee-schedule-v1.md:232 rust=125@crates/types/src/core_chain.rs:344 lean orchardActionProofUnits=125@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:112 MATCH
+CONST  ORCHARD_BUNDLE_PROOF_MIN_UNITS spec=325@docs/specs/fee-schedule-v1.md:233 rust=325@crates/types/src/core_chain.rs:345 lean orchardBundleProofMinUnits=325@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:113 MATCH
+CONST  PQ_BINIUS_PROOF_UNITS spec=250@docs/specs/fee-schedule-v1.md:234 rust=250@crates/types/src/core_chain.rs:346 lean pqBiniusProofUnits=250@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:114 MATCH
+CONST  PQ_MAX_PROOFS_PER_BLOCK spec=4@docs/specs/fee-schedule-v1.md:235 rust=4@crates/types/src/core_chain.rs:347 lean pqMaxProofsPerBlock=4@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:115 MATCH
+CONST  MAX_ORCHARD_ACTIONS_PER_BLOCK spec=16@docs/specs/fee-schedule-v1.md:236 rust=16@crates/types/src/core_chain.rs:348 lean maxOrchardActionsPerBlock=16@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:116 MATCH
+CONST  MAX_GOV_AMENDMENTS_PER_BLOCK spec=4@docs/specs/fee-schedule-v1.md:237 rust=4@crates/types/src/core_chain.rs:349 lean maxGovAmendmentsPerBlock=4@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:117 MATCH
+CONST  MAX_GOV_BATCH_BYTES_PER_BLOCK spec=262144@docs/specs/fee-schedule-v1.md:238 rust=262144@crates/types/src/core_chain.rs:350 lean maxGovBatchBytesPerBlock=262144@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:118 MATCH
+STRUCT spec tables list all 34 Rust FEE_V1_ constants (listed 34) ok
+STATEB transparentTransfer spec=256 quanta='1 or 0'@docs/specs/fee-schedule-v1.md:279 rust=256@crates/execution/src/fee_schedule_v1.rs:113 lean=256@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:24 MATCH
+STATEB fastPayCert spec=49408 quanta='193'@docs/specs/fee-schedule-v1.md:280 rust=49408@crates/execution/src/fee_schedule_v1.rs:120 lean=49408@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:25 MATCH
+STATEB fastPayUnwrap spec=41472 quanta='162'@docs/specs/fee-schedule-v1.md:281 rust=41472@crates/execution/src/fee_schedule_v1.rs:121 lean=41472@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:26 MATCH
+STATEB fastPayDeposit spec=256 quanta='—'@docs/specs/fee-schedule-v1.md:282 rust=256@crates/execution/src/fee_schedule_v1.rs:122 lean=256@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:27 MATCH
+STATEB fastSwapSettlement spec=9472 quanta='37'@docs/specs/fee-schedule-v1.md:283 rust=9472@crates/execution/src/fee_schedule_v1.rs:123 lean=9472@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:28 MATCH
+STATEB navCoinMint spec=4096 quanta='16'@docs/specs/fee-schedule-v1.md:285 rust=4096@crates/execution/src/fee_schedule_v1.rs:125 lean=4096@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:30 MATCH
+STATEB assetOrchardSwap spec=4096 quanta='16'@docs/specs/fee-schedule-v1.md:287 rust=4096@crates/execution/src/fee_schedule_v1.rs:125 lean=4096@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:32 MATCH
+STATEB assetOrchardPrivateEgress spec=256 quanta='1'@docs/specs/fee-schedule-v1.md:288 rust=256@crates/execution/src/fee_schedule_v1.rs:122 lean=256@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:33 MATCH
+STATEB assetOrchardPrivatePrimary spec=4096 quanta='16'@docs/specs/fee-schedule-v1.md:289 rust=4096@crates/execution/src/fee_schedule_v1.rs:125 lean=4096@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:34 MATCH
+STATEB pqBiniusShielded spec=2048 quanta='8'@docs/specs/fee-schedule-v1.md:290 rust=2048@crates/execution/src/fee_schedule_v1.rs:127 lean=2048@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:35 MATCH
+STATEB nftMint spec=1024 quanta='4'@docs/specs/fee-schedule-v1.md:291 rust=1024@crates/execution/src/fee_schedule_v1.rs:128 lean=1024@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:36 MATCH
+STATEB nftOfferAccept spec=0 quanta='0'@docs/specs/fee-schedule-v1.md:292 rust=0@crates/execution/src/fee_schedule_v1.rs:129 lean=0@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:37 MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:10 'FastPay now' stated=[16] lean v1Params-derived=[16] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:11 'Native Orchard charges the greater of' stated=[6000, 14000, 125, 325] lean v1Params-derived=[6000, 14000, 125, 325] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:13 'AssetOrchard charges' stated=[42000, 1050, 84000, 2100] lean v1Params-derived=[42000, 1050, 84000, 2100] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:15 'Binius retains' stated=[4500, 250] lean v1Params-derived=[4500, 250] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:58 'v1 uses **' stated=[16] lean v1Params-derived=[16] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:75 'v1 applies a minimum of' stated=[14000, 325] lean v1Params-derived=[14000, 325] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:76 'retaining 6,000' stated=[6000, 125] lean v1Params-derived=[6000, 125] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:85 'The schedule keeps' stated=[4500, 250] lean v1Params-derived=[4500, 250] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:96 'v1 sets a private-primary minimum' stated=[84000, 2100] lean v1Params-derived=[84000, 2100] MATCH
+CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:99 'The same 42,000' stated=[42000, 1050] lean v1Params-derived=[42000, 1050] MATCH
+## H. derived claims in the report and specification
+CLAIM  H01 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:56 stated=[0.223] derived=[0.223] # #767 plain CPU p50 (processor-time JSONL) to 3 dp MATCH
+CLAIM  H02 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:77 stated=[0.234] derived=[0.234] # #767 plain CPU p95 to 3 dp MATCH
+CLAIM  H03 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:10 stated=[13, 520] derived=[13, 520] # rows and timed samples in the JSONL MATCH
+CLAIM  H04 docs/specs/fee-schedule-v1.md:252 stated=[13, 520] derived=[13, 520] # same, spec 3.3 MATCH
+CLAIM  H05 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:48 stated=[49408, 41472] derived=[49408, 41472] # 17-vote state deltas 179,494 / 168,931 exceed the Lean canonical bytes MATCH
+CLAIM  H06 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:50 stated=[111662, 109.04] derived=[111662, 109.0449] # state delta 17 - 5 active, equal for cert and unwrap (payload delta is equal too) MATCH
+CLAIM  H07 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:51 stated=[130058, 128802] derived=[130058, 128802] # PAYLOAD delta 17-vote active - legacy; the state-delta reading gives 130,058 / 127,331 MATCH
+CLAIM  H08 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:53 stated=[565, 555, 421, 521, 414, 514] derived=[565, 555, 421, 521, 414, 514] # original 10/vote 17-vote pruned floors; 55-105 KiB estimate added to the legacy byte fee MATCH
+CLAIM  H09 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:54 stated=[738, 697, 840, 799] derived=[738, 697, 840, 799] # 17-vote unpruned floors (canonical state fee) at 10 then 16 atoms per vote MATCH
+CLAIM  H10 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:55 stated=[25.68, 25.23, 22] derived=[25.6818, 25.2273, 22] # original floor / 22 MATCH
+CLAIM  H11 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:55 stated=[28.95, 27.24] derived=[28.9535, 27.2443] # 17-vote CPU p50 / follow-up plain CPU p50 MATCH
+CLAIM  H12 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:56 stated=[15, 13, 16, 14] derived=[15, 13, 16, 14] # ceil((CPU p50 / anchor * 22 - other pruned terms) / 17): plain here, then #767 0.223 ms MATCH
+CLAIM  H14 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:58 stated=[10, 667, 657] derived=[10, 667, 657] # v1 17-vote pruned floors MATCH
+CLAIM  H15 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:60 stated=[33273, 30748] derived=- # reveal sizes are not in any committed JSONL NOT-DERIVABLE
+CLAIM  H16 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:62 stated=[131072] derived=[131072] # both 17-vote certificate payloads (178,635 / 173,498 B) exceed 131,072 B; the limit itself is from Task Node MATCH
+CLAIM  H17 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:65 stated=[100.721, 54.411, 28.265] derived=[100.72109, 54.41129, 28.2647] # cpu_p50 / actions MATCH
+CLAIM  H18 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:66 stated=[114.323, 72.155, 32.126] derived=[114.32284, 72.15512, 32.12585] # cpu_p95 / actions MATCH
+CLAIM  H19 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:67 stated=[43.594, 63.558] derived=[43.59408, 63.55801] # #767 2-action CPU p50/p95 per action; 8-action per-action values are below both MATCH
+CLAIM  H20 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:68 stated=[8.089, 5.749, 3.913] derived=[8.08875, 5.74899, 3.91268] # CPU p50 / payload bytes * 1000 at 1 / 2 / 8 actions MATCH
+CLAIM  H22 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:77 stated=[13568] derived=[13568] # 144.310237 / 0.234 * 22, rounded MATCH
+CLAIM  H23 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:78 stated=[108.823, 43.594, 312.0] derived=[108.823, 43.594, 312.034] # 125 * 2-action CPU p50 / #767 per-action p50 MATCH
+CLAIM  H24 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:79 stated=[2600] derived=[2600] # 8 * max(125*2, 325) MATCH
+CLAIM  H25 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:85 stated=[22.956, 45] derived=[22.95647, 45] # PQ CPU p95 below the 45 ms allowance MATCH
+CLAIM  H26 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:86 stated=[99, 5598] derived=[99, 5598] # head + pair page = PQ state delta 5,697 (page size itself from the report) MATCH
+CLAIM  H27 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:88 stated=[5888] derived=[5888] # PQ state delta rounded up to a 256 B quantum MATCH
+CLAIM  H28 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:93 stated=[749.187] derived=[749.18725] #  MATCH
+CLAIM  H29 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:93 stated=[774.542, 765.13, 1.23, 4096] derived=[774.5424, 765.1298, 1.2302, 4096] # redeem CPU p50; 2 x #767 egress CPU p50; excess %; both deltas <= 4,096 MATCH
+CLAIM  H31 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:94 stated=[79005, 82383, 76085] derived=[79005, 82383, 76085] # ceil(redeem CPU p95 / plain CPU p95 * 22) here and at 0.234 ms; 76,085 = original-proposal floor MATCH
+CLAIM  H33 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:97 stated=[76000, 2000] derived=[76000, 2000] # original 38,000 atoms and 1,000 units per proof (assumed, not in code) MATCH
+CLAIM  H34 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:98 stated=[2025] derived=[2025] # 2,000 original units * redeem p50 / (2 x #767 egress p50), rounded up MATCH
+CLAIM  H35 docs/specs/fee-schedule-v1.md:256 stated=[6.681, 6.721, 6.286, 6.312] derived=[6.6806, 6.72088, 6.28625, 6.3117] # JSONL CPU p50/p95 MATCH
+CLAIM  H36 docs/specs/fee-schedule-v1.md:257 stated=[100.721, 114.323, 108.823, 144.31, 226.118, 257.007] derived=[100.72109, 114.32284, 108.82257, 144.31024, 226.11762, 257.00679] # JSONL CPU p50/p95 MATCH
+CLAIM  H37 docs/specs/fee-schedule-v1.md:257 stated=[48000, 1000] derived=[48000, 1000] # 8 x per-action terms MATCH
+CLAIM  H38 docs/specs/fee-schedule-v1.md:258 stated=[749.187, 857.816, 774.542, 876.25] derived=[749.18725, 857.81648, 774.54242, 876.24963] # JSONL CPU p50/p95 MATCH
+CLAIM  H39 docs/specs/fee-schedule-v1.md:259 stated=[22.378, 22.956] derived=[22.37784, 22.95647] # JSONL CPU p50/p95 MATCH
+CLAIM  H40 docs/specs/fee-schedule-v1.md:261 stated=[0.230736] derived=[0.230736] # follow-up plain CPU p50 MATCH
+CLAIM  H41 docs/specs/fee-schedule-v1.md:261 stated=[496, 10912, 626, 13772] derived=[496, 10912, 626, 13772] # ceil(CPU p95 / plain CPU p50) x 22 MATCH
+CLAIM  H42 docs/specs/fee-schedule-v1.md:261 stated=[14000] derived=[14000] # both targets <= bundle minimum MATCH
+CLAIM  H43 docs/specs/fee-schedule-v1.md:261 stated=[0.234, 3745, 82390] derived=[0.234, 3745, 82390] # ceil(redeem CPU p95 / 0.234) x 22 MATCH
+CLAIM  H44 docs/specs/fee-schedule-v1.md:261 stated=[84000] derived=[84000] # 82,390 <= 2 x 42,000 MATCH
+CLAIM  H45 formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:105 stated=[626] derived=[626] # Lean coverage bound = spec 2-action ratio MATCH
+CLAIM  H46 formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:108 stated=[3745] derived=[3745] # Lean coverage bound = spec redeem ratio MATCH
+CLAIM  H47 formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:109 stated=[202] derived=[202] # 45 ms allowance / 0.223 ms (spec L129 '202x plain') MATCH
+CLAIM  H48 docs/specs/fee-schedule-v1.md:219 stated=[202, 4444] derived=[202, 4444] # 202 x 22 <= 4,500 MATCH
+CLAIM  H49 docs/specs/fee-schedule-v1.md:413 stated=[111662, 192] derived=[111662, 192] #  MATCH
+CLAIM  H50 docs/specs/fee-schedule-v1.md:413 stated=[840, 799] derived=[840, 799] #  MATCH
+CLAIM  H51 docs/specs/fee-schedule-v1.md:413 stated=[84001, 2100] derived=[84001, 2100] # 2 x 42,000 + state 256/256 MATCH
+CLAIM  S21-transparent payload/stateDelta/current stated=11,022/-1/22 #767=11022/-1/22 (docs/specs/fee-schedule-v1.md:110) MATCH
+CLAIM  S21-transparent clock p50 stated=0.217 #756 p50_ms=0.217026 (docs/specs/fee-schedule-v1.md:110) MATCH
+CLAIM  S21-transparent CPU p50/p95 stated=0.223 / 0.234 #767=0.223034/0.234282 (docs/specs/fee-schedule-v1.md:110) MATCH
+CLAIM  S21-transparent CPU ratio 8w stated=1.0 derived=1.0000 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:110) MATCH
+CLAIM  S21-transparent CPU ratio 1w stated=1.0 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:110) NOT-DERIVABLE
+CLAIM  S21-transparent p95/plain p95 stated=1.0 derived=1.0012 (/0.234; raw /0.234282 = 1.0000) (docs/specs/fee-schedule-v1.md:110) MATCH
+CLAIM  S43-transparent current=22 ratio p50=1.00× p95=1.00× vs section 2.1 row 22/1.00×/1.00× (docs/specs/fee-schedule-v1.md:378) MATCH
+CLAIM  S21-everyday payload/stateDelta/current stated=14,986/+48/30 #767=14986/48/30 (docs/specs/fee-schedule-v1.md:111) MATCH
+CLAIM  S21-everyday clock p50 stated=0.294 #756 p50_ms=0.293531 (docs/specs/fee-schedule-v1.md:111) MATCH
+CLAIM  S21-everyday CPU p50/p95 stated=0.319 / 0.364 #767=0.31941/0.364157 (docs/specs/fee-schedule-v1.md:111) MATCH
+CLAIM  S21-everyday CPU ratio 8w stated=1.43 derived=1.4321 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:111) MATCH
+CLAIM  S21-everyday CPU ratio 1w stated=1.21 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:111) NOT-DERIVABLE
+CLAIM  S21-everyday p95/plain p95 stated=1.56 derived=1.5562 (/0.234; raw /0.234282 = 1.5544) (docs/specs/fee-schedule-v1.md:111) MATCH
+CLAIM  S43-everyday current=30 ratio p50=1.43× p95=1.56× vs section 2.1 row 30/1.43×/1.56× (docs/specs/fee-schedule-v1.md:379) MATCH
+CLAIM  S21-root_payment payload/stateDelta/current stated=69,684/+17/266 #767=69684/17/266 (docs/specs/fee-schedule-v1.md:112) MATCH
+CLAIM  S21-root_payment clock p50 stated=1.734 #756 p50_ms=1.734128 (docs/specs/fee-schedule-v1.md:112) MATCH
+CLAIM  S21-root_payment CPU p50/p95 stated=1.748 / 1.884 #767=1.748253/1.884157 (docs/specs/fee-schedule-v1.md:112) MATCH
+CLAIM  S21-root_payment CPU ratio 8w stated=7.84 derived=7.8385 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:112) MATCH
+CLAIM  S21-root_payment CPU ratio 1w stated=6.92 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:112) NOT-DERIVABLE
+CLAIM  S21-root_payment p95/plain p95 stated=8.05 derived=8.0520 (/0.234; raw /0.234282 = 8.0423) (docs/specs/fee-schedule-v1.md:112) MATCH
+CLAIM  S43-root_payment current=266 ratio p50=7.84× p95=8.05× vs section 2.1 row 266/7.84×/8.05× (docs/specs/fee-schedule-v1.md:380) MATCH
+CLAIM  S21-fastpay_certificate payload/stateDelta/current stated=48,577/+49,436/35 #767=48577/49436/35 (docs/specs/fee-schedule-v1.md:113) MATCH
+CLAIM  S21-fastpay_certificate clock p50 stated=1.486 #756 p50_ms=1.486366 (docs/specs/fee-schedule-v1.md:113) MATCH
+CLAIM  S21-fastpay_certificate CPU p50/p95 stated=1.563 / 3.096 #767=1.563016/3.095696 (docs/specs/fee-schedule-v1.md:113) MATCH
+CLAIM  S21-fastpay_certificate CPU ratio 8w stated=7.01 derived=7.0080 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:113) MATCH
+CLAIM  S21-fastpay_certificate CPU ratio 1w stated=5.96 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:113) NOT-DERIVABLE
+CLAIM  S21-fastpay_certificate p95/plain p95 stated=13.23 derived=13.2295 (/0.234; raw /0.234282 = 13.2135) (docs/specs/fee-schedule-v1.md:113) MATCH
+CLAIM  S43-fastpay_certificate current=35 ratio p50=7.01× p95=13.23× vs section 2.1 row 35/7.01×/13.23× (docs/specs/fee-schedule-v1.md:381) MATCH
+CLAIM  S21-fastpay_unwrap payload/stateDelta/current stated=44,696/+41,600/28 #767=44696/41600/28 (docs/specs/fee-schedule-v1.md:114) MATCH
+CLAIM  S21-fastpay_unwrap clock p50 stated=1.333 #756 p50_ms=1.333147 (docs/specs/fee-schedule-v1.md:114) MATCH
+CLAIM  S21-fastpay_unwrap CPU p50/p95 stated=1.432 / 1.543 #767=1.43243/1.542906 (docs/specs/fee-schedule-v1.md:114) MATCH
+CLAIM  S21-fastpay_unwrap CPU ratio 8w stated=6.42 derived=6.4225 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:114) MATCH
+CLAIM  S21-fastpay_unwrap CPU ratio 1w stated=5.33 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:114) NOT-DERIVABLE
+CLAIM  S21-fastpay_unwrap p95/plain p95 stated=6.59 derived=6.5936 (/0.234; raw /0.234282 = 6.5857) (docs/specs/fee-schedule-v1.md:114) MATCH
+CLAIM  S43-fastpay_unwrap current=28 ratio p50=6.42× p95=6.59× vs section 2.1 row 28/6.42×/6.59× (docs/specs/fee-schedule-v1.md:382) MATCH
+CLAIM  S21-fastswap payload/stateDelta/current stated=183,049/+9,405/2 #767=183049/9405/2 (docs/specs/fee-schedule-v1.md:115) MATCH
+CLAIM  S21-fastswap clock p50 stated=19.541 #756 p50_ms=19.541347 (docs/specs/fee-schedule-v1.md:115) MATCH
+CLAIM  S21-fastswap CPU p50/p95 stated=5.806 / 12.687 #767=5.806003/12.686581 (docs/specs/fee-schedule-v1.md:115) MATCH
+CLAIM  S21-fastswap CPU ratio 8w stated=26.03 derived=26.0319 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:115) MATCH
+CLAIM  S21-fastswap CPU ratio 1w stated=44.24 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:115) NOT-DERIVABLE
+CLAIM  S21-fastswap p95/plain p95 stated=54.22 derived=54.2162 (/0.234; raw /0.234282 = 54.1509) (docs/specs/fee-schedule-v1.md:115) MATCH
+CLAIM  S43-fastswap current=2 ratio p50=26.03× p95=54.22× vs section 2.1 row 2/26.03×/54.22× (docs/specs/fee-schedule-v1.md:383) MATCH
+CLAIM  S21-nav_reserve payload/stateDelta/current stated=14,801/+4,965/37 #767=14801/4965/37 (docs/specs/fee-schedule-v1.md:116) MATCH
+CLAIM  S21-nav_reserve clock p50 stated=325.363 #756 p50_ms=325.36281 (docs/specs/fee-schedule-v1.md:116) MATCH
+CLAIM  S21-nav_reserve CPU p50/p95 stated=330.429 / 352.518 #767=330.429419/352.517619 (docs/specs/fee-schedule-v1.md:116) MATCH
+CLAIM  S21-nav_reserve CPU ratio 8w stated=1481.52 derived=1481.5204 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:116) MATCH
+CLAIM  S21-nav_reserve CPU ratio 1w stated=1269.73 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:116) NOT-DERIVABLE
+CLAIM  S21-nav_reserve p95/plain p95 stated=1506.49 derived=1506.4856 (/0.234; raw /0.234282 = 1504.6722) (docs/specs/fee-schedule-v1.md:116) MATCH
+CLAIM  S43-nav_reserve current=37 ratio p50=1,481.52× p95=1,506.49× vs section 2.1 row 37/1,481.52×/1,506.49× (docs/specs/fee-schedule-v1.md:384) MATCH
+CLAIM  S21-nav_mint payload/stateDelta/current stated=11,465/+3,901/23 #767=11465/3901/23 (docs/specs/fee-schedule-v1.md:117) MATCH
+CLAIM  S21-nav_mint clock p50 stated=0.654 #756 p50_ms=0.654024 (docs/specs/fee-schedule-v1.md:117) MATCH
+CLAIM  S21-nav_mint CPU p50/p95 stated=0.694 / 0.795 #767=0.693521/0.795313 (docs/specs/fee-schedule-v1.md:117) MATCH
+CLAIM  S21-nav_mint CPU ratio 8w stated=3.11 derived=3.1095 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:117) MATCH
+CLAIM  S21-nav_mint CPU ratio 1w stated=2.8 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:117) NOT-DERIVABLE
+CLAIM  S21-nav_mint p95/plain p95 stated=3.4 derived=3.3988 (/0.234; raw /0.234282 = 3.3947) (docs/specs/fee-schedule-v1.md:117) MATCH
+CLAIM  S43-nav_mint current=23 ratio p50=3.11× p95=3.40× vs section 2.1 row 23/3.11×/3.40× (docs/specs/fee-schedule-v1.md:385) MATCH
+CLAIM  S21-orchard payload/stateDelta/current stated=18,929/+4,010/0 #767=18929/4010/0 (docs/specs/fee-schedule-v1.md:118) MATCH
+CLAIM  S21-orchard clock p50 stated=19.866 #756 p50_ms=19.866307 (docs/specs/fee-schedule-v1.md:118) MATCH
+CLAIM  S21-orchard CPU p50/p95 stated=87.188 / 127.116 #767=87.188155/127.11601 (docs/specs/fee-schedule-v1.md:118) MATCH
+CLAIM  S21-orchard CPU ratio 8w stated=390.92 derived=390.9187 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:118) MATCH
+CLAIM  S21-orchard CPU ratio 1w stated=245.16 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:118) NOT-DERIVABLE
+CLAIM  S21-orchard p95/plain p95 stated=543.23 derived=543.2308 (/0.234; raw /0.234282 = 542.5769) (docs/specs/fee-schedule-v1.md:118) MATCH
+CLAIM  S43-orchard current=0 ratio p50=390.92× p95=543.23× vs section 2.1 row 0/390.92×/543.23× (docs/specs/fee-schedule-v1.md:386) MATCH
+CLAIM  S21-asset_orchard_swap payload/stateDelta/current stated=20,999/+4,063/0 #767=20999/4063/0 (docs/specs/fee-schedule-v1.md:119) MATCH
+CLAIM  S21-asset_orchard_swap clock p50 stated=77.690 #756 p50_ms=77.689671 (docs/specs/fee-schedule-v1.md:119) MATCH
+CLAIM  S21-asset_orchard_swap CPU p50/p95 stated=381.113 / 403.715 #767=381.11335/403.715472 (docs/specs/fee-schedule-v1.md:119) MATCH
+CLAIM  S21-asset_orchard_swap CPU ratio 8w stated=1708.77 derived=1708.7679 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:119) MATCH
+CLAIM  S21-asset_orchard_swap CPU ratio 1w stated=1534.13 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:119) NOT-DERIVABLE
+CLAIM  S21-asset_orchard_swap p95/plain p95 stated=1725.28 derived=1725.2798 (/0.234; raw /0.234282 = 1723.2031) (docs/specs/fee-schedule-v1.md:119) MATCH
+CLAIM  S43-asset_orchard_swap current=0 ratio p50=1,708.77× p95=1,725.28× vs section 2.1 row 0/1,708.77×/1,725.28× (docs/specs/fee-schedule-v1.md:387) MATCH
+CLAIM  S21-asset_orchard_egress payload/stateDelta/current stated=16,488/+67/0 #767=16488/67/0 (docs/specs/fee-schedule-v1.md:120) MATCH
+CLAIM  S21-asset_orchard_egress clock p50 stated=77.478 #756 p50_ms=77.477582 (docs/specs/fee-schedule-v1.md:120) MATCH
+CLAIM  S21-asset_orchard_egress CPU p50/p95 stated=382.565 / 396.910 #767=382.564885/396.909875 (docs/specs/fee-schedule-v1.md:120) MATCH
+CLAIM  S21-asset_orchard_egress CPU ratio 8w stated=1715.28 derived=1715.2761 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:120) MATCH
+CLAIM  S21-asset_orchard_egress CPU ratio 1w stated=1417.27 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:120) NOT-DERIVABLE
+CLAIM  S21-asset_orchard_egress p95/plain p95 stated=1696.2 derived=1696.1960 (/0.234; raw /0.234282 = 1694.1544) (docs/specs/fee-schedule-v1.md:120) MATCH
+CLAIM  S43-asset_orchard_egress current=0 ratio p50=1,715.28× p95=1,696.20× vs section 2.1 row 0/1,715.28×/1,696.20× (docs/specs/fee-schedule-v1.md:388) MATCH
+CLAIM  S21-nft_mint payload/stateDelta/current stated=11,264/+892/32 #767=11264/892/32 (docs/specs/fee-schedule-v1.md:121) MATCH
+CLAIM  S21-nft_mint clock p50 stated=0.243 #756 p50_ms=0.243145 (docs/specs/fee-schedule-v1.md:121) MATCH
+CLAIM  S21-nft_mint CPU p50/p95 stated=0.688 / 0.775 #767=0.687953/0.774853 (docs/specs/fee-schedule-v1.md:121) MATCH
+CLAIM  S21-nft_mint CPU ratio 8w stated=3.08 derived=3.0845 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:121) MATCH
+CLAIM  S21-nft_mint CPU ratio 1w stated=2.47 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:121) NOT-DERIVABLE
+CLAIM  S21-nft_mint p95/plain p95 stated=3.31 derived=3.3113 (/0.234; raw /0.234282 = 3.3074) (docs/specs/fee-schedule-v1.md:121) MATCH
+CLAIM  S43-nft_mint current=32 ratio p50=3.08× p95=3.31× vs section 2.1 row 32/3.08×/3.31× (docs/specs/fee-schedule-v1.md:389) MATCH
+CLAIM  S21-nft_offer payload/stateDelta/current stated=11,205/-207/22 #767=11205/-207/22 (docs/specs/fee-schedule-v1.md:122) MATCH
+CLAIM  S21-nft_offer clock p50 stated=0.264 #756 p50_ms=0.264298 (docs/specs/fee-schedule-v1.md:122) MATCH
+CLAIM  S21-nft_offer CPU p50/p95 stated=0.242 / 0.269 #767=0.242464/0.269344 (docs/specs/fee-schedule-v1.md:122) MATCH
+CLAIM  S21-nft_offer CPU ratio 8w stated=1.09 derived=1.0871 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:122) MATCH
+CLAIM  S21-nft_offer CPU ratio 1w stated=0.95 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:122) NOT-DERIVABLE
+CLAIM  S21-nft_offer p95/plain p95 stated=1.15 derived=1.1510 (/0.234; raw /0.234282 = 1.1497) (docs/specs/fee-schedule-v1.md:122) MATCH
+CLAIM  S43-nft_offer current=22 ratio p50=1.09× p95=1.15× vs section 2.1 row 22/1.09×/1.15× (docs/specs/fee-schedule-v1.md:390) MATCH
+CLAIM  S21-governance payload/stateDelta/current stated=22,538/+23,160/0 #767=22538/23160/0 (docs/specs/fee-schedule-v1.md:123) MATCH
+CLAIM  S21-governance clock p50 stated=1.478 #756 p50_ms=1.478205 (docs/specs/fee-schedule-v1.md:123) MATCH
+CLAIM  S21-governance CPU p50/p95 stated=1.521 / 1.554 #767=1.521153/1.553642 (docs/specs/fee-schedule-v1.md:123) MATCH
+CLAIM  S21-governance CPU ratio 8w stated=6.82 derived=6.8203 (p50 / raw 0.223034) (docs/specs/fee-schedule-v1.md:123) MATCH
+CLAIM  S21-governance CPU ratio 1w stated=6.08 derived=- # no single-thread samples are committed (docs/specs/fee-schedule-v1.md:123) NOT-DERIVABLE
+CLAIM  S21-governance p95/plain p95 stated=6.64 derived=6.6395 (/0.234; raw /0.234282 = 6.6315) (docs/specs/fee-schedule-v1.md:123) MATCH
+CLAIM  S43-governance current=0 ratio p50=6.82× p95=6.64× vs section 2.1 row 0/6.82×/6.64× (docs/specs/fee-schedule-v1.md:391) MATCH
+RESULT checks=474 match=459 mismatch=0 not_derivable=15 struct_fail=0
+CHECK ok   check.py on head exit 0
+CHECK ok   head RESULT mismatch=0 struct_fail=0
+CHECK ok   52 recomputed p50/p95 values, 52 MATCH
+CHECK ok   13 calibrated v1 floors MATCH
+# verdicts by kind (head):
+#      130 CLAIM MATCH
+#       15 CLAIM NOT-DERIVABLE
+#       44 CONST MATCH
+#        6 DEF ok
+#      132 FLOOR MATCH
+#       52 PCT MATCH
+#       12 STATEB MATCH
+#       83 STRUCT ok
+
+## 6. check.py on head merged onto main
+RESULT checks=474 match=459 mismatch=0 not_derivable=15 struct_fail=0
+CHECK ok   check.py on merged exit 0
+CHECK ok   merged output identical to head output
+
+## 7. mutants (hand-made corruptions of the head inputs)
+clean run: exit 0, 474 check lines, 0 MISMATCH/FAIL
+MUTANT M1 KILLED exit=1 flipped=1 swap the two smallest wall-clock samples of fastpay_certificate (unsorted series, p50/p95 unchanged)
+  edit benchmarks/fee-sizing/provisional-shapes-20261215.jsonl: '[1452457,1452637,' -> '[1452637,1452457,'
+  expect /^STRUCT fastpay_certificate .* sorted_ns non-decreasing/ matched 1 line(s); RESULT checks=474 match=458 mismatch=0 not_derivable=15 struct_fail=1
+  flipped: STRUCT fastpay_certificate provisional-shapes-20261215.jsonl:1 sorted_ns non-decreasing (first break at index 1) FAIL
+MUTANT M2 KILLED exit=1 flipped=2 orchard_8 reported CPU p50 off by 1 ns
+  edit benchmarks/fee-sizing/provisional-shapes-20261215.jsonl: '"cpu_p50_ms":226.117622' -> '"cpu_p50_ms":226.117623'
+  expect /^PCT +orchard_8 cpu_p50_ms/ matched 1 line(s); RESULT checks=474 match=457 mismatch=2 not_derivable=15 struct_fail=0
+  flipped: PCT    orchard_8 cpu_p50_ms cpu_sorted_ns[19]=226117622 -> 226.117622 reported=226.117623 (jsonl:10) MISMATCH
+  flipped: FLOOR  orchard_8 cpu_p50_ms/cpu_p95_ms stated=226.117622 / 257.006787 jsonl=226.117623/257.006787 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:36) MISMATCH
+MUTANT M3 KILLED exit=1 flipped=2 drop one CPU sample (rank 38 value) from orchard_8
+  edit benchmarks/fee-sizing/provisional-shapes-20261215.jsonl: ',257006787,' -> ','
+  expect /^STRUCT orchard_8 .* cpu_sorted_ns: 39 / matched 1 line(s); RESULT checks=474 match=457 mismatch=1 not_derivable=15 struct_fail=1
+  flipped: STRUCT orchard_8 provisional-shapes-20261215.jsonl:10 cpu_sorted_ns: 39 positive integers = samples FAIL
+  flipped: PCT    orchard_8 cpu_p95_ms cpu_sorted_ns[37]=257443513 -> 257.443513 reported=257.006787 (jsonl:10) MISMATCH
+MUTANT M4 KILLED exit=1 flipped=53 percentile index without ceil/-1 (rank 21/39 instead of 20/38)
+  edit benchmarks/fee-sizing/measure.rs: '(percent * SAMPLES).div_ceil(100) - 1' -> '(percent * SAMPLES) / 100'
+  expect /^DEF +nearest-rank index/ matched 1 line(s); RESULT checks=474 match=406 mismatch=52 not_derivable=15 struct_fail=1
+  flipped: DEF    nearest-rank index ceil(percent*SAMPLES/100)-1, value ns/1e6 (benchmarks/fee-sizing/measure.rs:91) FAIL
+  flipped: PCT    transparent p50_ms index unavailable MISMATCH
+  flipped: PCT    transparent p95_ms index unavailable MISMATCH
+  flipped: PCT    transparent cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    transparent cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_5 p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_5 p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_5 cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_5 cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_5 p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_5 p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_5 cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_5 cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_17 p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_17 p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_17 cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_certificate_compact_17 cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_17 p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_17 p95_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_17 cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    fastpay_unwrap_compact_17 cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    orchard_1 p50_ms index unavailable MISMATCH
+  flipped: PCT    orchard_1 p95_ms index unavailable MISMATCH
+  flipped: PCT    orchard_1 cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    orchard_1 cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    orchard p50_ms index unavailable MISMATCH
+  flipped: PCT    orchard p95_ms index unavailable MISMATCH
+  flipped: PCT    orchard cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    orchard cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    orchard_8 p50_ms index unavailable MISMATCH
+  flipped: PCT    orchard_8 p95_ms index unavailable MISMATCH
+  flipped: PCT    orchard_8 cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    orchard_8 cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    pq_binius_payment p50_ms index unavailable MISMATCH
+  flipped: PCT    pq_binius_payment p95_ms index unavailable MISMATCH
+  flipped: PCT    pq_binius_payment cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    pq_binius_payment cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_issue p50_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_issue p95_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_issue cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_issue cpu_p95_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_redeem p50_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_redeem p95_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_redeem cpu_p50_ms index unavailable MISMATCH
+  flipped: PCT    asset_orchard_primary_redeem cpu_p95_ms index unavailable MISMATCH
+MUTANT M5 KILLED exit=1 flipped=1 Rust per-vote fee 16 -> 15 (spec and Lean unchanged)
+  edit crates/types/src/core_chain.rs: 'FEE_V1_FASTPAY_VOTE_VERIFY_FEE_ATOMS: u64 = 16;' -> 'FEE_V1_FASTPAY_VOTE_VERIFY_FEE_ATOMS: u64 = 15;'
+  expect /^CONST +FASTPAY_VOTE_VERIFY_FEE_ATOMS / matched 1 line(s); RESULT checks=474 match=458 mismatch=1 not_derivable=15 struct_fail=0
+  flipped: CONST  FASTPAY_VOTE_VERIFY_FEE_ATOMS spec=16@docs/specs/fee-schedule-v1.md:208 rust=15@crates/types/src/core_chain.rs:325 lean fastPayVoteVerifyFee=16@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:93 MISMATCH
+MUTANT M6 KILLED exit=1 flipped=6 Lean canonical unwrap state bytes 41,472 -> 41,216
+  edit formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean: '| .fastPayUnwrap => 41472' -> '| .fastPayUnwrap => 41216'
+  expect /^STATEB +fastPayUnwrap / matched 1 line(s); RESULT checks=474 match=453 mismatch=6 not_derivable=15 struct_fail=0
+  flipped: FLOOR  spec 4.3 fastpay_unwrap v1 floor stated=[356, 214] derived=[355, 214] (payload 44696) (docs/specs/fee-schedule-v1.md:382) MISMATCH
+  flipped: FLOOR  spec 4.3 fastpay_unwrap Fee/22 stated=[16.18, 9.73] derived=[16.1364, 9.7273] (docs/specs/fee-schedule-v1.md:382) MISMATCH
+  flipped: STATEB fastPayUnwrap spec=41472 quanta='162'@docs/specs/fee-schedule-v1.md:281 rust=41472@crates/execution/src/fee_schedule_v1.rs:121 lean=41216@formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean:26 MISMATCH
+  flipped: CLAIM  H05 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:48 stated=[49408, 41472] derived=[49408, 41216] # 17-vote state deltas 179,494 / 168,931 exceed the Lean canonical bytes MISMATCH
+  flipped: CLAIM  H09 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:54 stated=[738, 697, 840, 799] derived=[738, 696, 840, 798] # 17-vote unpruned floors (canonical state fee) at 10 then 16 atoms per vote MISMATCH
+  flipped: CLAIM  H50 docs/specs/fee-schedule-v1.md:413 stated=[840, 799] derived=[840, 798] #  MISMATCH
+MUTANT M7 KILLED exit=1 flipped=1 report table: Active cert 17/25 calibrated floor 667 -> 666
+  edit docs/status/fee-schedule-v1-provisional-measurements-20261215.md: '| 6.680604 / 6.720884 | 6.674737 / 6.715158 | 38 | 565 | 667 |' -> '| 6.680604 / 6.720884 | 6.674737 / 6.715158 | 38 | 565 | 666 |'
+  expect /^FLOOR +fastpay_certificate_compact_17 calibrated v1/ matched 1 line(s); RESULT checks=474 match=458 mismatch=1 not_derivable=15 struct_fail=0
+  flipped: FLOOR  fastpay_certificate_compact_17 calibrated v1 stated=666 derived=667 = 25 + 349 + 272 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MISMATCH
+MUTANT M8 KILLED exit=1 flipped=12 JSONL payload of the 17-vote certificate 178,635 -> 178,700 B (byte fee 349 -> 350)
+  edit benchmarks/fee-sizing/provisional-shapes-20261215.jsonl: '"payload_bytes":178635' -> '"payload_bytes":178700'
+  expect /^FLOOR +fastpay_certificate_compact_17 payload/ matched 1 line(s); RESULT checks=474 match=447 mismatch=12 not_derivable=15 struct_fail=0
+  flipped: FLOOR  fastpay_certificate_compact_17 payload stated=178,635 jsonl=178700 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MISMATCH
+  flipped: FLOOR  fastpay_certificate_compact_17 original proposal stated=565 derived=566 (v1 with {'fastPayVoteVerifyFee': 10, 'orchardBundleProofMinFee': 0, 'assetOrchardProofFee': 38000}) (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MISMATCH
+  flipped: FLOOR  fastpay_certificate_compact_17 calibrated v1 stated=667 derived=668 = 25 + 350 + 272 + 1 + 20 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:32) MISMATCH
+  flipped: FLOOR  spec 'FastPay cert, 17 votes' [fastpay_certificate_compact_17] terms [25, 349, 272, 1, 20] sum=667 floor=667 units=0 derived [25, 350, 272, 1, 20] = 668, units 0 (docs/specs/fee-schedule-v1.md:405) MISMATCH
+  flipped: FLOOR  Lean v1_calibrated_fixtures payload 178635 -> jsonl fixture NONE (expected fastpay_certificate_compact_17) (formal/lean/fee-schedule-v1/FeeScheduleV1/Safety.lean:380) MISMATCH
+  flipped: FLOOR  Rust calibrated_fixture_floors payload 178635 -> jsonl fixture NONE (crates/execution/src/fee_schedule_v1.rs:263) MISMATCH
+  flipped: CLAIM  H07 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:51 stated=[130058, 128802] derived=[130123, 128802] # PAYLOAD delta 17-vote active - legacy; the state-delta reading gives 130,058 / 127,331 MISMATCH
+  flipped: CLAIM  H08 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:53 stated=[565, 555, 421, 521, 414, 514] derived=[566, 555, 421, 521, 414, 514] # original 10/vote 17-vote pruned floors; 55-105 KiB estimate added to the legacy byte fee MISMATCH
+  flipped: CLAIM  H09 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:54 stated=[738, 697, 840, 799] derived=[739, 697, 841, 799] # 17-vote unpruned floors (canonical state fee) at 10 then 16 atoms per vote MISMATCH
+  flipped: CLAIM  H10 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:55 stated=[25.68, 25.23, 22] derived=[25.7273, 25.2273, 22] # original floor / 22 MISMATCH
+  flipped: CLAIM  H14 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:58 stated=[10, 667, 657] derived=[10, 668, 657] # v1 17-vote pruned floors MISMATCH
+  flipped: CLAIM  H50 docs/specs/fee-schedule-v1.md:413 stated=[840, 799] derived=[841, 799] #  MISMATCH
+MUTANT M9 KILLED exit=1 flipped=1 spec 2-action native target 626 x 22 = 13,772 -> 625 x 22 = 13,750
+  edit docs/specs/fee-schedule-v1.md: '`626 × 22 = 13,772`' -> '`625 × 22 = 13,750`'
+  expect /^CLAIM +H41 / matched 1 line(s); RESULT checks=474 match=458 mismatch=1 not_derivable=15 struct_fail=0
+  flipped: CLAIM  H41 docs/specs/fee-schedule-v1.md:261 stated=[496, 10912, 625, 13750] derived=[496, 10912, 626, 13772] # ceil(CPU p95 / plain CPU p50) x 22 MISMATCH
+MUTANT M10 KILLED exit=1 flipped=1 report: 12-vote growth 111,662 -> 111,626 B
+  edit docs/status/fee-schedule-v1-provisional-measurements-20261215.md: 'Adding 12 active votes costs 111,662 B' -> 'Adding 12 active votes costs 111,626 B'
+  expect /^CLAIM +H06 / matched 1 line(s); RESULT checks=474 match=458 mismatch=1 not_derivable=15 struct_fail=0
+  flipped: CLAIM  H06 docs/status/fee-schedule-v1-provisional-measurements-20261215.md:50 stated=[111626, 109.04] derived=[111662, 109.0449] # state delta 17 - 5 active, equal for cert and unwrap (payload delta is equal too) MISMATCH
+MUTANT M11 KILLED exit=1 flipped=10 Lean bundle minimum 14,000 -> 13,000 (also moves the 1/2-action floors)
+  edit formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean: 'orchardBundleProofMinFee := 14000' -> 'orchardBundleProofMinFee := 13000'
+  expect /^CONST +ORCHARD_BUNDLE_PROOF_MIN_FEE_ATOMS / matched 1 line(s); RESULT checks=474 match=449 mismatch=10 not_derivable=15 struct_fail=0
+  flipped: FLOOR  orchard_1 calibrated v1 stated=14,033 derived=13033 = 25 + 13000 + 8 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:34) MISMATCH
+  flipped: FLOOR  orchard calibrated v1 stated=14,053 derived=13053 = 37 + 13000 + 16 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:35) MISMATCH
+  flipped: FLOOR  spec 'Native Orchard, 1 action' [orchard_1] terms [25, 14000, 8] sum=14033 floor=14,033 units=325 derived [25, 13000, 8] = 13033, units 325 (docs/specs/fee-schedule-v1.md:407) MISMATCH
+  flipped: FLOOR  spec 'Native Orchard, 2 actions' [orchard] terms [37, 14000, 16] sum=14053 floor=14,053 units=325 derived [37, 13000, 16] = 13053, units 325 (docs/specs/fee-schedule-v1.md:408) MISMATCH
+  flipped: FLOOR  spec 4.3 orchard v1 floor stated=[14053] derived=[13053] (payload 18929) (docs/specs/fee-schedule-v1.md:386) MISMATCH
+  flipped: FLOOR  spec 4.3 orchard Fee/22 stated=[638.77] derived=[593.3182] (docs/specs/fee-schedule-v1.md:386) MISMATCH
+  flipped: CONST  ORCHARD_BUNDLE_PROOF_MIN_FEE_ATOMS spec=14000@docs/specs/fee-schedule-v1.md:217 rust=14000@crates/types/src/core_chain.rs:334 lean orchardBundleProofMinFee=13000@formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean:102 MISMATCH
+  flipped: CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:11 'Native Orchard charges the greater of' stated=[6000, 14000, 125, 325] lean v1Params-derived=[6000, 13000, 125, 325] MISMATCH
+  flipped: CONST  prose docs/status/fee-schedule-v1-provisional-measurements-20261215.md:75 'v1 applies a minimum of' stated=[14000, 325] lean v1Params-derived=[13000, 325] MISMATCH
+  flipped: CLAIM  H42 docs/specs/fee-schedule-v1.md:261 stated=[14000] derived=[-1] # both targets <= bundle minimum MISMATCH
+MUTANT M12 KILLED exit=1 flipped=2 redeem reported CPU p95 off by 1 ns (feeds the 79,005 / 82,383 / 82,390 claims)
+  edit benchmarks/fee-sizing/provisional-shapes-20261215.jsonl: '"cpu_p95_ms":876.249625' -> '"cpu_p95_ms":876.249626'
+  expect /^PCT +asset_orchard_primary_redeem cpu_p95_ms/ matched 1 line(s); RESULT checks=474 match=457 mismatch=2 not_derivable=15 struct_fail=0
+  flipped: PCT    asset_orchard_primary_redeem cpu_p95_ms cpu_sorted_ns[37]=876249625 -> 876.249625 reported=876.249626 (jsonl:13) MISMATCH
+  flipped: FLOOR  asset_orchard_primary_redeem cpu_p50_ms/cpu_p95_ms stated=774.542416 / 876.249625 jsonl=774.542416/876.249626 (docs/status/fee-schedule-v1-provisional-measurements-20261215.md:39) MISMATCH
+MUTANTS killed=12/12
+CHECK ok   mutants.py exit 0
+CHECK ok   every mutant killed (12/12, card asks >= 5)
+
+RESULT fails=0
