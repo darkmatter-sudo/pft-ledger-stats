@@ -1,0 +1,15 @@
+# anonymous GitHub API read of the PR #760 review - 2026-12-16T10:10:48Z
+$ curl -s https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/760/reviews/6368915726 | jq '{state, commit_id, user: .user.login, html_url, submitted_at}' ; body lines 1-2
+HTTP 200
+{
+  "state": "COMMENTED",
+  "commit_id": "6d40281a8af1cbedbf15cab9655d1c3b2e88ecad",
+  "user": "darkmatter-sudo",
+  "html_url": "https://github.com/postfiatorg/postfiatl1v2/pull/760#pullrequestreview-6368915726",
+  "submitted_at": "2026-12-16T10:10:42Z"
+}
+body L1-2:
+     1	Thanks @kwandoletcher for this guard. Independent Linux review prepared by an AI coding agent operated by @darkmatter-sudo (comment only, not an approval or a block).
+     2	
+$ curl -s -o /dev/null -w '%{http_code}' https://github.com/postfiatorg/postfiatl1v2/pull/760#pullrequestreview-6368915726
+200

@@ -1,0 +1,203 @@
+pr760 fresh clone - 2026-12-16T10:10:05Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 4612aa40accb34f396daea76b8bf996bc8ca4da2
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 4612aa40accb34f396daea76b8bf996bc8ca4da2
+CHECK ok   HEAD = 4612aa40accb34f396daea76b8bf996bc8ca4da2
+$ (cd reviews/pr760-valuation-scale-guard && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+mutants.py: OK
+review-run.sh: OK
+tests/pr760_edge.rs: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. rerun review-run.sh from the clone
+$ bash reviews/pr760-valuation-scale-guard/review-run.sh <postfiatl1v2 clone> <tmp>/scratch
+## 1. guard, pins, environment  (2026-12-16T10:10:26Z)
+CHECK ok   commit 95e4ca6066e778f879a30d51b3b551742c8d67de present
+CHECK ok   commit 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad present
+CHECK ok   commit 5119754781f4fbdc0f1d84fe2acfde0b76fee4fb present
+CHECK ok   merge-base(head, main) = 95e4ca6066e778f879a30d51b3b551742c8d67de
+CHECK ok   PR changes exactly aave_v3.rs, hyperliquid_receipt.rs, lib.rs
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+CHECK ok   checkout head
+CHECK ok   cargo fetch --locked (head lockfile; toolchain per rust-toolchain.toml)
+## 2. red/green crate runs (cargo test --locked -p reserve-proof-types)  (2026-12-16T10:10:41Z)
+CHECK ok   tree red ready (HEAD 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad)
+RUN red passed=99 failed=2 ignored=0 result_lines=4
+BIN red unittests 92 2
+BIN red tests/yolo_nitro.rs 3 0
+BIN red tests/yolo_target_proof.rs 4 0
+BIN red  0 0
+NEWTEST red ok aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+NEWTEST red FAILED aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+NEWTEST red ok hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+NEWTEST red FAILED hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+CHECK ok   tree head ready (HEAD 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad)
+RUN head passed=101 failed=0 ignored=0 result_lines=4
+BIN head unittests 94 0
+BIN head tests/yolo_nitro.rs 3 0
+BIN head tests/yolo_target_proof.rs 4 0
+BIN head doc-tests 0 0
+NEWTEST head ok aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+NEWTEST head ok aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+NEWTEST head ok hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+NEWTEST head ok hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+CHECK ok   tree merged ready (HEAD 77e996b70d9a60c0856f6a8f52e101c41ab2164b)
+RUN merged passed=101 failed=0 ignored=0 result_lines=4
+BIN merged unittests 94 0
+BIN merged tests/yolo_nitro.rs 3 0
+BIN merged tests/yolo_target_proof.rs 4 0
+BIN merged doc-tests 0 0
+NEWTEST merged ok aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+NEWTEST merged ok aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+NEWTEST merged ok hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+NEWTEST merged ok hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+RED new tests: passed=2 failed=2; whole crate passed=99 failed=2
+CHECK ok   red: the PR's 4 new tests give 2 passed, 2 failed (card)
+CHECK ok   red: the only failures in the crate are the two refuses_* tests
+CHECK ok   red: both refuses_* tests panic with unwrap_err() on an Ok value (the guard is absent; panic text above)
+CHECK ok   head: whole crate passed=101 failed=0, the 4 new tests ok
+CHECK ok   merged: whole crate passed=101 failed=0, the 4 new tests ok
+HEAD lib unittests passed=94 card_expectation=94
+CHECK ok   head src/lib.rs unittests passed = 94 (card)
+CHECK ok   merged runs the same test names as head
+CHECK ok   red passed + 2 = head passed across all binaries (99 + 2 = 101)
+## 3. cargo fmt --all -- --check at head; --no-default-features at head and base  (2026-12-16T10:16:59Z)
+CHECK ok   head is rustfmt clean (rc 0, no diff lines; only the nightly-option warnings)
+RUN ndf-head passed=41 failed=0 ignored=0 result_lines=4
+BIN ndf-head unittests 34 0
+BIN ndf-head tests/yolo_nitro.rs 3 0
+BIN ndf-head tests/yolo_target_proof.rs 4 0
+BIN ndf-head doc-tests 0 0
+CHECK ok   no-default-features head: passed=41 failed=0
+RUN ndf-base passed=41 failed=0 ignored=0 result_lines=4
+BIN ndf-base unittests 34 0
+BIN ndf-base tests/yolo_nitro.rs 3 0
+BIN ndf-base tests/yolo_target_proof.rs 4 0
+BIN ndf-base doc-tests 0 0
+CHECK ok   no-default-features base: passed=41 failed=0
+CHECK ok   no-default-features: head and base run the same test names (guard and new tests are feature-gated)
+CHECK ok   no-default-features: none of the 4 new tests is compiled in (0)
+## 4. review-only edge tests (tests/pr760_edge.rs, 16 cases x 2 legs) at head and red  (2026-12-16T10:20:09Z)
+CHECK ok   head: edge tests inserted
+CHECK ok   tests/pr760_edge.rs is rustfmt clean under the repo's rustfmt.toml (rc=0)
+CHECK ok   red: edge tests inserted
+EDGE_TABLE id   leg                  head    red     expected_red
+EDGE_TABLE e01  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e01_scale_1e8_accepted
+CHECK ok   edge e01 aave_v3: head ok, red ok
+EDGE_TABLE e02  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+CHECK ok   edge e02 aave_v3: head ok, red FAILED
+EDGE_TABLE e03  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+CHECK ok   edge e03 aave_v3: head ok, red FAILED
+EDGE_TABLE e04  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e04_scale_1e9_refused
+CHECK ok   edge e04 aave_v3: head ok, red FAILED
+EDGE_TABLE e05  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e05_scale_1_refused
+CHECK ok   edge e05 aave_v3: head ok, red FAILED
+EDGE_TABLE e06  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e06_scale_u64_max_refused
+CHECK ok   edge e06 aave_v3: head ok, red FAILED
+EDGE_TABLE e07  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e07_wrong_adapter_kind_reported_before_scale
+CHECK ok   edge e07 aave_v3: head ok, red ok
+EDGE_TABLE e08  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e08_wrong_schema_version_reported_before_scale
+CHECK ok   edge e08 aave_v3: head ok, red ok
+EDGE_TABLE e09  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e09_other_valuation_unit_id_accepted_at_1e8
+CHECK ok   edge e09 aave_v3: head ok, red ok
+EDGE_TABLE e10  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   edge e10 aave_v3: head ok, red FAILED
+EDGE_TABLE e11  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e11_trust_class_reported_before_scale
+CHECK ok   edge e11 aave_v3: head ok, red ok
+EDGE_TABLE e12  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e12_guard_does_not_bypass_adapter_verifier
+CHECK ok   edge e12 aave_v3: head ok, red ok
+EDGE_TABLE e13  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e13_controlled_evidence_not_guarded
+CHECK ok   edge e13 aave_v3: head ok, red ok
+EDGE_TABLE e14  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e14_chainlink_scale_1e8_accepted
+CHECK ok   edge e14 aave_v3: head ok, red ok
+EDGE_TABLE e15  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e15_chainlink_binds_scale
+CHECK ok   edge e15 aave_v3: head ok, red ok
+EDGE_TABLE e16  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e16_chainlink_binds_unit_id
+CHECK ok   edge e16 aave_v3: head ok, red ok
+EDGE_TABLE e01  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e01_scale_1e8_accepted
+CHECK ok   edge e01 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e02  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+CHECK ok   edge e02 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e03  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+CHECK ok   edge e03 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e04  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused
+CHECK ok   edge e04 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e05  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused
+CHECK ok   edge e05 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e06  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused
+CHECK ok   edge e06 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e07  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e07_wrong_adapter_kind_reported_before_scale
+CHECK ok   edge e07 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e08  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e08_wrong_schema_version_reported_before_scale
+CHECK ok   edge e08 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e09  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e09_other_valuation_unit_id_accepted_at_1e8
+CHECK ok   edge e09 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e10  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   edge e10 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e11  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e11_trust_class_reported_before_scale
+CHECK ok   edge e11 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e12  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e12_guard_does_not_bypass_adapter_verifier
+CHECK ok   edge e12 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e13  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e13_controlled_evidence_not_guarded
+CHECK ok   edge e13 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e14  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e14_chainlink_scale_1e8_accepted
+CHECK ok   edge e14 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e15  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e15_chainlink_binds_scale
+CHECK ok   edge e15 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e16  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e16_chainlink_binds_unit_id
+CHECK ok   edge e16 hyperliquid_receipt: head ok, red ok
+CHECK ok   edge: 32 test instances at head
+CHECK ok   edge: exactly 12 red failures (predeclared)
+## 5. guard mutants (mutants.py) on head + edge tests; full crate test per mutant  (2026-12-16T10:23:13Z)
+CHECK ok   unmutated baseline passes (133)
+CHECK ok   M1 applied exactly once
+MUTANT_RESULT M1 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+CHECK ok   M2 applied exactly once
+MUTANT_RESULT M2 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+CHECK ok   M3 applied exactly once
+MUTANT_RESULT M3 rc=101 passed=127 failed=6 -> KILLED by pr_new=0 edge=6 other=0 EDGE_ONLY
+CHECK ok   M4 applied exactly once
+MUTANT_RESULT M4 rc=101 passed=125 failed=8 -> KILLED by pr_new=2 edge=6 other=0
+CHECK ok   M5 applied exactly once
+MUTANT_RESULT M5 rc=101 passed=121 failed=12 -> KILLED by pr_new=2 edge=8 other=2
+CHECK ok   M6 applied exactly once
+MUTANT_RESULT M6 rc=101 passed=131 failed=2 -> KILLED by pr_new=0 edge=2 other=0 EDGE_ONLY
+CHECK ok   M7 applied exactly once
+MUTANT_RESULT M7 rc=101 passed=131 failed=2 -> KILLED by pr_new=0 edge=2 other=0 EDGE_ONLY
+CHECK ok   M8 applied exactly once
+MUTANT_RESULT M8 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+CHECK ok   M9 applied exactly once
+MUTANT_RESULT M9 rc=101 passed=132 failed=1 -> KILLED by pr_new=0 edge=1 other=0 EDGE_ONLY
+CHECK ok   M10 applied exactly once
+MUTANT_RESULT M10 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+MUTANTS total=10 killed=10 survived=0 killed_only_by_edge_tests=4
+CHECK ok   at least 6 mutants (10)
+CHECK ok   every mutant killed (10/10)
+## 6. live nodes untouched  (2026-12-16T10:38:57Z)
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+RESULT fails=0
+CHECK ok   review-run.sh from the clone exit 0
+CHECK ok   review-run.sh from the clone ends with RESULT fails=0
+## C. every folder file as a raw URL pinned to 4612aa40accb34f396daea76b8bf996bc8ca4da2
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/.gitignore identical=yes
+CHECK ok   raw .gitignore: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/README.md identical=yes
+CHECK ok   raw README.md: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/SHA256SUMS identical=yes
+CHECK ok   raw SHA256SUMS: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/fresh-clone.sh identical=yes
+CHECK ok   raw fresh-clone.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/logs/01-review-run.log identical=yes
+CHECK ok   raw logs/01-review-run.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/mutants.py identical=yes
+CHECK ok   raw mutants.py: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/review-run.sh identical=yes
+CHECK ok   raw review-run.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/4612aa40accb34f396daea76b8bf996bc8ca4da2/reviews/pr760-valuation-scale-guard/tests/pr760_edge.rs identical=yes
+CHECK ok   raw tests/pr760_edge.rs: HTTP 200 and identical to the clone
+
+RESULT fails=0
+exit=0
