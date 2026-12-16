@@ -1,0 +1,5 @@
+READ getBalance 2026-12-16T04:39:59Z POST https://api.mainnet-beta.solana.com {"jsonrpc":"2.0","id":1,"method":"getBalance","params":["2oZ8LtZeDqRfr4f1L9BTxPP25bEXzZSVnmsZ68szqa51",{"commitment":"finalized"}]}
+READ getBalance http=200 bytes=105 sha256=427004e456e870cafc8d4cc770d608fb5d90140c27d808b339a82758b7ac7225
+READ getAccountInfo 2026-12-16T04:40:01Z POST https://api.mainnet-beta.solana.com {"jsonrpc":"2.0","id":1,"method":"getAccountInfo","params":["2oZ8LtZeDqRfr4f1L9BTxPP25bEXzZSVnmsZ68szqa51",{"encoding":"jsonParsed","commitment":"finalized"}]}
+READ getAccountInfo http=200 bytes=775 sha256=f0716af345c09bc73815431f59699338002cf81f6651f3726de24fc167f32634
+READS 2 fails=0
