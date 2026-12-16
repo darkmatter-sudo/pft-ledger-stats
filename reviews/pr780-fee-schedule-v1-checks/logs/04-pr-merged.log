@@ -1,0 +1,23 @@
+# 2026-12-16T15:08:38Z PR #780 merge check
+$ gh pr view 780 --json mergedAt,mergeCommit,mergedBy
+{"mergeCommit":"b76ac946703f69f317182eec0521bee81561cd97","mergedAt":"2026-12-16T14:46:57Z","mergedBy":"goodalexander"}
+$ git log -1 --format='%H %P %s' b76ac946703f69f317182eec0521bee81561cd97
+b76ac946703f69f317182eec0521bee81561cd97 05ff8d71a7a066b063c8e0af821fbeee1f1137c5 Align four fee checks with fee-schedule-v1 (#780)
+$ git diff --stat 5677cb5d21976e9ddf2210744c71c87a23e1755f b76ac946703f69f317182eec0521bee81561cd97
+ benchmarks/live-network/test_run.py                |  25 ++
+ ...ns_25_validator_tests_and_live_payment_times.md | 246 +++++++++++++
+ docs/handoffs/index.md                             |   3 +-
+ docs/specs/network-benchmark-v1.md                 |   2 +
+ docs/status/README.md                              |   1 +
+ docs/status/feature-payments-20261216.md           |  43 +++
+ mkdocs.yml                                         |   2 +
+ ops/testnet-1/r12-fee-v1-reset-runbook.md          |  20 +-
+ wallet-proxy/fastpay-certificate-outbox.js         |  76 ++--
+ wallet-proxy/rpc-routing.js                        | 294 ++++++++-------
+ wallet-proxy/server.js                             |  12 +-
+ wallet-proxy/test_fastpay_certificate_outbox.js    |  34 +-
+ wallet-proxy/test_fastpay_hot_path.js              | 203 ++++++++++
+ wallet-proxy/test_rpc_connection_lifecycle.js      |   9 +-
+ 37 files changed, 2654 insertions(+), 162 deletions(-)
+$ .rs/.toml files changed head->merge:
+0

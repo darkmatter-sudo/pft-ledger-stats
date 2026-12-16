@@ -1,0 +1,27 @@
+# pr780 run01 scratch tree after the recorded run - 2026-12-16T16:39:26Z
+$ git -C <run01>/src rev-parse HEAD; git status --short --untracked-files=all; git diff --stat; grep -rl pr780_edge crates/ | wc -l; grep -rl SP1_VERIFY_CALLS crates/ | wc -l
+1d95fbcddaf169d973242266845be6249e996bc7
+1d95fbcddaf169d973242266845be6249e996bc7 Merge main into fix/fee-schedule-v1-floors
+status lines: 4
+ M crates/execution/src/tests.rs
+ M crates/execution/src/train_a_regression_tests.rs
+?? crates/execution/src/pr780_edge.rs
+?? crates/execution/src/pr780_edge_deposit.rs
+diff --stat lines: 3
+files mentioning pr780_edge under crates/: 4
+files mentioning SP1_VERIFY_CALLS under crates/: 4
+files mentioning deposit_floor_v1 under crates/: crates/execution/tests/root_profile_fastlane.rs
+crates/execution/src/fastlane_primary.rs
+crates/execution/src/pr780_edge_deposit.rs
+crates/execution/src/fastswap_bridge.rs
+
+## revert of the inserted review-only test changes - 2026-12-16T16:39:40Z
+files mentioning SP1_VERIFY_CALLS (before revert): crates/execution/src/nav_overlay_tests.rs crates/execution/src/nav_sp1_verifier.rs crates/execution/src/pr780_edge.rs crates/execution/src/fee_replay_execution_tests.rs 
+$ git checkout -q -f --detach 1d95fbcd && git clean -q -fdx -- crates/execution   (same commands as review-run.sh L109)
+rc=0
+HEAD 1d95fbcddaf169d973242266845be6249e996bc7
+status lines: 0
+diff vs head lines: 0
+files mentioning pr780_edge under crates/: 0
+files mentioning SP1_VERIFY_CALLS under crates/: 3
+files defining fn deposit_floor_v1 under crates/: crates/execution/src/fastlane_primary.rs 

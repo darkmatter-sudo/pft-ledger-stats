@@ -1,0 +1,11 @@
+# 2026-12-16T14:09:20Z head-move check: card head 1d95fbcd vs current PR head 5677cb5d
+5677cb5d21976e9ddf2210744c71c87a23e1755f Refresh the recorded hash for the reserve proof verifier
+ docs/status/OPEN-SOURCE-PROOF-PUBLIC-INPUT-INVENTORY-20260716.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+# rust/toml files changed:
+0
+# references to the inventory JSON from crates/:
+# sha256 of nav_sp1_verifier.rs at each tree (inventory now records 800f2f46...)
+96acde6c4c2948e9d198839a17206b79ab2cf70a f5aca4879928eb9b83bef8acc08bbd0a008b16fd4a7fc59f6288dbfc8da2abac
+1d95fbcddaf169d973242266845be6249e996bc7 800f2f46119f5ca811a9ae454ba634d39ad7b1e4baf8ac5875620dbebf21ae0f
+5677cb5d21976e9ddf2210744c71c87a23e1755f 800f2f46119f5ca811a9ae454ba634d39ad7b1e4baf8ac5875620dbebf21ae0f

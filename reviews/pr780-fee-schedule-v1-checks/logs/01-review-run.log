@@ -1,0 +1,750 @@
+
+## 1. guard, pins, environment  (2026-12-16T13:19:06Z)
+# live node containers (before):
+/postfiatd-sentry running 2026-12-14T22:12:04.24441855Z restarts=0
+/postfiatd-sentry-preaa-20261103T121134Z exited 2026-11-03T12:09:44.572100243Z restarts=0
+/postfiatd-sentry-preconfine-20261024T222524Z exited 2026-10-24T20:19:19.013815416Z restarts=0
+/postfiatd-sentry-presc-20261202T235448Z exited 2026-12-02T23:53:36.51378775Z restarts=0
+CHECK ok   commit 96acde6c4c2948e9d198839a17206b79ab2cf70a present
+CHECK ok   commit 1d95fbcddaf169d973242266845be6249e996bc7 present
+CHECK ok   commit b3460da876bedc49d0729fa7ac78b60c4d6ec889 present
+CHECK ok   PR head descends from merge base 96acde6c4c2948e9d198839a17206b79ab2cf70a
+main for the trial merge: b3460da876bedc49d0729fa7ac78b60c4d6ec889 (merge-base with head: 96acde6c4c2948e9d198839a17206b79ab2cf70a)
+PR commit 1d95fbcddaf169d973242266845be6249e996bc7 2026-12-16T12:04:49<redacted-offset> Merge main into fix/fee-schedule-v1-floors
+PR commit 626d94925249958b928644874a8406f6ffd7d8d2 2026-12-16T11:06:43<redacted-offset> Check reserve updates before verifying their proofs
+PR commit d2efeb0389001554354d031619c0d07b84a2636f 2026-12-16T11:01:46<redacted-offset> Count verified proof fees against everyday spending
+PR commit 9e37cb1719a6fbe0d80dad9afc5671bdcbdf3bbd 2026-12-16T10:55:06<redacted-offset> Restore the existing FastLane certificate rules and admission tests
+PR commit b5e1393d6c21c70dd08d77560177ec35ff67b449 2026-12-16T10:12:44<redacted-offset> Test FastLane control admission before and after the fee schedule activates
+PR commit 4afeab548ae58ad8f915f5dcac68a5c386f82183 2026-12-16T09:55:43<redacted-offset> Price new orders using the eligible offers and their creation IDs
+PR commit e6a5fc5ef3109ddd64095588fc599f6e9f4f9657 2026-12-16T09:55:43<redacted-offset> Include everyday approval in the root deposit fee
+PR commit b33dafbeb1ba03601849c8cbd1922a33db940fb1 2026-12-16T09:45:54<redacted-offset> Charge for the first issued payment balance under the fee schedule
+PR commit 19caba7f0ab0725e1fdcfa9de878acb3bb7aa074 2026-12-16T09:25:49<redacted-offset> Classify FastLane certificates before checking their signatures
+PR commit a0ae08af4f6b626632ee590a4a83a7eb657df02e 2026-12-16T09:23:37<redacted-offset> Check the reserve price before the proof and charge verified transactions once
+ crates/execution/src/core_asset_execution_tests.rs | 70 ++++++++++++++++
+ crates/execution/src/deposit_authority.rs          | 39 ++++-----
+ crates/execution/src/entrypoints.rs                | 79 ++++++++++---------
+ crates/execution/src/fastlane_primary.rs           | 38 ++++++---
+ crates/execution/src/fastswap_bridge.rs            | 39 +++++++--
+ crates/execution/src/fee_replay_execution_tests.rs | 92 ++++++++++++++++++++++
+ crates/execution/src/fees_offer_planning.rs        | 61 ++++++++------
+ crates/execution/src/nav_overlay.rs                | 24 +-----
+ crates/execution/src/nav_overlay_tests.rs          | 59 +++++++++++++-
+ crates/execution/src/nav_sp1_verifier.rs           | 79 ++++++++++---------
+ crates/execution/src/nft_escrow_asset_execution.rs | 89 +++++++++++++--------
+ crates/execution/src/owned_transfer.rs             | 15 ----
+ crates/execution/src/train_a_regression_tests.rs   | 59 ++++++++++++++
+ crates/execution/tests/lean/account_trace.rs       |  2 +-
+ crates/execution/tests/root_profile_fastlane.rs    | 61 +++++++++++++-
+ formal/lean/account-gov-v1/lean-check.toml         |  6 +-
+ formal/lean/bridge-finality/lean-check.toml        |  2 +-
+ formal/lean/fastpay-v3/lean-check.toml             |  6 +-
+ formal/lean/navcoin-vault/lean-check.toml          |  8 +-
+ 19 files changed, 610 insertions(+), 218 deletions(-)
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+image id: sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+CHECK ok   checkout head
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+CHECK ok   cargo fetch --locked (head lockfile; toolchain per rust-toolchain.toml)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+sha256 head crates/execution/src/entrypoints.rs 9b4acfc222459d342c539663a612b00aab6405fb5baf281c8ab64d356b8b383d
+sha256 head crates/execution/src/nft_escrow_asset_execution.rs a7f4a9b2f24f790915cb8d409cfd2567f0abd7ac55c1386b361dd15af4390cdb
+sha256 head crates/execution/src/nav_sp1_verifier.rs 800f2f46119f5ca811a9ae454ba634d39ad7b1e4baf8ac5875620dbebf21ae0f
+sha256 head crates/execution/src/fastlane_primary.rs bd4e2854e1f90918504f506952c4a70b0f4ce835ecf3e66869a7287dd5bbc905
+sha256 head crates/execution/src/fastswap_bridge.rs 67bce1b51800458eb99cae8fa216e35dd5182c4afb51af235b41336bd66e1507
+sha256 head crates/execution/src/fees_offer_planning.rs 2a731d0bad7f1fa83a801d815fa32ed9ea3197eaf04db4a61ec35ea9c7c649d5
+sha256 review tests/pr780_edge.rs 4939044f2caf1f6639fe0af5bbf776ff26ded611e1b6f9666790356053f9d436
+sha256 review tests/pr780_edge_deposit.rs 0121c1b1ef34786e77036f9c7cd85747f93b4fd1865e9f62244205e04db08cfd
+sha256 review mutants.py 02f127b2976b5be8d9060ba5ababde318817796c5b9d662140c2407dae847f48
+sha256 review red-shim.py 2f23c31129edebeee486cf3250ab8afd37b50addbd1f63836589f87b5a443df8
+
+## 2. red/green: the PR's 5 tests on red, head, merged (default and new-devnet-accounts)  (2026-12-16T13:19:30Z)
+red nav_overlay_tests.rs: base + PR test fn (53 lines) before n17_lag_eviction_restore_corruption
+SHIM nav_sp1_verifier.rs: inserted after 1 x 'use sp1_verifier::{Groth16Verifier, GROTH16_VK_BYTES};':
+SHIM |
+SHIM |#[cfg(test)]
+SHIM |thread_local! {
+SHIM |    static SP1_VERIFY_CALLS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+SHIM |}
+SHIM nav_sp1_verifier.rs: inserted before 2 x 'Groth16Verifier::verify(':
+SHIM |    #[cfg(test)]
+SHIM |    SP1_VERIFY_CALLS.set(SP1_VERIFY_CALLS.get() + 1);
+SHIM fastlane_primary.rs: inserted before 1 x 'pub fn execute_fastlane_primary_transaction_with_compatibility(':
+SHIM |/// Quote both deposit forms from the complete signed primary transaction.
+SHIM |pub fn deposit_floor_v1(transaction: &FastLanePrimaryTransactionV1) -> Option<u64> {
+SHIM |    use postfiat_types::root_accounts::{deposit::DepositWitness, ROOT};
+SHIM |
+SHIM |    let (algorithm, signature) = match &transaction.operation {
+SHIM |        FastLanePrimaryOperationV1::Deposit { signed } => (&signed.algorithm_id, &signed.signature),
+SHIM |        FastLanePrimaryOperationV1::OwnedDeposit { signed } => {
+SHIM |            (&signed.algorithm_id, &signed.signature)
+SHIM |        }
+SHIM |        _ => return None,
+SHIM |    };
+SHIM |    let approval = algorithm == ROOT.algorithm_id()
+SHIM |        && DepositWitness::decode(signature).is_ok_and(|witness| witness.everyday.is_some());
+SHIM |    crate::signed_fee_v1(
+SHIM |        serde_json::to_vec(transaction),
+SHIM |        crate::TxFamily::FastPayDeposit,
+SHIM |        algorithm,
+SHIM |        approval,
+SHIM |        crate::TRANSFER_ACCOUNT_CREATION_FEE,
+SHIM |        false,
+SHIM |    )
+SHIM |}
+CHECK ok   tree red ready (HEAD 96acde6c4c2948e9d198839a17206b79ab2cf70a)
+RED_TREE  M crates/execution/src/core_asset_execution_tests.rs
+RED_TREE  M crates/execution/src/fastlane_primary.rs
+RED_TREE  M crates/execution/src/fee_replay_execution_tests.rs
+RED_TREE  M crates/execution/src/nav_overlay_tests.rs
+RED_TREE  M crates/execution/src/nav_sp1_verifier.rs
+RED_TREE  M crates/execution/src/train_a_regression_tests.rs
+RED_TREE  M crates/execution/tests/root_profile_fastlane.rs
+cargo test (red, default) rc=101
+RUN pr-red-default passed=0 failed=4 ignored=0 result_lines=2
+BIN pr-red-default unittests 0 4 0
+BIN pr-red-default tests/root_profile_fastlane.rs 0 0 0
+PRTEST pr-red-default FAILED tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-red-default FAILED tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-red-default FAILED nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-red-default FAILED train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-red-default NOT_RUN guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+FAILED pr-red-default nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  PANIC pr-red-default thread 'nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof' (248) panicked at crates/execution/src/nav_overlay_tests.rs:885:9:
+  PANIC pr-red-default assertion `left == right` failed
+  PANIC pr-red-default   left: "tec_invalid_proof"
+  PANIC pr-red-default  right: "nav_cutoff_lag_invalid"
+  PANIC pr-red-default note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED pr-red-default tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+  PANIC pr-red-default thread 'tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record' (249) panicked at crates/execution/src/core_asset_execution_tests.rs:3626:21:
+  PANIC pr-red-default assertion `left == right` failed
+  PANIC pr-red-default   left: "accepted"
+  PANIC pr-red-default  right: "fee_too_low"
+FAILED pr-red-default tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  PANIC pr-red-default thread 'tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due' (250) panicked at crates/execution/src/fee_replay_execution_tests.rs:4036:17:
+  PANIC pr-red-default assertion `left == right` failed
+  PANIC pr-red-default   left: 35059
+  PANIC pr-red-default  right: 0
+FAILED pr-red-default train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+  PANIC pr-red-default thread 'train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback' (251) panicked at crates/execution/src/train_a_regression_tests.rs:1067:13:
+  PANIC pr-red-default assertion `left == right` failed
+  PANIC pr-red-default   left: 2
+  PANIC pr-red-default  right: 1
+cargo test (red, nda) rc=101
+RUN pr-red-nda passed=0 failed=5 ignored=0 result_lines=2
+BIN pr-red-nda unittests 0 4 0
+BIN pr-red-nda tests/root_profile_fastlane.rs 0 1 0
+PRTEST pr-red-nda FAILED tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-red-nda FAILED tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-red-nda FAILED nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-red-nda FAILED train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-red-nda FAILED guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+FAILED pr-red-nda guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+  PANIC pr-red-nda thread 'guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence' (240) panicked at crates/execution/tests/root_profile_fastlane.rs:392:13:
+  PANIC pr-red-nda assertion `left == right` failed
+  PANIC pr-red-nda   left: 267
+  PANIC pr-red-nda  right: 268
+  PANIC pr-red-nda note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED pr-red-nda nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  PANIC pr-red-nda thread 'nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof' (235) panicked at crates/execution/src/nav_overlay_tests.rs:885:9:
+  PANIC pr-red-nda assertion `left == right` failed
+  PANIC pr-red-nda   left: "tec_invalid_proof"
+  PANIC pr-red-nda  right: "nav_cutoff_lag_invalid"
+  PANIC pr-red-nda note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED pr-red-nda tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+  PANIC pr-red-nda thread 'tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record' (236) panicked at crates/execution/src/core_asset_execution_tests.rs:3626:21:
+  PANIC pr-red-nda assertion `left == right` failed
+  PANIC pr-red-nda   left: "accepted"
+  PANIC pr-red-nda  right: "fee_too_low"
+FAILED pr-red-nda tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  PANIC pr-red-nda thread 'tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due' (237) panicked at crates/execution/src/fee_replay_execution_tests.rs:4036:17:
+  PANIC pr-red-nda assertion `left == right` failed
+  PANIC pr-red-nda   left: 35059
+  PANIC pr-red-nda  right: 0
+FAILED pr-red-nda train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+  PANIC pr-red-nda thread 'train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback' (238) panicked at crates/execution/src/train_a_regression_tests.rs:1067:13:
+  PANIC pr-red-nda assertion `left == right` failed
+  PANIC pr-red-nda   left: 2
+  PANIC pr-red-nda  right: 1
+CHECK ok   tree head ready (HEAD 1d95fbcddaf169d973242266845be6249e996bc7)
+cargo test (head, default) rc=0
+RUN pr-head-default passed=4 failed=0 ignored=0 result_lines=2
+BIN pr-head-default unittests 4 0 0
+BIN pr-head-default tests/root_profile_fastlane.rs 0 0 0
+PRTEST pr-head-default ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-head-default ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-head-default ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-head-default ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-head-default NOT_RUN guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+cargo test (head, nda) rc=0
+RUN pr-head-nda passed=5 failed=0 ignored=0 result_lines=2
+BIN pr-head-nda unittests 4 0 0
+BIN pr-head-nda tests/root_profile_fastlane.rs 1 0 0
+PRTEST pr-head-nda ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-head-nda ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-head-nda ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-head-nda ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-head-nda ok guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+CHECK ok   tree merged ready (HEAD 77f2fa1432969c569277c85cc4ee3bd4d58808a0)
+cargo test (merged, default) rc=0
+RUN pr-merged-default passed=4 failed=0 ignored=0 result_lines=2
+BIN pr-merged-default unittests 4 0 0
+BIN pr-merged-default tests/root_profile_fastlane.rs 0 0 0
+PRTEST pr-merged-default ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-merged-default ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-merged-default ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-merged-default ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-merged-default NOT_RUN guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+cargo test (merged, nda) rc=0
+RUN pr-merged-nda passed=5 failed=0 ignored=0 result_lines=2
+BIN pr-merged-nda unittests 4 0 0
+BIN pr-merged-nda tests/root_profile_fastlane.rs 1 0 0
+PRTEST pr-merged-nda ok tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+PRTEST pr-merged-nda ok tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+PRTEST pr-merged-nda ok nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+PRTEST pr-merged-nda ok train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+PRTEST pr-merged-nda ok guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+head default: PR tests ok=4 (want 4), selected tests passed=4 failed=0
+CHECK ok   head default: the 4 compiled PR tests pass, nothing selected fails
+merged default: PR tests ok=4 (want 4), selected tests passed=4 failed=0
+CHECK ok   merged default: the 4 compiled PR tests pass, nothing selected fails
+CHECK ok   red default: builds and at least one PR test fails (failed=4)
+head nda: PR tests ok=5 (want 5), selected tests passed=5 failed=0
+CHECK ok   head nda: the 5 compiled PR tests pass, nothing selected fails
+merged nda: PR tests ok=5 (want 5), selected tests passed=5 failed=0
+CHECK ok   merged nda: the 5 compiled PR tests pass, nothing selected fails
+CHECK ok   red nda: builds and at least one PR test fails (failed=5)
+
+## 3. head: full postfiat-execution lib unittests and root_profile_fastlane binaries; cargo fmt --all -- --check  (2026-12-16T13:54:49Z)
+cargo test --lib --test root_profile_fastlane (default) rc=0
+RUN full-head-default passed=476 failed=0 ignored=13 result_lines=2
+BIN full-head-default unittests 476 0 13
+BIN full-head-default tests/root_profile_fastlane.rs 0 0 0
+CHECK ok   head default: lib + root_profile_fastlane passed=476 failed=0 ignored=13 (2 binaries)
+cargo test --lib --test root_profile_fastlane (nda) rc=0
+RUN full-head-nda passed=504 failed=0 ignored=15 result_lines=2
+BIN full-head-nda unittests 503 0 15
+BIN full-head-nda tests/root_profile_fastlane.rs 1 0 0
+CHECK ok   head nda: lib + root_profile_fastlane passed=504 failed=0 ignored=15 (2 binaries)
+cargo fmt --all -- --check rc=0, output lines=208: nightly-option warnings=208, other lines=0
+CHECK ok   head is rustfmt clean (rc 0, no diff lines)
+
+## 4. review-only edge tests (19 cases) at head and red, both feature sets  (2026-12-16T14:20:37Z)
+EDGE_SHIM +++ b/crates/execution/src/tests.rs
+EDGE_SHIM +mod pr780_edge {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge.rs");
+EDGE_SHIM +}
+EDGE_SHIM +++ b/crates/execution/src/train_a_regression_tests.rs
+EDGE_SHIM +mod pr780_edge_deposit {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge_deposit.rs");
+EDGE_SHIM +}
+CHECK ok   head default: edge tests inserted
+cargo test pr780_edge (head, default) rc=0
+EDGE_RUN head default passed=19 failed=0 result_lines=1
+CASE head default PR780_CASE d01 fee_pft=62 deposit_floor_v1=Some(63) result=Err(InsufficientFee) ledger_unchanged=true
+CASE head default PR780_CASE d02 fee_pft=63 deposit_floor_v1=Some(63) result=Ok(()) ledger_unchanged=false
+CASE head default PR780_CASE d03 fee_pft=63 deposit_floor_v1=Some(63) result=Err(InvalidSignature) ledger_unchanged=true
+CASE head default PR780_CASE d04 deposit_floor_v1=168 signed_fee_v1(approval=false)=168 signed_fee_v1(approval=true)=169
+CASE head default PR780_CASE n01 v1_height=Some(5) height=5 code=nav_reserve_nav_floor_mismatch accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head default PR780_CASE n02 v1_height=Some(5) height=5 code=proof_profile_mismatch accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head default PR780_CASE n03 v1_height=Some(6) height=5 code=tec_sp1_proof_invalid accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE head default PR780_CASE n04 v1_height=Some(6) height=5 code=tec_nav_reserve_nav_floor_mismatch accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE head default PR780_CASE n05 v1_height=Some(5) height=5 code=missing_sp1_proof accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head default PR780_CASE n06 v1_height=Some(5) height=5 code=sp1_public_values_decode_failed accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head default PR780_CASE n07 v1_height=Some(5) height=5 code=tec_invalid_proof accepted=false charged=40000 burned=40000 minimum_fee=35059 sp1_calls=1 ledger_unchanged=false
+CASE head default PR780_CASE o01 v1=true asset_gate=false quotes=[(10, 10)] taker=10 cross=1 residual=false state_expansion_fee=0 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE head default PR780_CASE o02 v1=true asset_gate=false quotes=[(5, 5)] taker=10 cross=1 residual=true state_expansion_fee=10 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE head default PR780_CASE o03 v1=true asset_gate=false quotes=[] taker=10 cross=0 residual=true state_expansion_fee=10 match_fee=0 planner_gate_on=0 planner_gate_off=0
+CASE head default PR780_CASE o04 v1=true asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE head default PR780_CASE o05 v1=false asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE head default PR780_CASE p01 format=IssuedPayment existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE head default PR780_CASE p01 format=IssuedPaymentV2 existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=23 code=accepted accepted=true minimum_fee=23 burned=23 state_expansion_fee=0
+CASE head default PR780_CASE p02 format=IssuedPayment existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=32 code=accepted accepted=true minimum_fee=32 burned=32 state_expansion_fee=10
+CASE head default PR780_CASE p02 format=IssuedPaymentV2 existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=33 code=accepted accepted=true minimum_fee=33 burned=33 state_expansion_fee=10
+CASE head default PR780_CASE p03 format=IssuedPayment existing_line=false v1_rules=false genesis_v1=None byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE head default PR780_CASE p03 format=IssuedPaymentV2 existing_line=false v1_rules=false genesis_v1=None byte_base=23 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+EDGE_SHIM +++ b/crates/execution/src/tests.rs
+EDGE_SHIM +mod pr780_edge {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge.rs");
+EDGE_SHIM +}
+EDGE_SHIM +++ b/crates/execution/src/train_a_regression_tests.rs
+EDGE_SHIM +mod pr780_edge_deposit {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge_deposit.rs");
+EDGE_SHIM +}
+CHECK ok   head nda: edge tests inserted
+cargo test pr780_edge (head, nda) rc=0
+EDGE_RUN head nda passed=19 failed=0 result_lines=1
+CASE head nda PR780_CASE d01 fee_pft=62 deposit_floor_v1=Some(63) result=Err(InsufficientFee) ledger_unchanged=true
+CASE head nda PR780_CASE d02 fee_pft=63 deposit_floor_v1=Some(63) result=Ok(()) ledger_unchanged=false
+CASE head nda PR780_CASE d03 fee_pft=63 deposit_floor_v1=Some(63) result=Err(InvalidSignature) ledger_unchanged=true
+CASE head nda PR780_CASE d04 deposit_floor_v1=168 signed_fee_v1(approval=false)=168 signed_fee_v1(approval=true)=169
+CASE head nda PR780_CASE n01 v1_height=Some(5) height=5 code=nav_reserve_nav_floor_mismatch accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head nda PR780_CASE n02 v1_height=Some(5) height=5 code=proof_profile_mismatch accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head nda PR780_CASE n03 v1_height=Some(6) height=5 code=tec_sp1_proof_invalid accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE head nda PR780_CASE n04 v1_height=Some(6) height=5 code=tec_nav_reserve_nav_floor_mismatch accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE head nda PR780_CASE n05 v1_height=Some(5) height=5 code=missing_sp1_proof accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head nda PR780_CASE n06 v1_height=Some(5) height=5 code=sp1_public_values_decode_failed accepted=false charged=0 burned=0 minimum_fee=0 sp1_calls=0 ledger_unchanged=true
+CASE head nda PR780_CASE n07 v1_height=Some(5) height=5 code=tec_invalid_proof accepted=false charged=40000 burned=40000 minimum_fee=35059 sp1_calls=1 ledger_unchanged=false
+CASE head nda PR780_CASE o01 v1=true asset_gate=false quotes=[(10, 10)] taker=10 cross=1 residual=false state_expansion_fee=0 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE head nda PR780_CASE o02 v1=true asset_gate=false quotes=[(5, 5)] taker=10 cross=1 residual=true state_expansion_fee=10 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE head nda PR780_CASE o03 v1=true asset_gate=false quotes=[] taker=10 cross=0 residual=true state_expansion_fee=10 match_fee=0 planner_gate_on=0 planner_gate_off=0
+CASE head nda PR780_CASE o04 v1=true asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE head nda PR780_CASE o05 v1=false asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE head nda PR780_CASE p01 format=IssuedPayment existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE head nda PR780_CASE p01 format=IssuedPaymentV2 existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=23 code=accepted accepted=true minimum_fee=23 burned=23 state_expansion_fee=0
+CASE head nda PR780_CASE p02 format=IssuedPayment existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=32 code=accepted accepted=true minimum_fee=32 burned=32 state_expansion_fee=10
+CASE head nda PR780_CASE p02 format=IssuedPaymentV2 existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=33 code=accepted accepted=true minimum_fee=33 burned=33 state_expansion_fee=10
+CASE head nda PR780_CASE p03 format=IssuedPayment existing_line=false v1_rules=false genesis_v1=None byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE head nda PR780_CASE p03 format=IssuedPaymentV2 existing_line=false v1_rules=false genesis_v1=None byte_base=23 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+EDGE_SHIM +++ b/crates/execution/src/tests.rs
+EDGE_SHIM +mod pr780_edge {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge.rs");
+EDGE_SHIM +}
+EDGE_SHIM +++ b/crates/execution/src/train_a_regression_tests.rs
+EDGE_SHIM +    {
+EDGE_SHIM +        let v1 = compat.with_fee_schedule_v1_activation_height(Some(11));
+EDGE_SHIM +        let sign = |fee| {
+EDGE_SHIM +            sign_offer_tx(
+EDGE_SHIM +                &genesis,
+EDGE_SHIM +                &taker,
+EDGE_SHIM +                t_seq,
+EDGE_SHIM +                fee,
+EDGE_SHIM +                OFFER_CREATE_TRANSACTION_KIND,
+EDGE_SHIM +                OfferTransactionOperation::OfferCreate(OfferCreateOperation {
+EDGE_SHIM +                    owner: taker.address.clone(),
+EDGE_SHIM +                    taker_gets_asset_id: NATIVE_PFT_ESCROW_ASSET_ID.to_string(),
+EDGE_SHIM +                    taker_gets_amount: 150,
+EDGE_SHIM +                    taker_pays_asset_id: gated_id.clone(),
+EDGE_SHIM +                    taker_pays_amount: 150,
+EDGE_SHIM +                    expiration_height: 0,
+EDGE_SHIM +                }),
+EDGE_SHIM +            )
+EDGE_SHIM +        };
+EDGE_SHIM +        let quote = |tx: &SignedOfferTransaction, rules| {
+EDGE_SHIM +            crate::offer_fee_estimate_with_compatibility(&genesis, &ledger, tx, 11, rules)
+EDGE_SHIM +        };
+EDGE_SHIM +        let sample = sign(50);
+EDGE_SHIM +        let base = (serde_json::to_vec(&sample).unwrap().len() as u64).div_ceil(512)
+EDGE_SHIM +            + crate::fee_schedule_v1::SigScheme::for_algorithm(&sample.algorithm_id, false).fee();
+EDGE_SHIM +        let floor = base + 10;
+EDGE_SHIM +        if genesis.root_account_hash.is_none() {
+EDGE_SHIM +            assert_eq!(floor, 32);
+EDGE_SHIM +        }
+EDGE_SHIM +        assert!(!quote(&sample, compat).will_create_residual_offer);
+EDGE_SHIM +        let open = v1.with_asset_gate_v1_activation_height(None);
+EDGE_SHIM +        assert_eq!(quote(&sample, open).minimum_fee, base);
+EDGE_SHIM +        for fee in [base, floor - 1, floor] {
+EDGE_SHIM +            let tx = sign(fee);
+EDGE_SHIM +            let estimate = quote(&tx, v1);
+EDGE_SHIM +            assert_eq!(estimate.estimated_cross_count, 1);
+EDGE_SHIM +            assert!(estimate.will_create_residual_offer);
+EDGE_SHIM +            assert_eq!(estimate.minimum_fee, floor);
+EDGE_SHIM +            let mut state = ledger.clone();
+EDGE_SHIM +            let receipt =
+EDGE_SHIM +                execute_offer_transaction_with_compatibility(&genesis, &mut state, &tx, 11, v1);
+EDGE_SHIM +            assert_eq!(receipt.minimum_fee, floor);
+EDGE_SHIM +            if fee < floor {
+EDGE_SHIM +                assert_eq!(receipt.code, "fee_too_low");
+EDGE_SHIM +                assert_eq!(receipt.fee_burned, 0);
+EDGE_SHIM +                assert!(receipt.offer_fills.is_empty());
+EDGE_SHIM +                assert_eq!(state, ledger);
+EDGE_SHIM +            } else {
+EDGE_SHIM +                assert_eq!(receipt.code, "partially_filled");
+EDGE_SHIM +                assert_eq!(receipt.fee_burned, floor);
+EDGE_SHIM +                assert_eq!(receipt.state_expansion_fee, 10);
+EDGE_SHIM +                assert_eq!(receipt.offer_fills.len(), estimate.estimated_cross_count);
+EDGE_SHIM +                let remaining = state.offer(receipt.offer_id.as_ref().unwrap()).unwrap();
+EDGE_SHIM +                assert_eq!(remaining.taker_gets_amount_remaining, 50);
+EDGE_SHIM +                assert_eq!(remaining.taker_pays_amount_remaining, 50);
+EDGE_SHIM +                assert_eq!(state.offer(&bad_offer_2).unwrap().state, "canceled");
+EDGE_SHIM +            }
+EDGE_SHIM +        }
+EDGE_SHIM +    }
+EDGE_SHIM +mod pr780_edge_deposit {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge_deposit.rs");
+EDGE_SHIM +}
+CHECK ok   red default: edge tests inserted
+cargo test pr780_edge (red, default) rc=101
+EDGE_RUN red default passed=14 failed=5 result_lines=1
+CASE red default PR780_CASE d01 fee_pft=62 deposit_floor_v1=Some(63) result=Err(InsufficientFee) ledger_unchanged=true
+CASE red default PR780_CASE d02 fee_pft=63 deposit_floor_v1=Some(63) result=Ok(()) ledger_unchanged=false
+CASE red default PR780_CASE d03 fee_pft=63 deposit_floor_v1=Some(63) result=Err(InvalidSignature) ledger_unchanged=true
+CASE red default PR780_CASE d04 deposit_floor_v1=168 signed_fee_v1(approval=false)=168 signed_fee_v1(approval=true)=169
+CASE red default PR780_CASE n01 v1_height=Some(5) height=5 code=nav_reserve_undercollateralized accepted=false charged=0 burned=0 minimum_fee=35059 sp1_calls=0 ledger_unchanged=true
+CASE red default PR780_CASE n02 v1_height=Some(5) height=5 code=proof_profile_mismatch accepted=false charged=0 burned=0 minimum_fee=35059 sp1_calls=0 ledger_unchanged=true
+CASE red default PR780_CASE n03 v1_height=Some(6) height=5 code=tec_sp1_proof_invalid accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE red default PR780_CASE n04 v1_height=Some(6) height=5 code=tec_nav_reserve_nav_floor_mismatch accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE red default PR780_CASE n05 v1_height=Some(5) height=5 code=missing_sp1_proof accepted=false charged=0 burned=0 minimum_fee=35057 sp1_calls=0 ledger_unchanged=true
+CASE red default PR780_CASE n06 v1_height=Some(5) height=5 code=tec_invalid_proof accepted=false charged=40000 burned=40000 minimum_fee=35059 sp1_calls=1 ledger_unchanged=false
+CASE red default PR780_CASE n07 v1_height=Some(5) height=5 code=tec_invalid_proof accepted=false charged=40000 burned=40000 minimum_fee=35059 sp1_calls=1 ledger_unchanged=false
+CASE red default PR780_CASE o01 v1=true asset_gate=false quotes=[(10, 10)] taker=10 cross=1 residual=false state_expansion_fee=0 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE red default PR780_CASE o02 v1=true asset_gate=false quotes=[(5, 5)] taker=10 cross=1 residual=true state_expansion_fee=10 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE red default PR780_CASE o03 v1=true asset_gate=false quotes=[] taker=10 cross=0 residual=true state_expansion_fee=10 match_fee=0 planner_gate_on=0 planner_gate_off=0
+CASE red default PR780_CASE o04 v1=true asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE red default PR780_CASE o05 v1=false asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE red default PR780_CASE p01 format=IssuedPayment existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE red default PR780_CASE p01 format=IssuedPaymentV2 existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=23 code=accepted accepted=true minimum_fee=23 burned=23 state_expansion_fee=0
+CASE red default PR780_CASE p02 format=IssuedPayment existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE red default PR780_CASE p02 format=IssuedPaymentV2 existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=23 code=accepted accepted=true minimum_fee=23 burned=23 state_expansion_fee=0
+CASE red default PR780_CASE p03 format=IssuedPayment existing_line=false v1_rules=false genesis_v1=None byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE red default PR780_CASE p03 format=IssuedPaymentV2 existing_line=false v1_rules=false genesis_v1=None byte_base=23 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+EDGE_SHIM +++ b/crates/execution/src/tests.rs
+EDGE_SHIM +mod pr780_edge {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge.rs");
+EDGE_SHIM +}
+EDGE_SHIM +++ b/crates/execution/src/train_a_regression_tests.rs
+EDGE_SHIM +    {
+EDGE_SHIM +        let v1 = compat.with_fee_schedule_v1_activation_height(Some(11));
+EDGE_SHIM +        let sign = |fee| {
+EDGE_SHIM +            sign_offer_tx(
+EDGE_SHIM +                &genesis,
+EDGE_SHIM +                &taker,
+EDGE_SHIM +                t_seq,
+EDGE_SHIM +                fee,
+EDGE_SHIM +                OFFER_CREATE_TRANSACTION_KIND,
+EDGE_SHIM +                OfferTransactionOperation::OfferCreate(OfferCreateOperation {
+EDGE_SHIM +                    owner: taker.address.clone(),
+EDGE_SHIM +                    taker_gets_asset_id: NATIVE_PFT_ESCROW_ASSET_ID.to_string(),
+EDGE_SHIM +                    taker_gets_amount: 150,
+EDGE_SHIM +                    taker_pays_asset_id: gated_id.clone(),
+EDGE_SHIM +                    taker_pays_amount: 150,
+EDGE_SHIM +                    expiration_height: 0,
+EDGE_SHIM +                }),
+EDGE_SHIM +            )
+EDGE_SHIM +        };
+EDGE_SHIM +        let quote = |tx: &SignedOfferTransaction, rules| {
+EDGE_SHIM +            crate::offer_fee_estimate_with_compatibility(&genesis, &ledger, tx, 11, rules)
+EDGE_SHIM +        };
+EDGE_SHIM +        let sample = sign(50);
+EDGE_SHIM +        let base = (serde_json::to_vec(&sample).unwrap().len() as u64).div_ceil(512)
+EDGE_SHIM +            + crate::fee_schedule_v1::SigScheme::for_algorithm(&sample.algorithm_id, false).fee();
+EDGE_SHIM +        let floor = base + 10;
+EDGE_SHIM +        if genesis.root_account_hash.is_none() {
+EDGE_SHIM +            assert_eq!(floor, 32);
+EDGE_SHIM +        }
+EDGE_SHIM +        assert!(!quote(&sample, compat).will_create_residual_offer);
+EDGE_SHIM +        let open = v1.with_asset_gate_v1_activation_height(None);
+EDGE_SHIM +        assert_eq!(quote(&sample, open).minimum_fee, base);
+EDGE_SHIM +        for fee in [base, floor - 1, floor] {
+EDGE_SHIM +            let tx = sign(fee);
+EDGE_SHIM +            let estimate = quote(&tx, v1);
+EDGE_SHIM +            assert_eq!(estimate.estimated_cross_count, 1);
+EDGE_SHIM +            assert!(estimate.will_create_residual_offer);
+EDGE_SHIM +            assert_eq!(estimate.minimum_fee, floor);
+EDGE_SHIM +            let mut state = ledger.clone();
+EDGE_SHIM +            let receipt =
+EDGE_SHIM +                execute_offer_transaction_with_compatibility(&genesis, &mut state, &tx, 11, v1);
+EDGE_SHIM +            assert_eq!(receipt.minimum_fee, floor);
+EDGE_SHIM +            if fee < floor {
+EDGE_SHIM +                assert_eq!(receipt.code, "fee_too_low");
+EDGE_SHIM +                assert_eq!(receipt.fee_burned, 0);
+EDGE_SHIM +                assert!(receipt.offer_fills.is_empty());
+EDGE_SHIM +                assert_eq!(state, ledger);
+EDGE_SHIM +            } else {
+EDGE_SHIM +                assert_eq!(receipt.code, "partially_filled");
+EDGE_SHIM +                assert_eq!(receipt.fee_burned, floor);
+EDGE_SHIM +                assert_eq!(receipt.state_expansion_fee, 10);
+EDGE_SHIM +                assert_eq!(receipt.offer_fills.len(), estimate.estimated_cross_count);
+EDGE_SHIM +                let remaining = state.offer(receipt.offer_id.as_ref().unwrap()).unwrap();
+EDGE_SHIM +                assert_eq!(remaining.taker_gets_amount_remaining, 50);
+EDGE_SHIM +                assert_eq!(remaining.taker_pays_amount_remaining, 50);
+EDGE_SHIM +                assert_eq!(state.offer(&bad_offer_2).unwrap().state, "canceled");
+EDGE_SHIM +            }
+EDGE_SHIM +        }
+EDGE_SHIM +    }
+EDGE_SHIM +mod pr780_edge_deposit {
+EDGE_SHIM +    use super::*;
+EDGE_SHIM +    include!("pr780_edge_deposit.rs");
+EDGE_SHIM +}
+CHECK ok   red nda: edge tests inserted
+cargo test pr780_edge (red, nda) rc=101
+EDGE_RUN red nda passed=14 failed=5 result_lines=1
+CASE red nda PR780_CASE d01 fee_pft=62 deposit_floor_v1=Some(63) result=Err(InsufficientFee) ledger_unchanged=true
+CASE red nda PR780_CASE d02 fee_pft=63 deposit_floor_v1=Some(63) result=Ok(()) ledger_unchanged=false
+CASE red nda PR780_CASE d03 fee_pft=63 deposit_floor_v1=Some(63) result=Err(InvalidSignature) ledger_unchanged=true
+CASE red nda PR780_CASE d04 deposit_floor_v1=168 signed_fee_v1(approval=false)=168 signed_fee_v1(approval=true)=169
+CASE red nda PR780_CASE n01 v1_height=Some(5) height=5 code=nav_reserve_undercollateralized accepted=false charged=0 burned=0 minimum_fee=35059 sp1_calls=0 ledger_unchanged=true
+CASE red nda PR780_CASE n02 v1_height=Some(5) height=5 code=proof_profile_mismatch accepted=false charged=0 burned=0 minimum_fee=35059 sp1_calls=0 ledger_unchanged=true
+CASE red nda PR780_CASE n03 v1_height=Some(6) height=5 code=tec_sp1_proof_invalid accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE red nda PR780_CASE n04 v1_height=Some(6) height=5 code=tec_nav_reserve_nav_floor_mismatch accepted=false charged=40000 burned=40000 minimum_fee=37 sp1_calls=1 ledger_unchanged=false
+CASE red nda PR780_CASE n05 v1_height=Some(5) height=5 code=missing_sp1_proof accepted=false charged=0 burned=0 minimum_fee=35057 sp1_calls=0 ledger_unchanged=true
+CASE red nda PR780_CASE n06 v1_height=Some(5) height=5 code=tec_invalid_proof accepted=false charged=40000 burned=40000 minimum_fee=35059 sp1_calls=1 ledger_unchanged=false
+CASE red nda PR780_CASE n07 v1_height=Some(5) height=5 code=tec_invalid_proof accepted=false charged=40000 burned=40000 minimum_fee=35059 sp1_calls=1 ledger_unchanged=false
+CASE red nda PR780_CASE o01 v1=true asset_gate=false quotes=[(10, 10)] taker=10 cross=1 residual=false state_expansion_fee=0 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE red nda PR780_CASE o02 v1=true asset_gate=false quotes=[(5, 5)] taker=10 cross=1 residual=true state_expansion_fee=10 match_fee=1 planner_gate_on=1 planner_gate_off=1
+CASE red nda PR780_CASE o03 v1=true asset_gate=false quotes=[] taker=10 cross=0 residual=true state_expansion_fee=10 match_fee=0 planner_gate_on=0 planner_gate_off=0
+CASE red nda PR780_CASE o04 v1=true asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE red nda PR780_CASE o05 v1=false asset_gate=true quotes=[(10, 10), (10, 10)] taker=20 cross=2 residual=false state_expansion_fee=0 match_fee=2 planner_gate_on=2 planner_gate_off=2
+CASE red nda PR780_CASE p01 format=IssuedPayment existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE red nda PR780_CASE p01 format=IssuedPaymentV2 existing_line=true v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=23 code=accepted accepted=true minimum_fee=23 burned=23 state_expansion_fee=0
+CASE red nda PR780_CASE p02 format=IssuedPayment existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE red nda PR780_CASE p02 format=IssuedPaymentV2 existing_line=false v1_rules=true genesis_v1=Some(1) byte_base=23 quoted_minimum=23 code=accepted accepted=true minimum_fee=23 burned=23 state_expansion_fee=0
+CASE red nda PR780_CASE p03 format=IssuedPayment existing_line=false v1_rules=false genesis_v1=None byte_base=22 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+CASE red nda PR780_CASE p03 format=IssuedPaymentV2 existing_line=false v1_rules=false genesis_v1=None byte_base=23 quoted_minimum=22 code=accepted accepted=true minimum_fee=22 burned=22 state_expansion_fee=0
+EDGE_TABLE id   features head    red     expected_red name
+EDGE_TABLE n01  default  ok      FAILED  FAILED  tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof
+CHECK ok   edge n01 default: head ok, red FAILED
+EDGE_TABLE n02  default  ok      FAILED  FAILED  tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof
+CHECK ok   edge n02 default: head ok, red FAILED
+EDGE_TABLE n03  default  ok      ok      ok      tests::pr780_edge::n03_pre_v1_invalid_proof_is_verified_in_legacy_order
+CHECK ok   edge n03 default: head ok, red ok
+EDGE_TABLE n04  default  ok      ok      ok      tests::pr780_edge::n04_pre_v1_price_mismatch_still_verifies_proof_first
+CHECK ok   edge n04 default: head ok, red ok
+EDGE_TABLE n05  default  ok      FAILED  FAILED  tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call
+CHECK ok   edge n05 default: head ok, red FAILED
+EDGE_TABLE n06  default  ok      FAILED  FAILED  tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+CHECK ok   edge n06 default: head ok, red FAILED
+EDGE_TABLE n07  default  ok      ok      ok      tests::pr780_edge::n07_v1_bad_proof_with_good_terms_burns_the_declared_fee_once
+CHECK ok   edge n07 default: head ok, red ok
+EDGE_TABLE p01  default  ok      ok      ok      tests::pr780_edge::p01_v1_existing_zero_balance_line_pays_no_record_charge
+CHECK ok   edge p01 default: head ok, red ok
+EDGE_TABLE p02  default  ok      FAILED  FAILED  tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution
+CHECK ok   edge p02 default: head ok, red FAILED
+EDGE_TABLE p03  default  ok      ok      ok      tests::pr780_edge::p03_pre_v1_gate_off_new_line_has_no_record_charge
+CHECK ok   edge p03 default: head ok, red ok
+EDGE_TABLE o01  default  ok      ok      ok      tests::pr780_edge::o01_v1_fully_crossed_order_has_no_record_charge
+CHECK ok   edge o01 default: head ok, red ok
+EDGE_TABLE o02  default  ok      ok      ok      tests::pr780_edge::o02_v1_partly_crossed_order_stays_on_book_and_pays_ten
+CHECK ok   edge o02 default: head ok, red ok
+EDGE_TABLE o03  default  ok      ok      ok      tests::pr780_edge::o03_v1_empty_book_order_pays_ten
+CHECK ok   edge o03 default: head ok, red ok
+EDGE_TABLE o04  default  ok      ok      ok      tests::pr780_edge::o04_v1_with_asset_gate_counts_only_eligible_makers
+CHECK ok   edge o04 default: head ok, red ok
+EDGE_TABLE o05  default  ok      ok      ok      tests::pr780_edge::o05_pre_v1_with_asset_gate_keeps_the_historical_every_maker_count
+CHECK ok   edge o05 default: head ok, red ok
+EDGE_TABLE d01  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d01_v1_deposit_one_below_its_floor_is_refused_before_signature_work
+CHECK ok   edge d01 default: head ok, red ok
+EDGE_TABLE d02  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d02_v1_deposit_at_its_floor_is_accepted
+CHECK ok   edge d02 default: head ok, red ok
+EDGE_TABLE d03  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d03_v1_deposit_at_floor_with_a_stale_signature_is_still_refused
+CHECK ok   edge d03 default: head ok, red ok
+EDGE_TABLE d04  default  ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d04_root_algorithm_without_everyday_witness_prices_no_approval_atom
+CHECK ok   edge d04 default: head ok, red ok
+EDGE_TABLE n01  nda      ok      FAILED  FAILED  tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof
+CHECK ok   edge n01 nda: head ok, red FAILED
+EDGE_TABLE n02  nda      ok      FAILED  FAILED  tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof
+CHECK ok   edge n02 nda: head ok, red FAILED
+EDGE_TABLE n03  nda      ok      ok      ok      tests::pr780_edge::n03_pre_v1_invalid_proof_is_verified_in_legacy_order
+CHECK ok   edge n03 nda: head ok, red ok
+EDGE_TABLE n04  nda      ok      ok      ok      tests::pr780_edge::n04_pre_v1_price_mismatch_still_verifies_proof_first
+CHECK ok   edge n04 nda: head ok, red ok
+EDGE_TABLE n05  nda      ok      FAILED  FAILED  tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call
+CHECK ok   edge n05 nda: head ok, red FAILED
+EDGE_TABLE n06  nda      ok      FAILED  FAILED  tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+CHECK ok   edge n06 nda: head ok, red FAILED
+EDGE_TABLE n07  nda      ok      ok      ok      tests::pr780_edge::n07_v1_bad_proof_with_good_terms_burns_the_declared_fee_once
+CHECK ok   edge n07 nda: head ok, red ok
+EDGE_TABLE p01  nda      ok      ok      ok      tests::pr780_edge::p01_v1_existing_zero_balance_line_pays_no_record_charge
+CHECK ok   edge p01 nda: head ok, red ok
+EDGE_TABLE p02  nda      ok      FAILED  FAILED  tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution
+CHECK ok   edge p02 nda: head ok, red FAILED
+EDGE_TABLE p03  nda      ok      ok      ok      tests::pr780_edge::p03_pre_v1_gate_off_new_line_has_no_record_charge
+CHECK ok   edge p03 nda: head ok, red ok
+EDGE_TABLE o01  nda      ok      ok      ok      tests::pr780_edge::o01_v1_fully_crossed_order_has_no_record_charge
+CHECK ok   edge o01 nda: head ok, red ok
+EDGE_TABLE o02  nda      ok      ok      ok      tests::pr780_edge::o02_v1_partly_crossed_order_stays_on_book_and_pays_ten
+CHECK ok   edge o02 nda: head ok, red ok
+EDGE_TABLE o03  nda      ok      ok      ok      tests::pr780_edge::o03_v1_empty_book_order_pays_ten
+CHECK ok   edge o03 nda: head ok, red ok
+EDGE_TABLE o04  nda      ok      ok      ok      tests::pr780_edge::o04_v1_with_asset_gate_counts_only_eligible_makers
+CHECK ok   edge o04 nda: head ok, red ok
+EDGE_TABLE o05  nda      ok      ok      ok      tests::pr780_edge::o05_pre_v1_with_asset_gate_keeps_the_historical_every_maker_count
+CHECK ok   edge o05 nda: head ok, red ok
+EDGE_TABLE d01  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d01_v1_deposit_one_below_its_floor_is_refused_before_signature_work
+CHECK ok   edge d01 nda: head ok, red ok
+EDGE_TABLE d02  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d02_v1_deposit_at_its_floor_is_accepted
+CHECK ok   edge d02 nda: head ok, red ok
+EDGE_TABLE d03  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d03_v1_deposit_at_floor_with_a_stale_signature_is_still_refused
+CHECK ok   edge d03 nda: head ok, red ok
+EDGE_TABLE d04  nda      ok      ok      ok      train_a_regression_tests::pr780_edge_deposit::d04_root_algorithm_without_everyday_witness_prices_no_approval_atom
+CHECK ok   edge d04 nda: head ok, red ok
+  PANIC edge-red-default tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof thread 'tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof' (44) panicked at crates/execution/src/pr780_edge.rs:92:5:
+  PANIC edge-red-default tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof assertion `left == right` failed
+  PANIC edge-red-default tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof   left: "nav_reserve_undercollateralized"
+  PANIC edge-red-default tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof  right: "nav_reserve_nav_floor_mismatch"
+  PANIC edge-red-default tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof thread 'tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof' (45) panicked at crates/execution/src/pr780_edge.rs:84:5:
+  PANIC edge-red-default tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof assertion `left == right` failed: proof_profile_mismatch
+  PANIC edge-red-default tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof   left: (0, 0, 35059)
+  PANIC edge-red-default tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof  right: (0, 0, 0)
+  PANIC edge-red-default tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call thread 'tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call' (48) panicked at crates/execution/src/pr780_edge.rs:84:5:
+  PANIC edge-red-default tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call assertion `left == right` failed: missing_sp1_proof
+  PANIC edge-red-default tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call   left: (0, 0, 35057)
+  PANIC edge-red-default tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call  right: (0, 0, 0)
+  PANIC edge-red-default tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof thread 'tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof' (49) panicked at crates/execution/src/pr780_edge.rs:84:5:
+  PANIC edge-red-default tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof assertion `left == right` failed: tec_invalid_proof
+  PANIC edge-red-default tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof   left: (40000, 40000, 35059)
+  PANIC edge-red-default tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof  right: (0, 0, 0)
+  PANIC edge-red-default tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution thread 'tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution' (57) panicked at crates/execution/src/pr780_edge.rs:230:9:
+  PANIC edge-red-default tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution assertion `left == right` failed
+  PANIC edge-red-default tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution   left: 22
+  PANIC edge-red-default tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution  right: 32
+  PANIC edge-red-nda tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof thread 'tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof' (43) panicked at crates/execution/src/pr780_edge.rs:92:5:
+  PANIC edge-red-nda tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof assertion `left == right` failed
+  PANIC edge-red-nda tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof   left: "nav_reserve_undercollateralized"
+  PANIC edge-red-nda tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof  right: "nav_reserve_nav_floor_mismatch"
+  PANIC edge-red-nda tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof thread 'tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof' (44) panicked at crates/execution/src/pr780_edge.rs:84:5:
+  PANIC edge-red-nda tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof assertion `left == right` failed: proof_profile_mismatch
+  PANIC edge-red-nda tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof   left: (0, 0, 35059)
+  PANIC edge-red-nda tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof  right: (0, 0, 0)
+  PANIC edge-red-nda tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call thread 'tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call' (47) panicked at crates/execution/src/pr780_edge.rs:84:5:
+  PANIC edge-red-nda tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call assertion `left == right` failed: missing_sp1_proof
+  PANIC edge-red-nda tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call   left: (0, 0, 35057)
+  PANIC edge-red-nda tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call  right: (0, 0, 0)
+  PANIC edge-red-nda tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof thread 'tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof' (48) panicked at crates/execution/src/pr780_edge.rs:84:5:
+  PANIC edge-red-nda tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof assertion `left == right` failed: tec_invalid_proof
+  PANIC edge-red-nda tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof   left: (40000, 40000, 35059)
+  PANIC edge-red-nda tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof  right: (0, 0, 0)
+  PANIC edge-red-nda tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution thread 'tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution' (56) panicked at crates/execution/src/pr780_edge.rs:230:9:
+  PANIC edge-red-nda tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution assertion `left == right` failed
+  PANIC edge-red-nda tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution   left: 22
+  PANIC edge-red-nda tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution  right: 32
+
+## 5. mutants (mutants.py) on head + edge tests; PR tests + edge tests per mutant (nda and default)  (2026-12-16T14:26:03Z)
+MUTANT_DEF M1	relocation	nft_escrow_asset_execution.rs:L2918	v1 reserve proof verified immediately again (deferral to after the trial ledger removed)
+MUTANT_DEF M2	dropped call	entrypoints.rs:L1693	v1 preflight no longer applies check_reserve_nav_floor (its Err is discarded)
+MUTANT_DEF M3	error path	entrypoints.rs:L1878	v1 NavReserveSubmit refusals keep the fee policy (minimum on the receipt) like other refusals
+MUTANT_DEF M4	comparison	fastswap_bridge.rs:L515	FastLane deposit refused at its exact v1 floor (< -> <=)
+MUTANT_DEF M5	constant	fastlane_primary.rs:L120	deposit_floor_v1 never prices everyday approval (approval = false: 129 -> 128 atoms)
+MUTANT_DEF M6	dropped charge	fees_offer_planning.rs:L326	v1 alone no longer adds the +10 first-balance charge (only the asset gate does)
+MUTANT_DEF M7	dropped call	fees_offer_planning.rs:L662	v1 order estimate ignores maker eligibility (skip rules) again
+MUTANT_DEF M8	comparison	fees_offer_planning.rs:L668	order estimate charges +10 even when the order is fully crossed
+MUTANT_DEF M9	comparison	nav_overlay.rs:L861	submission window one block longer (pre-existing check the PR's cutoff test pins)
+MUTANT baseline default (head + edge, unmutated) rc=0 passed=23 failed=0
+CHECK ok   unmutated baseline default passes (23)
+MUTANT baseline nda (head + edge, unmutated) rc=0 passed=24 failed=0
+CHECK ok   unmutated baseline nda passes (24)
+CHECK ok   M1 applied exactly once (nft_escrow_asset_execution.rs)
+MUTANT M1 @@ -2918 +2918 @@
+MUTANT M1 -                    if compatibility.fee_schedule_v1_active(block_height) {
+MUTANT M1 +                    if false {
+MUTANT_RUN M1 nda rc=101 passed=21 failed=3
+MUTANT_RUN M1 default rc=101 passed=20 failed=3
+CHECK ok   M1 builds and runs in both feature sets
+MUTANT_RESULT M1 -> KILLED by pr_tests=4 edge=2 other=0
+  KILL M1 nda nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  KILL M1 nda tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  KILL M1 nda tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+  KILL M1 default nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  KILL M1 default tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  KILL M1 default tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+CHECK ok   M2 applied exactly once (entrypoints.rs)
+MUTANT M2 @@ -1693 +1693 @@
+MUTANT M2 -                    if let Err((code, message)) = check_reserve_nav_floor(op, scale) {
+MUTANT M2 +                    if let Err((code, message)) = check_reserve_nav_floor(op, scale).or(Ok::<(), (&'static str, String)>(())) {
+MUTANT_RUN M2 nda rc=101 passed=22 failed=2
+MUTANT_RUN M2 default rc=101 passed=21 failed=2
+CHECK ok   M2 builds and runs in both feature sets
+MUTANT_RESULT M2 -> KILLED by pr_tests=2 edge=2 other=0
+  KILL M2 nda tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  KILL M2 nda tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof
+  KILL M2 default tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  KILL M2 default tests::pr780_edge::n01_v1_price_above_floor_is_refused_free_before_proof
+CHECK ok   M3 applied exactly once (entrypoints.rs)
+MUTANT M3 @@ -1878 +1878 @@
+MUTANT M3 -        } else if v1 && matches!(transaction.unsigned.operation, AssetTransactionOperation::NavReserveSubmit(_)) {
+MUTANT M3 +        } else if false && matches!(transaction.unsigned.operation, AssetTransactionOperation::NavReserveSubmit(_)) {
+MUTANT_RUN M3 nda rc=101 passed=19 failed=5
+MUTANT_RUN M3 default rc=101 passed=18 failed=5
+CHECK ok   M3 builds and runs in both feature sets
+MUTANT_RESULT M3 -> KILLED by pr_tests=4 edge=6 other=0
+  KILL M3 nda nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  KILL M3 nda tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  KILL M3 nda tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof
+  KILL M3 nda tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call
+  KILL M3 nda tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+  KILL M3 default nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  KILL M3 default tests::fee_schedule_v1_reserve_checks_terms_before_proof_and_meters_only_the_fee_due
+  KILL M3 default tests::pr780_edge::n02_v1_wrong_proof_profile_is_refused_free_before_proof
+  KILL M3 default tests::pr780_edge::n05_v1_empty_proof_is_refused_without_groth16_call
+  KILL M3 default tests::pr780_edge::n06_v1_short_public_values_are_refused_free_before_proof
+CHECK ok   M4 applied exactly once (fastswap_bridge.rs)
+MUTANT M4 @@ -515 +515 @@
+MUTANT M4 -            .is_none_or(|required| signed.deposit.fee_pft < required)
+MUTANT M4 +            .is_none_or(|required| signed.deposit.fee_pft <= required)
+MUTANT_RUN M4 nda rc=101 passed=21 failed=3
+MUTANT_RUN M4 default rc=101 passed=21 failed=2
+CHECK ok   M4 builds and runs in both feature sets
+MUTANT_RESULT M4 -> KILLED by pr_tests=1 edge=4 other=0
+  KILL M4 nda guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+  KILL M4 nda train_a_regression_tests::pr780_edge_deposit::d02_v1_deposit_at_its_floor_is_accepted
+  KILL M4 nda train_a_regression_tests::pr780_edge_deposit::d03_v1_deposit_at_floor_with_a_stale_signature_is_still_refused
+  KILL M4 default train_a_regression_tests::pr780_edge_deposit::d02_v1_deposit_at_its_floor_is_accepted
+  KILL M4 default train_a_regression_tests::pr780_edge_deposit::d03_v1_deposit_at_floor_with_a_stale_signature_is_still_refused
+CHECK ok   M5 applied exactly once (fastlane_primary.rs)
+MUTANT M5 @@ -120 +120 @@
+MUTANT M5 -        && DepositWitness::decode(signature).is_ok_and(|witness| witness.everyday.is_some());
+MUTANT M5 +        && false;
+MUTANT_RUN M5 nda rc=101 passed=23 failed=1
+MUTANT_RUN M5 default rc=0 passed=23 failed=0
+CHECK ok   M5 builds and runs in both feature sets
+MUTANT_RESULT M5 -> KILLED by pr_tests=1 edge=0 other=0
+  KILL M5 nda guarded_fastlane_deposit_and_first_retired_block_use_the_root_sequence
+CHECK ok   M6 applied exactly once (fees_offer_planning.rs)
+MUTANT M6 @@ -326 +326 @@
+MUTANT M6 -    if !gate && !v1 {
+MUTANT M6 +    if !gate {
+MUTANT_RUN M6 nda rc=101 passed=22 failed=2
+MUTANT_RUN M6 default rc=101 passed=21 failed=2
+CHECK ok   M6 builds and runs in both feature sets
+MUTANT_RESULT M6 -> KILLED by pr_tests=2 edge=2 other=0
+  KILL M6 nda tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+  KILL M6 nda tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution
+  KILL M6 default tests::fee_schedule_v1_issued_payment_prices_only_the_first_balance_record
+  KILL M6 default tests::pr780_edge::p02_v1_new_line_pays_exactly_ten_more_and_quote_matches_execution
+CHECK ok   M7 applied exactly once (fees_offer_planning.rs)
+MUTANT M7 @@ -662 +662 @@
+MUTANT M7 -                let gate = v1_rules.is_some_and(|rules| rules.asset_gate_v1_active(block_height));
+MUTANT M7 +                let gate = false;
+MUTANT_RUN M7 nda rc=101 passed=23 failed=1
+MUTANT_RUN M7 default rc=101 passed=22 failed=1
+CHECK ok   M7 builds and runs in both feature sets
+MUTANT_RESULT M7 -> KILLED by pr_tests=2 edge=0 other=0
+  KILL M7 nda train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+  KILL M7 default train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+CHECK ok   M8 applied exactly once (fees_offer_planning.rs)
+MUTANT M8 @@ -668 +668 @@
+MUTANT M8 -                let expansion_fee = if residual
+MUTANT M8 +                let expansion_fee = if (residual || true)
+MUTANT_RUN M8 nda rc=101 passed=22 failed=2
+MUTANT_RUN M8 default rc=101 passed=21 failed=2
+CHECK ok   M8 builds and runs in both feature sets
+MUTANT_RESULT M8 -> KILLED by pr_tests=2 edge=2 other=0
+  KILL M8 nda tests::pr780_edge::o01_v1_fully_crossed_order_has_no_record_charge
+  KILL M8 nda train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+  KILL M8 default tests::pr780_edge::o01_v1_fully_crossed_order_has_no_record_charge
+  KILL M8 default train_a_regression_tests::pillar8_m1_dex_anti_poisoning_prune_and_bounded_clawback
+CHECK ok   M9 applied exactly once (nav_overlay.rs)
+MUTANT M9 @@ -861 +861 @@
+MUTANT M9 -        .is_some_and(|n| (1..=MAX_SUBMISSION_LAG_BLOCKS).contains(&n))
+MUTANT M9 +        .is_some_and(|n| (1..=MAX_SUBMISSION_LAG_BLOCKS + 1).contains(&n))
+MUTANT_RUN M9 nda rc=101 passed=23 failed=1
+MUTANT_RUN M9 default rc=101 passed=22 failed=1
+CHECK ok   M9 builds and runs in both feature sets
+MUTANT_RESULT M9 -> KILLED by pr_tests=2 edge=0 other=0
+  KILL M9 nda nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+  KILL M9 default nav_overlay::tests::fee_schedule_v1_reserve_checks_cutoff_before_proof
+MUTANTS total=9 killed=9 survived=0 killed_only_by_edge_tests=0
+CHECK ok   at least 6 mutants (9)
+CHECK ok   every mutant killed (9/9)
+
+## 6. live nodes untouched  (2026-12-16T16:17:03Z)
+# live node containers (after):
+/postfiatd-sentry running 2026-12-14T22:12:04.24441855Z restarts=0
+/postfiatd-sentry-preaa-20261103T121134Z exited 2026-11-03T12:09:44.572100243Z restarts=0
+/postfiatd-sentry-preconfine-20261024T222524Z exited 2026-10-24T20:19:19.013815416Z restarts=0
+/postfiatd-sentry-presc-20261202T235448Z exited 2026-12-02T23:53:36.51378775Z restarts=0
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+
+RESULT fails=0
+EXIT rc=0
