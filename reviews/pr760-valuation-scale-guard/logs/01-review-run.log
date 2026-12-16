@@ -1,0 +1,355 @@
+# review-run.sh from darkmatter-sudo/pft-ledger-stats commit ae4aa185a3e366d1e94039de90f05a754b579a81, started 2026-12-16T09:25:53Z
+
+## 1. guard, pins, environment  (2026-12-16T09:25:53Z)
+# live node containers (before):
+/postfiatd-sentry running 2026-12-14T22:12:04.24441855Z restarts=0
+/postfiatd-sentry-preaa-20261103T121134Z exited 2026-11-03T12:09:44.572100243Z restarts=0
+/postfiatd-sentry-preconfine-20261024T222524Z exited 2026-10-24T20:19:19.013815416Z restarts=0
+/postfiatd-sentry-presc-20261202T235448Z exited 2026-12-02T23:53:36.51378775Z restarts=0
+CHECK ok   commit 95e4ca6066e778f879a30d51b3b551742c8d67de present
+CHECK ok   commit 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad present
+CHECK ok   commit 5119754781f4fbdc0f1d84fe2acfde0b76fee4fb present
+CHECK ok   merge-base(head, main) = 95e4ca6066e778f879a30d51b3b551742c8d67de
+PR commit 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad 2026-12-15T07:20:03+00:00 reserve-proof-types: separate tests for acceptance at 1e8 and refusal at 1e6
+PR commit 3f00760cc2d0008c72e0bb2d510f3e30d4618fc3 2026-12-15T06:52:36+00:00 reserve-proof-types: rustfmt the valuation-scale test loops
+PR commit 3198abb3c0b7a44d87017b5d22c134735a8a8841 2026-12-15T06:48:22+00:00 reserve-proof-types: refuse Aave and Hyperliquid legs unless valuation_scale is USD 1e8
+ .../crates/reserve-proof-types/src/aave_v3.rs      | 85 ++++++++++++++++++++++
+ .../reserve-proof-types/src/hyperliquid_receipt.rs | 85 ++++++++++++++++++++++
+ .../crates/reserve-proof-types/src/lib.rs          | 25 +++++++
+ 3 files changed, 195 insertions(+)
+changed files (under tools/nav-reserve-proof/crates/reserve-proof-types/src): aave_v3.rs hyperliquid_receipt.rs lib.rs 
+CHECK ok   PR changes exactly aave_v3.rs, hyperliquid_receipt.rs, lib.rs
+files under tools/nav-reserve-proof changed base -> main: 0
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+image id: sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+CHECK ok   checkout head
+[toolchain]
+channel = "1.95.0"
+components = ["rustfmt"]
+profile = "minimal"
+CHECK ok   cargo fetch --locked (head lockfile; toolchain per rust-toolchain.toml)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+sha256 head lib.rs 355c1f38fdaa9f579ee64b2a6f97d5e6d016e65a3228a8b11ad4a681d8916aea
+sha256 head aave_v3.rs 2a37cbcc5f60bbd65d411a7f5c1503c2628489ae7df038503f167b8aea37fe50
+sha256 head hyperliquid_receipt.rs 0538305ee1dffd673a94ddbf9634edef67052f86d88b0bd837a2976dc58a6a87
+sha256 review tests/pr760_edge.rs de3024bc8914b5e82051e8f136d087d249805bbe54ea2035bcdc2435185a4230
+sha256 review mutants.py 848d36c410d68a8435aa0b6715de3f3e76e541246648ab955bedad038e6fb70e
+
+## 2. red/green crate runs (cargo test --locked -p reserve-proof-types)  (2026-12-16T09:26:12Z)
+CHECK ok   tree red ready (HEAD 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad)
+red lib.rs sha256 aa2bdd570159c04813b8683584a09de0ba3409a16d6a31cc2e5845d55ad066bd (= base aa2bdd570159c04813b8683584a09de0ba3409a16d6a31cc2e5845d55ad066bd)
+cargo test rc=101
+RUN red passed=99 failed=2 ignored=0 result_lines=4
+BIN red unittests 92 2
+BIN red tests/yolo_nitro.rs 3 0
+BIN red tests/yolo_target_proof.rs 4 0
+BIN red doc-tests 0 0
+NEWTEST red ok aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+NEWTEST red FAILED aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+NEWTEST red ok hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+NEWTEST red FAILED hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+FAILED red aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+  PANIC red thread 'aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6' (176) panicked at crates/reserve-proof-types/src/aave_v3.rs:1992:22:
+  PANIC red called `Result::unwrap_err()` on an `Ok` value: ()
+  PANIC red note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED red hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+  PANIC red thread 'hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6' (197) panicked at crates/reserve-proof-types/src/hyperliquid_receipt.rs:1727:22:
+  PANIC red called `Result::unwrap_err()` on an `Ok` value: ()
+CHECK ok   tree head ready (HEAD 6d40281a8af1cbedbf15cab9655d1c3b2e88ecad)
+cargo test rc=0
+RUN head passed=101 failed=0 ignored=0 result_lines=4
+BIN head unittests 94 0
+BIN head tests/yolo_nitro.rs 3 0
+BIN head tests/yolo_target_proof.rs 4 0
+BIN head doc-tests 0 0
+NEWTEST head ok aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+NEWTEST head ok aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+NEWTEST head ok hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+NEWTEST head ok hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+CHECK ok   tree merged ready (HEAD db5e5d9a2d504bed7d116c29a09c375edf13edc0)
+cargo test rc=0
+RUN merged passed=101 failed=0 ignored=0 result_lines=4
+BIN merged unittests 94 0
+BIN merged tests/yolo_nitro.rs 3 0
+BIN merged tests/yolo_target_proof.rs 4 0
+BIN merged doc-tests 0 0
+NEWTEST merged ok aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+NEWTEST merged ok aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+NEWTEST merged ok hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+NEWTEST merged ok hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+RED new tests: passed=2 failed=2; whole crate passed=99 failed=2
+CHECK ok   red: the PR's 4 new tests give 2 passed, 2 failed (card)
+CHECK ok   red: the only failures in the crate are the two refuses_* tests
+CHECK ok   red: both refuses_* tests panic with unwrap_err() on an Ok value (the guard is absent; panic text above)
+CHECK ok   head: whole crate passed=101 failed=0, the 4 new tests ok
+CHECK ok   merged: whole crate passed=101 failed=0, the 4 new tests ok
+HEAD lib unittests passed=94 card_expectation=94
+CHECK ok   head src/lib.rs unittests passed = 94 (card)
+CHECK ok   merged runs the same test names as head
+CHECK ok   red passed + 2 = head passed across all binaries (99 + 2 = 101)
+
+## 3. cargo fmt --all -- --check at head; --no-default-features at head and base  (2026-12-16T09:31:17Z)
+cargo fmt --all -- --check rc=0, output lines=208: nightly-option warnings=208, other lines=0
+CHECK ok   head is rustfmt clean (rc 0, no diff lines; only the nightly-option warnings)
+cargo test --no-default-features (head) rc=0
+RUN ndf-head passed=41 failed=0 ignored=0 result_lines=4
+BIN ndf-head unittests 34 0
+BIN ndf-head tests/yolo_nitro.rs 3 0
+BIN ndf-head tests/yolo_target_proof.rs 4 0
+BIN ndf-head doc-tests 0 0
+CHECK ok   no-default-features head: passed=41 failed=0
+cargo test --no-default-features (base) rc=0
+RUN ndf-base passed=41 failed=0 ignored=0 result_lines=4
+BIN ndf-base unittests 34 0
+BIN ndf-base tests/yolo_nitro.rs 3 0
+BIN ndf-base tests/yolo_target_proof.rs 4 0
+BIN ndf-base doc-tests 0 0
+CHECK ok   no-default-features base: passed=41 failed=0
+CHECK ok   no-default-features: head and base run the same test names (guard and new tests are feature-gated)
+CHECK ok   no-default-features: none of the 4 new tests is compiled in (0)
+
+## 4. review-only edge tests (tests/pr760_edge.rs, 16 cases x 2 legs) at head and red  (2026-12-16T09:33:33Z)
+edge tests inserted into aave_v3.rs mod tests (line 1384) via aave_guest_dispatch_case, leg "Aave proof"
+edge tests inserted into hyperliquid_receipt.rs mod tests (line 1184) via hyperliquid_guest_dispatch_case, leg "Hyperliquid receipt"
+CHECK ok   head: edge tests inserted
+CHECK ok   tests/pr760_edge.rs is rustfmt clean under the repo's rustfmt.toml (rc=0)
+cargo test pr760_edge (head) rc=0
+EDGE_RUN head passed=32 failed=0
+edge tests inserted into aave_v3.rs mod tests (line 1384) via aave_guest_dispatch_case, leg "Aave proof"
+edge tests inserted into hyperliquid_receipt.rs mod tests (line 1184) via hyperliquid_guest_dispatch_case, leg "Hyperliquid receipt"
+CHECK ok   red: edge tests inserted
+cargo test pr760_edge (red) rc=101
+EDGE_RUN red passed=20 failed=12
+EDGE_TABLE id   leg                  head    red     expected_red
+EDGE_TABLE e01  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e01_scale_1e8_accepted
+CHECK ok   edge e01 aave_v3: head ok, red ok
+EDGE_TABLE e02  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+CHECK ok   edge e02 aave_v3: head ok, red FAILED
+EDGE_TABLE e03  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+CHECK ok   edge e03 aave_v3: head ok, red FAILED
+EDGE_TABLE e04  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e04_scale_1e9_refused
+CHECK ok   edge e04 aave_v3: head ok, red FAILED
+EDGE_TABLE e05  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e05_scale_1_refused
+CHECK ok   edge e05 aave_v3: head ok, red FAILED
+EDGE_TABLE e06  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e06_scale_u64_max_refused
+CHECK ok   edge e06 aave_v3: head ok, red FAILED
+EDGE_TABLE e07  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e07_wrong_adapter_kind_reported_before_scale
+CHECK ok   edge e07 aave_v3: head ok, red ok
+EDGE_TABLE e08  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e08_wrong_schema_version_reported_before_scale
+CHECK ok   edge e08 aave_v3: head ok, red ok
+EDGE_TABLE e09  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e09_other_valuation_unit_id_accepted_at_1e8
+CHECK ok   edge e09 aave_v3: head ok, red ok
+EDGE_TABLE e10  aave_v3              ok      FAILED  FAILED  aave_v3::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   edge e10 aave_v3: head ok, red FAILED
+EDGE_TABLE e11  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e11_trust_class_reported_before_scale
+CHECK ok   edge e11 aave_v3: head ok, red ok
+EDGE_TABLE e12  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e12_guard_does_not_bypass_adapter_verifier
+CHECK ok   edge e12 aave_v3: head ok, red ok
+EDGE_TABLE e13  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e13_controlled_evidence_not_guarded
+CHECK ok   edge e13 aave_v3: head ok, red ok
+EDGE_TABLE e14  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e14_chainlink_scale_1e8_accepted
+CHECK ok   edge e14 aave_v3: head ok, red ok
+EDGE_TABLE e15  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e15_chainlink_binds_scale
+CHECK ok   edge e15 aave_v3: head ok, red ok
+EDGE_TABLE e16  aave_v3              ok      ok      ok      aave_v3::tests::pr760_edge::e16_chainlink_binds_unit_id
+CHECK ok   edge e16 aave_v3: head ok, red ok
+EDGE_TABLE e01  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e01_scale_1e8_accepted
+CHECK ok   edge e01 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e02  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+CHECK ok   edge e02 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e03  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+CHECK ok   edge e03 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e04  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused
+CHECK ok   edge e04 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e05  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused
+CHECK ok   edge e05 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e06  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused
+CHECK ok   edge e06 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e07  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e07_wrong_adapter_kind_reported_before_scale
+CHECK ok   edge e07 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e08  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e08_wrong_schema_version_reported_before_scale
+CHECK ok   edge e08 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e09  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e09_other_valuation_unit_id_accepted_at_1e8
+CHECK ok   edge e09 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e10  hyperliquid_receipt  ok      FAILED  FAILED  hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   edge e10 hyperliquid_receipt: head ok, red FAILED
+EDGE_TABLE e11  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e11_trust_class_reported_before_scale
+CHECK ok   edge e11 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e12  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e12_guard_does_not_bypass_adapter_verifier
+CHECK ok   edge e12 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e13  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e13_controlled_evidence_not_guarded
+CHECK ok   edge e13 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e14  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e14_chainlink_scale_1e8_accepted
+CHECK ok   edge e14 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e15  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e15_chainlink_binds_scale
+CHECK ok   edge e15 hyperliquid_receipt: head ok, red ok
+EDGE_TABLE e16  hyperliquid_receipt  ok      ok      ok      hyperliquid_receipt::tests::pr760_edge::e16_chainlink_binds_unit_id
+CHECK ok   edge e16 hyperliquid_receipt: head ok, red ok
+  PANIC edge-red aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused thread 'aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused' (106) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused guard must refuse: ()
+  PANIC edge-red aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  PANIC edge-red aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused thread 'aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused' (107) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused guard must refuse: ()
+  PANIC edge-red aave_v3::tests::pr760_edge::e04_scale_1e9_refused thread 'aave_v3::tests::pr760_edge::e04_scale_1e9_refused' (108) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red aave_v3::tests::pr760_edge::e04_scale_1e9_refused guard must refuse: ()
+  PANIC edge-red aave_v3::tests::pr760_edge::e05_scale_1_refused thread 'aave_v3::tests::pr760_edge::e05_scale_1_refused' (109) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red aave_v3::tests::pr760_edge::e05_scale_1_refused guard must refuse: ()
+  PANIC edge-red aave_v3::tests::pr760_edge::e06_scale_u64_max_refused thread 'aave_v3::tests::pr760_edge::e06_scale_u64_max_refused' (110) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red aave_v3::tests::pr760_edge::e06_scale_u64_max_refused guard must refuse: ()
+  PANIC edge-red aave_v3::tests::pr760_edge::e10_exact_guard_message thread 'aave_v3::tests::pr760_edge::e10_exact_guard_message' (114) panicked at crates/reserve-proof-types/src/pr760_edge.rs:130:36:
+  PANIC edge-red aave_v3::tests::pr760_edge::e10_exact_guard_message called `Result::unwrap_err()` on an `Ok` value: ()
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused thread 'hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused' (122) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused guard must refuse: ()
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused thread 'hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused' (123) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused guard must refuse: ()
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused thread 'hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused' (124) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused guard must refuse: ()
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused thread 'hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused' (125) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused guard must refuse: ()
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused thread 'hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused' (126) panicked at crates/reserve-proof-types/src/pr760_edge.rs:52:37:
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused guard must refuse: ()
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message thread 'hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message' (130) panicked at crates/reserve-proof-types/src/pr760_edge.rs:130:36:
+  PANIC edge-red hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message called `Result::unwrap_err()` on an `Ok` value: ()
+CHECK ok   edge: 32 test instances at head
+CHECK ok   edge: exactly 12 red failures (predeclared)
+
+## 5. guard mutants (mutants.py) on head + edge tests; full crate test per mutant  (2026-12-16T09:35:55Z)
+MUTANT_DEF M1	dropped call	lib.rs:L788	Hyperliquid leg no longer calls the guard
+MUTANT_DEF M2	dropped call	lib.rs:L872	Aave leg no longer calls the guard
+MUTANT_DEF M3	comparison	lib.rs:L679	guard refuses only scales below 1e8 (!= -> <)
+MUTANT_DEF M4	comparison	lib.rs:L679	guard refuses only scales above 1e8 (!= -> >)
+MUTANT_DEF M5	constant	lib.rs:L671	USD_E8_VALUATION_SCALE_V1 = 1e7 instead of 1e8
+MUTANT_DEF M6	relocation	lib.rs:L872	Aave guard moved before the adapter kind/schema check
+MUTANT_DEF M7	relocation	lib.rs:L788	Hyperliquid guard moved before the adapter kind/schema check
+MUTANT_DEF M8	error path	lib.rs:L872	Aave leg calls the guard but discards its Err (? -> let _ =)
+MUTANT_DEF M9	error path	lib.rs:L788	Hyperliquid leg reports itself as "Aave proof" in the guard error
+MUTANT_DEF M10	error path	lib.rs:L788	Hyperliquid guard applied to the valuation dimension only
+MUTANT baseline (head + edge, unmutated) rc=0 passed=133 failed=0
+CHECK ok   unmutated baseline passes (133)
+CHECK ok   M1 applied exactly once
+MUTANT M1 @@ -788 +787,0 @@
+MUTANT M1 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Hyperliquid receipt")?;
+MUTANT_RESULT M1 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+  KILL M1 hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+  KILL M1 hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+  KILL M1 hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+  KILL M1 hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused
+  KILL M1 hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused
+  KILL M1 hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused
+  KILL M1 hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   M2 applied exactly once
+MUTANT M2 @@ -872 +871,0 @@
+MUTANT M2 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Aave proof")?;
+MUTANT_RESULT M2 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+  KILL M2 aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+  KILL M2 aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+  KILL M2 aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+  KILL M2 aave_v3::tests::pr760_edge::e04_scale_1e9_refused
+  KILL M2 aave_v3::tests::pr760_edge::e05_scale_1_refused
+  KILL M2 aave_v3::tests::pr760_edge::e06_scale_u64_max_refused
+  KILL M2 aave_v3::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   M3 applied exactly once
+MUTANT M3 @@ -679 +679 @@
+MUTANT M3 -    if context.valuation_scale != USD_E8_VALUATION_SCALE_V1 {
+MUTANT M3 +    if context.valuation_scale < USD_E8_VALUATION_SCALE_V1 {
+MUTANT_RESULT M3 rc=101 passed=127 failed=6 -> KILLED by pr_new=0 edge=6 other=0 EDGE_ONLY
+  KILL M3 aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+  KILL M3 aave_v3::tests::pr760_edge::e04_scale_1e9_refused
+  KILL M3 aave_v3::tests::pr760_edge::e06_scale_u64_max_refused
+  KILL M3 hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+  KILL M3 hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused
+  KILL M3 hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused
+CHECK ok   M4 applied exactly once
+MUTANT M4 @@ -679 +679 @@
+MUTANT M4 -    if context.valuation_scale != USD_E8_VALUATION_SCALE_V1 {
+MUTANT M4 +    if context.valuation_scale > USD_E8_VALUATION_SCALE_V1 {
+MUTANT_RESULT M4 rc=101 passed=125 failed=8 -> KILLED by pr_new=2 edge=6 other=0
+  KILL M4 aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+  KILL M4 aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+  KILL M4 aave_v3::tests::pr760_edge::e05_scale_1_refused
+  KILL M4 aave_v3::tests::pr760_edge::e10_exact_guard_message
+  KILL M4 hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+  KILL M4 hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+  KILL M4 hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused
+  KILL M4 hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   M5 applied exactly once
+MUTANT M5 @@ -671 +671 @@
+MUTANT M5 -const USD_E8_VALUATION_SCALE_V1: u64 = 100_000_000;
+MUTANT M5 +const USD_E8_VALUATION_SCALE_V1: u64 = 10_000_000;
+MUTANT_RESULT M5 rc=101 passed=121 failed=12 -> KILLED by pr_new=2 edge=8 other=2
+  KILL M5 aave_v3::tests::guest_dispatch_accepts_aave_evidence_at_valuation_scale_1e8
+  KILL M5 aave_v3::tests::pr760_edge::e01_scale_1e8_accepted
+  KILL M5 aave_v3::tests::pr760_edge::e09_other_valuation_unit_id_accepted_at_1e8
+  KILL M5 aave_v3::tests::pr760_edge::e10_exact_guard_message
+  KILL M5 aave_v3::tests::pr760_edge::e12_guard_does_not_bypass_adapter_verifier
+  KILL M5 aave_v3::tests::verifies_full_aave_checkpoint_state_owner_and_guest_dispatch
+  KILL M5 hyperliquid_receipt::tests::guest_dispatch_accepts_hyperliquid_evidence_at_valuation_scale_1e8
+  KILL M5 hyperliquid_receipt::tests::pr760_edge::e01_scale_1e8_accepted
+  KILL M5 hyperliquid_receipt::tests::pr760_edge::e09_other_valuation_unit_id_accepted_at_1e8
+  KILL M5 hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+  KILL M5 hyperliquid_receipt::tests::pr760_edge::e12_guard_does_not_bypass_adapter_verifier
+  KILL M5 hyperliquid_receipt::tests::registered_guest_dispatch_executes_hyperliquid_verifier
+CHECK ok   M6 applied exactly once
+MUTANT M6 @@ -865,0 +866 @@
+MUTANT M6 +            require_usd_e8_valuation_scale(context, &entry.source_id, "Aave proof")?;
+MUTANT M6 @@ -872 +872,0 @@
+MUTANT M6 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Aave proof")?;
+MUTANT_RESULT M6 rc=101 passed=131 failed=2 -> KILLED by pr_new=0 edge=2 other=0 EDGE_ONLY
+  KILL M6 aave_v3::tests::pr760_edge::e07_wrong_adapter_kind_reported_before_scale
+  KILL M6 aave_v3::tests::pr760_edge::e08_wrong_schema_version_reported_before_scale
+CHECK ok   M7 applied exactly once
+MUTANT M7 @@ -779,0 +780 @@
+MUTANT M7 +            require_usd_e8_valuation_scale(context, &entry.source_id, "Hyperliquid receipt")?;
+MUTANT M7 @@ -788 +788,0 @@
+MUTANT M7 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Hyperliquid receipt")?;
+MUTANT_RESULT M7 rc=101 passed=131 failed=2 -> KILLED by pr_new=0 edge=2 other=0 EDGE_ONLY
+  KILL M7 hyperliquid_receipt::tests::pr760_edge::e07_wrong_adapter_kind_reported_before_scale
+  KILL M7 hyperliquid_receipt::tests::pr760_edge::e08_wrong_schema_version_reported_before_scale
+CHECK ok   M8 applied exactly once
+MUTANT M8 @@ -872 +872 @@
+MUTANT M8 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Aave proof")?;
+MUTANT M8 +            let _ = require_usd_e8_valuation_scale(context, &entry.source_id, "Aave proof");
+MUTANT_RESULT M8 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+  KILL M8 aave_v3::tests::guest_dispatch_refuses_aave_evidence_at_valuation_scale_1e6
+  KILL M8 aave_v3::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+  KILL M8 aave_v3::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+  KILL M8 aave_v3::tests::pr760_edge::e04_scale_1e9_refused
+  KILL M8 aave_v3::tests::pr760_edge::e05_scale_1_refused
+  KILL M8 aave_v3::tests::pr760_edge::e06_scale_u64_max_refused
+  KILL M8 aave_v3::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   M9 applied exactly once
+MUTANT M9 @@ -788 +788 @@
+MUTANT M9 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Hyperliquid receipt")?;
+MUTANT M9 +            require_usd_e8_valuation_scale(context, &entry.source_id, "Aave proof")?;
+MUTANT_RESULT M9 rc=101 passed=132 failed=1 -> KILLED by pr_new=0 edge=1 other=0 EDGE_ONLY
+  KILL M9 hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+CHECK ok   M10 applied exactly once
+MUTANT M10 @@ -788 +788,3 @@
+MUTANT M10 -            require_usd_e8_valuation_scale(context, &entry.source_id, "Hyperliquid receipt")?;
+MUTANT M10 +            if dimension == "valuation" {
+MUTANT M10 +                require_usd_e8_valuation_scale(context, &entry.source_id, "Hyperliquid receipt")?;
+MUTANT M10 +            }
+MUTANT_RESULT M10 rc=101 passed=126 failed=7 -> KILLED by pr_new=1 edge=6 other=0
+  KILL M10 hyperliquid_receipt::tests::guest_dispatch_refuses_hyperliquid_evidence_at_valuation_scale_1e6
+  KILL M10 hyperliquid_receipt::tests::pr760_edge::e02_scale_1e8_minus_1_refused
+  KILL M10 hyperliquid_receipt::tests::pr760_edge::e03_scale_1e8_plus_1_refused
+  KILL M10 hyperliquid_receipt::tests::pr760_edge::e04_scale_1e9_refused
+  KILL M10 hyperliquid_receipt::tests::pr760_edge::e05_scale_1_refused
+  KILL M10 hyperliquid_receipt::tests::pr760_edge::e06_scale_u64_max_refused
+  KILL M10 hyperliquid_receipt::tests::pr760_edge::e10_exact_guard_message
+MUTANTS total=10 killed=10 survived=0 killed_only_by_edge_tests=4
+CHECK ok   at least 6 mutants (10)
+CHECK ok   every mutant killed (10/10)
+
+## 6. live nodes untouched  (2026-12-16T09:47:19Z)
+# live node containers (after):
+/postfiatd-sentry running 2026-12-14T22:12:04.24441855Z restarts=0
+/postfiatd-sentry-preaa-20261103T121134Z exited 2026-11-03T12:09:44.572100243Z restarts=0
+/postfiatd-sentry-preconfine-20261024T222524Z exited 2026-10-24T20:19:19.013815416Z restarts=0
+/postfiatd-sentry-presc-20261202T235448Z exited 2026-12-02T23:53:36.51378775Z restarts=0
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+
+RESULT fails=0
+exit=0
