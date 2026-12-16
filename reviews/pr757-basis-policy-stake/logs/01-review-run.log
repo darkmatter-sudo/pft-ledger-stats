@@ -1,0 +1,400 @@
+pr757 basis_policy stake review run - 2026-12-16T04:47:56Z
+base 63184dc808215fb108003bd3d9ef7b85c7ad0b47
+head 8c9bc2715afef59bde0275a6829edc62eede07cd
+main 2449b304bb087eac56c1e31291bc5eea5d4d7a68
+host python: Python 3.10.12 (/usr/bin/python3)
+
+## 1. pins, PR diff, trial merge into main
+ls-remote 2449b304bb087eac56c1e31291bc5eea5d4d7a68	refs/heads/main
+ls-remote 8c9bc2715afef59bde0275a6829edc62eede07cd	refs/pull/757/head
+CHECK ok   refs/pull/757/head = pinned head
+main = pinned main
+PR_STATE open merged=false base_ref_sha=63184dc808215fb108003bd3d9ef7b85c7ad0b47 head_sha=8c9bc2715afef59bde0275a6829edc62eede07cd
+merge-base(base, head) = 63184dc808215fb108003bd3d9ef7b85c7ad0b47
+CHECK ok   merge-base of head and pinned base = pinned base (one commit on top)
+CHECK ok   pinned base is an ancestor of pinned main
+NUMSTAT 19	4	python/postfiat_rpc/basis_policy.py
+NUMSTAT 100	0	python/tests/test_basis_policy.py
+NUMSTAT 4	2	python/tests/test_navcoin.py
+CHECK ok   PR = +19 -4 python/postfiat_rpc/basis_policy.py, +100 python/tests/test_basis_policy.py (new), +4 -2 python/tests/test_navcoin.py, nothing else
+CHECK ok   python/postfiat_rpc/basis_policy.py identical at base and main (main's 68 other changed files do not touch it)
+CHECK ok   python/postfiat_rpc/solana.py identical at base and main (main's 68 other changed files do not touch it)
+CHECK ok   python/tests/test_navcoin.py identical at base and main (main's 68 other changed files do not touch it)
+CHECK ok   tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs identical at base and main (main's 68 other changed files do not touch it)
+CHECK ok   python/tests/test_basis_policy.py does not exist on main
+trial merge rc=0 
+trial merge commit 2fe2fae831eed68c7cc3b799de42e131ff077d84 tree da82d4d5d01bdcabd6b39d5913aadadb776d5f8b (parents 2449b304 8c9bc271)
+CHECK ok   head merges into pinned main cleanly (no conflict)
+MERGE_NUMSTAT 19	4	python/postfiat_rpc/basis_policy.py
+MERGE_NUMSTAT 100	0	python/tests/test_basis_policy.py
+MERGE_NUMSTAT 4	2	python/tests/test_navcoin.py
+CHECK ok   merge - main = the same 3 files
+
+## 2. trees, interpreters, file hashes
+CHECK ok   red tree = base code + head's python/tests/test_basis_policy.py and python/tests/test_navcoin.py
+SHA256 63184dc8 24c7470c96d6da4d2bc76a1674654613fe0086e044cf4c6e90ebe181d8eca19d python/postfiat_rpc/basis_policy.py
+SHA256 8c9bc271 03255de4a8420cbbcae28e00b9b07f302ab74b2710804fb225c1afe2af8a821a python/postfiat_rpc/basis_policy.py
+SHA256 2449b304 24c7470c96d6da4d2bc76a1674654613fe0086e044cf4c6e90ebe181d8eca19d python/postfiat_rpc/basis_policy.py
+SHA256 merge    03255de4a8420cbbcae28e00b9b07f302ab74b2710804fb225c1afe2af8a821a python/postfiat_rpc/basis_policy.py
+SHA256 63184dc8 1b06b3484f000f9cc5152ef4f846d4dba9e663b41e3c464e646b7c6e78fa127a python/postfiat_rpc/solana.py
+SHA256 8c9bc271 1b06b3484f000f9cc5152ef4f846d4dba9e663b41e3c464e646b7c6e78fa127a python/postfiat_rpc/solana.py
+SHA256 2449b304 1b06b3484f000f9cc5152ef4f846d4dba9e663b41e3c464e646b7c6e78fa127a python/postfiat_rpc/solana.py
+SHA256 merge    1b06b3484f000f9cc5152ef4f846d4dba9e663b41e3c464e646b7c6e78fa127a python/postfiat_rpc/solana.py
+SHA256 63184dc8 (absent) python/tests/test_basis_policy.py
+SHA256 8c9bc271 1dff4dfdf14ff949a8d49ac7f0e54894f594d9d4fdf8cfa1ec9bf1536282edac python/tests/test_basis_policy.py
+SHA256 2449b304 (absent) python/tests/test_basis_policy.py
+SHA256 merge    1dff4dfdf14ff949a8d49ac7f0e54894f594d9d4fdf8cfa1ec9bf1536282edac python/tests/test_basis_policy.py
+SHA256 63184dc8 d33d751a9e67db2a7252bf92171ede6024df98d6196c6bb1d8187f687437532c python/tests/test_navcoin.py
+SHA256 8c9bc271 4bb099f7be3a72e4c40c1d1c1e3c676e425303b6eeb42f44283953df848623eb python/tests/test_navcoin.py
+SHA256 2449b304 d33d751a9e67db2a7252bf92171ede6024df98d6196c6bb1d8187f687437532c python/tests/test_navcoin.py
+SHA256 merge    4bb099f7be3a72e4c40c1d1c1e3c676e425303b6eeb42f44283953df848623eb python/tests/test_navcoin.py
+SHA256 63184dc8 fbf46bb20fb13abca07ad14cc7d5205c5cf358b151779a52f658ef79f8a33d65 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs
+SHA256 8c9bc271 fbf46bb20fb13abca07ad14cc7d5205c5cf358b151779a52f658ef79f8a33d65 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs
+SHA256 2449b304 fbf46bb20fb13abca07ad14cc7d5205c5cf358b151779a52f658ef79f8a33d65 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs
+SHA256 merge    fbf46bb20fb13abca07ad14cc7d5205c5cf358b151779a52f658ef79f8a33d65 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs
+CHECK ok   python/postfiat_rpc/basis_policy.py identical at head and in the trial merge
+CHECK ok   python/tests/test_basis_policy.py identical at head and in the trial merge
+CHECK ok   python/tests/test_navcoin.py identical at head and in the trial merge
+docker image python:3.12-slim: sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 Python 3.12.15
+CHECK ok   host python is 3.10 (the card's first interpreter)
+CHECK ok   python:3.12-slim available for the second interpreter
+
+## 3. PR tests: test_basis_policy (5) and test_navcoin.test_basis_policy_nav_and_invariants on base, red, head, merge
+EXIT base host test_basis_policy: absent at this tree
+NAV base host | navcoin basis test: passed
+EXIT base host navcoin basis test rc=0
+SUITE red host | test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest) ... FAIL
+SUITE red host | test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest) ... FAIL
+SUITE red host | test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest) ... FAIL
+SUITE red host | test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest) ... FAIL
+SUITE red host | test_plain_wallet_is_unchanged (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_basis_policy.py", line 85, in test_delegation_above_balance_is_refused
+SUITE red host |     with self.assertRaises(ValueError):
+SUITE red host | AssertionError: ValueError not raised
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_basis_policy.py", line 80, in test_double_size_short_fails_the_band
+SUITE red host |     self.assertFalse(result["invariants"]["hedge_within_band"])
+SUITE red host | AssertionError: True is not false
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_basis_policy.py", line 62, in test_mainnet_stake_account
+SUITE red host |     self.assertEqual(Decimal(result["staked_qty"]), Decimal("5.893341625"))
+SUITE red host | AssertionError: Decimal('11.785802759') != Decimal('5.893341625')
+SUITE red host | 
+SUITE red host | ======================================================================
+SUITE red host | FAIL: test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest)
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Traceback (most recent call last):
+SUITE red host |   File "<scratch>/red/python/tests/test_basis_policy.py", line 71, in test_one_to_one_hedge_passes
+SUITE red host |     self.assertEqual(Decimal(result["staked_qty"]), Decimal(100))
+SUITE red host | AssertionError: Decimal('199.99771712') != Decimal('100')
+SUITE red host | 
+SUITE red host | ----------------------------------------------------------------------
+SUITE red host | Ran 5 tests in 0.002s
+SUITE red host | 
+SUITE red host | FAILED (failures=4)
+EXIT red host test_basis_policy rc=1 Ran 5 tests in 0.002s / FAILED (failures=4) / failing=[test_delegation_above_balance_is_refused test_double_size_short_fails_the_band test_mainnet_stake_account test_one_to_one_hedge_passes]
+NAV red host |   File "<string>", line 1, in <module>
+NAV red host |   File "<scratch>/red/python/tests/test_navcoin.py", line 331, in test_basis_policy_nav_and_invariants
+NAV red host |     assert result["nav"] == "20000.0"
+NAV red host | AssertionError
+EXIT red host navcoin basis test rc=1
+SUITE head host | test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE head host | test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE head host | test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE head host | test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE head host | test_plain_wallet_is_unchanged (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE head host | 
+SUITE head host | ----------------------------------------------------------------------
+SUITE head host | Ran 5 tests in 0.001s
+SUITE head host | 
+SUITE head host | OK
+EXIT head host test_basis_policy rc=0 Ran 5 tests in 0.001s / OK / failing=[]
+NAV head host | navcoin basis test: passed
+EXIT head host navcoin basis test rc=0
+SUITE merge host | test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE merge host | test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE merge host | test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE merge host | test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE merge host | test_plain_wallet_is_unchanged (tests.test_basis_policy.StakeAccountCountedOnceTest) ... ok
+SUITE merge host | 
+SUITE merge host | ----------------------------------------------------------------------
+SUITE merge host | Ran 5 tests in 0.001s
+SUITE merge host | 
+SUITE merge host | OK
+EXIT merge host test_basis_policy rc=0 Ran 5 tests in 0.001s / OK / failing=[]
+NAV merge host | navcoin basis test: passed
+EXIT merge host navcoin basis test rc=0
+CHECK ok   host: base has no test_basis_policy; its own navcoin basis test passes (rc=0)
+CHECK ok   host: head: Ran 5, OK; navcoin basis test passes
+CHECK ok   host: head+main trial merge: Ran 5, OK; navcoin basis test passes
+CHECK ok   host: red (head tests on base code): FAILED (failures=4), exactly the 4 the PR names; plain-wallet test passes
+CHECK ok   host: red: head's corrected navcoin fixture fails on the base code with AssertionError (rc=1)
+EXIT base docker test_basis_policy: absent at this tree
+NAV base docker | navcoin basis test: passed
+EXIT base docker navcoin basis test rc=0
+SUITE red docker | test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest.test_delegation_above_balance_is_refused) ... FAIL
+SUITE red docker | test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest.test_double_size_short_fails_the_band) ... FAIL
+SUITE red docker | test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest.test_mainnet_stake_account) ... FAIL
+SUITE red docker | test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest.test_one_to_one_hedge_passes) ... FAIL
+SUITE red docker | test_plain_wallet_is_unchanged (tests.test_basis_policy.StakeAccountCountedOnceTest.test_plain_wallet_is_unchanged) ... ok
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest.test_delegation_above_balance_is_refused)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_basis_policy.py", line 85, in test_delegation_above_balance_is_refused
+SUITE red docker |     with self.assertRaises(ValueError):
+SUITE red docker |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SUITE red docker | AssertionError: ValueError not raised
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest.test_double_size_short_fails_the_band)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_basis_policy.py", line 80, in test_double_size_short_fails_the_band
+SUITE red docker |     self.assertFalse(result["invariants"]["hedge_within_band"])
+SUITE red docker | AssertionError: True is not false
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest.test_mainnet_stake_account)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_basis_policy.py", line 62, in test_mainnet_stake_account
+SUITE red docker |     self.assertEqual(Decimal(result["staked_qty"]), Decimal("5.893341625"))
+SUITE red docker | AssertionError: Decimal('11.785802759') != Decimal('5.893341625')
+SUITE red docker | 
+SUITE red docker | ======================================================================
+SUITE red docker | FAIL: test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest.test_one_to_one_hedge_passes)
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Traceback (most recent call last):
+SUITE red docker |   File "/w/python/tests/test_basis_policy.py", line 71, in test_one_to_one_hedge_passes
+SUITE red docker |     self.assertEqual(Decimal(result["staked_qty"]), Decimal(100))
+SUITE red docker | AssertionError: Decimal('199.99771712') != Decimal('100')
+SUITE red docker | 
+SUITE red docker | ----------------------------------------------------------------------
+SUITE red docker | Ran 5 tests in 0.003s
+SUITE red docker | 
+SUITE red docker | FAILED (failures=4)
+EXIT red docker test_basis_policy rc=1 Ran 5 tests in 0.003s / FAILED (failures=4) / failing=[test_delegation_above_balance_is_refused test_double_size_short_fails_the_band test_mainnet_stake_account test_one_to_one_hedge_passes]
+NAV red docker |   File "/w/python/tests/test_navcoin.py", line 331, in test_basis_policy_nav_and_invariants
+NAV red docker |     assert result["nav"] == "20000.0"
+NAV red docker |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+NAV red docker | AssertionError
+EXIT red docker navcoin basis test rc=1
+SUITE head docker | test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest.test_delegation_above_balance_is_refused) ... ok
+SUITE head docker | test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest.test_double_size_short_fails_the_band) ... ok
+SUITE head docker | test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest.test_mainnet_stake_account) ... ok
+SUITE head docker | test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest.test_one_to_one_hedge_passes) ... ok
+SUITE head docker | test_plain_wallet_is_unchanged (tests.test_basis_policy.StakeAccountCountedOnceTest.test_plain_wallet_is_unchanged) ... ok
+SUITE head docker | 
+SUITE head docker | ----------------------------------------------------------------------
+SUITE head docker | Ran 5 tests in 0.001s
+SUITE head docker | 
+SUITE head docker | OK
+EXIT head docker test_basis_policy rc=0 Ran 5 tests in 0.001s / OK / failing=[]
+NAV head docker | navcoin basis test: passed
+EXIT head docker navcoin basis test rc=0
+SUITE merge docker | test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest.test_delegation_above_balance_is_refused) ... ok
+SUITE merge docker | test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest.test_double_size_short_fails_the_band) ... ok
+SUITE merge docker | test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest.test_mainnet_stake_account) ... ok
+SUITE merge docker | test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest.test_one_to_one_hedge_passes) ... ok
+SUITE merge docker | test_plain_wallet_is_unchanged (tests.test_basis_policy.StakeAccountCountedOnceTest.test_plain_wallet_is_unchanged) ... ok
+SUITE merge docker | 
+SUITE merge docker | ----------------------------------------------------------------------
+SUITE merge docker | Ran 5 tests in 0.001s
+SUITE merge docker | 
+SUITE merge docker | OK
+EXIT merge docker test_basis_policy rc=0 Ran 5 tests in 0.001s / OK / failing=[]
+NAV merge docker | navcoin basis test: passed
+EXIT merge docker navcoin basis test rc=0
+CHECK ok   docker: base has no test_basis_policy; its own navcoin basis test passes (rc=0)
+CHECK ok   docker: head: Ran 5, OK; navcoin basis test passes
+CHECK ok   docker: head+main trial merge: Ran 5, OK; navcoin basis test passes
+CHECK ok   docker: red (head tests on base code): FAILED (failures=4), exactly the 4 the PR names; plain-wallet test passes
+CHECK ok   docker: red: head's corrected navcoin fixture fails on the base code with AssertionError (rc=1)
+RED FAIL: test_delegation_above_balance_is_refused (tests.test_basis_policy.StakeAccountCountedOnceTest)
+RED FAIL: test_double_size_short_fails_the_band (tests.test_basis_policy.StakeAccountCountedOnceTest)
+RED FAIL: test_mainnet_stake_account (tests.test_basis_policy.StakeAccountCountedOnceTest)
+RED FAIL: test_one_to_one_hedge_passes (tests.test_basis_policy.StakeAccountCountedOnceTest)
+RED navcoin 3:  File "<scratch>/red/python/tests/test_navcoin.py", line 331, in test_basis_policy_nav_and_invariants
+RED navcoin 5:AssertionError
+
+## 4. the PR's mainnet account, recomputed offline from the two saved finalized reads
+SOLANA_FILE 427004e456e870cafc8d4cc770d608fb5d90140c27d808b339a82758b7ac7225 solana/getBalance.json
+SOLANA_FILE f0716af345c09bc73815431f59699338002cf81f6651f3726de24fc167f32634 solana/getAccountInfo.json
+SOLANA_FILE fd061341634a15ff7e546e01f3dd640d01faf75684e0b0b0aec572b8245fe00f solana/reads.txt
+CHECK ok   solana/reads.txt: exactly two reads, both HTTP 200
+SAVED READ getBalance 2026-12-16T04:39:59Z POST https://api.mainnet-beta.solana.com {"jsonrpc":"2.0","id":1,"method":"getBalance","params":["2oZ8LtZeDqRfr4f1L9BTxPP25bEXzZSVnmsZ68szqa51",{"commitment":"finalized"}]}
+SAVED READ getBalance http=200 bytes=105 sha256=427004e456e870cafc8d4cc770d608fb5d90140c27d808b339a82758b7ac7225
+SAVED READ getAccountInfo 2026-12-16T04:40:01Z POST https://api.mainnet-beta.solana.com {"jsonrpc":"2.0","id":1,"method":"getAccountInfo","params":["2oZ8LtZeDqRfr4f1L9BTxPP25bEXzZSVnmsZ68szqa51",{"encoding":"jsonParsed","commitment":"finalized"}]}
+SAVED READ getAccountInfo http=200 bytes=775 sha256=f0716af345c09bc73815431f59699338002cf81f6651f3726de24fc167f32634
+SAVED READS 2 fails=0
+INPUT getBalance slot=482075683 value=5893894424
+INPUT getAccountInfo slot=482075689 lamports=5893894424 owner=Stake11111111111111111111111111111111111111 type=delegated delegation.stake=5893013933 rentExemptReserve=2282880 activationEpoch=1110 deactivationEpoch=18446744073709551615 voter=9QFvZhLvpbcFJTPkKq5wTWR2DGTXqrsP8z9igPgjSsZ1
+CHECK ok   both responses are results, not JSON-RPC errors
+CHECK ok   account is owned by the stake program and parsed as 'delegated'
+CHECK ok   reader rule delegation.stake <= lamports: 5893013933 <= 5893894424 (headroom 880491 lamports)
+CHECK ok   head rule delegated_lamports <= balance_lamports: 5893013933 <= 5893894424
+DERIVED getBalance - getAccountInfo.lamports = 0 (slots 482075683 vs 482075689)
+DERIVED balance - delegation = 880491 lamports; meta.rentExemptReserve = 2282880; balance - delegation - reserve = -1402389 (only delegation <= balance is a rule here, in head and in the reader)
+DERIVED old (base) value = (5893894424 + 5893013933) / 1e9 = 11.786908357 SOL
+DERIVED new (head) value = 5893894424 / 1e9 = 5.893894424 SOL; old/new = 1.999850610
+CHECK ok   old value counts the stake twice
+CHECK ok   PR's quoted old value: (5893341625 + 5892461134)/1e9 = 11.785802759 = 11.785802759
+DRIFT balance 5893341625 -> 5893894424 (+552799) slot 481646624 -> 482075683 (+429059); delegation 5892461134 -> 5893013933 (+552799); PR balance-delegation 880491, now 880491
+CHECK ok   values moved only upward since the PR's slots (rewards accrue)
+PIPE base stake_summary={"delegated_lamports": 5893013933, "rent_exempt_reserve_lamports": 2282880, "voter": "9QFvZhLvpbcFJTPkKq5wTWR2DGTXqrsP8z9igPgjSsZ1"}
+PIPE base observation balance_lamports=5893894424 delegated_lamports=5893013933 short=5.893894424 -> staked_qty=11.786908357 nav=6768.036253550 hedge_gap_bp=4999.6265 strategy_pass=False
+CHECK ok   base pipeline values the live account at 11.786908357 SOL; a 1:1 short fails
+PIPE head stake_summary={"delegated_lamports": 5893013933, "rent_exempt_reserve_lamports": 2282880, "voter": "9QFvZhLvpbcFJTPkKq5wTWR2DGTXqrsP8z9igPgjSsZ1"}
+PIPE head observation balance_lamports=5893894424 delegated_lamports=5893013933 short=5.893894424 -> staked_qty=5.893894424 nav=5884.084163600 hedge_gap_bp=0.0000 strategy_pass=True
+CHECK ok   head pipeline values the live account at 5.893894424 SOL; a 1:1 short passes
+SOLANA fails=0
+CHECK ok   solana_check.py SOLANA fails=0 (rc=0)
+
+## 5. synthetic observations through evaluate() at base, head and merge (harness.py, compare.py)
+CHECK ok   harness ran at base (51 cases, rc=0, empty stderr)
+CHECK ok   harness ran at head (51 cases, rc=0, empty stderr)
+CHECK ok   harness ran at merge (51 cases, rc=0, empty stderr)
+CHECK ok   at least 40 synthetic observation sets (51)
+CASE a01 wallet | obs=[[7000000000, 0]] short=-7.0 mark=150 | base: lamports=7000000000 qty=7 nav=6050.0 hedged=True margined=True pass=True [MATCH] | head: lamports=7000000000 qty=7 nav=6050.0 hedged=True margined=True pass=True [MATCH] | unchanged
+CASE a02 wallet | obs=[[7000000000, 0]] short=-7.0 mark=150 | base: lamports=7000000000 qty=7 nav=6050.0 hedged=True margined=True pass=True [MATCH] | head: lamports=7000000000 qty=7 nav=6050.0 hedged=True margined=True pass=True [MATCH] | unchanged
+CASE a03 wallet-zero | obs=[[0, 0]] short=-0 mark=150 | base: lamports=0 qty=0 nav=5000.0 hedged=False margined=True pass=False [MATCH] | head: lamports=0 qty=0 nav=5000.0 hedged=False margined=True pass=False [MATCH] | unchanged
+CASE a04 wallet | obs=[[1, 0]] short=-0.000000001 mark=150 | base: lamports=1.000000000 qty=1E-9 nav=5000.000000150 hedged=True margined=True pass=True [MATCH] | head: lamports=1.000000000 qty=1E-9 nav=5000.000000150 hedged=True margined=True pass=True [MATCH] | unchanged
+CASE a05 wallet | obs=[[18446744073709551615, 0]] short=-18446744073.709551615 mark=150 | base: lamports=18446744073709551615.00000000 qty=18446744073.709551615 nav=2767011616056.432742250 hedged=True margined=True pass=True [MATCH] | head: lamports=18446744073709551615.00000000 qty=18446744073.709551615 nav=2767011616056.432742250 hedged=True margined=True pass=True [MATCH] | unchanged
+CASE a06 wallet | obs=[[3000000000, 0], [4000000000, 0]] short=-7.0 mark=150 | base: lamports=7000000000 qty=7 nav=6050.0 hedged=True margined=True pass=True [MATCH] | head: lamports=7000000000 qty=7 nav=6050.0 hedged=True margined=True pass=True [MATCH] | unchanged
+CASE b01 stake | obs=[[5893341625, 5892461134]] short=-5.893341625 mark=150 | base: lamports=11785802759.000000000 qty=11.785802759 nav=6767.870413850 hedged=False margined=True pass=False [MATCH] | head: lamports=5893341625.000000000 qty=5.893341625 nav=5884.001243750 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE b02 stake-live | obs=[[5893894424, 5893013933]] short=-5.893894424 mark=150 | base: lamports=11786908357.000000000 qty=11.786908357 nav=6768.036253550 hedged=False margined=True pass=False [MATCH] | head: lamports=5893894424.000000000 qty=5.893894424 nav=5884.084163600 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE b03 stake | obs=[[100000000000, 99997717120]] short=-100.0 mark=150 | base: lamports=199997717120.00000000 qty=199.99771712 nav=34999.65756800 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE b04 stake | obs=[[100000000000, 99999999999]] short=-100.0 mark=150 | base: lamports=199999999999.000000000 qty=199.999999999 nav=34999.999999850 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE b05 stake | obs=[[100000000000, 1]] short=-100.0 mark=150 | base: lamports=100000000001.000000000 qty=100.000000001 nav=20000.000000150 hedged=True margined=True pass=True [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | value-changed
+CASE b06 stake-rent-only | obs=[[2282880, 0]] short=-0.00228288 mark=150 | base: lamports=2282880.00000000 qty=0.00228288 nav=5000.34243200 hedged=True margined=True pass=True [MATCH] | head: lamports=2282880.00000000 qty=0.00228288 nav=5000.34243200 hedged=True margined=True pass=True [MATCH] | unchanged
+CASE b07 stake | obs=[[18446744073709551615, 18446744073709551614]] short=-18446744073.709551615 mark=150 | base: lamports=36893488147419103229.00000000 qty=36893488147.419103229 nav=5534023227112.865484350 hedged=False margined=True pass=False [MATCH] | head: lamports=18446744073709551615.00000000 qty=18446744073.709551615 nav=2767011616056.432742250 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE b08 stake | obs=[[1000000000000000000000000000000, 999999999999999999999997717120]] short=-1000000000000000000000.0 mark=150 | base: lamports=1999999999999999999999997717000 qty=1999999999999999999999.997717 nav=300000000000000000004999.6576 hedged=False margined=True pass=False [MATCH] | head: lamports=1000000000000000000000000000000 qty=1.000000000000000000E+21 nav=150000000000000000005000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE c01 equal | obs=[[100000000000, 100000000000]] short=-100.0 mark=150 | base: lamports=200000000000 qty=200 nav=35000.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE c02 equal | obs=[[18446744073709551615, 18446744073709551615]] short=-18446744073.709551615 mark=150 | base: lamports=36893488147419103230.00000000 qty=36893488147.41910323 nav=5534023227112.86548450 hedged=False margined=True pass=False [MATCH] | head: lamports=18446744073709551615.00000000 qty=18446744073.709551615 nav=2767011616056.432742250 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE c03 equal | obs=[[1, 1]] short=-0.000000001 mark=150 | base: lamports=2.000000000 qty=2E-9 nav=5000.000000300 hedged=False margined=True pass=False [MATCH] | head: lamports=1.000000000 qty=1E-9 nav=5000.000000150 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE d01 over | obs=[[0, 100000000000]] short=-100.0 mark=150 | base: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | head: raises ValueError(solana observation 'StakeAcc1': delegated_lamports 100000000000 exceeds balance_lamports 0) [MATCH] | newly-refused
+CASE d02 over | obs=[[100000000000, 100000000001]] short=-100.0 mark=150 | base: lamports=200000000001.000000000 qty=200.000000001 nav=35000.000000150 hedged=False margined=True pass=False [MATCH] | head: raises ValueError(solana observation 'StakeAcc1': delegated_lamports 100000000001 exceeds balance_lamports 100000000000) [MATCH] | newly-refused
+CASE d03 over | obs=[[1, 18446744073709551615]] short=-100.0 mark=150 | base: lamports=18446744073709551616.00000000 qty=18446744073.709551616 nav=2767011616056.432742400 hedged=False margined=True pass=False [MATCH] | head: raises ValueError(solana observation 'StakeAcc1': delegated_lamports 18446744073709551615 exceeds balance_lamports 1) [MATCH] | newly-refused
+CASE d04 over-second | obs=[[5000000000, 0], [1000000000, 2000000000]] short=-5.0 mark=150 | base: lamports=8000000000 qty=8 nav=6200.0 hedged=False margined=True pass=False [MATCH] | head: raises ValueError(solana observation 'S2': delegated_lamports 2000000000 exceeds balance_lamports 1000000000) [MATCH] | newly-refused
+CASE d05 over-no-address | obs=[[0, 1]] short=-1.0 mark=150 | base: lamports=1.000000000 qty=1E-9 nav=5000.000000150 hedged=False margined=True pass=False [MATCH] | head: raises ValueError(solana observation '': delegated_lamports 1 exceeds balance_lamports 0) [MATCH] | newly-refused
+CASE d06 over-old-navcoin-fixture | obs=[[0, 100000000000]] short=-99.0 mark=150 | base: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | head: raises ValueError(solana observation '': delegated_lamports 100000000000 exceeds balance_lamports 0) [MATCH] | newly-refused
+CASE e01 multi | obs=[[100000000000, 99997717120], [7000000000, 0]] short=-107.0 mark=150 | base: lamports=206997717120.00000000 qty=206.99771712 nav=36049.65756800 hedged=False margined=True pass=False [MATCH] | head: lamports=107000000000 qty=107 nav=21050.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE e02 multi | obs=[[10000000000, 9000000000], [20000000000, 19000000000], [30000000000, 29000000000]] short=-60.0 mark=150 | base: lamports=117000000000 qty=117 nav=22550.0 hedged=False margined=True pass=False [MATCH] | head: lamports=60000000000 qty=60 nav=14000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE e03 multi-duplicate-address | obs=[[10000000000, 9000000000], [10000000000, 9000000000]] short=-20.0 mark=150 | base: lamports=38000000000 qty=38 nav=10700.0 hedged=False margined=True pass=False [MATCH] | head: lamports=20000000000 qty=20 nav=8000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE e04 multi-address-not-in-descriptor | obs=[[10000000000, 9000000000]] short=-10.0 mark=150 | base: lamports=19000000000 qty=19 nav=7850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=10000000000 qty=10 nav=6500.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE e05 empty | obs=[] short=-0 mark=150 | base: lamports=0 qty=0 nav=5000.0 hedged=False margined=True pass=False [MATCH] | head: lamports=0 qty=0 nav=5000.0 hedged=False margined=True pass=False [MATCH] | unchanged
+CASE f01 hedge-1to1 | obs=[[100000000000, 99997717120]] short=-100.0 mark=150 | base: lamports=199997717120.00000000 qty=199.99771712 nav=34999.65756800 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE f02 hedge-2x-short | obs=[[100000000000, 99997717120]] short=-200.0 mark=150 | base: lamports=199997717120.00000000 qty=199.99771712 nav=34999.65756800 hedged=True margined=True pass=True [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=False margined=True pass=False [MATCH] | verdict-flip
+CASE f03 hedge-band-edge | obs=[[100000000000, 99000000000]] short=-95.0 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE f04 hedge-band-over | obs=[[100000000000, 99000000000]] short=-94.999999999 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=False margined=True pass=False [MATCH] | value-changed
+CASE f05 hedge-no-position | obs=[[100000000000, 99000000000]] short=- mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=False margined=True pass=False [MATCH] | value-changed
+CASE f06 hedge-other-coin | obs=[[100000000000, 99000000000]] short=-100.0 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=False margined=True pass=False [MATCH] | value-changed
+CASE f07 hedge-long | obs=[[100000000000, 99000000000]] short=+100.0 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=False margined=True pass=False [MATCH] | value-changed
+CASE f08 haircut-10pct | obs=[[100000000000, 99000000000]] short=-100.0 mark=150 kw={"stake_haircut_bp": 1000} | base: lamports=199000000000 qty=199 nav=31865.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=18500.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE f09 haircut-100pct | obs=[[100000000000, 99000000000]] short=-100.0 mark=150 kw={"stake_haircut_bp": 10000} | base: lamports=199000000000 qty=199 nav=5000.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=5000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE f10 mark-zero | obs=[[100000000000, 99000000000]] short=-100.0 mark=0 | base: lamports=199000000000 qty=199 nav=5000.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=5000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE g01 margin-zero-used | obs=[[100000000000, 99000000000]] short=-100.0 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE g02 margin-below-floor | obs=[[100000000000, 99000000000]] short=-100.0 mark=150 | base: lamports=199000000000 qty=199 nav=32849.0 hedged=False margined=False pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=17999.0 hedged=True margined=False pass=False [MATCH] | value-changed
+CASE h01 shape-str | obs=[["100000000000", "99000000000"]] short=-100.0 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE h02 shape-float | obs=[[100000000000.0, 99000000000.0]] short=-100.0 mark=150 | base: lamports=199000000000 qty=199 nav=34850.0 hedged=False margined=True pass=False [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | verdict-flip
+CASE h03 shape-negative-delegation | obs=[[100000000000, -5]] short=-100.0 mark=150 | base: lamports=99999999995.000000000 qty=99.999999995 nav=19999.999999250 hedged=True margined=True pass=True [MATCH] | head: lamports=100000000000 qty=100 nav=20000.0 hedged=True margined=True pass=True [MATCH] | value-changed
+CASE h04 shape-negative-balance | obs=[[-1, 0]] short=-0 mark=150 | base: lamports=-1.000000000 qty=-1E-9 nav=4999.999999850 hedged=False margined=True pass=False [MATCH] | head: raises ValueError(solana observation 'StakeAcc1': delegated_lamports 0 exceeds balance_lamports -1) [MATCH] | newly-refused
+CASE h05 shape-missing-stake | obs=[[100000000000, "<no stake>"]] short=-100.0 mark=150 | base: raises KeyError('stake') [MATCH] | head: raises KeyError('stake') [MATCH] | error-both
+CASE h06 shape-stake-none | obs=[[100000000000, "<stake None>"]] short=-100.0 mark=150 | base: raises TypeError('NoneType' object is not subscriptable) [MATCH] | head: raises TypeError('NoneType' object is not subscriptable) [MATCH] | error-both
+CASE h07 shape-missing-delegated | obs=[[100000000000, "<no delegated_lamports>"]] short=-100.0 mark=150 | base: raises KeyError('delegated_lamports') [MATCH] | head: raises KeyError('delegated_lamports') [MATCH] | error-both
+CASE h08 shape-non-numeric | obs=[["abc", 0]] short=-100.0 mark=150 | base: raises InvalidOperation([<class 'decimal.ConversionSyntax'>]) [MATCH] | head: raises InvalidOperation([<class 'decimal.ConversionSyntax'>]) [MATCH] | error-both
+CASE h09 shape-nan-delegation | obs=[[100000000000, "NaN"]] short=-100.0 mark=150 | base: raises InvalidOperation([<class 'decimal.InvalidOperation'>]) [MATCH] | head: raises InvalidOperation([<class 'decimal.InvalidOperation'>]) [MATCH] | error-both
+CASE h10 shape-inf-delegation | obs=[[100000000000, "Infinity"]] short=-100.0 mark=150 | base: raises InvalidOperation([<class 'decimal.InvalidOperation'>]) [MATCH] | head: raises ValueError(solana observation 'StakeAcc1': delegated_lamports Infinity exceeds balance_lamports 100000000000) [MATCH] | error-changed
+CASE h11 shape-bool | obs=[[true, false]] short=-0 mark=150 | base: lamports=1.000000000 qty=1E-9 nav=5000.000000150 hedged=False margined=True pass=False [MATCH] | head: lamports=1.000000000 qty=1E-9 nav=5000.000000150 hedged=False margined=True pass=False [MATCH] | unchanged
+COMPARE cases=51 mismatches=0 classes=error-both:5,error-changed:1,newly-refused:7,unchanged:9,value-changed:7,verdict-flip:22
+CHECK ok   compare.py mismatches=0: every base and head outcome equals the model (rc=0)
+CHECK ok   trial-merge results byte-identical to head
+sha256 base.cases.jsonl cdc678229d0c18bca2def0cdd3e8f499e560d0b195c7f789ee806d718e6daf52
+sha256 head.cases.jsonl 7ede9db407348aa1b083d6773d7583db77fa4a9e6ff6dac60444a35b8502882a
+
+## 6. both refusal rules and the policy identity, with file:line
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:76:def _account_lamports(obs: dict[str, Any]) -> Decimal:
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:77:    """Lamports held by one observed Solana account.
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:78:
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:79:    A stake account's delegated stake is part of its balance, so the account
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:80:    is valued at its balance once. An observation whose delegation exceeds
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:81:    its balance is refused, as tools/nav-reserve-proof/contracts/
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:82:    solana-stake-reader does.
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:83:    """
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:84:    balance = Decimal(obs["balance_lamports"])
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:85:    delegated = Decimal(obs["stake"]["delegated_lamports"])
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:86:    if delegated > balance:
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:87:        raise ValueError(
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:88:            f"solana observation {obs.get('address', '')!r}: delegated_lamports "
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:89:            f"{delegated} exceeds balance_lamports {balance}"
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:90:        )
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:91:    return balance
+LINE 8c9bc271 python/postfiat_rpc/basis_policy.py:106:    staked_lamports = sum(_account_lamports(obs) for obs in solana_observations)
+LINE 63184dc8 python/postfiat_rpc/basis_policy.py:88:    staked_lamports = sum(
+LINE 63184dc8 python/postfiat_rpc/basis_policy.py:89:        Decimal(obs["balance_lamports"]) + Decimal(obs["stake"]["delegated_lamports"])
+LINE 63184dc8 python/postfiat_rpc/basis_policy.py:90:        for obs in solana_observations
+LINE 63184dc8 python/postfiat_rpc/basis_policy.py:91:    )
+LINE 8c9bc271 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs:115:        let lamports = account.lamports();
+LINE 8c9bc271 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs:116:        if parsed.delegated_lamports > lamports {
+LINE 8c9bc271 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs:117:            return Err(ProgramError::InvalidAccountData);
+LINE 8c9bc271 tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs:118:        }
+CHECK ok   rule 1 (PR): python/postfiat_rpc/basis_policy.py:86-91 at head refuses delegated > balance with ValueError, else values the account at balance
+CHECK ok   rule 2 (reader): tools/nav-reserve-proof/contracts/solana-stake-reader/src/lib.rs:116-117 refuses delegated_lamports > lamports with InvalidAccountData (same strict >)
+CHECK ok   boundary delegation == balance is accepted at head (cases c01-c03), as the reader's strict > accepts it
+SRC POLICY_SCHEMA base python/postfiat_rpc/basis_policy.py:32-32 head python/postfiat_rpc/basis_policy.py:32-32 identical=True
+SRC POLICY_DOMAIN base python/postfiat_rpc/basis_policy.py:33-33 head python/postfiat_rpc/basis_policy.py:33-33 identical=True
+SRC LAMPORTS_PER_SOL base python/postfiat_rpc/basis_policy.py:34-34 head python/postfiat_rpc/basis_policy.py:34-34 identical=True
+SRC policy_descriptor base python/postfiat_rpc/basis_policy.py:37-57 head python/postfiat_rpc/basis_policy.py:37-57 identical=True
+SRC policy_hash base python/postfiat_rpc/basis_policy.py:60-66 head python/postfiat_rpc/basis_policy.py:60-66 identical=True
+SRC _position_for base python/postfiat_rpc/basis_policy.py:69-73 head python/postfiat_rpc/basis_policy.py:69-73 identical=True
+HASH pr-tests descriptor={"asset_symbol":"SOL","hedge_band_bp":500,"legs":{"hyperliquid_accounts":["0xabc"],"solana_accounts":["StakeAcc1"]},"mark_source":"hyperliquid-mid","min_margin_ratio_bp":20000,"schema":"nav-basis-policy-v1","stake_haircut_bp":0}
+HASH pr-tests base=5b53ae5607a79f775d67bf81c6a3afa32cc35283367fc153e0d79fdc932d1648e7f44903c24086cf79d7a3120b6ba812 head=5b53ae5607a79f775d67bf81c6a3afa32cc35283367fc153e0d79fdc932d1648e7f44903c24086cf79d7a3120b6ba812 independent=5b53ae5607a79f775d67bf81c6a3afa32cc35283367fc153e0d79fdc932d1648e7f44903c24086cf79d7a3120b6ba812 equal=True
+HASH defaults descriptor={"asset_symbol":"SOL","hedge_band_bp":500,"legs":{"hyperliquid_accounts":["0x1","0x2"],"solana_accounts":["A","B"]},"mark_source":"hyperliquid-mid","min_margin_ratio_bp":20000,"schema":"nav-basis-policy-v1","stake_haircut_bp":0}
+HASH defaults base=978a93e03d3ad8d41fe7b85baed7abde2a7f3d48bc4887b63c75ec17ed096e2bd129ef13cd1100e7d9b6530f1c5194d7 head=978a93e03d3ad8d41fe7b85baed7abde2a7f3d48bc4887b63c75ec17ed096e2bd129ef13cd1100e7d9b6530f1c5194d7 independent=978a93e03d3ad8d41fe7b85baed7abde2a7f3d48bc4887b63c75ec17ed096e2bd129ef13cd1100e7d9b6530f1c5194d7 equal=True
+HASH haircut descriptor={"asset_symbol":"ETH","hedge_band_bp":500,"legs":{"hyperliquid_accounts":["0xabc"],"solana_accounts":["S1"]},"mark_source":"hyperliquid-mid","min_margin_ratio_bp":20000,"schema":"nav-basis-policy-v1","stake_haircut_bp":250}
+HASH haircut base=c575519cdf7efe588af326fcca8a18b4b68c2852ddd0095a7e82e4946a9fe858a5857263324835c20f400b7bc374eb13 head=c575519cdf7efe588af326fcca8a18b4b68c2852ddd0095a7e82e4946a9fe858a5857263324835c20f400b7bc374eb13 independent=c575519cdf7efe588af326fcca8a18b4b68c2852ddd0095a7e82e4946a9fe858a5857263324835c20f400b7bc374eb13 equal=True
+POLICYHASH fails=0
+CHECK ok   policyhash.py POLICYHASH fails=0: descriptor/hash code identical, same digests, equal to independent SHA3-384 (rc=0)
+
+## 7. mutants of _account_lamports / the sum (mutants.py): PR tests vs this harness
+MUTANT M1	return balance	->	return balance + delegated	# revert to balance + delegation (the bug the PR fixes)
+MUTANT M2	return balance	->	return delegated	# value the account at its delegation
+MUTANT M3	if delegated > balance:	->	if False:	# drop the refusal
+MUTANT M4	if delegated > balance:	->	if delegated >= balance:	# refuse delegation == balance too
+MUTANT M5	if delegated > balance:	->	if delegated > balance and balance == 0:	# refuse only when the balance is zero
+MUTANT M6	staked_lamports = sum(_account_lamports(obs) for obs in solana_observations)	->	staked_lamports = sum(_account_lamports(obs) for obs in solana_observations[:1])	# value only the first observation
+MUTANT M7	raise ValueError(	->	raise RuntimeError(	# refuse with RuntimeError instead of ValueError
+MUTANT M8	return balance	->	return balance - Decimal(obs['stake']['rent_exempt_reserve_lamports'])	# exclude the rent-exempt reserve
+MUTANT M9	if delegated > balance:	->	if delegated > balance + 1:	# off-by-one: allow delegation one lamport above balance
+MUTANT_RESULT M1 pr_tests=KILLED(unit_rc=1 failing=[test_double_size_short_fails_the_band,test_mainnet_stake_account,test_one_to_one_hedge_passes] navcoin_rc=1) harness=KILLED(29/51 cases differ from head: b01,b02,b03,b04,b05,b07,b08,c01,c02,c03,e01,e02,e03,e04,f01,f02,f03,f04,f05,f06,f07,f08,f09,f10,g01,g02,h01,h02,h03) killed_by=both
+MUTANT_RESULT M2 pr_tests=KILLED(unit_rc=1 failing=[test_mainnet_stake_account,test_one_to_one_hedge_passes,test_plain_wallet_is_unchanged] navcoin_rc=1) harness=KILLED(33/51 cases differ from head: a01,a02,a04,a05,a06,b01,b02,b03,b04,b05,b06,b07,b08,e01,e02,e03,e04,f01,f02,f03,f04,f05,f06,f07,f08,f09,f10,g01,g02,h01,h02,h03,h11) killed_by=both
+MUTANT_RESULT M3 pr_tests=KILLED(unit_rc=1 failing=[test_delegation_above_balance_is_refused] navcoin_rc=0) harness=KILLED(9/51 cases differ from head: d01,d02,d03,d04,d05,d06,h04,h09,h10) killed_by=both
+MUTANT_RESULT M4 pr_tests=SURVIVED(unit_rc=0 failing=[] navcoin_rc=0) harness=KILLED(4/51 cases differ from head: a03,c01,c02,c03) killed_by=harness-only
+MUTANT_RESULT M5 pr_tests=SURVIVED(unit_rc=0 failing=[] navcoin_rc=0) harness=KILLED(5/51 cases differ from head: d02,d03,d04,h04,h10) killed_by=harness-only
+MUTANT_RESULT M6 pr_tests=SURVIVED(unit_rc=0 failing=[] navcoin_rc=0) harness=KILLED(5/51 cases differ from head: a06,d04,e01,e02,e03) killed_by=harness-only
+MUTANT_RESULT M7 pr_tests=KILLED(unit_rc=1 failing=[test_delegation_above_balance_is_refused] navcoin_rc=0) harness=KILLED(8/51 cases differ from head: d01,d02,d03,d04,d05,d06,h04,h10) killed_by=both
+MUTANT_RESULT M8 pr_tests=KILLED(unit_rc=1 failing=[test_mainnet_stake_account,test_one_to_one_hedge_passes] navcoin_rc=1) harness=KILLED(30/51 cases differ from head: a02,b01,b02,b03,b04,b05,b07,b08,c01,c02,c03,e01,e02,e03,e04,f01,f02,f03,f04,f05,f06,f07,f08,f09,f10,g01,g02,h01,h02,h03) killed_by=both
+MUTANT_RESULT M9 pr_tests=SURVIVED(unit_rc=0 failing=[] navcoin_rc=0) harness=KILLED(3/51 cases differ from head: d02,d05,h04) killed_by=harness-only
+MUTANTS killed=9 of 9; killed only by this harness (PR test gaps): M4 M5 M6 M9; only by the PR tests: none
+CHECK ok   every mutant killed (at least 6)
+
+## 8. cleanup
+trial-merge worktree removed
+scratch trees removed
+
+RESULT fails=0
