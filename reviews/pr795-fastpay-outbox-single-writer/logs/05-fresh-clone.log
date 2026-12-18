@@ -1,0 +1,487 @@
+pr795 fresh clone - 2026-12-18T09:09:56Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99
+CHECK ok   HEAD = 2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99
+$ (cd reviews/pr795-fastpay-outbox-single-writer && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+flake-classify.sh: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+logs/02-review-run.log: OK
+logs/03-timing-flakes.log: OK
+logs/04-review-run.log: OK
+mutants.py: OK
+review-run.sh: OK
+tests/review_pr795_edge.js: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. rerun review-run.sh from the clone
+$ bash reviews/pr795-fastpay-outbox-single-writer/review-run.sh <postfiatl1v2 clone> <tmp>/scratch
+## 1. pins, diff, versions  (2026-12-18T09:10:31Z)
+CHECK ok   merge base of head and main = dcbd7e583e02e30a4a2ac3398044efe25e03f71e
+CHECK ok   PR diff touches 13 files (got 13)
+## 2. trees and dependencies  (2026-12-18T09:12:06Z)
+CHECK ok   trial merge of head onto main a19845d0dd6a717cf1179371b13ccce65f52eb0d is clean
+CHECK ok   wallet-proxy/package-lock.json identical in base/head/merged/red (cd0949ac7b30ee0a78f50b8c1c898ebe33ebbf5c)
+CHECK ok   npm ci --ignore-scripts (the only networked step)
+CHECK ok   base: wallet-proxy/node_modules is git-ignored
+CHECK ok   head: wallet-proxy/node_modules is git-ignored
+CHECK ok   headfix: wallet-proxy/node_modules is git-ignored
+CHECK ok   red: wallet-proxy/node_modules is git-ignored
+CHECK ok   merged: wallet-proxy/node_modules is git-ignored
+## 3. full wallet-proxy suite per file at base, head, trial merge  (2026-12-18T09:12:47Z)
+SUITE base rc=0 test_a666_roundtrip.js
+SUITE base rc=0 test_authenticated_edge_profile.js
+SUITE base rc=0 test_authorization.js
+SUITE base rc=0 test_b23_offer_finality_routing.js
+SUITE base rc=0 test_bridge_destination_config.js
+SUITE base rc=0 test_eth_fast_lane_driver.js
+SUITE base rc=0 test_fastpay_certificate_finality.js
+SUITE base rc=0 test_fastpay_certificate_outbox.js
+SUITE base rc=0 test_fastpay_channel_isolation.js
+SUITE base rc=0 test_fastpay_committee_quorum.js
+SUITE base rc=0 test_fastpay_durable.js
+SUITE base rc=0 test_fastpay_fence_status_admission.js
+SUITE base rc=0 test_fastpay_fence_status_budget.js
+SUITE base rc=0 test_fastpay_fence_status_fanout.js
+SUITE base rc=0 test_fastpay_hot_path.js
+SUITE base rc=0 test_fastpay_instant_push.js
+SUITE base rc=0 test_fastpay_quorum.js
+SUITE base rc=0 test_fastpay_route_warmup.js
+SUITE base rc=0 test_fastpay_rpc_v2.js
+SUITE base rc=0 test_fastpay_v3_certificate_finality.js
+SUITE base rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE base rc=0 test_fastpay_wal.js
+SUITE base rc=0 test_full_pipeline.js
+SUITE base rc=0 test_gate3.js
+SUITE base rc=0 test_gate4.js
+SUITE base rc=0 test_gate5.js
+SUITE base rc=0 test_gate6_7.js
+SUITE base rc=0 test_gate8.js
+SUITE base rc=0 test_http_route_auth_inventory.js
+SUITE base rc=0 test_ingress_permit_activate.js
+SUITE base rc=0 test_large_supply_json_exactness.js
+SUITE base rc=0 test_legacy_shielded_certification.js
+SUITE base rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE base rc=0 test_live_bridge_wrapper_regression.js
+SUITE base rc=0 test_message_protocol.js
+SUITE base rc=0 test_mutation_admission_queue.js
+SUITE base rc=0 test_native_session.js
+SUITE base rc=0 test_navcoin_export_jobs.js
+SUITE base rc=0 test_navcoin_market_data.js
+SUITE base rc=0 test_navcoin_return_jobs.js
+SUITE base rc=0 test_navcoin_return_relay_driver.js
+SUITE base rc=0 test_navswap_adapter.js
+SUITE base rc=0 test_navswap_atomic.js
+SUITE base rc=0 test_navswap_env.js
+SUITE base rc=0 test_navswap_onoff_settings.js
+SUITE base rc=0 test_navswap_policy_persistence.js
+SUITE base rc=0 test_navswap_request_boolean_config.js
+SUITE base rc=0 test_owned_objects_cursor_passthrough.js
+SUITE base rc=0 test_owned_objects_fleet_agreement.js
+SUITE base rc=0 test_p0_crash_and_resource_caps.js
+SUITE base rc=0 test_partitioned_admission.js
+SUITE base rc=0 test_pftl_private_swap.js
+SUITE base rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE base rc=0 test_pnok_fix_jobs.js
+SUITE base rc=0 test_pnok_worker_timeout_limits.js
+SUITE base rc=0 test_private_actions.js
+SUITE base rc=0 test_proposer_idle.js
+SUITE base rc=0 test_proposer_routing.js
+SUITE base rc=0 test_public_auth_boundary_regression.js
+SUITE base rc=0 test_public_read_cache.js
+SUITE base rc=0 test_read_replica_routing.js
+SUITE base rc=0 test_rpc_connection_lifecycle.js
+SUITE base rc=0 test_security.js
+SUITE base rc=0 test_shielded_round_prewarm.js
+SUITE base rc=0 test_solana_root_recipient_discovery.js
+SUITE base rc=0 test_trustless_bridge_http_v2.js
+SUITE base rc=0 test_trustless_bridge_jobs_v2.js
+SUITE base rc=0 test_wallet_feed_owned_completeness.js
+SUITE base rc=0 test_wallet_feed_revision_notification.js
+SUITE base rc=0 test_wallet_static_security.js
+SUITE base rc=0 test_wallet_upstream_concurrency.js
+SUITE base rc=0 test_wave2_security_hardening.js
+SUITE base rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL base files=73 pass=73 fail=0 failing=[]
+CHECK ok   base: reproducible per-file failures = [] (got [])
+SUITE head rc=0 test_a666_roundtrip.js
+SUITE head rc=0 test_authenticated_edge_profile.js
+SUITE head rc=0 test_authorization.js
+SUITE head rc=0 test_b23_offer_finality_routing.js
+SUITE head rc=0 test_bridge_destination_config.js
+SUITE head rc=0 test_eth_fast_lane_driver.js
+SUITE head rc=0 test_fastpay_certificate_finality.js
+SUITE head rc=1 retry_rc=1 retries=1 test_fastpay_certificate_outbox.js
+  |           throw new Error(`FastPay certificate outbox ${this.filePath} is held by another writer `
+  | Error: FastPay certificate outbox /tmp/postfiat-fastpay-outbox-unit-ddVJXA/full.json is held by another writer (/tmp/postfiat-fastpay-outbox-unit-ddVJXA/full.json.lock); a lock whose holder stopped is taken over after 60000 ms
+SUITE head rc=0 test_fastpay_channel_isolation.js
+SUITE head rc=0 test_fastpay_committee_quorum.js
+SUITE head rc=0 test_fastpay_durable.js
+SUITE head rc=0 test_fastpay_fence_status_admission.js
+SUITE head rc=0 test_fastpay_fence_status_budget.js
+SUITE head rc=0 test_fastpay_fence_status_fanout.js
+SUITE head rc=0 test_fastpay_hot_path.js
+SUITE head rc=0 test_fastpay_instant_push.js
+SUITE head rc=0 test_fastpay_outbox_single_writer.js
+SUITE head rc=0 test_fastpay_quorum.js
+SUITE head rc=0 test_fastpay_route_warmup.js
+SUITE head rc=0 test_fastpay_rpc_v2.js
+SUITE head rc=0 test_fastpay_v3_certificate_finality.js
+SUITE head rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE head rc=0 test_fastpay_wal.js
+SUITE head rc=0 test_full_pipeline.js
+SUITE head rc=0 test_gate3.js
+SUITE head rc=0 test_gate4.js
+SUITE head rc=0 test_gate5.js
+SUITE head rc=0 test_gate6_7.js
+SUITE head rc=0 test_gate8.js
+SUITE head rc=0 test_http_route_auth_inventory.js
+SUITE head rc=0 test_ingress_permit_activate.js
+SUITE head rc=0 test_large_supply_json_exactness.js
+SUITE head rc=0 test_legacy_shielded_certification.js
+SUITE head rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE head rc=0 test_live_bridge_wrapper_regression.js
+SUITE head rc=0 test_message_protocol.js
+SUITE head rc=0 test_mutation_admission_queue.js
+SUITE head rc=0 test_native_session.js
+SUITE head rc=0 test_navcoin_export_jobs.js
+SUITE head rc=0 test_navcoin_market_data.js
+SUITE head rc=0 test_navcoin_return_jobs.js
+SUITE head rc=0 test_navcoin_return_relay_driver.js
+SUITE head rc=0 test_navswap_adapter.js
+SUITE head rc=0 test_navswap_atomic.js
+SUITE head rc=0 test_navswap_env.js
+SUITE head rc=0 test_navswap_onoff_settings.js
+SUITE head rc=0 test_navswap_policy_persistence.js
+SUITE head rc=0 test_navswap_request_boolean_config.js
+SUITE head rc=0 test_owned_objects_cursor_passthrough.js
+SUITE head rc=0 test_owned_objects_fleet_agreement.js
+SUITE head rc=0 test_p0_crash_and_resource_caps.js
+SUITE head rc=0 test_partitioned_admission.js
+SUITE head rc=0 test_pftl_private_swap.js
+SUITE head rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE head rc=0 test_pnok_fix_jobs.js
+SUITE head rc=0 test_pnok_worker_timeout_limits.js
+SUITE head rc=0 test_private_actions.js
+SUITE head rc=0 test_proposer_idle.js
+SUITE head rc=0 test_proposer_routing.js
+SUITE head rc=0 test_public_auth_boundary_regression.js
+SUITE head rc=0 test_public_read_cache.js
+SUITE head rc=0 test_read_replica_routing.js
+SUITE head rc=0 test_rpc_connection_lifecycle.js
+SUITE head rc=0 test_security.js
+SUITE head rc=0 test_shielded_round_prewarm.js
+SUITE head rc=0 test_solana_root_recipient_discovery.js
+SUITE head rc=0 test_trustless_bridge_http_v2.js
+SUITE head rc=0 test_trustless_bridge_jobs_v2.js
+SUITE head rc=0 test_wallet_feed_owned_completeness.js
+SUITE head rc=0 test_wallet_feed_revision_notification.js
+SUITE head rc=0 test_wallet_static_security.js
+SUITE head rc=0 test_wallet_upstream_concurrency.js
+SUITE head rc=0 test_wave2_security_hardening.js
+SUITE head rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL head files=74 pass=73 fail=1 failing=[test_fastpay_certificate_outbox.js]
+CHECK ok   head: reproducible per-file failures = [test_fastpay_certificate_outbox.js] (got [test_fastpay_certificate_outbox.js])
+SUITE merged rc=0 test_a666_roundtrip.js
+SUITE merged rc=0 test_authenticated_edge_profile.js
+SUITE merged rc=0 test_authorization.js
+SUITE merged rc=0 test_b23_offer_finality_routing.js
+SUITE merged rc=0 test_bridge_destination_config.js
+SUITE merged rc=0 test_eth_fast_lane_driver.js
+SUITE merged rc=0 test_fastpay_certificate_finality.js
+SUITE merged rc=1 retry_rc=1 retries=1 test_fastpay_certificate_outbox.js
+  |           throw new Error(`FastPay certificate outbox ${this.filePath} is held by another writer `
+  | Error: FastPay certificate outbox /tmp/postfiat-fastpay-outbox-unit-l0yO8a/full.json is held by another writer (/tmp/postfiat-fastpay-outbox-unit-l0yO8a/full.json.lock); a lock whose holder stopped is taken over after 60000 ms
+SUITE merged rc=0 test_fastpay_channel_isolation.js
+SUITE merged rc=0 test_fastpay_committee_quorum.js
+SUITE merged rc=0 test_fastpay_durable.js
+SUITE merged rc=0 test_fastpay_fence_status_admission.js
+SUITE merged rc=0 test_fastpay_fence_status_budget.js
+SUITE merged rc=0 test_fastpay_fence_status_fanout.js
+SUITE merged rc=1 retry_rc=0 retries=1 test_fastpay_hot_path.js
+  | AssertionError [ERR_ASSERTION]: {"sign":61,"apply":699,"total":760,"convergence":1}
+SUITE merged FLAKE test_fastpay_hot_path.js (failed, passed on retry 1)
+SUITE merged rc=0 test_fastpay_instant_push.js
+SUITE merged rc=0 test_fastpay_outbox_single_writer.js
+SUITE merged rc=0 test_fastpay_quorum.js
+SUITE merged rc=0 test_fastpay_route_warmup.js
+SUITE merged rc=0 test_fastpay_rpc_v2.js
+SUITE merged rc=0 test_fastpay_v3_certificate_finality.js
+SUITE merged rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE merged rc=0 test_fastpay_wal.js
+SUITE merged rc=0 test_full_pipeline.js
+SUITE merged rc=0 test_gate3.js
+SUITE merged rc=0 test_gate4.js
+SUITE merged rc=0 test_gate5.js
+SUITE merged rc=0 test_gate6_7.js
+SUITE merged rc=0 test_gate8.js
+SUITE merged rc=0 test_http_route_auth_inventory.js
+SUITE merged rc=0 test_ingress_permit_activate.js
+SUITE merged rc=0 test_large_supply_json_exactness.js
+SUITE merged rc=0 test_legacy_shielded_certification.js
+SUITE merged rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE merged rc=0 test_live_bridge_wrapper_regression.js
+SUITE merged rc=0 test_message_protocol.js
+SUITE merged rc=0 test_mutation_admission_queue.js
+SUITE merged rc=0 test_native_session.js
+SUITE merged rc=0 test_navcoin_export_jobs.js
+SUITE merged rc=0 test_navcoin_market_data.js
+SUITE merged rc=0 test_navcoin_return_jobs.js
+SUITE merged rc=0 test_navcoin_return_relay_driver.js
+SUITE merged rc=0 test_navswap_adapter.js
+SUITE merged rc=0 test_navswap_atomic.js
+SUITE merged rc=0 test_navswap_env.js
+SUITE merged rc=0 test_navswap_onoff_settings.js
+SUITE merged rc=0 test_navswap_policy_persistence.js
+SUITE merged rc=0 test_navswap_request_boolean_config.js
+SUITE merged rc=0 test_owned_objects_cursor_passthrough.js
+SUITE merged rc=0 test_owned_objects_fleet_agreement.js
+SUITE merged rc=0 test_p0_crash_and_resource_caps.js
+SUITE merged rc=0 test_partitioned_admission.js
+SUITE merged rc=0 test_pftl_private_swap.js
+SUITE merged rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE merged rc=0 test_pnok_fix_jobs.js
+SUITE merged rc=0 test_pnok_worker_timeout_limits.js
+SUITE merged rc=0 test_private_actions.js
+SUITE merged rc=0 test_proposer_idle.js
+SUITE merged rc=0 test_proposer_routing.js
+SUITE merged rc=0 test_public_auth_boundary_regression.js
+SUITE merged rc=0 test_public_read_cache.js
+SUITE merged rc=0 test_read_replica_routing.js
+SUITE merged rc=0 test_rpc_connection_lifecycle.js
+SUITE merged rc=0 test_security.js
+SUITE merged rc=0 test_shielded_round_prewarm.js
+SUITE merged rc=0 test_solana_root_recipient_discovery.js
+SUITE merged rc=0 test_trustless_bridge_http_v2.js
+SUITE merged rc=0 test_trustless_bridge_jobs_v2.js
+SUITE merged rc=0 test_wallet_feed_owned_completeness.js
+SUITE merged rc=0 test_wallet_feed_revision_notification.js
+SUITE merged rc=0 test_wallet_static_security.js
+SUITE merged rc=0 test_wallet_upstream_concurrency.js
+SUITE merged rc=0 test_wave2_security_hardening.js
+SUITE merged rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL merged files=74 pass=73 fail=1 failing=[test_fastpay_certificate_outbox.js]
+CHECK ok   merged: reproducible per-file failures = [test_fastpay_certificate_outbox.js] (got [test_fastpay_certificate_outbox.js])
+OFFICIAL head try 1 rc=1 pass_lines=7 failing=[test_fastpay_certificate_outbox.js] ::           throw new Error(`FastPay certificate outbox ${this.filePath} is held by another writer `
+CHECK ok   node run_tests.js at head stops on 'held by another writer' (timing flakes retried, max 6 tries)
+## 4. red/green: the PR's test_fastpay_outbox_single_writer.js  (2026-12-18T09:31:23Z)
+REDGREEN red rc=1
+  | AssertionError [ERR_ASSERTION]: Missing expected exception: a second outbox in one process must refuse the file
+CHECK ok   red (base + PR test only) fails (rc=1)
+REDGREEN head rc=0
+  | PASS single_writer_lock for json and wal outboxes, live refusal, stale takeover, lost lock
+CHECK ok   head passes (rc=0, PASS line)
+REDGREEN merged rc=0
+  | PASS single_writer_lock for json and wal outboxes, live refusal, stale takeover, lost lock
+CHECK ok   merged passes (rc=0, PASS line)
+## 5. review fix for the head failure: close the writer before reopening (headfix tree)  (2026-12-18T09:31:34Z)
+CHECK ok   headfix differs from head by exactly 1 added line
+SUITE headfix rc=0 test_a666_roundtrip.js
+SUITE headfix rc=0 test_authenticated_edge_profile.js
+SUITE headfix rc=0 test_authorization.js
+SUITE headfix rc=0 test_b23_offer_finality_routing.js
+SUITE headfix rc=0 test_bridge_destination_config.js
+SUITE headfix rc=0 test_eth_fast_lane_driver.js
+SUITE headfix rc=0 test_fastpay_certificate_finality.js
+SUITE headfix rc=0 test_fastpay_certificate_outbox.js
+SUITE headfix rc=0 test_fastpay_channel_isolation.js
+SUITE headfix rc=0 test_fastpay_committee_quorum.js
+SUITE headfix rc=0 test_fastpay_durable.js
+SUITE headfix rc=0 test_fastpay_fence_status_admission.js
+SUITE headfix rc=0 test_fastpay_fence_status_budget.js
+SUITE headfix rc=0 test_fastpay_fence_status_fanout.js
+SUITE headfix rc=0 test_fastpay_hot_path.js
+SUITE headfix rc=0 test_fastpay_instant_push.js
+SUITE headfix rc=0 test_fastpay_outbox_single_writer.js
+SUITE headfix rc=0 test_fastpay_quorum.js
+SUITE headfix rc=0 test_fastpay_route_warmup.js
+SUITE headfix rc=0 test_fastpay_rpc_v2.js
+SUITE headfix rc=0 test_fastpay_v3_certificate_finality.js
+SUITE headfix rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE headfix rc=0 test_fastpay_wal.js
+SUITE headfix rc=0 test_full_pipeline.js
+SUITE headfix rc=0 test_gate3.js
+SUITE headfix rc=0 test_gate4.js
+SUITE headfix rc=0 test_gate5.js
+SUITE headfix rc=0 test_gate6_7.js
+SUITE headfix rc=0 test_gate8.js
+SUITE headfix rc=0 test_http_route_auth_inventory.js
+SUITE headfix rc=0 test_ingress_permit_activate.js
+SUITE headfix rc=0 test_large_supply_json_exactness.js
+SUITE headfix rc=0 test_legacy_shielded_certification.js
+SUITE headfix rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE headfix rc=0 test_live_bridge_wrapper_regression.js
+SUITE headfix rc=0 test_message_protocol.js
+SUITE headfix rc=0 test_mutation_admission_queue.js
+SUITE headfix rc=0 test_native_session.js
+SUITE headfix rc=0 test_navcoin_export_jobs.js
+SUITE headfix rc=0 test_navcoin_market_data.js
+SUITE headfix rc=0 test_navcoin_return_jobs.js
+SUITE headfix rc=0 test_navcoin_return_relay_driver.js
+SUITE headfix rc=0 test_navswap_adapter.js
+SUITE headfix rc=0 test_navswap_atomic.js
+SUITE headfix rc=0 test_navswap_env.js
+SUITE headfix rc=0 test_navswap_onoff_settings.js
+SUITE headfix rc=0 test_navswap_policy_persistence.js
+SUITE headfix rc=0 test_navswap_request_boolean_config.js
+SUITE headfix rc=0 test_owned_objects_cursor_passthrough.js
+SUITE headfix rc=0 test_owned_objects_fleet_agreement.js
+SUITE headfix rc=0 test_p0_crash_and_resource_caps.js
+SUITE headfix rc=0 test_partitioned_admission.js
+SUITE headfix rc=0 test_pftl_private_swap.js
+SUITE headfix rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE headfix rc=0 test_pnok_fix_jobs.js
+SUITE headfix rc=0 test_pnok_worker_timeout_limits.js
+SUITE headfix rc=0 test_private_actions.js
+SUITE headfix rc=0 test_proposer_idle.js
+SUITE headfix rc=0 test_proposer_routing.js
+SUITE headfix rc=0 test_public_auth_boundary_regression.js
+SUITE headfix rc=0 test_public_read_cache.js
+SUITE headfix rc=0 test_read_replica_routing.js
+SUITE headfix rc=0 test_rpc_connection_lifecycle.js
+SUITE headfix rc=0 test_security.js
+SUITE headfix rc=0 test_shielded_round_prewarm.js
+SUITE headfix rc=0 test_solana_root_recipient_discovery.js
+SUITE headfix rc=0 test_trustless_bridge_http_v2.js
+SUITE headfix rc=0 test_trustless_bridge_jobs_v2.js
+SUITE headfix rc=0 test_wallet_feed_owned_completeness.js
+SUITE headfix rc=0 test_wallet_feed_revision_notification.js
+SUITE headfix rc=0 test_wallet_static_security.js
+SUITE headfix rc=0 test_wallet_upstream_concurrency.js
+SUITE headfix rc=0 test_wave2_security_hardening.js
+SUITE headfix rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL headfix files=74 pass=74 fail=0 failing=[]
+CHECK ok   headfix: reproducible per-file failures = [] (got [])
+OFFICIAL headfix try 1 rc=1 pass_lines=14 failing=[test_fastpay_hot_path.js] :: AssertionError [ERR_ASSERTION]: {"sign":158,"apply":597,"total":755,"convergence":1}
+OFFICIAL headfix FLAKE try 1 stopped on timing test test_fastpay_hot_path.js (TIMING_FLAKES list); retrying
+OFFICIAL headfix try 2 rc=0 pass_lines=74 failing=[] 
+CHECK ok   node run_tests.js at headfix rc=0 (timing flakes retried, max 6 tries)
+## 6. review-only edge cases at head and base (review_pr795_edge.js)  (2026-12-18T09:42:00Z)
+EDGE head CASE e01 PASS empty lock file with a fresh mtime is treated as live (refused) :: refused; lock still empty=true
+EDGE head CASE e02 PASS non-JSON lock with a fresh mtime is treated as live (refused) :: refused
+EDGE head CASE e03 PASS non-JSON lock older than LOCK_STALE_MS is taken over, no .stale-/.tmp- leftovers :: taken over; new lock pid=8 schema=postfiat-fastpay-certificate-outbox-lock-v1
+EDGE head CASE e04 PASS same-host lock of a live other process is refused; after that process dies it is taken over at once :: live pid 15 refused; after SIGKILL taken over in 9 ms; child record kept
+EDGE head CASE e05 PASS same-host lock with a dead pid but another schema is NOT fast-taken-over (refused until stale) :: refused (schema must match for the pid check)
+EDGE head CASE e06 PASS same-host lock whose pid is a string is NOT fast-taken-over (refused until stale) :: refused (pid must be a safe integer)
+EDGE head CASE e07 PASS same-host lock carrying our own pid but another token (container restart) is taken over at once :: taken over; lock token replaced
+EDGE head CASE e08 PASS foreign-host lock: refused at LOCK_STALE_MS-5s, taken over at LOCK_STALE_MS+5s :: refused at 55000 ms, taken over at 65000 ms
+EDGE head CASE e09 PASS close() twice is a no-op and never removes a lock another writer created after the first close :: second close kept the other lock
+EDGE head CASE e10 PASS a writer that lost its lock stays failed even if the same lock content is put back :: lost -> requires restart (sticky)
+EDGE head CASE e11 PASS refreshLock() renews a 50 s old lock mtime and keeps the writer healthy :: mtime age after refresh 0 ms; enqueue ok
+EDGE head CASE e12 PASS refreshLock() after another writer replaced the lock marks the writer failed and leaves that lock :: failed=true, other lock untouched (also after close)
+EDGE head CASE e13 PASS lock file is mode 0600 and carries schema, pid, host and a token :: mode 600, keys host,pid,schema,token
+EDGE head CASE e14 PASS WAL checkpoint after the lock was lost is refused; the WAL file and dir are unchanged :: checkpoint refused; WAL 684 bytes unchanged
+EDGE head CASE e15 PASS a constructor that fails while loading releases its lock :: load error "FastPay certificate outbox load failed: Expected property na"; no lock left; next open ok
+EDGE head CASE e16 PASS locks are per file: two outboxes on two paths in one process both open :: both opened and wrote
+EDGE head CASE e17 PASS 8 processes start on one JSON outbox at once: exactly one writer :: OK=1 HELD=7 LOST=0 OTHER=0 []
+EDGE head CASE e18 PASS 8 processes race to take over one dead-pid same-host WAL lock: at most one writes :: OK=1 HELD=7 LOST=0 OTHER=0 []
+EDGE head CASE e19 PASS takeover: another starter's new lock appears between the stale check and the move -> it is put back, we refuse :: refused ("FastPay certificate outbox lock changed while it was being taken over"); the other starter's lock is back in place
+EDGE head CASE e20 PASS takeover: a third starter creates a lock while the moved lock is being put back -> we refuse, one lock remains :: refused with "EEXIST: file already exists, link '/tmp/review-pr7"; lock now = third starter; second starter's moved lock was deleted (that writer fails closed on its next write)
+CHECK ok   head: all 20 edge cases reported
+CHECK ok   head: every edge case passes (rc=0)
+EDGE base CASE e01 FAIL empty lock file with a fresh mtime is treated as live (refused) :: Missing expected exception.
+EDGE base CASE e02 FAIL non-JSON lock with a fresh mtime is treated as live (refused) :: Missing expected exception.
+EDGE base CASE e03 FAIL non-JSON lock older than LOCK_STALE_MS is taken over, no .stale-/.tmp- leftovers :: Unexpected token 'o', "not json at all" is not valid JSON
+EDGE base CASE e04 FAIL same-host lock of a live other process is refused; after that process dies it is taken over at once :: ENOENT: no such file or directory, open '/tmp/review-pr795-2LZfoJ/e04/o.json.lock'
+EDGE base CASE e05 FAIL same-host lock with a dead pid but another schema is NOT fast-taken-over (refused until stale) :: Missing expected exception.
+EDGE base CASE e06 FAIL same-host lock whose pid is a string is NOT fast-taken-over (refused until stale) :: Missing expected exception.
+EDGE base CASE e07 FAIL same-host lock carrying our own pid but another token (container restart) is taken over at once :: The expression evaluated to a falsy value:
+EDGE base CASE e08 FAIL foreign-host lock: refused at LOCK_STALE_MS-5s, taken over at LOCK_STALE_MS+5s :: Missing expected exception.
+EDGE base CASE e09 FAIL close() twice is a no-op and never removes a lock another writer created after the first close :: box.close is not a function
+EDGE base CASE e10 FAIL a writer that lost its lock stays failed even if the same lock content is put back :: ENOENT: no such file or directory, open '/tmp/review-pr795-2LZfoJ/e10/o.json.lock'
+EDGE base CASE e11 FAIL refreshLock() renews a 50 s old lock mtime and keeps the writer healthy :: ENOENT: no such file or directory, utime '/tmp/review-pr795-2LZfoJ/e11/o.json.lock'
+EDGE base CASE e12 FAIL refreshLock() after another writer replaced the lock marks the writer failed and leaves that lock :: box.refreshLock is not a function
+EDGE base CASE e13 FAIL lock file is mode 0600 and carries schema, pid, host and a token :: ENOENT: no such file or directory, stat '/tmp/review-pr795-2LZfoJ/e13/o.json.lock'
+EDGE base CASE e14 FAIL WAL checkpoint after the lock was lost is refused; the WAL file and dir are unchanged :: ENOENT: no such file or directory, lstat '/tmp/review-pr795-2LZfoJ/e14/o.wal.lock'
+EDGE base CASE e15 FAIL a constructor that fails while loading releases its lock :: (intermediate value).close is not a function
+EDGE base CASE e16 FAIL locks are per file: two outboxes on two paths in one process both open :: a.close is not a function
+EDGE base CASE e17 FAIL 8 processes start on one JSON outbox at once: exactly one writer :: ["OK","OK","OK","OK","OK","OK","OK","OK"]
+EDGE base CASE e18 FAIL 8 processes race to take over one dead-pid same-host WAL lock: at most one writes :: ["OK","OK","OK","OK","OK","OK","OK","OK"]
+EDGE base CASE e19 FAIL takeover: another starter's new lock appears between the stale check and the move -> it is put back, we refuse :: hook did not fire
+EDGE base CASE e20 FAIL takeover: a third starter creates a lock while the moved lock is being put back -> we refuse, one lock remains :: hooks did not fire
+CHECK ok   base: all 20 edge cases reported
+CHECK ok   base: edge cases passing = [] (got []; base has no lock)
+## 7. two containers, one volume, same hostname, both node as PID 1 (x01) vs different hostnames (x02)  (2026-12-18T09:42:10Z)
+XC x01 A (hostname pr795-a, pid 1): OK; lock: {"schema":"postfiat-fastpay-certificate-outbox-lock-v1","pid":1,"host":"pr795-a","token":"7d17c422-f3a1-4b97-95ab-fc5300b18dfe"}
+XC x01 B (hostname pr795-a, pid 1): B pid 1 host pr795-a OPENED+WROTE lock {"schema":"postfiat-fastpay-certificate-outbox-lock-v1","pid":1,"host":"pr795-a","token":"6db030e0-4df0-4940-9f98-303704639ba5"}
+XC x01 A stderr after B (A's 10 s heartbeat): FastPay certificate outbox stopped writing: FastPay certificate outbox lost its writer lock /data/o.json.lock 
+CHECK ok   x01 observed: same hostname + same pid 1 -> B takes over A's live lock (documented, see README)
+XC x02 A (hostname pr795-a, pid 1): OK; lock: {"schema":"postfiat-fastpay-certificate-outbox-lock-v1","pid":1,"host":"pr795-a","token":"cc9ceca6-5d7b-416b-9b0a-bb23bc1657b8"}
+XC x02 B (hostname pr795-b, pid 1): B pid 1 host pr795-b REFUSED FastPay certificate outbox /data/o.json is held by another writer
+XC x02 A stderr after B (A's 10 s heartbeat): 
+CHECK ok   x02: different hostname -> B refused while A is live
+## 8. mutants of wallet-proxy/fastpay-certificate-outbox.js at head (each applied alone, then restored)  (2026-12-18T09:42:31Z)
+CHECK ok   M01 applied exactly once
+MUTANT_RESULT M01 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[e10]
+CHECK ok   M01 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M02 applied exactly once
+MUTANT_RESULT M02 KILLED pr_tests=[] edge=[e14]
+CHECK ok   M02 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M03 applied exactly once
+MUTANT_RESULT M03 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[e07]
+CHECK ok   M03 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M04 applied exactly once
+MUTANT_RESULT M04 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[e01 e02 e03 e04 e05 e06 e08]
+CHECK ok   M04 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M05 applied exactly once
+MUTANT_RESULT M05 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[]
+CHECK ok   M05 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M06 applied exactly once
+MUTANT_RESULT M06 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[e12]
+CHECK ok   M06 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M07 applied exactly once
+MUTANT_RESULT M07 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[e01 e02 e04 e05 e06 e08 e19 e20]
+CHECK ok   M07 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M08 applied exactly once
+MUTANT_RESULT M08 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[e10]
+CHECK ok   M08 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M09 applied exactly once
+MUTANT_RESULT M09 SURVIVED pr_tests=[] edge=[]
+CHECK ok   M09 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M10 applied exactly once
+MUTANT_RESULT M10 KILLED pr_tests=[test_fastpay_outbox_single_writer.js] edge=[]
+CHECK ok   M10 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M11 applied exactly once
+MUTANT_RESULT M11 KILLED pr_tests=[] edge=[e19 e20]
+CHECK ok   M11 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+CHECK ok   M12 applied exactly once
+MUTANT_RESULT M12 KILLED pr_tests=[] edge=[e01 e02]
+CHECK ok   M12 restored (blob 72b091aff9f32973be60ad7af8a9ddd38bddfd00)
+## 9. revert: remove every inserted review file, worktrees back to their commits  (2026-12-18T09:45:18Z)
+CHECK ok   base clean after revert
+CHECK ok   head clean after revert
+CHECK ok   headfix clean after revert
+CHECK ok   red clean after revert
+CHECK ok   merged clean (trial merge commit is local only, never pushed)
+RESULT fails=0
+CHECK ok   review-run.sh from the clone exit 0
+CHECK ok   review-run.sh from the clone ends with RESULT fails=0
+## C. every folder file as a raw URL pinned to 2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/.gitignore identical=yes
+CHECK ok   raw .gitignore: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/README.md identical=yes
+CHECK ok   raw README.md: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/SHA256SUMS identical=yes
+CHECK ok   raw SHA256SUMS: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/flake-classify.sh identical=yes
+CHECK ok   raw flake-classify.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/fresh-clone.sh identical=yes
+CHECK ok   raw fresh-clone.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/logs/01-review-run.log identical=yes
+CHECK ok   raw logs/01-review-run.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/logs/02-review-run.log identical=yes
+CHECK ok   raw logs/02-review-run.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/logs/03-timing-flakes.log identical=yes
+CHECK ok   raw logs/03-timing-flakes.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/logs/04-review-run.log identical=yes
+CHECK ok   raw logs/04-review-run.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/mutants.py identical=yes
+CHECK ok   raw mutants.py: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/review-run.sh identical=yes
+CHECK ok   raw review-run.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2c0ec4a5a50d1f5a2ec623ba5873fbf6bd4f4f99/reviews/pr795-fastpay-outbox-single-writer/tests/review_pr795_edge.js identical=yes
+CHECK ok   raw tests/review_pr795_edge.js: HTTP 200 and identical to the clone
+
+RESULT fails=0
