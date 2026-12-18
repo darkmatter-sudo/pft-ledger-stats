@@ -33,6 +33,13 @@ EXPECT_FAIL_headfix=${EXPECT_FAIL_headfix-}
 EDGE_IDS="e01 e02 e03 e04 e05 e06 e07 e08 e09 e10 e11 e12 e13 e14 e15 e16 e17 e18 e19 e20"
 EDGE_BASE_PASS=${EDGE_BASE_PASS-}   # edge cases expected to pass on base (no lock there)
 MUTANT_TESTS="$NEWTEST test_fastpay_wal.js test_fastpay_durable.js"
+# wall-clock assertions that fail on a loaded 4-CPU host (README "Timing flakes", logs/03): the 6 files flake-classify.sh
+# lists (>= 1 BASE failure in the per-file stress), test_rpc_connection_lifecycle.js (base failure inside run_tests.js A/B)
+# and test_wallet_upstream_concurrency.js (not touched by the PR; 4200 ms burst budget, base reached 4031 ms).
+# run_tests.js attempts that stop on one of these are logged and retried
+TIMING_FLAKES=${TIMING_FLAKES-test_fastpay_certificate_finality.js test_fastpay_committee_quorum.js test_fastpay_hot_path.js test_fastpay_instant_push.js test_navswap_adapter.js test_read_replica_routing.js test_rpc_connection_lifecycle.js test_wallet_upstream_concurrency.js}
+OFFICIAL_TRIES=${OFFICIAL_TRIES:-6}   # run_tests.js attempts (a full run stopped on a timing file in 10 of 16 A/B runs)
+FLAKE_RETRIES=${FLAKE_RETRIES:-3}     # per-file retries for TIMING_FLAKES files in suite(); other files are retried once
 
 [ $# -eq 2 ] || { echo "usage: $0 <postfiatl1v2 clone> <scratch dir>" >&2; exit 2; }
 for tool in git docker python3 sha256sum grep awk sed sort wc cmp; do
@@ -55,16 +62,21 @@ node_c() { # <tree dir> <args...> : run in the pinned image, offline, tree at /s
     --user "$(id -u):$(id -g)" -e HOME=/tmp -e CI=true -v "$dir:/src" -w /src "$IMG" "$@"
 }
 suite() { # <tree> : every wallet-proxy/test_*.js on its own (as run_tests.js does), failures retried once
-  local tree=$1 dir=$T/$1 f rc rc2 n=0 bad="" ; local log=$OUT/suite-$tree
+  # (up to $FLAKE_RETRIES times for $TIMING_FLAKES files)
+  local tree=$1 dir=$T/$1 f rc rc2 r tries n=0 bad="" ; local log=$OUT/suite-$tree
   mkdir -p "$log"
   for f in $(cd "$dir/$W" && find . -maxdepth 1 -name 'test_*.js' -printf '%f\n' | LC_ALL=C sort); do
     n=$((n + 1))
     node_c "$dir" timeout 120 node "$W/$f" >"$log/$f.out" 2>&1; rc=$?
     if [ $rc -ne 0 ]; then
-      node_c "$dir" timeout 120 node "$W/$f" >"$log/$f.retry.out" 2>&1; rc2=$?
-      echo "SUITE $tree rc=$rc retry_rc=$rc2 $f"
+      tries=1; [[ " $TIMING_FLAKES " == *" $f "* ]] && tries=$FLAKE_RETRIES
+      for r in $(seq 1 "$tries"); do
+        node_c "$dir" timeout 120 node "$W/$f" >"$log/$f.retry$r.out" 2>&1; rc2=$?
+        [ $rc2 -eq 0 ] && break
+      done
+      echo "SUITE $tree rc=$rc retry_rc=$rc2 retries=$r $f"
       sed -n '1,400p' "$log/$f.out" | grep -E -m 3 'Error|held by|assert' | sed "s/^/  | /"
-      if [ $rc2 -ne 0 ]; then bad="$bad $f"; else echo "SUITE $tree FLAKE $f (failed once, passed on retry)"; fi
+      if [ $rc2 -ne 0 ]; then bad="$bad $f"; else echo "SUITE $tree FLAKE $f (failed, passed on retry $r)"; fi
     else
       echo "SUITE $tree rc=0 $f"
     fi
@@ -74,6 +86,27 @@ suite() { # <tree> : every wallet-proxy/test_*.js on its own (as run_tests.js do
   echo "SUITE_TOTAL $tree files=$n pass=$((n - nbad)) fail=$nbad failing=[${bad}]"
   local want_var=EXPECT_FAIL_$tree; local want; want=$(echo "${!want_var}" | xargs -n1 2>/dev/null | sort | xargs)
   [ "$bad" = "$want" ]; check $? "$tree: reproducible per-file failures = [${want}] (got [${bad}])"
+}
+
+official() { # <tree> <expect: pass|lockstop> : wallet-proxy/run_tests.js (stops at the first failing file), up to
+  # $OFFICIAL_TRIES attempts. Every attempt prints its rc, the failing file and its assertion/error line. An attempt that
+  # stops on a file in $TIMING_FLAKES (wall-clock budgets, see README "Timing flakes") is a FLAKE and retried;
+  # any other stop ends the loop. Returns 0 when an attempt meets <expect>.
+  local tree=$1 want=$2 i rc ff msg
+  for i in $(seq 1 "$OFFICIAL_TRIES"); do
+    node_c "$T/$tree" node "$W/run_tests.js" >"$OUT/npm-test-$tree-$i.out" 2>&1; rc=$?
+    ff=$(grep -o -m1 '[a-z_0-9]*\.js failed with status [0-9]*' "$OUT/npm-test-$tree-$i.out" | cut -d' ' -f1)
+    msg=$(grep -E -m1 'AssertionError|held by another writer|^Error' "$OUT/npm-test-$tree-$i.out" | cut -c1-200)
+    echo "OFFICIAL $tree try $i rc=$rc pass_lines=$(grep -c '^PASS ' "$OUT/npm-test-$tree-$i.out") failing=[${ff}] ${msg:+:: $msg}"
+    if [ "$want" = pass ] && [ $rc -eq 0 ]; then return 0; fi
+    if [ "$want" = lockstop ] && [ $rc -ne 0 ] && grep -q 'held by another writer' "$OUT/npm-test-$tree-$i.out"; then return 0; fi
+    if [ $rc -ne 0 ] && [ -n "$ff" ] && [[ " $TIMING_FLAKES " == *" $ff "* ]]; then
+      echo "OFFICIAL $tree FLAKE try $i stopped on timing test $ff (TIMING_FLAKES list); retrying"
+    else
+      return 1
+    fi
+  done
+  return 1
 }
 
 step "1. pins, diff, versions"
@@ -132,10 +165,7 @@ echo "deps: $(cd "$OUT/deps/node_modules" && for p in @noble/post-quantum ws; do
 step "3. full wallet-proxy suite per file at base, head, trial merge"
 for t in base head merged; do suite "$t"; done
 echo "official runner at head (stops at the first failing file):"
-node_c "$T/head" node "$W/run_tests.js" >"$OUT/npm-test-head.out" 2>&1; rc=$?
-grep -c '^PASS ' "$OUT/npm-test-head.out" | sed 's/^/  PASS lines before stop: /'
-grep -E -m 2 'held by another writer|failed with status' "$OUT/npm-test-head.out" | sed 's/^/  | /'
-[ $rc -ne 0 ] && grep -q 'held by another writer' "$OUT/npm-test-head.out"; check $? "node run_tests.js at head rc=$rc, stops on 'held by another writer'"
+official head lockstop; check $? "node run_tests.js at head stops on 'held by another writer' (timing flakes retried, max $OFFICIAL_TRIES tries)"
 f=$T/head/$W/test_fastpay_certificate_outbox.js
 echo "cause (head $W/test_fastpay_certificate_outbox.js L149-L161):"
 awk 'NR>=149 && NR<=161 {printf "  L%d: %s\n", NR, $0}' "$f"
@@ -162,9 +192,7 @@ git -C "$T/headfix" diff -U1 | sed 's/^/  /'
 [ "$(git -C "$T/headfix" diff --numstat | awk '{print $1"+"$2"-"$3}')" = "1+0-$W/test_fastpay_certificate_outbox.js" ]
 check $? "headfix differs from head by exactly 1 added line"
 suite headfix
-node_c "$T/headfix" node "$W/run_tests.js" >"$OUT/npm-test-headfix.out" 2>&1; rc=$?
-tail -1 "$OUT/npm-test-headfix.out" | sed 's/^/  | /'
-[ $rc -eq 0 ]; check $? "node run_tests.js at headfix rc=$rc"
+official headfix pass; check $? "node run_tests.js at headfix rc=0 (timing flakes retried, max $OFFICIAL_TRIES tries)"
 
 step "6. review-only edge cases at head and base ($EDGE)"
 for t in head base; do

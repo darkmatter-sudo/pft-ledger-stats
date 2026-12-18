@@ -24,6 +24,7 @@ scope: wallet-web browser e2e, live deploys and testnet writes.
 | `fresh-clone.sh` | anonymous clone of this repo at a pin, then `sha256sum -c`, the cloned runner end to end, and every folder file as a pinned raw URL (HTTP 200, identical) |
 | `logs/01-review-run.log` | run 01 (18 edge cases), `RESULT fails=0` (L612) |
 | `logs/02-review-run.log` | **recorded run 02** (final files), `RESULT fails=0` (L617), 55 `CHECK ok`, 0 `CHECK FAIL` |
+| `logs/03-timing-flakes.log` | base vs headfix `run_tests.js` A/B (8+8) and per-file stress A/B (`Timing flakes` below) |
 | `SHA256SUMS` | every other file of this folder |
 
 Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 02 took 02:25-02:53Z).
@@ -116,6 +117,53 @@ PR tests = `test_fastpay_outbox_single_writer.js`, `test_fastpay_wal.js`, `test_
 | M10 | L58 | fast pid takeover ignores the host | single_writer | none | L570-577 |
 | M11 | L87 | `removeStaleLock()` skips the content re-check | none | e19, e20 | L579-588 |
 | M12 | L57 | non-JSON lock treated as stale | none | e01, e02 | L590-599 |
+
+## Timing flakes (`logs/03-timing-flakes.log`)
+
+The first fresh-clone rerun (at `d121f88e`) failed one check, `node run_tests.js at headfix rc=1`, with no test name in
+the transcript. To find the cause, `wallet-proxy/run_tests.js` was run on its own at base and at headfix, alternating,
+8 times each, in the same container limits on the same 4-CPU host (it also runs a live validator). Both trees fail often,
+on timing assertions, and the base fails more (L32-34): **base 6/8, headfix 4/8**. Base: `test_fastpay_hot_path.js` ×5 (L137
+`total <= 500` ms, e.g. `"total":951`, L22-31), `test_rpc_connection_lifecycle.js` ×1. Headfix:
+`test_fastpay_committee_quorum.js` ×2, `test_fastpay_hot_path.js` ×1, `test_fastpay_instant_push.js` ×1.
+Three files failed only at headfix in that sample, and the PR touches `test_fastpay_committee_quorum.js` and
+`server.js`, so each one was then run on its own, alternating base and headfix (L49-80):
+
+| file | base failed | headfix failed |
+|---|---|---|
+| `test_fastpay_committee_quorum.js` (80 ms `timeoutMs` per committee call) | 8/75 | 5/75 |
+| `test_fastpay_certificate_finality.js` (outbox must drain within a fixed 300 ms sleep) | 1/75 | 1/75 |
+| `test_fastpay_instant_push.js` | 5/30 | 2/30 |
+
+Every file that failed at headfix also fails at base, at a similar or higher rate, with the same messages.
+A later unpublished runner attempt stopped on a sixth file (`test_read_replica_routing.js`, `RPC timeout`), so a
+hand-picked list was not enough. Every `wallet-proxy/test_*.js` was then run alone at base and at headfix, alternating,
+6 rounds (876 runs, L86-98), and the two files that failed only at headfix there were run alone 30 more rounds each
+(L99-109). `flake-classify.sh` reads all per-file stress logs and prints the table (L110-120):
+
+| file | PR touches it | base failed | headfix failed |
+|---|---|---|---|
+| `test_fastpay_certificate_finality.js` | no | 1/81 | 1/81 |
+| `test_fastpay_committee_quorum.js` | yes (1 line) | 8/81 | 7/81 |
+| `test_fastpay_hot_path.js` | no | 3/6 | 1/6 |
+| `test_fastpay_instant_push.js` | no | 6/36 | 4/36 |
+| `test_navswap_adapter.js` | no | 1/36 | 1/36 |
+| `test_read_replica_routing.js` | no | 1/46 | 0/46 |
+| `test_wallet_upstream_concurrency.js` | no | 0/36 | 2/36 |
+
+The other 66 files never failed. `test_wallet_upstream_concurrency.js` is the only file that failed at headfix but not at
+base. Its failing check is a wall-clock budget, `burst < FINALITY_HOLD_MS * 7` = 4200 ms, and the burst times are the
+same at both trees (L107-109): base 3136-4031 ms, headfix 3123-3607 ms plus one run at 4564 ms. It runs the real proxy
+(`require('./server')`, whose only PR change is an exit-time `closeFastpayCertificateOutbox()`, server.js L941-944 at head)
+against a fixture validator, and has no outbox reference of its own. These are wall-clock budgets on a loaded host, not
+something the PR causes.
+
+The runner handles them: `review-run.sh` `official()` prints rc, the failing file and its assertion line for every
+`run_tests.js` attempt. It retries only when an attempt stops on a file in `TIMING_FLAKES` (up to `OFFICIAL_TRIES=6`):
+the 6 files with a base failure in the stress table, `test_rpc_connection_lifecycle.js` (base failure in the A/B, L15) and
+`test_wallet_upstream_concurrency.js` (reason above). In `suite()` those files are retried up to 3 times, and other files
+once. Every retry is printed as `FLAKE`. The PR's lock test and `test_fastpay_certificate_outbox.js` are not in the list.
+`fresh-clone.sh` keeps the `SUITE`/`OFFICIAL` lines and, on failure, the full rerun log.
 
 ## Deviations
 

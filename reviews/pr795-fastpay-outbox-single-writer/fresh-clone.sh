@@ -38,8 +38,13 @@ check "SHA256SUMS lists every other file of the folder" \
 echo "## B. rerun review-run.sh from the clone"
 echo "\$ bash $DIR/review-run.sh <postfiatl1v2 clone> <tmp>/scratch"
 bash "$D/review-run.sh" "$L1V2" "$WORK/scratch" >"$WORK/rerun.log" 2>&1; rc=$?
-grep -E '^(## |CHECK |SUITE_TOTAL |REDGREEN |EDGE [a-z]+ CASE |XC |MUTANT_RESULT |RESULT )' "$WORK/rerun.log" |
+grep -E '^(## |CHECK |SUITE |SUITE_TOTAL |OFFICIAL |  [|] |REDGREEN |EDGE [a-z]+ CASE |XC |MUTANT_RESULT |RESULT )' "$WORK/rerun.log" |
   sed "s|$WORK|<tmp>|g"
+if [ $rc != 0 ]; then # keep the cause: full rerun log next to the transcript, plus its CHECK FAIL context here
+  KEEP=$HOME/.cache/pr795fresh-rerun-$(date -u +%Y%m%dT%H%M%SZ).log; sed "s|$WORK|<tmp>|g" "$WORK/rerun.log" >"$KEEP"
+  echo "rerun failed; full rerun log kept at ~/.cache/$(basename "$KEEP")"
+  grep -B8 '^CHECK FAIL' "$WORK/rerun.log" | sed "s|$WORK|<tmp>|g; s/^/  fail-context | /"
+fi
 check "review-run.sh from the clone exit 0" [ $rc = 0 ]
 check "review-run.sh from the clone ends with RESULT fails=0" [ "$(tail -1 "$WORK/rerun.log")" = "RESULT fails=0" ]
 

@@ -1,0 +1,120 @@
+pr795 A/B: wallet-proxy/run_tests.js alternating base (dcbd7e58) / headfix (37a55507 + box.close()), serial,
+node:20.20.2-bookworm --network none --cpus 2 --memory 1536m, same host as the live validator; summarised 2026-12-18T05:56:02Z
+host: 4 CPUs
+## ab.log (one line per attempt, written by the loop)
+2026-12-18T04:50:15Z base try 1 rc=1 49s test_fastpay_hot_path.js failed with status 1
+2026-12-18T04:51:14Z headfix try 1 rc=1 59s test_fastpay_committee_quorum.js failed with status 1
+2026-12-18T04:52:11Z base try 2 rc=1 57s test_fastpay_hot_path.js failed with status 1
+2026-12-18T04:55:54Z headfix try 2 rc=0 223s 
+2026-12-18T04:58:56Z base try 3 rc=0 182s 
+2026-12-18T05:02:29Z headfix try 3 rc=0 213s 
+2026-12-18T05:05:54Z base try 4 rc=0 205s 
+2026-12-18T05:06:49Z headfix try 4 rc=1 55s test_fastpay_hot_path.js failed with status 1
+2026-12-18T05:07:37Z base try 5 rc=1 48s test_fastpay_hot_path.js failed with status 1
+2026-12-18T05:11:24Z headfix try 5 rc=0 227s 
+2026-12-18T05:14:11Z base try 6 rc=1 167s test_rpc_connection_lifecycle.js failed with status 1
+2026-12-18T05:15:14Z headfix try 6 rc=1 63s test_fastpay_committee_quorum.js failed with status 1
+2026-12-18T05:17:02Z base try 7 rc=1 107s test_fastpay_hot_path.js failed with status 1
+2026-12-18T05:17:59Z headfix try 7 rc=1 57s test_fastpay_instant_push.js failed with status 1
+2026-12-18T05:18:56Z base try 8 rc=1 57s test_fastpay_hot_path.js failed with status 1
+2026-12-18T05:23:08Z headfix try 8 rc=0 252s 
+## per failing attempt: first assertion line of its output
+ab-base-1 :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":307,"apply":455,"total":762,"convergence":1} :: wallet-proxy/test_fastpay_hot_path.js:137:14
+ab-base-2 :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":91,"apply":860,"total":951,"convergence":1} :: wallet-proxy/test_fastpay_hot_path.js:137:14
+ab-base-5 :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":34,"apply":611,"total":645,"convergence":0} :: wallet-proxy/test_fastpay_hot_path.js:137:14
+ab-base-6 :: test_rpc_connection_lifecycle.js failed with status 1 :: Error: test_rpc_connection_lifecycle.js failed with status 1 :: 
+ab-base-7 :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":73,"apply":811,"total":884,"convergence":1} :: wallet-proxy/test_fastpay_hot_path.js:137:14
+ab-base-8 :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":48,"apply":459,"total":507,"convergence":1} :: wallet-proxy/test_fastpay_hot_path.js:137:14
+ab-headfix-1 :: test_fastpay_committee_quorum.js failed with status 1 :: Error: FastPay committee resolution failed without majority agreement :: 
+ab-headfix-4 :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":130,"apply":375,"total":505,"convergence":1} :: wallet-proxy/test_fastpay_hot_path.js:137:14
+ab-headfix-6 :: test_fastpay_committee_quorum.js failed with status 1 :: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: :: 
+ab-headfix-7 :: test_fastpay_instant_push.js failed with status 1 :: AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: :: 
+## totals
+base attempts=8 failed=6 by_file: test_fastpay_hot_path.js x5 test_rpc_connection_lifecycle.js x1 
+headfix attempts=8 failed=4 by_file: test_fastpay_committee_quorum.js x2 test_fastpay_hot_path.js x1 test_fastpay_instant_push.js x1 
+## earlier serial headfix-only loop (rt-N.out, 2026-12-18 ~04:30Z; its loop.log rc values are unreliable, so outcome is read from each output)
+rt-1 regression suite passed (74/74)
+rt-2 regression suite passed (74/74)
+rt-3 regression suite passed (74/74)
+rt-4 regression suite passed (74/74)
+rt-5 FAIL :: test_fastpay_certificate_finality.js failed with status 1 :: AssertionError [ERR_ASSERTION]: exact-six replication must drain the outbox
+rt-6 FAIL :: test_fastpay_committee_quorum.js failed with status 1 :: Error: FastPay committee resolution failed without majority agreement
+rt-7 regression suite passed (74/74)
+rt-8 regression suite passed (74/74)
+rt-9 regression suite passed (74/74)
+rt-10 FAIL :: test_fastpay_hot_path.js failed with status 1 :: AssertionError [ERR_ASSERTION]: {"sign":60,"apply":1123,"total":1183,"convergence":1}
+rt-11 regression suite passed (74/74)
+rt-12 regression suite passed (74/74)
+rt-13 regression suite passed (74/74)
+## per-file stress A/B (stress.log): each file alone, base and headfix alternated, same container limits
+2026-12-18T05:27:41Z base test_fastpay_committee_quorum.js try 12 rc=1 6s AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FastPay committee epoch 99 is unknown/. Input:
+2026-12-18T05:29:10Z base test_fastpay_committee_quorum.js try 17 rc=1 6s Error: FastPay committee resolution failed without majority agreement
+2026-12-18T05:31:59Z base test_fastpay_committee_quorum.js try 24 rc=1 6s AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-18T05:32:33Z base test_fastpay_committee_quorum.js try 26 rc=1 6s Error: FastPay committee resolution failed without majority agreement
+2026-12-18T05:35:25Z headfix test_fastpay_committee_quorum.js try 34 rc=1 10s AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-18T05:37:04Z headfix test_fastpay_committee_quorum.js try 40 rc=1 6s Error: FastPay committee resolution failed without majority agreement
+2026-12-18T05:37:37Z base test_fastpay_committee_quorum.js try 42 rc=1 6s AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FastPay committee epoch 99 is unknown/. Input:
+2026-12-18T05:38:24Z headfix test_fastpay_certificate_finality.js try 45 rc=1 2s AssertionError [ERR_ASSERTION]: exact-six replication must drain the outbox
+2026-12-18T05:38:38Z base test_fastpay_certificate_finality.js try 46 rc=1 3s AssertionError [ERR_ASSERTION]: exact-six replication must drain the outbox
+2026-12-18T05:39:48Z headfix test_fastpay_committee_quorum.js try 49 rc=1 5s AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-18T05:40:37Z headfix test_fastpay_committee_quorum.js try 51 rc=1 9s Error: FastPay committee resolution failed without majority agreement
+2026-12-18T05:40:56Z base test_fastpay_committee_quorum.js try 52 rc=1 7s Error: read ECONNRESET
+2026-12-18T05:41:33Z base test_fastpay_committee_quorum.js try 54 rc=1 6s Error: read ECONNRESET
+2026-12-18T05:43:46Z headfix test_fastpay_committee_quorum.js try 63 rc=1 3s AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-18T05:45:32Z base test_fastpay_committee_quorum.js try 71 rc=1 11s Error: FastPay committee resolution failed without majority agreement
+## per-file stress totals (stress.log)
+base test_fastpay_certificate_finality.js runs=75 failed=1
+headfix test_fastpay_certificate_finality.js runs=75 failed=1
+base test_fastpay_committee_quorum.js runs=75 failed=8
+headfix test_fastpay_committee_quorum.js runs=75 failed=5
+## per-file stress A/B (stress2.log): each file alone, base and headfix alternated, same container limits
+2026-12-18T05:50:36Z headfix test_fastpay_instant_push.js try 10 rc=1 5s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+2026-12-18T05:50:39Z base test_fastpay_instant_push.js try 11 rc=1 3s AssertionError [ERR_ASSERTION]: drained socket must receive deferred snapshot updates
+2026-12-18T05:51:27Z headfix test_fastpay_instant_push.js try 13 rc=1 4s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+2026-12-18T05:52:08Z base test_fastpay_instant_push.js try 16 rc=1 9s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+2026-12-18T05:54:07Z base test_fastpay_instant_push.js try 24 rc=1 4s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+2026-12-18T05:54:16Z base test_fastpay_instant_push.js try 25 rc=1 3s AssertionError [ERR_ASSERTION]: wallet_subscribe must request omit_owner_keys=true by default
+2026-12-18T05:55:41Z base test_fastpay_instant_push.js try 30 rc=1 4s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+## per-file stress totals (stress2.log)
+base test_fastpay_instant_push.js runs=30 failed=5
+headfix test_fastpay_instant_push.js runs=30 failed=2
+## per-file stress A/B (stress3.log): test_read_replica_routing.js alone, base and headfix alternated, same container limits
+(no failing run)
+## per-file stress totals (stress3.log)
+base test_read_replica_routing.js runs=40 failed=0
+headfix test_read_replica_routing.js runs=40 failed=0
+## whole-suite per-file stress (stress-all.log): every wallet-proxy/test_*.js of base, run alone at base and at headfix, alternated, 6 rounds, same container limits; 876 runs, 2026-12-18T06:39:06Z to 2026-12-18T08:14:21Z
+2026-12-18T07:01:37Z base test_read_replica_routing.js try 2 rc=1 5s Error: RPC timeout from 127.0.0.1:39583
+2026-12-18T07:08:54Z headfix test_fastpay_committee_quorum.js try 3 rc=1 8s AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+2026-12-18T07:10:30Z base test_fastpay_hot_path.js try 3 rc=1 10s AssertionError [ERR_ASSERTION]: {"sign":56,"apply":517,"total":573,"convergence":1}
+2026-12-18T07:10:41Z base test_fastpay_instant_push.js try 3 rc=1 5s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+2026-12-18T07:10:44Z headfix test_fastpay_instant_push.js try 3 rc=1 3s AssertionError [ERR_ASSERTION]: drained socket must receive deferred snapshot updates
+2026-12-18T07:17:12Z headfix test_navswap_adapter.js try 3 rc=1 17s Error: timed out waiting for NAVSwap run navswap-mxsnnx69-ca12278c
+2026-12-18T07:29:52Z base test_fastpay_hot_path.js try 4 rc=1 6s AssertionError [ERR_ASSERTION]: {"sign":50,"apply":695,"total":745,"convergence":1}
+2026-12-18T07:30:27Z headfix test_fastpay_instant_push.js try 4 rc=1 10s AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+2026-12-18T07:57:10Z headfix test_wallet_upstream_concurrency.js try 5 rc=1 14s 
+2026-12-18T08:00:38Z headfix test_fastpay_committee_quorum.js try 6 rc=1 36s Error: FastPay committee resolution failed without majority agreement
+2026-12-18T08:02:40Z base test_fastpay_hot_path.js try 6 rc=1 8s AssertionError [ERR_ASSERTION]: {"sign":50,"apply":1223,"total":1273,"convergence":1}
+2026-12-18T08:02:50Z headfix test_fastpay_hot_path.js try 6 rc=1 10s AssertionError [ERR_ASSERTION]: {"sign":69,"apply":672,"total":741,"convergence":1}
+## per-file stress A/B (stress4.log): the two files that failed only at headfix in stress-all, alone, 30 rounds
+2026-12-18T08:16:08Z headfix test_wallet_upstream_concurrency.js try 3 rc=1 12s 
+2026-12-18T08:17:07Z base test_navswap_adapter.js try 6 rc=1 9s Error: timed out waiting for NAVSwap run navswap-mxspt0cb-ee788b01
+## per-file stress totals (stress4.log)
+base test_navswap_adapter.js runs=30 failed=1
+base test_wallet_upstream_concurrency.js runs=30 failed=0
+headfix test_navswap_adapter.js runs=30 failed=0
+headfix test_wallet_upstream_concurrency.js runs=30 failed=1
+## test_wallet_upstream_concurrency.js burst wall time per stress4 run (ms, sorted; the check is 'burst < FINALITY_HOLD_MS * 7' = 4200 ms, test file L17 + L221)
+base: 3136 3138 3138 3138 3148 3163 3168 3168 3171 3185 3194 3209 3213 3216 3301 3356 3378 3378 3403 3414 3446 3462 3491 3623 3630 3764 3792 3857 3962 4031 
+headfix: 3123 3131 3136 3138 3139 3153 3156 3162 3163 3168 3177 3184 3204 3215 3231 3250 3264 3275 3278 3280 3311 3320 3326 3338 3341 3360 3449 3451 3607 4564 
+## classifier: flake-classify.sh stress.log stress2.log stress3.log stress-all.log stress4.log (all per-file stress runs above)
+file                                             PR    base fail   head fail
+test_fastpay_certificate_finality.js             -       1/81        1/81   
+test_fastpay_committee_quorum.js                 PR      8/81        7/81   
+test_fastpay_hot_path.js                         -       3/6         1/6    
+test_fastpay_instant_push.js                     -       6/36        4/36   
+test_navswap_adapter.js                          -       1/36        1/36   
+test_read_replica_routing.js                     -       1/46        0/46   
+test_wallet_upstream_concurrency.js              -       0/36        2/36   
+files=73 with_failures_listed_above
+TIMING_FLAKES=test_fastpay_certificate_finality.js test_fastpay_committee_quorum.js test_fastpay_hot_path.js test_fastpay_instant_push.js test_navswap_adapter.js test_read_replica_routing.js
