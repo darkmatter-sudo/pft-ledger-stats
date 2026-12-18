@@ -9,9 +9,9 @@ scope: wallet-web browser e2e, live deploys and testnet writes.
 
 | pin | commit |
 |---|---|
-| PR head (card) | `37a555078f1e5e664009e05a18520510f5caf7c1` (unchanged during both runs, `logs/02-review-run.log` L9) |
+| PR head (card) | `37a555078f1e5e664009e05a18520510f5caf7c1` (unchanged during every run, `logs/04-review-run.log` L9) |
 | merge base | `dcbd7e583e02e30a4a2ac3398044efe25e03f71e` |
-| main for the trial merge | `a19845d0dd6a717cf1179371b13ccce65f52eb0d` (main at request time; it later moved to `9b2cdb72…` with 0 `wallet-proxy` files changed, L10) |
+| main for the trial merge | `a19845d0dd6a717cf1179371b13ccce65f52eb0d` (main at request time; by run 04 it had moved to `ba4881b9…` with 0 `wallet-proxy` files changed, L10) |
 | image | `node:20.20.2-bookworm` `node@sha256:8f693eaa7e0a8e71560c9a82b55fd54c2ae920a2ba5d2cde28bac7d1c01c9ba5`: node v20.20.2, npm 10.8.2 (L32-33) |
 
 ## Files
@@ -23,33 +23,36 @@ scope: wallet-web browser e2e, live deploys and testnet writes.
 | `mutants.py` | 12 mutants (L12-46), each an exact head text that must occur once |
 | `fresh-clone.sh` | anonymous clone of this repo at a pin, then `sha256sum -c`, the cloned runner end to end, and every folder file as a pinned raw URL (HTTP 200, identical) |
 | `logs/01-review-run.log` | run 01 (18 edge cases), `RESULT fails=0` (L612) |
-| `logs/02-review-run.log` | **recorded run 02** (final files), `RESULT fails=0` (L617), 55 `CHECK ok`, 0 `CHECK FAIL` |
-| `logs/03-timing-flakes.log` | base vs headfix `run_tests.js` A/B (8+8) and per-file stress A/B (`Timing flakes` below) |
+| `logs/02-review-run.log` | run 02 (same edge cases and mutants, before the timing-flake retry list), `RESULT fails=0` (L617) |
+| `logs/03-timing-flakes.log` | base vs headfix `run_tests.js` A/B (8+8), per-file stress of every test file, `flake-classify.sh` output (`Timing flakes` below) |
+| `logs/04-review-run.log` | **recorded run 04** (final files), `RESULT fails=0` (L622), 55 `CHECK ok`, 0 `CHECK FAIL` |
+| `flake-classify.sh` | reads per-file stress logs, prints base/headfix fail counts per file and the derived retry list |
 | `SHA256SUMS` | every other file of this folder |
 
-Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 02 took 02:25-02:53Z).
+Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 04 took 08:31-09:07Z).
 
-## Card clause → evidence (`logs/02-review-run.log` unless stated)
+## Card clause → evidence (`logs/04-review-run.log` unless stated)
 
 | card clause | evidence |
 |---|---|
 | pinned SHAs, 13-file diff, head movement | L2-7 pins and merge-base check; L8-10 remote head unchanged, main moved (0 wallet-proxy files); L11-16 PR commits (UTC); L17-30 13 files +300/-18, CHECK L31 |
 | Node/npm versions, image digest | L32-34 |
-| full suite at base / head / trial merge, per file | base **73/73** L127-128; head **73/74** L205-206 (fail L136-138); trial merge **73/74** L283-284; trial merge commit L38 (local, never pushed); `run_tests.js` at head stops after 7 PASS lines on `held by another writer` L285-289; cause L290-303 |
+| full suite at base / head / trial merge, per file | base **73/73** L129-130; head **73/74** L207-208 (fail L138-140); trial merge **73/74** L285-286; trial merge commit L38 (local, never pushed); `run_tests.js` at head stops after 7 PASS lines on `held by another writer` L287-289; cause L290-303 |
 | red/green single-writer test | red (base + `test_fastpay_outbox_single_writer.js` only) rc 1 `Missing expected exception: a second outbox in one process must refuse the file` L306-308; head rc 0 `PASS single_writer_lock…` L309-311; trial merge rc 0 L312-314 |
-| ≥ 8 predeclared edge tests at head and base | head **20/20** L406-428; base **0/20** L429-451 (no lock on base) |
-| revert of inserted files, separately recorded final step | step 9 L602-616: before (inserted edge file in head/base, fix in headfix, PR test in red), after 0 status / 0 diff lines per tree |
-| ≥ 6 line-numbered mutants, killing/surviving tests | L463-601; table below |
-| RESULT | L617 `RESULT fails=0` |
+| ≥ 8 predeclared edge tests at head and base | head **20/20** L411-433; base **0/20** L434-456 (no lock on base) |
+| revert of inserted files, separately recorded final step | step 9 L607-621: before (inserted edge file in head/base, fix in headfix, PR test in red), after 0 status / 0 diff lines per tree |
+| ≥ 6 line-numbered mutants, killing/surviving tests | L468-606; table below |
+| RESULT | L622 `RESULT fails=0` |
 
 ## Findings
 
 1. **Head and trial merge fail one existing test (1-line fix).** `test_fastpay_certificate_outbox.js` fails at head
-   and in the trial merge, on both tries: `full.json is held by another writer` (L136-138, L214-216). Its
+   and in the trial merge, on both tries: `full.json is held by another writer` (L138-140, L216-218). Its
    `testFinishedRecordsNeverFillTheFile` (head L149-161, printed L290-303) reopens `full.json` at L161 while `box`
    (L151) is still open. The test came from main #802 (`8458de33`, 2026-12-17 15:12Z) through the PR's last merge
    from main, `37a55507`. Adding `box.close();` before L161 (step 5, diff L317-324) makes the head pass **74/74**
-   (L400) and `node run_tests.js` exit 0 (`regression suite passed (74/74)`, L402-403).
+   (L403) and `node run_tests.js` exit 0 (`pass_lines=74`, L407-408; try 1 stopped on the timing test
+   `test_fastpay_hot_path.js`, L405-406, see Timing flakes).
 2. **Red/green is exact** (L306-314).
 3. **Edge cases 20/20 at head** (table below). The lock refuses live holders (empty/non-JSON fresh lock, live same-host
    pid, fresh foreign host), takes over dead or stale ones (dead pid in 8 ms, own pid, foreign host after 60 s), stays
@@ -68,13 +71,13 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 02 took 02:2
    map that `EEXIST` to the held error, and re-check `lockContent(lockPath) === content` at the end of `acquireLock()`.
    A related refusal message shows up without any mutant: in run 02 the unmutated head's e18 got one writer, six
    `held by another writer` and one `lock changed while it was being taken over` (`logs/02-review-run.log` L423; e18
-   passes because it asserts at most one writer). Refusals from the takeover path do not all use the held message.
-6. **Observation: lock identity is host + pid** (x01/x02, L453-461). Two containers sharing the outbox volume with
+   passes because it asserts at most one writer; in run 04 it got OK=1 HELD=7, L428). Refusals from the takeover path do not all use the held message.
+6. **Observation: lock identity is host + pid** (x01/x02, L458-466). Two containers sharing the outbox volume with
    the **same hostname**, both running node as PID 1: the second takes over the first's live lock at once. The first
    then logs `stopped writing … lost its writer lock` on its next heartbeat (one writer remains). With different
    hostnames the second is refused. No compose file in the repo sets `hostname:` or `network_mode: host`.
 
-## Edge cases (`tests/review_pr795_edge.js`; head = L405 + n, base = L428 + n for eNN)
+## Edge cases (`tests/review_pr795_edge.js`; head = L410 + n, base = L433 + n for eNN)
 
 | id | test line | case | head | base |
 |---|---|---|---|---|
@@ -95,7 +98,7 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 02 took 02:2
 | e15 | 220 | load error releases the lock | PASS | FAIL |
 | e16 | 231 | two paths, one process → both open | PASS | FAIL |
 | e17 | 259 | 8 processes, fresh JSON file → OK=1 HELD=7 | PASS | FAIL (8 OK) |
-| e18 | 265 | 8 processes, dead-pid WAL lock → at most 1 writes | PASS (run 02 L423: OK=1 HELD=6 OTHER=1 `lock changed while it was being taken over`; run 01 L423: OK=1 HELD=7) | FAIL (8 OK) |
+| e18 | 265 | 8 processes, dead-pid WAL lock → at most 1 writes | PASS (run 04 L428: OK=1 HELD=7; run 02 `logs/02` L423: OK=1 HELD=6 OTHER=1 `lock changed while it was being taken over`) | FAIL (8 OK) |
 | e19 | 277 | new lock appears before the move → put back, we refuse | PASS | FAIL |
 | e20 | 292 | third lock during the put-back → we refuse, one lock remains | PASS | FAIL |
 
@@ -105,18 +108,18 @@ PR tests = `test_fastpay_outbox_single_writer.js`, `test_fastpay_wal.js`, `test_
 
 | id | head line | change | killed by PR tests | killed by edge | log 02 |
 |---|---|---|---|---|---|
-| M01 | L650 | `persist()` drops `assertLockHeld()` | single_writer | e10 (run 01 also e18) | L464-475 |
-| M02 | L788 | `writeCheckpoint()` drops `assertLockHeld()` | none | e14 | L477-486 |
-| M03 | L60 | no own-pid takeover | single_writer | e07 | L488-496 |
-| M04 | L55 | stale test `>` → `<` | single_writer | e01-e06, e08 | L498-512 |
-| M05 | L54 | drop `heldLocks` guard | single_writer | none | L514-521 |
-| M06 | L295 | `close()` removes the lock unconditionally | single_writer | e12 | L523-531 |
-| M07 | L247 | `'wx'` → `'w'` | single_writer | e01, e02, e04-e06, e08, e19, e20 | L533-548 |
-| M08 | L273 | lost lock does not set `failed` | single_writer | e10 | L550-559 |
-| M09 | L36 | EPERM treated as dead | none | none (**survives**) | L561-568 |
-| M10 | L58 | fast pid takeover ignores the host | single_writer | none | L570-577 |
-| M11 | L87 | `removeStaleLock()` skips the content re-check | none | e19, e20 | L579-588 |
-| M12 | L57 | non-JSON lock treated as stale | none | e01, e02 | L590-599 |
+| M01 | L650 | `persist()` drops `assertLockHeld()` | single_writer | e10 (run 01 also e18) | L469-480 |
+| M02 | L788 | `writeCheckpoint()` drops `assertLockHeld()` | none | e14 | L482-491 |
+| M03 | L60 | no own-pid takeover | single_writer | e07 | L493-501 |
+| M04 | L55 | stale test `>` → `<` | single_writer | e01-e06, e08 | L503-517 |
+| M05 | L54 | drop `heldLocks` guard | single_writer | none | L519-526 |
+| M06 | L295 | `close()` removes the lock unconditionally | single_writer | e12 | L528-536 |
+| M07 | L247 | `'wx'` → `'w'` | single_writer | e01, e02, e04-e06, e08, e19, e20 | L538-553 |
+| M08 | L273 | lost lock does not set `failed` | single_writer | e10 | L555-564 |
+| M09 | L36 | EPERM treated as dead | none | none (**survives**) | L566-573 |
+| M10 | L58 | fast pid takeover ignores the host | single_writer | none | L575-582 |
+| M11 | L87 | `removeStaleLock()` skips the content re-check | none | e19, e20 | L584-593 |
+| M12 | L57 | non-JSON lock treated as stale | none | e01, e02 | L595-604 |
 
 ## Timing flakes (`logs/03-timing-flakes.log`)
 
@@ -169,7 +172,10 @@ once. Every retry is printed as `FLAKE`. The PR's lock test and `test_fastpay_ce
 
 - Image: `node:20.20.2-bookworm` (full), not the slim tag first tried in prep. The slim image lacks `openssl` and
   `python3`, which `test_fastpay_rpc_v2.js` and `test_gate8*.js` need; CI runs on an Ubuntu host that has both.
-- e19 and e20 were added after run 01 (M01 × e18 in run 01 showed the race). Run 02 is the recorded run with all 20
-  cases; run 01 (18 cases) is kept for that observation.
-- The e18 outcome is timing dependent: under M01 it caught two writers in run 01 but not in run 02. e20 is the
+- e19 and e20 were added after run 01 (M01 × e18 in run 01 showed the race). Run 04 is the recorded run with all 20
+  cases and the final runner; run 01 (18 cases) and run 02 (20 cases, same results) are kept for the e18 observations.
+- Wall-clock flakes are retried (`TIMING_FLAKES`, every retry printed; see Timing flakes). History: an unpublished run 03
+  stopped on `test_read_replica_routing.js` before it was in the list, and the first fresh clone (at `d121f88e`) failed
+  `run_tests.js` at headfix on a timing test; both led to the whole-suite stress in `logs/03-timing-flakes.log`.
+- The e18 outcome is timing dependent: under M01 it caught two writers in run 01 but not in runs 02 or 04. e20 is the
   deterministic version.
