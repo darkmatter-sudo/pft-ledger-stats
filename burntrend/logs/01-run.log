@@ -1,0 +1,173 @@
+# burntrend recorded run | 2026-12-18T13:29:36Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ git rev-parse e9edded30079fbe300affacbf6b0bdf073c37a46^{commit}
+e9edded30079fbe300affacbf6b0bdf073c37a46
+(exit 0)
+$ <py> -I burntrend/extract_points.py --repo . --commit e9edded30079fbe300affacbf6b0bdf073c37a46 --out burntrend/data/points.json
+PIN commit=e9edded30079fbe300affacbf6b0bdf073c37a46
+RULE exclude_prefixes=reviews/,burntrend/,tests/ control_regex=negative|mutant|tamper suffixes=.json,.jsonl,.csv,.json.gz,.jsonl.gz,.csv.gz
+FILE acctchurn/data/diff.json blob=bd70fd45f4c619ee3d90c8343e2e81892884e917 points=2
+FILE acctchurn/data/snapshot-7570042.jsonl.gz blob=d4230808fd83fe4f27b2810ed92f3d14ca47b9e5 points=1
+FILE acctchurn/data/snapshot-7598607.jsonl.gz blob=82cb30d8f3d9195a0468d03e00f6953cf4e83339 points=1
+SKIP control acctflags/data/crosscheck-A-negative.json blob=c7ac590f74bbdd6dbad3c81460d87abecc1708f8
+SKIP control acctflags/data/crosscheck-B-negative.json blob=a9f6cba88d42202867b8f419dfc3128e95d3298b
+FILE data/ledgers.csv blob=5565ef71a014594d36078a96b17fb6df5ff611d1 points=28556
+FILE data/state/snapshot-7429722.jsonl.gz blob=ebbac0942cb94c1f78c3cfc9ff7e0d76b25767f0 points=1
+FILE delres/data/live-1/snapshot/header.json blob=47b74bc66594c646564285b4c93f796a11815905 points=1
+FILE dirgraph/data/live-1/snapshot/header.json blob=d3381ade617486792752f97c85be1dbb35cd129d points=1
+FILE dormancy/data/A/snapshot-7874004.jsonl.gz blob=21d780e0575b2ec40db568b322a42c88fec83d80 points=1
+FILE dormancy/data/A/state.json blob=26ea0624a8b90373835f40233a24943b5229c847 points=1
+FILE dormancy/data/B/snapshot-7902546.jsonl.gz blob=3cedc62758786de2004e25893851e67ee8bb276a points=1
+FILE dormancy/data/B/state.json blob=ba7f388ab1f2c8f2a43b24d6b2e79dd2012b625f points=1
+FILE growth/data/snapA/snapshot-7741387.jsonl.gz blob=6f8457bf09986331a5fb769a61e1ee7700edf3a3 points=1
+FILE growth/data/snapB/snapshot-7769949.jsonl.gz blob=23fa4b05484ff7df105a437799369e5c4b7fffc0 points=1
+FILE hashverify/data/headers-3/headers.jsonl.gz blob=5b8f0490c4a452cb205e6184ef05d7082877f785 points=1990
+FILE hashverify/data/local-5/txtree.jsonl.gz blob=5af5396fb26ea2ecee4739b494edadd56ebf847e points=987
+FILE hashverify/data/public-4/txtree.jsonl.gz blob=b7304d8c78227e73bd6272a365a00ddb686a1a75 points=2001
+SKIP control hashverify/data/tamper-7/headers-clean/headers.csv blob=278619e622b97d0e364c962d803bb1fec7cc61ea
+SKIP control hashverify/data/tamper-7/headers-clean/summary.csv blob=5bffb494e8740ea2f8a9a542f138eaa57dffc314
+SKIP control hashverify/data/tamper-7/headers-coins/headers.csv blob=47f542f128a984c55effbeec7c95c93ad6e8c7af
+SKIP control hashverify/data/tamper-7/headers-coins/summary.csv blob=7b9994612807068a69c18254f98d4e21ea8fd517
+SKIP control hashverify/data/tamper-7/headers-parent/headers.csv blob=995896944593e23169d17216360d826f233940b8
+SKIP control hashverify/data/tamper-7/headers-parent/summary.csv blob=f36fc0944adfefb2e3530c2051c099660c012e0e
+SKIP control hashverify/data/tamper-7/txtree-blob/summary.csv blob=9603ba3b721c4a57208ad1de3bc58eb0c47daeaf
+SKIP control hashverify/data/tamper-7/txtree-blob/txtree.csv blob=105a809c83e3e10caefdc97f17b07884ba1e089b
+SKIP control hashverify/data/tamper-7/txtree-clean/summary.csv blob=f1926ec146b5166cea40aa170422463ce0af2db4
+SKIP control hashverify/data/tamper-7/txtree-clean/txtree.csv blob=71d61c0582e3f3baeaa82f7f082e30886ab9f10c
+FILE keyposture/data/snapA-state.json blob=1ef84afff47496c635800029e4dd80599f7049a7 points=1
+FILE keyposture/data/snapB-state.json blob=c8a86bb91e08776e02cfb93e3da1694c5d8d7c6d points=1
+FILE keyposture/data/snapshot-7614111.jsonl.gz blob=9a01e78c340bb27f6fc7c265d6631ad27bdced24 points=1
+FILE keyposture/data/snapshot-7643241.jsonl.gz blob=e5b49249030dc5214cd27ad2fde45ba8abb4d4cb points=1
+FILE nftflow/data/snapA-state.json blob=362631970277ef5acb22aab1b357cf0024758c5b points=1
+FILE nftflow/data/snapB-state.json blob=77370d4452fc26e2279b95730a7b0ea07956c798 points=1
+FILE nftflow/data/snapshot-7599848.jsonl.gz blob=7de0e393616b4f551484c73d8eb8fbee203392ed points=1
+FILE nftflow/data/snapshot-7628391.jsonl.gz blob=9d0fa2497000d1d888fc2041f03745061dc099ee points=1
+SKIP control objlife/data/A/crosscheck-A-negative.jsonl blob=d603ab06d73233afc04dbd7662191e19ae805393
+FILE objlife/data/A/crosscheck-A.jsonl blob=5b816fd007ced66312ac64bc84abf3925c5b918f points=9
+FILE objlife/data/A/objlife-7907362.jsonl blob=73b1469d8005ad74f542a7cbd0f4c77e1ae19d97 points=1
+FILE objlife/data/A/snapshot-7907362.jsonl.gz blob=c743ee40b7a5b2ec163f9880b6c9c24d9142855b points=1
+FILE objlife/data/A/state.json blob=97d271f9408abcd1a358cd2536216923fb44d4ed points=1
+SKIP control objlife/data/B/crosscheck-B-negative.jsonl blob=04b473a9a4c693dc7d5e472978b0eabd83aa23ef
+FILE objlife/data/B/crosscheck-B.jsonl blob=a4d883d4931929a8c72f7b2d9d5b6aa7fa13cc3f points=9
+FILE objlife/data/B/objlife-7935917.jsonl blob=790130f79f986b6503a7c4097fd737f595023a3d points=1
+FILE objlife/data/B/snapshot-7935917.jsonl.gz blob=714333ac06e13f76138eddd76140128460047160 points=1
+FILE objlife/data/B/state.json blob=66fe72253d67d5405767bc15e84870b3240982a6 points=1
+FILE objlife/data/crosscheck-window.jsonl blob=45a4ce3468bf086ccf0b49f09e4059f1b359c914 points=200
+SKIP control payflow/data/crosscheck-negative.json blob=c8793787450a1c6ab97d4448178b1fc5d122b883
+SKIP control payflow/data/reconcile-negative.json blob=48007507c4cd1c4221ec279b240ba346a0d160d0
+FILE payflow/data/snapA/snapshot-7685509.jsonl.gz blob=7abc3876f00eec4a52a87d18c40792142316cf34 points=1
+FILE payflow/data/snapA/state.json blob=40b07cc1988a153c07f708a99bed22f5c90c97cc points=1
+FILE payflow/data/snapB/snapshot-7714380.jsonl.gz blob=069592823c0e86e52b59eb9903c2ff3146bfb06b points=1
+FILE payflow/data/snapB/state.json blob=50e9613a7c3150cdc387622840fed3ce18ea006a points=1
+FILE skiplist/data/run-01/record.jsonl.gz blob=13ed215534a0ce4ff5259f2c9948f1d6d46557a8 points=1554
+FILE state/report/report.json blob=e0a5feb0ab5632972af72567fdbe3b4ee956a3d4 points=1
+FILE statehash/data/A/header.json blob=44c530a436bcd4309b35184e2cc6fbb038690081 points=1
+FILE statehash/data/B/header.json blob=3f66b66d76079764822569cbc78bb50b17519040 points=1
+SKIP control statereplay/data/crosscheck-B-negative.json blob=8d82e94515e89255edb4b89f3cd93a4b32578b89
+SKIP control txhygiene/data/crosscheck-negative.json blob=b6133f9dbac1dd83cdba1416635d62001592ccfa
+FILES tracked=1964 excluded=582 control=18 other=911 candidate=453 with_points=41
+POINTS raw=35340 distinct=32033 conflicts=0 first=7352333@2026-10-21T09:11:50Z last=8871608@2026-12-13T14:19:42Z
+EXTRACT conflicts=0
+(exit 0)
+$ <py> -I burntrend/fresh_point.py --out burntrend/data/fresh_point.json
+RAW own 2026-12-18T13:30:12Z {"ledger": {"account_hash": "D8EEB81DC6BE695F911A25AB3F0215E38A79D1B1ED578556097CFF0AD22EC7C0", "close_flags": 0, "close_time": 850915811, "close_time_human": "2026-Dec-18 13:30:11.000000000 UTC", "close_time_iso": "2026-12-18T13:30:11Z", "close_time_resolution": 10, "closed": true, "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7", "ledger_index": "9013312", "parent_close_time": 850915810, "parent_hash": "8271BD33EABA83ED21A6D396831EF386A01FF0924DAD34C4F56AE82A14851824", "total_coins": "99999999964176804", "transaction_hash": "0000000000000000000000000000000000000000000000000000000000000000"}, "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7", "ledger_index": 9013312, "status": "success", "validated": true}
+RAW public 2026-12-18T13:30:13Z attempts=1 {"ledger": {"account_hash": "D8EEB81DC6BE695F911A25AB3F0215E38A79D1B1ED578556097CFF0AD22EC7C0", "close_flags": 0, "close_time": 850915811, "close_time_human": "2026-Dec-18 13:30:11.000000000 UTC", "close_time_iso": "2026-12-18T13:30:11Z", "close_time_resolution": 10, "closed": true, "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7", "ledger_index": "9013312", "parent_close_time": 850915810, "parent_hash": "8271BD33EABA83ED21A6D396831EF386A01FF0924DAD34C4F56AE82A14851824", "total_coins": "99999999964176804", "transaction_hash": "0000000000000000000000000000000000000000000000000000000000000000"}, "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7", "ledger_index": 9013312, "status": "success", "validated": true}
+CHECK ok validated own: True
+CHECK ok validated public: True
+CHECK ok ledger_index own==public: 9013312 vs 9013312
+CHECK ok ledger_hash own==public: 3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7 vs 3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7
+CHECK ok total_coins own==public: 99999999964176804 vs 99999999964176804
+CHECK ok close_time own==public: 850915811 vs 850915811
+CHECK ok recomputed hash own: 3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7 vs 3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7
+CHECK ok recomputed hash public: 3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7 vs 3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7
+FRESH ledger=9013312 close=2026-12-18T13:30:11Z total_coins=99999999964176804 hash=3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7 fails=0
+(exit 0)
+$ <py> -I burntrend/consistency_burntrend.py --repo . --points burntrend/data/points.json
+PIN commit=e9edded30079fbe300affacbf6b0bdf073c37a46 points=32033
+INPUT acctchurn ledgers=acctchurn/data/fees-ledgers.csv@86a1bb08d201 tx=acctchurn/data/fees-tx.csv@f61517107961 S=7570042 from acctchurn/data/diff.json T=7598607 from acctchurn/data/diff.json
+COVERAGE acctchurn ledgers 7570043..7598607 expected=28565 seen=28565 missing=0 dupes=0
+MATCH acctchurn fee_sum=98456 (n_tx=9827) burn=99999999968988550-99999999968890094=98456 diff=0
+INPUT payflow ledgers=payflow/data/tx/ledgers.csv@2ac0b2956a43 tx=payflow/data/tx/tx.csv@e55e8372a6bc S=7685509 from payflow/data/snapA/snapshot-7685509.jsonl.gz T=7714380 from payflow/data/snapB/snapshot-7714380.jsonl.gz
+COVERAGE payflow ledgers 7685510..7714380 expected=28871 seen=28871 missing=0 dupes=0
+MATCH payflow fee_sum=100124 (n_tx=10001) burn=99999999968590182-99999999968490058=100124 diff=0
+CONSISTENCY windows=2 fails=0
+(exit 0)
+$ <py> -I burntrend/analyze_burntrend.py --points burntrend/data/points.json --fresh burntrend/data/fresh_point.json --out burntrend/report --charts
+INPUT points=burntrend/data/points.json commit=e9edded30079fbe300affacbf6b0bdf073c37a46 committed_points=32033 conflicts=0 fresh=9013312
+SPAN first=7352333@2026-10-21T09:11:50Z tc=99999999969737342 last=9013312@2026-12-18T13:30:11Z tc=99999999964176804 span_s=5026701 span_days=58.18
+TOTAL burn=99999999969737342-99999999964176804=5560538 rate_day=5560538*86400/5026701=95575.7 mean_close_s=5026701/1660979=3.026
+DENSE n=32013 burn=604100 dt=530721 rate_day=98345.9 GAPS n=20 burn=4956438
+WEEK 2026-W43 ledgers=7352333..7380888 n=28555 burn=98660 dt=86400 dl=28555 rate_day=98660*86400/86400=98660.0 mean_close_s=86400/28555=3.026
+WEEK 2026-W45 ledgers=7750154..7807516 n=2236 burn=198644 dt=173551 dl=57362 rate_day=198644*86400/173551=98892.2 mean_close_s=173551/57362=3.026
+WEEK 2026-W46 ledgers=7907362..7935917 n=201 burn=97272 dt=86430 dl=28555 rate_day=97272*86400/86430=97238.2 mean_close_s=86430/28555=3.027
+WEEK 2026-W48 ledgers=8400128..8461035 n=1021 burn=209524 dt=184340 dl=60907 rate_day=209524*86400/184340=98203.7 mean_close_s=184340/60907=3.027
+DAY 2026-10-21 ledgers=7352333..7369942 n=17609 burn=60020 dt=53290 dl=17609 rate_day=60020*86400/53290=97311.5 mean_close_s=53290/17609=3.026
+DAY 2026-10-22 ledgers=7369942..7380888 n=10946 burn=38640 dt=33110 dl=10946 rate_day=38640*86400/33110=100830.4 mean_close_s=33110/10946=3.025
+DAY 2026-11-04 ledgers=7750154..7769881 n=279 burn=68534 dt=59681 dl=19727 rate_day=68534*86400/59681=99216.5 mean_close_s=59681/19727=3.025
+DAY 2026-11-05 ledgers=7769881..7798359 n=433 burn=98646 dt=86180 dl=28478 rate_day=98646*86400/86180=98897.8 mean_close_s=86180/28478=3.026
+DAY 2026-11-06 ledgers=7798359..7807516 n=1524 burn=31464 dt=27690 dl=9157 rate_day=31464*86400/27690=98175.9 mean_close_s=27690/9157=3.024
+DAY 2026-11-09 ledgers=7907362..7912545 n=35 burn=17226 dt=15670 dl=5183 rate_day=17226*86400/15670=94979.3 mean_close_s=15670/5183=3.023
+DAY 2026-11-10 ledgers=7912545..7935917 n=166 burn=80046 dt=70760 dl=23372 rate_day=80046*86400/70760=97738.5 mean_close_s=70760/23372=3.028
+DAY 2026-11-27 ledgers=8400128..8426496 n=103 burn=90678 dt=79819 dl=26368 rate_day=90678*86400/79819=98154.3 mean_close_s=79819/26368=3.027
+DAY 2026-11-28 ledgers=8426496..8454912 n=111 burn=97994 dt=85999 dl=28416 rate_day=97994*86400/85999=98450.9 mean_close_s=85999/28416=3.026
+DAY 2026-11-29 ledgers=8454912..8461035 n=807 burn=20852 dt=18522 dl=6123 rate_day=20852*86400/18522=97268.8 mean_close_s=18522/6123=3.025
+GAP 7380888->7429722 2026-10-22T09:11:50Z->2026-10-24T02:14:20Z burn=99999999969638682-99999999969468888=169794 dt=147750 dl=48834 rate_day=99290.7 mean_close_s=3.026
+GAP 7429722->7570042 2026-10-24T02:14:20Z->2026-10-29T00:08:11Z burn=99999999969468888-99999999968988550=480338 dt=424431 dl=140320 rate_day=97780.8 mean_close_s=3.025
+GAP 7570042->7598607 2026-10-29T00:08:11Z->2026-10-30T00:08:22Z burn=99999999968988550-99999999968890094=98456 dt=86411 dl=28565 rate_day=98443.5 mean_close_s=3.025
+GAP 7598607->7599848 2026-10-30T00:08:22Z->2026-10-30T01:11:12Z burn=99999999968890094-99999999968885660=4434 dt=3770 dl=1241 rate_day=101617.4 mean_close_s=3.038
+GAP 7599848->7614111 2026-10-30T01:11:12Z->2026-10-30T13:10:43Z burn=99999999968885660-99999999968835064=50596 dt=43171 dl=14263 rate_day=101260.0 mean_close_s=3.027
+GAP 7614111->7628391 2026-10-30T13:10:43Z->2026-10-31T01:11:20Z burn=99999999968835064-99999999968786208=48856 dt=43237 dl=14280 rate_day=97628.4 mean_close_s=3.028
+GAP 7628391->7643241 2026-10-31T01:11:20Z->2026-10-31T13:41:30Z burn=99999999968786208-99999999968735464=50744 dt=45010 dl=14850 rate_day=97406.8 mean_close_s=3.031
+GAP 7643241->7685509 2026-10-31T13:41:30Z->2026-11-02T01:12:42Z burn=99999999968735464-99999999968590182=145282 dt=127872 dl=42268 rate_day=98163.5 mean_close_s=3.025
+GAP 7685509->7714380 2026-11-02T01:12:42Z->2026-11-03T01:27:51Z burn=99999999968590182-99999999968490058=100124 dt=87309 dl=28871 rate_day=99081.6 mean_close_s=3.024
+GAP 7714380->7741387 2026-11-03T01:27:51Z->2026-11-04T00:11:01Z burn=99999999968490058-99999999968396802=93256 dt=81790 dl=27007 rate_day=98512.3 mean_close_s=3.028
+GAP 7741387->7750154 2026-11-04T00:11:01Z->2026-11-04T07:33:00Z burn=99999999968396802-99999999968366086=30716 dt=26519 dl=8767 rate_day=100074.0 mean_close_s=3.025
+GAP 7807516->7874004 2026-11-06T07:45:31Z->2026-11-08T15:38:40Z burn=99999999968167442-99999999967938708=228734 dt=201189 dl=66488 rate_day=98229.1 mean_close_s=3.026
+GAP 7874004->7902546 2026-11-08T15:38:40Z->2026-11-09T15:38:50Z burn=99999999967938708-99999999967839710=98998 dt=86410 dl=28542 rate_day=98986.5 mean_close_s=3.027
+GAP 7902546->7907362 2026-11-09T15:38:50Z->2026-11-09T19:41:32Z burn=99999999967839710-99999999967823266=16444 dt=14562 dl=4816 rate_day=97566.4 mean_close_s=3.024
+GAP 7935917->8290390 2026-11-10T19:42:02Z->2026-11-23T05:42:41Z burn=99999999967725994-99999999966501484=1224510 dt=1072839 dl=354473 rate_day=98614.7 mean_close_s=3.027
+GAP 8290390->8319190 2026-11-23T05:42:41Z->2026-11-24T05:55:31Z burn=99999999966501484-99999999966403520=97964 dt=87170 dl=28800 rate_day=97098.7 mean_close_s=3.027
+GAP 8319190->8400128 2026-11-24T05:55:31Z->2026-11-27T01:56:52Z burn=99999999966403520-99999999966122784=280736 dt=244881 dl=80938 rate_day=99050.5 mean_close_s=3.026
+GAP 8461035->8733764 2026-11-29T05:09:12Z->2026-12-08T18:26:00Z burn=99999999965913260-99999999964991266=921994 dt=825408 dl=272729 rate_day=96510.2 mean_close_s=3.026
+GAP 8733764->8871608 2026-12-08T18:26:00Z->2026-12-13T14:19:42Z burn=99999999964991266-99999999964567894=423372 dt=417222 dl=137844 rate_day=87673.6 mean_close_s=3.027
+GAP 8871608->9013312 2026-12-13T14:19:42Z->2026-12-18T13:30:11Z burn=99999999964567894-99999999964176804=391090 dt=429029 dl=141704 rate_day=78759.7 mean_close_s=3.028
+TOP_INTERVAL 7598607->7599848 burn=99999999968890094-99999999968885660=4434 dt=3770 dl=1241 rate_day=4434*86400/3770=101617.4
+TOP_INTERVAL 7599848->7614111 burn=99999999968885660-99999999968835064=50596 dt=43171 dl=14263 rate_day=50596*86400/43171=101260.0
+TOP_INTERVAL 7741387->7750154 burn=99999999968396802-99999999968366086=30716 dt=26519 dl=8767 rate_day=30716*86400/26519=100074.0
+TOP_INTERVAL 7380888->7429722 burn=99999999969638682-99999999969468888=169794 dt=147750 dl=48834 rate_day=169794*86400/147750=99290.7
+TOP_INTERVAL 7685509->7714380 burn=99999999968590182-99999999968490058=100124 dt=87309 dl=28871 rate_day=100124*86400/87309=99081.6
+TOP_LEDGER_TIES single_ledgers=30785 max_burn=50 ties=235
+TOP_LEDGER 7352375 burn=99999999969737212-99999999969737162=50
+TOP_LEDGER 7352708 burn=99999999969736140-99999999969736090=50
+TOP_LEDGER 7352741 burn=99999999969736010-99999999969735960=50
+TOP_LEDGER 7352858 burn=99999999969735630-99999999969735580=50
+TOP_LEDGER 7352863 burn=99999999969735580-99999999969735530=50
+TOP_DAY 2026-10-22 burn=38640 dt=33110 rate_day=100830.4
+TOP_DAY 2026-11-04 burn=68534 dt=59681 rate_day=99216.5
+TOP_DAY 2026-11-05 burn=98646 dt=86180 rate_day=98897.8
+TOP_DAY 2026-11-28 burn=97994 dt=85999 rate_day=98450.9
+TOP_DAY 2026-11-06 burn=31464 dt=27690 rate_day=98175.9
+CHART burn.png
+CHECK ok points 32034>=100
+CHECK ok span 58.18d>=45d
+CHECK ok monotonic nonmonotonic=0
+CHECK ok conflicts conflicts=0
+ANALYSIS fails=0
+(exit 0)
+$ <py> -m pytest -q -p no:cacheprovider tests/test_burntrend_extract.py tests/test_burntrend_analyze.py
+...................................                                      [100%]
+35 passed in 1.96s
+(exit 0)
+$ ruff check burntrend tests/test_burntrend_extract.py tests/test_burntrend_analyze.py
+All checks passed!
+(exit 0)
+$ shellcheck burntrend/run_burntrend.sh burntrend/fresh_clone.sh
+(exit 0)
+$ sh -c cd "$1" && sha256sum data/points.json data/fresh_point.json report/REPORT.md report/analysis.json report/intervals.csv report/burn.png >SHA256SUMS && cat SHA256SUMS _ burntrend
+3a4b10a22ad0dc3888608d820c44587c144cc4cbf60e4db0ec38dc3f93bacba2  data/points.json
+43a9f192d130140dad2c3eae7aa3b4ee4e4c98385d4c71e218d8fce2a6fe577f  data/fresh_point.json
+9309394d0d5dbb3a5d8d5a3609810bd49c21fbb1c229c8b1fdd0ea1782904cdd  report/REPORT.md
+d61c855f8a36c2a3e98df11431e11a9770dd5bf88090825f5273b40b496e7923  report/analysis.json
+0910beea1a7bb6265b04a56c0864400065ce7a27c6e123fc56704abd552cf491  report/intervals.csv
+3824a1abf68050c6b27e383444b5639597f062e6917beef8670bb957a031d791  report/burn.png
+(exit 0)
+2026-12-18T13:30:24Z RESULT fails=0

@@ -1,0 +1,40 @@
+{
+ "close_time": 850915811,
+ "close_time_iso": "2026-12-18T13:30:11Z",
+ "fetched_utc": "2026-12-18T13:30:12Z",
+ "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7",
+ "ledger_index": 9013312,
+ "own": {
+  "account_hash": "D8EEB81DC6BE695F911A25AB3F0215E38A79D1B1ED578556097CFF0AD22EC7C0",
+  "close_flags": 0,
+  "close_time": 850915811,
+  "close_time_human": "2026-Dec-18 13:30:11.000000000 UTC",
+  "close_time_iso": "2026-12-18T13:30:11Z",
+  "close_time_resolution": 10,
+  "closed": true,
+  "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7",
+  "ledger_index": "9013312",
+  "parent_close_time": 850915810,
+  "parent_hash": "8271BD33EABA83ED21A6D396831EF386A01FF0924DAD34C4F56AE82A14851824",
+  "total_coins": "99999999964176804",
+  "transaction_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "public": {
+  "account_hash": "D8EEB81DC6BE695F911A25AB3F0215E38A79D1B1ED578556097CFF0AD22EC7C0",
+  "close_flags": 0,
+  "close_time": 850915811,
+  "close_time_human": "2026-Dec-18 13:30:11.000000000 UTC",
+  "close_time_iso": "2026-12-18T13:30:11Z",
+  "close_time_resolution": 10,
+  "closed": true,
+  "ledger_hash": "3031253E427D3A967B4C4A4C3061ADA99A40443CE1EB1F68C732C2C3575E97C7",
+  "ledger_index": "9013312",
+  "parent_close_time": 850915810,
+  "parent_hash": "8271BD33EABA83ED21A6D396831EF386A01FF0924DAD34C4F56AE82A14851824",
+  "total_coins": "99999999964176804",
+  "transaction_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "public_fetched_utc": "2026-12-18T13:30:13Z",
+ "public_url": "https://rpc.testnet.postfiat.org/",
+ "total_coins": 99999999964176804
+}
