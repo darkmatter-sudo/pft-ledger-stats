@@ -55,7 +55,7 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 04 took 08:3
    `test_fastpay_hot_path.js`, L405-406, see Timing flakes).
 2. **Red/green is exact** (L306-314).
 3. **Edge cases 20/20 at head** (table below). The lock refuses live holders (empty/non-JSON fresh lock, live same-host
-   pid, fresh foreign host), takes over dead or stale ones (dead pid in 8 ms, own pid, foreign host after 60 s), stays
+   pid, fresh foreign host), takes over dead or stale ones (dead pid in 18 ms in run 04, own pid, foreign host after 60 s), stays
    failed after a loss, guards the WAL checkpoint, releases on a load error, and gives exactly one writer when 8
    processes start at once.
 4. **Mutants: 11/12 killed.** The PR's new test kills 8. M02 (checkpoint lock check) is killed only by e14, M11
@@ -84,7 +84,7 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 04 took 08:3
 | e01 | 78 | empty lock, fresh → refused | PASS | FAIL |
 | e02 | 84 | non-JSON lock, fresh → refused | PASS | FAIL |
 | e03 | 90 | non-JSON lock, stale → taken over, no `.stale-`/`.tmp-` leftovers | PASS | FAIL |
-| e04 | 101 | live same-host pid refused; after SIGKILL taken over at once, child record kept | PASS (8 ms) | FAIL |
+| e04 | 101 | live same-host pid refused; after SIGKILL taken over at once, child record kept | PASS (18 ms, L414) | FAIL |
 | e05 | 116 | dead pid but other schema → refused until stale | PASS | FAIL |
 | e06 | 123 | pid as string → refused until stale | PASS | FAIL |
 | e07 | 129 | own pid, other token (container restart) → taken over | PASS | FAIL |
@@ -106,7 +106,7 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 04 took 08:3
 
 PR tests = `test_fastpay_outbox_single_writer.js`, `test_fastpay_wal.js`, `test_fastpay_durable.js`; all 20 edge cases.
 
-| id | head line | change | killed by PR tests | killed by edge | log 02 |
+| id | head line | change | killed by PR tests | killed by edge | log 04 |
 |---|---|---|---|---|---|
 | M01 | L650 | `persist()` drops `assertLockHeld()` | single_writer | e10 (run 01 also e18) | L469-480 |
 | M02 | L788 | `writeCheckpoint()` drops `assertLockHeld()` | none | e14 | L482-491 |
