@@ -1,0 +1,562 @@
+# recorded run 01: review-run.sh from git archive of pft-ledger-stats 7b0575f60bf7747cd8d6270e76935a1a5333e248, started 2026-12-18T16:21:32Z, CLASSIFY_EXTRA empty, CLASSIFY_RUNS=5
+
+## 1. pins, diff, versions  (2026-12-18T16:21:32Z)
+base   f588f93ad0083a71f5216204fa72af8e2b058bc7
+head   6f29f8f4debdabd1070aea0444a3ff56d9a6658e
+main   3fe5f55011e4af5ad185bbe72455d6824f6982ce (trial merge target)
+merge-base(main, head) = f588f93ad0083a71f5216204fa72af8e2b058bc7
+CHECK ok   merge base of head and main = f588f93ad0083a71f5216204fa72af8e2b058bc7
+PR head now: 6f29f8f4debdabd1070aea0444a3ff56d9a6658e; moved since the card: no
+main now: 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+PR commits (UTC):
+  c65792f0395b50a3a4a916c9107c06a6442631d1 2026-12-17T08:56:17+00:00 DRavlic Take the proxy's chain height from a quorum of validators
+  20c252cac998744fa8296fd15f50f27fd6c3ffca 2026-12-17T08:59:13+00:00 DRavlic Let one fresh report move the proxy's height by at most one block
+  6f29f8f4debdabd1070aea0444a3ff56d9a6658e 2026-12-17T10:12:17+00:00 DRavlic Merge remote-tracking branch 'origin/main' into fix/proxy-proposer-height-from-quorum
+   docs/specs/payment-latency-v1.md      |   2 +-
+   wallet-proxy/rpc-routing.js           |  75 ++++++++++++++++---------
+   wallet-proxy/test_proposer_quorum.js  |  94 ++++++++++++++++++++++++++++++++
+   wallet-proxy/test_proposer_routing.js | 100 +++++++++++++++++++++-------------
+   4 files changed, 207 insertions(+), 64 deletions(-)
+CHECK ok   PR diff touches 4 files (got 4)
+image node:20.20.2-bookworm digest node@sha256:8f693eaa7e0a8e71560c9a82b55fd54c2ae920a2ba5d2cde28bac7d1c01c9ba5 id sha256:8f693eaa7e0a8e71560c9a82b55fd54c2ae920a2ba5d2cde28bac7d1c01c9ba5
+node v20.20.2 npm 10.8.2
+limits: --memory 1536m --memory-swap 1536m --cpus 2 --pids-limit 512 --network none (tests)
+loopback inside the test container: bind 127.0.0.2 ok port true
+review scripts: review-run.sh 689f7121b233bf84a9ec841556a182b2a1406c2acd2f694a81c828cfe923fa38; mutants.py 25960e988861f62d71025e2d02d2ca1facf3ff810091b26d60b14c2f9f153f4f; tests/review_pr796_edge.js 19c83653508f801a7e86487efa6c3e020fa70710083cb7b69e6700ad808c72a0; 
+
+## 2. trees and dependencies  (2026-12-18T16:23:22Z)
+Auto-merging docs/specs/payment-latency-v1.md
+Auto-merging wallet-proxy/rpc-routing.js
+Auto-merging wallet-proxy/test_proposer_routing.js
+CHECK ok   trial merge of head onto main 3fe5f55011e4af5ad185bbe72455d6824f6982ce is clean
+merged tree = 24a0185b8703e9d525c38187f88446a6d67cd62a (local only, parents: 3fe5f55011e4af5ad185bbe72455d6824f6982ce 6f29f8f4debdabd1070aea0444a3ff56d9a6658e)
+red tree = base + wallet-proxy/test_proposer_quorum.js from head; status:
+  ?? wallet-proxy/test_proposer_quorum.js
+CHECK ok   wallet-proxy/package-lock.json identical in base/head/merged/red (cd0949ac7b30ee0a78f50b8c1c898ebe33ebbf5c)
+  npm | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+  npm | npm notice To update run: npm install -g npm@12.2.3
+  npm | npm notice
+CHECK ok   npm ci --ignore-scripts (the only networked step)
+CHECK ok   base: wallet-proxy/node_modules is git-ignored
+CHECK ok   head: wallet-proxy/node_modules is git-ignored
+CHECK ok   red: wallet-proxy/node_modules is git-ignored
+CHECK ok   merged: wallet-proxy/node_modules is git-ignored
+
+## 3. full wallet-proxy suite per file, then node run_tests.js, at base, head, trial merge  (2026-12-18T16:24:13Z)
+SUITE base rc=0 test_a666_roundtrip.js
+SUITE base rc=0 test_authenticated_edge_profile.js
+SUITE base rc=0 test_authorization.js
+SUITE base rc=0 test_b23_offer_finality_routing.js
+SUITE base rc=0 test_bridge_destination_config.js
+SUITE base rc=0 test_eth_fast_lane_driver.js
+SUITE base rc=0 test_fastpay_certificate_finality.js
+SUITE base rc=0 test_fastpay_certificate_outbox.js
+SUITE base rc=0 test_fastpay_channel_isolation.js
+SUITE base rc=0 test_fastpay_committee_quorum.js
+SUITE base rc=0 test_fastpay_durable.js
+SUITE base rc=0 test_fastpay_fence_status_admission.js
+SUITE base rc=0 test_fastpay_fence_status_budget.js
+SUITE base rc=0 test_fastpay_fence_status_fanout.js
+SUITE base rc=0 test_fastpay_hot_path.js
+SUITE base rc=0 test_fastpay_instant_push.js
+SUITE base rc=0 test_fastpay_quorum.js
+SUITE base rc=0 test_fastpay_route_warmup.js
+SUITE base rc=0 test_fastpay_rpc_v2.js
+SUITE base rc=0 test_fastpay_v3_certificate_finality.js
+SUITE base rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE base rc=0 test_fastpay_wal.js
+SUITE base rc=0 test_full_pipeline.js
+SUITE base rc=0 test_gate3.js
+SUITE base rc=0 test_gate4.js
+SUITE base rc=0 test_gate5.js
+SUITE base rc=0 test_gate6_7.js
+SUITE base rc=0 test_gate8.js
+SUITE base rc=0 test_http_route_auth_inventory.js
+SUITE base rc=0 test_ingress_permit_activate.js
+SUITE base rc=0 test_large_supply_json_exactness.js
+SUITE base rc=0 test_legacy_shielded_certification.js
+SUITE base rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE base rc=0 test_live_bridge_wrapper_regression.js
+SUITE base rc=0 test_message_protocol.js
+SUITE base rc=0 test_mutation_admission_queue.js
+SUITE base rc=0 test_native_session.js
+SUITE base rc=0 test_navcoin_export_jobs.js
+SUITE base rc=0 test_navcoin_market_data.js
+SUITE base rc=0 test_navcoin_return_jobs.js
+SUITE base rc=0 test_navcoin_return_relay_driver.js
+SUITE base rc=0 test_navswap_adapter.js
+SUITE base rc=0 test_navswap_atomic.js
+SUITE base rc=0 test_navswap_env.js
+SUITE base rc=0 test_navswap_onoff_settings.js
+SUITE base rc=0 test_navswap_policy_persistence.js
+SUITE base rc=0 test_navswap_request_boolean_config.js
+SUITE base rc=0 test_owned_objects_cursor_passthrough.js
+SUITE base rc=0 test_owned_objects_fleet_agreement.js
+SUITE base rc=0 test_p0_crash_and_resource_caps.js
+SUITE base rc=0 test_partitioned_admission.js
+SUITE base rc=0 test_pftl_private_swap.js
+SUITE base rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE base rc=0 test_pnok_fix_jobs.js
+SUITE base rc=0 test_pnok_worker_timeout_limits.js
+SUITE base rc=0 test_private_actions.js
+SUITE base rc=0 test_proposer_idle.js
+SUITE base rc=0 test_proposer_routing.js
+SUITE base rc=0 test_public_auth_boundary_regression.js
+SUITE base rc=0 test_public_read_cache.js
+SUITE base rc=0 test_read_replica_routing.js
+SUITE base rc=0 test_rpc_connection_lifecycle.js
+SUITE base rc=0 test_security.js
+SUITE base rc=0 test_shielded_round_prewarm.js
+SUITE base rc=0 test_solana_root_recipient_discovery.js
+SUITE base rc=0 test_trustless_bridge_http_v2.js
+SUITE base rc=0 test_trustless_bridge_jobs_v2.js
+SUITE base rc=0 test_wallet_feed_owned_completeness.js
+SUITE base rc=0 test_wallet_feed_revision_notification.js
+SUITE base rc=0 test_wallet_static_security.js
+SUITE base rc=0 test_wallet_upstream_concurrency.js
+SUITE base rc=0 test_wave2_security_hardening.js
+SUITE base rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL base files=73 pass=73 fail=0 failing=[]
+CHECK ok   base: reproducible per-file failures = [] (got [])
+CHECK ok   base: 127.0.0.2 file test_fastpay_fence_status_budget.js passes on Linux
+CHECK ok   base: 127.0.0.2 file test_p0_crash_and_resource_caps.js passes on Linux
+CHECK ok   base: 127.0.0.2 file test_partitioned_admission.js passes on Linux
+CHECK ok   base: 127.0.0.2 file test_proposer_routing.js passes on Linux
+OFFICIAL base try 1 | 5 !== 0
+OFFICIAL base try 1 | at main (/src/wallet-proxy/test_fastpay_certificate_finality.js:101:10)
+OFFICIAL base try 1 | actual: 5,
+OFFICIAL base try 1 rc=1 pass_lines=6 failing=[test_fastpay_certificate_finality.js] :: AssertionError [ERR_ASSERTION]: critical path must return before any slow replication acknowledgement
+OFFICIAL base RETRY try 1 stopped on test_fastpay_certificate_finality.js, a file the PR does not change (classified in step 4); retrying
+OFFICIAL base try 2 | 2 !== 4
+OFFICIAL base try 2 | actual: 2,
+OFFICIAL base try 2 | expected: 4,
+OFFICIAL base try 2 rc=1 pass_lines=15 failing=[test_fastpay_instant_push.js] :: AssertionError [ERR_ASSERTION]: drained socket must receive deferred snapshot updates
+OFFICIAL base RETRY try 2 stopped on test_fastpay_instant_push.js, a file the PR does not change (classified in step 4); retrying
+OFFICIAL base try 3 rc=0 pass_lines=73 failing=[] 
+OFFICIAL base wallet-proxy regression suite passed (73/73)
+CHECK ok   node wallet-proxy/run_tests.js at base rc=0 (timing flakes retried, max 6 tries)
+SUITE head rc=0 test_a666_roundtrip.js
+SUITE head rc=0 test_authenticated_edge_profile.js
+SUITE head rc=0 test_authorization.js
+SUITE head rc=0 test_b23_offer_finality_routing.js
+SUITE head rc=0 test_bridge_destination_config.js
+SUITE head rc=0 test_eth_fast_lane_driver.js
+SUITE head rc=0 test_fastpay_certificate_finality.js
+SUITE head rc=0 test_fastpay_certificate_outbox.js
+SUITE head rc=0 test_fastpay_channel_isolation.js
+SUITE head rc=0 test_fastpay_committee_quorum.js
+SUITE head rc=0 test_fastpay_durable.js
+SUITE head rc=0 test_fastpay_fence_status_admission.js
+SUITE head rc=0 test_fastpay_fence_status_budget.js
+SUITE head rc=0 test_fastpay_fence_status_fanout.js
+SUITE head rc=0 test_fastpay_hot_path.js
+SUITE head rc=0 test_fastpay_instant_push.js
+SUITE head rc=0 test_fastpay_quorum.js
+SUITE head rc=0 test_fastpay_route_warmup.js
+SUITE head rc=0 test_fastpay_rpc_v2.js
+SUITE head rc=0 test_fastpay_v3_certificate_finality.js
+SUITE head rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE head rc=0 test_fastpay_wal.js
+SUITE head rc=0 test_full_pipeline.js
+SUITE head rc=0 test_gate3.js
+SUITE head rc=0 test_gate4.js
+SUITE head rc=0 test_gate5.js
+SUITE head rc=0 test_gate6_7.js
+SUITE head rc=0 test_gate8.js
+SUITE head rc=0 test_http_route_auth_inventory.js
+SUITE head rc=0 test_ingress_permit_activate.js
+SUITE head rc=0 test_large_supply_json_exactness.js
+SUITE head rc=0 test_legacy_shielded_certification.js
+SUITE head rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE head rc=0 test_live_bridge_wrapper_regression.js
+SUITE head rc=0 test_message_protocol.js
+SUITE head rc=0 test_mutation_admission_queue.js
+SUITE head rc=0 test_native_session.js
+SUITE head rc=0 test_navcoin_export_jobs.js
+SUITE head rc=0 test_navcoin_market_data.js
+SUITE head rc=0 test_navcoin_return_jobs.js
+SUITE head rc=0 test_navcoin_return_relay_driver.js
+SUITE head rc=0 test_navswap_adapter.js
+SUITE head rc=0 test_navswap_atomic.js
+SUITE head rc=0 test_navswap_env.js
+SUITE head rc=0 test_navswap_onoff_settings.js
+SUITE head rc=0 test_navswap_policy_persistence.js
+SUITE head rc=0 test_navswap_request_boolean_config.js
+SUITE head rc=0 test_owned_objects_cursor_passthrough.js
+SUITE head rc=0 test_owned_objects_fleet_agreement.js
+SUITE head rc=0 test_p0_crash_and_resource_caps.js
+SUITE head rc=0 test_partitioned_admission.js
+SUITE head rc=0 test_pftl_private_swap.js
+SUITE head rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE head rc=0 test_pnok_fix_jobs.js
+SUITE head rc=0 test_pnok_worker_timeout_limits.js
+SUITE head rc=0 test_private_actions.js
+SUITE head rc=0 test_proposer_idle.js
+SUITE head rc=0 test_proposer_quorum.js
+SUITE head rc=0 test_proposer_routing.js
+SUITE head rc=0 test_public_auth_boundary_regression.js
+SUITE head rc=0 test_public_read_cache.js
+SUITE head rc=0 test_read_replica_routing.js
+SUITE head rc=0 test_rpc_connection_lifecycle.js
+SUITE head rc=0 test_security.js
+SUITE head rc=0 test_shielded_round_prewarm.js
+SUITE head rc=0 test_solana_root_recipient_discovery.js
+SUITE head rc=0 test_trustless_bridge_http_v2.js
+SUITE head rc=0 test_trustless_bridge_jobs_v2.js
+SUITE head rc=0 test_wallet_feed_owned_completeness.js
+SUITE head rc=0 test_wallet_feed_revision_notification.js
+SUITE head rc=0 test_wallet_static_security.js
+SUITE head rc=0 test_wallet_upstream_concurrency.js
+SUITE head rc=0 test_wave2_security_hardening.js
+SUITE head rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL head files=74 pass=74 fail=0 failing=[]
+CHECK ok   head: reproducible per-file failures = [] (got [])
+CHECK ok   head: 127.0.0.2 file test_fastpay_fence_status_budget.js passes on Linux
+CHECK ok   head: 127.0.0.2 file test_p0_crash_and_resource_caps.js passes on Linux
+CHECK ok   head: 127.0.0.2 file test_partitioned_admission.js passes on Linux
+CHECK ok   head: 127.0.0.2 file test_proposer_routing.js passes on Linux
+OFFICIAL head try 1 rc=0 pass_lines=74 failing=[] 
+OFFICIAL head wallet-proxy regression suite passed (74/74)
+CHECK ok   node wallet-proxy/run_tests.js at head rc=0 (timing flakes retried, max 6 tries)
+SUITE merged rc=0 test_a666_roundtrip.js
+SUITE merged rc=0 test_authenticated_edge_profile.js
+SUITE merged rc=0 test_authorization.js
+SUITE merged rc=0 test_b23_offer_finality_routing.js
+SUITE merged rc=0 test_bridge_destination_config.js
+SUITE merged rc=0 test_eth_fast_lane_driver.js
+SUITE merged rc=0 test_fastpay_certificate_finality.js
+SUITE merged rc=0 test_fastpay_certificate_outbox.js
+SUITE merged rc=0 test_fastpay_channel_isolation.js
+SUITE merged rc=0 test_fastpay_committee_quorum.js
+SUITE merged rc=0 test_fastpay_durable.js
+SUITE merged rc=0 test_fastpay_fence_status_admission.js
+SUITE merged rc=0 test_fastpay_fence_status_budget.js
+SUITE merged rc=0 test_fastpay_fence_status_fanout.js
+SUITE merged rc=0 test_fastpay_hot_path.js
+SUITE merged rc=0 test_fastpay_instant_push.js
+SUITE merged rc=0 test_fastpay_outbox_single_writer.js
+SUITE merged rc=0 test_fastpay_quorum.js
+SUITE merged rc=0 test_fastpay_route_warmup.js
+SUITE merged rc=0 test_fastpay_rpc_v2.js
+SUITE merged rc=0 test_fastpay_v3_certificate_finality.js
+SUITE merged rc=0 test_fastpay_v3_held_effect_delivery.js
+SUITE merged rc=0 test_fastpay_wal.js
+SUITE merged rc=0 test_full_pipeline.js
+SUITE merged rc=0 test_gate3.js
+SUITE merged rc=0 test_gate4.js
+SUITE merged rc=0 test_gate5.js
+SUITE merged rc=0 test_gate6_7.js
+SUITE merged rc=0 test_gate8.js
+SUITE merged rc=0 test_http_route_auth_inventory.js
+SUITE merged rc=0 test_ingress_permit_activate.js
+SUITE merged rc=0 test_large_supply_json_exactness.js
+SUITE merged rc=0 test_legacy_shielded_certification.js
+SUITE merged rc=0 test_legacy_shielded_certification_node_binary.js
+SUITE merged rc=0 test_live_bridge_wrapper_regression.js
+SUITE merged rc=0 test_message_protocol.js
+SUITE merged rc=0 test_mutation_admission_queue.js
+SUITE merged rc=0 test_native_session.js
+SUITE merged rc=0 test_navcoin_export_jobs.js
+SUITE merged rc=0 test_navcoin_market_data.js
+SUITE merged rc=0 test_navcoin_return_jobs.js
+SUITE merged rc=0 test_navcoin_return_relay_driver.js
+SUITE merged rc=0 test_navswap_adapter.js
+SUITE merged rc=0 test_navswap_atomic.js
+SUITE merged rc=0 test_navswap_env.js
+SUITE merged rc=0 test_navswap_onoff_settings.js
+SUITE merged rc=0 test_navswap_policy_persistence.js
+SUITE merged rc=0 test_navswap_request_boolean_config.js
+SUITE merged rc=0 test_owned_objects_cursor_passthrough.js
+SUITE merged rc=0 test_owned_objects_fleet_agreement.js
+SUITE merged rc=0 test_p0_crash_and_resource_caps.js
+SUITE merged rc=0 test_partitioned_admission.js
+SUITE merged rc=0 test_pftl_private_swap.js
+SUITE merged rc=0 test_pfusdc_withdrawal_jobs.js
+SUITE merged rc=0 test_pnok_fix_jobs.js
+SUITE merged rc=0 test_pnok_worker_timeout_limits.js
+SUITE merged rc=0 test_private_actions.js
+SUITE merged rc=0 test_proposer_idle.js
+SUITE merged rc=0 test_proposer_quorum.js
+SUITE merged rc=0 test_proposer_routing.js
+SUITE merged rc=0 test_public_auth_boundary_regression.js
+SUITE merged rc=0 test_public_read_cache.js
+SUITE merged rc=0 test_read_replica_routing.js
+SUITE merged rc=0 test_rpc_connection_lifecycle.js
+SUITE merged rc=0 test_security.js
+SUITE merged rc=0 test_shielded_round_prewarm.js
+SUITE merged rc=0 test_solana_root_recipient_discovery.js
+SUITE merged rc=0 test_trustless_bridge_http_v2.js
+SUITE merged rc=0 test_trustless_bridge_jobs_v2.js
+SUITE merged rc=0 test_wallet_feed_owned_completeness.js
+SUITE merged rc=0 test_wallet_feed_revision_notification.js
+SUITE merged rc=0 test_wallet_static_security.js
+SUITE merged rc=0 test_wallet_upstream_concurrency.js
+SUITE merged rc=0 test_wave2_security_hardening.js
+SUITE merged rc=0 test_websocket_mutation_concurrency.js
+SUITE_TOTAL merged files=75 pass=75 fail=0 failing=[]
+CHECK ok   merged: reproducible per-file failures = [] (got [])
+CHECK ok   merged: 127.0.0.2 file test_fastpay_fence_status_budget.js passes on Linux
+CHECK ok   merged: 127.0.0.2 file test_p0_crash_and_resource_caps.js passes on Linux
+CHECK ok   merged: 127.0.0.2 file test_partitioned_admission.js passes on Linux
+CHECK ok   merged: 127.0.0.2 file test_proposer_routing.js passes on Linux
+OFFICIAL merged try 1 rc=0 pass_lines=75 failing=[] 
+OFFICIAL merged wallet-proxy regression suite passed (75/75)
+CHECK ok   node wallet-proxy/run_tests.js at merged rc=0 (timing flakes retried, max 6 tries)
+
+## 4. single-tree failures: every file with a first-try failure on any tree, 5 runs alone on base, head and merged  (2026-12-18T16:49:20Z)
+first-try failures base: [test_fastpay_certificate_finality.js test_fastpay_instant_push.js]
+first-try failures head: []
+first-try failures merged: []
+CLASSIFY_EXTRA=[]
+files to classify: [test_fastpay_certificate_finality.js test_fastpay_instant_push.js]
+CLASSIFY test_fastpay_certificate_finality.js base failed 0/5
+CLASSIFY test_fastpay_certificate_finality.js head failed 0/5
+CLASSIFY test_fastpay_certificate_finality.js merged failed 0/5
+CLASSIFY_RESULT test_fastpay_certificate_finality.js base=0/5 head=0/5 merged=0/5 touched_by_pr=0 -> pre-existing/timing (file not changed by the PR)
+CHECK ok   test_fastpay_certificate_finality.js: not a PR-caused failure
+CLASSIFY test_fastpay_instant_push.js base failed 0/5
+CLASSIFY test_fastpay_instant_push.js head failed 0/5
+  | AssertionError [ERR_ASSERTION]: drained socket must receive deferred snapshot updates
+CLASSIFY test_fastpay_instant_push.js merged failed 1/5
+CLASSIFY_RESULT test_fastpay_instant_push.js base=0/5 head=0/5 merged=1/5 touched_by_pr=0 -> pre-existing/timing (file not changed by the PR)
+CHECK ok   test_fastpay_instant_push.js: not a PR-caused failure
+
+## 5. red/green: the PR's test_proposer_quorum.js  (2026-12-18T16:51:34Z)
+REDGREEN red rc=1 pass_lines=1
+  red | PASS a finality answer one block above the quorum moves the proposer choice at once
+  red | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  red |   actual: 'v2',
+  red |   expected: 'v0',
+  red |   operator: 'strictEqual'
+CHECK ok   red (base + PR test only) fails on an assertion (rc=1)
+REDGREEN head rc=0 pass_lines=6
+  head | PASS a finality answer one block above the quorum moves the proposer choice at once
+  head | PASS a single answer two blocks above the quorum does not move the proposer choice
+  head | PASS one validator reporting a far higher height does not move the proposer choice
+  head | PASS the proposer choice follows once a quorum reports the new height
+  head | PASS with fewer than a quorum of fresh reports there is no proposer preference
+  head | PASS a submit fails over to the next validator when the preferred one is unreachable
+CHECK ok   head passes (rc=0, 6 PASS lines)
+REDGREEN merged rc=0 pass_lines=6
+  merged | PASS a finality answer one block above the quorum moves the proposer choice at once
+  merged | PASS a single answer two blocks above the quorum does not move the proposer choice
+  merged | PASS one validator reporting a far higher height does not move the proposer choice
+  merged | PASS the proposer choice follows once a quorum reports the new height
+  merged | PASS with fewer than a quorum of fresh reports there is no proposer preference
+  merged | PASS a submit fails over to the next validator when the preferred one is unreachable
+CHECK ok   merged passes (rc=0, 6 PASS lines)
+
+## 6. review-only edge cases at head and base (review_pr796_edge.js)  (2026-12-18T16:51:38Z)
+inserted: head ?? wallet-proxy/review_pr796_edge.js 
+EDGE head CASE e01 PASS fleet of 1 (quorum 1): one report at 10 -> next 11 % 1 = v0 :: expected=pref:v0 actual=pref:v0
+EDGE head CASE e02 PASS fleet of 3 (quorum 3): 2 fresh reports -> no preference :: expected=rotate actual=rotate
+EDGE head CASE e03 PASS fleet of 3 (quorum 3): 3 reports at 10 -> 11 % 3 = v2 :: expected=pref:v2 actual=pref:v2
+EDGE head CASE e04 PASS fleet of 2 (quorum 2): 1 fresh report -> no preference :: expected=rotate actual=rotate
+EDGE head CASE e05 FAIL duplicate endpoint: v0+v1 share one host:port; reports from 2 distinct endpoints (a, c) of 4 entries, quorum 3 -> spec: no preference :: expected=rotate actual=pref:v3
+EDGE head CASE e06 PASS read replica that is also a fleet endpoint -> create() refuses the config :: expected=throw:overlaps actual=throw:overlaps
+EDGE head CASE e07 PASS read replica (not in fleet) reporting 11 while the quorum is at 10 -> ignored, stays 11 % 4 = v3 :: expected=pref:v3 actual=pref:v3
+EDGE head CASE e08 PASS backward clock step of 5 s after 3 reports -> reports dropped, no preference (also after the clock returns) :: expected=rotate/rotate actual=rotate/rotate
+EDGE head CASE e09 PASS report age exactly PROPOSER_TIP_TTL_MS (15000) -> still fresh; 15001 -> no preference :: expected=pref:v3/rotate actual=pref:v3/rotate
+EDGE head CASE e10 PASS height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v0/pref:v0/pref:v3
+EDGE head CASE e11 PASS lead of exactly 1 block via status: quorum at 10, v3 reports 11 -> 12 % 4 = v0 :: expected=pref:v0 actual=pref:v0
+EDGE head CASE e12 PASS lead of 2 blocks via status: quorum at 10, v3 reports 12 -> ignored, 11 % 4 = v3 :: expected=pref:v3 actual=pref:v3
+EDGE head CASE e13 PASS spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v1
+EDGE head CASE e14 PASS steady chain: a quorum re-reports the same height 10 s later -> report time refreshed, preference still set at 16 s :: expected=pref:v3 actual=pref:v3
+EDGE head EDGE_SUMMARY cases=14 failed=1
+EDGE head exit=1
+CHECK ok   head: all 14 edge cases reported
+CHECK ok   head: failing edge cases = [e05] (got [e05])
+inserted: base ?? wallet-proxy/review_pr796_edge.js 
+EDGE base CASE e01 PASS fleet of 1 (quorum 1): one report at 10 -> next 11 % 1 = v0 :: expected=pref:v0 actual=pref:v0
+EDGE base CASE e02 FAIL fleet of 3 (quorum 3): 2 fresh reports -> no preference :: expected=rotate actual=pref:v2
+EDGE base CASE e03 PASS fleet of 3 (quorum 3): 3 reports at 10 -> 11 % 3 = v2 :: expected=pref:v2 actual=pref:v2
+EDGE base CASE e04 FAIL fleet of 2 (quorum 2): 1 fresh report -> no preference :: expected=rotate actual=pref:v1
+EDGE base CASE e05 FAIL duplicate endpoint: v0+v1 share one host:port; reports from 2 distinct endpoints (a, c) of 4 entries, quorum 3 -> spec: no preference :: expected=rotate actual=pref:v3
+EDGE base CASE e06 PASS read replica that is also a fleet endpoint -> create() refuses the config :: expected=throw:overlaps actual=throw:overlaps
+EDGE base CASE e07 FAIL read replica (not in fleet) reporting 11 while the quorum is at 10 -> ignored, stays 11 % 4 = v3 :: expected=pref:v3 actual=pref:v0
+EDGE base CASE e08 PASS backward clock step of 5 s after 3 reports -> reports dropped, no preference (also after the clock returns) :: expected=rotate/rotate actual=rotate/rotate
+EDGE base CASE e09 PASS report age exactly PROPOSER_TIP_TTL_MS (15000) -> still fresh; 15001 -> no preference :: expected=pref:v3/rotate actual=pref:v3/rotate
+EDGE base CASE e10 PASS height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v0/pref:v0/pref:v3
+EDGE base CASE e11 PASS lead of exactly 1 block via status: quorum at 10, v3 reports 11 -> 12 % 4 = v0 :: expected=pref:v0 actual=pref:v0
+EDGE base CASE e12 FAIL lead of 2 blocks via status: quorum at 10, v3 reports 12 -> ignored, 11 % 4 = v3 :: expected=pref:v3 actual=pref:v1
+EDGE base CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v2
+EDGE base CASE e14 PASS steady chain: a quorum re-reports the same height 10 s later -> report time refreshed, preference still set at 16 s :: expected=pref:v3 actual=pref:v3
+EDGE base EDGE_SUMMARY cases=14 failed=6
+EDGE base exit=1
+CHECK ok   base: all 14 edge cases reported
+CHECK ok   base: failing edge cases = [e02 e04 e05 e07 e12 e13] (got [e02 e04 e05 e07 e12 e13])
+
+## 7. mutants of wallet-proxy/rpc-routing.js at head (each applied alone, then restored)  (2026-12-18T16:51:41Z)
+MUTANT M01 PROPOSER_TIP_MAX_LEAD_BLOCKS 1n -> 2n (a single report may lead the quorum by 2): head L1488
+MUTANT M01   - L1488:     const PROPOSER_TIP_MAX_LEAD_BLOCKS = 1n;
+MUTANT M01   + L1488:     const PROPOSER_TIP_MAX_LEAD_BLOCKS = 2n;
+CHECK ok   M01 applied exactly once
+MUTANT M01 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M01 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M01 test test_proposer_quorum.js rc=1
+MUTANT M01 kill test_proposer_quorum.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M01 kill test_proposer_quorum.js  | actual: 'v2',
+MUTANT M01 test test_proposer_routing.js rc=0
+MUTANT M01 edge CASE e12 FAIL lead of 2 blocks via status: quorum at 10, v3 reports 12 -> ignored, 11 % 4 = v3 :: expected=pref:v3 actual=pref:v1
+MUTANT M01 edge CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v2
+MUTANT_RESULT M01 KILLED pr_tests=[test_proposer_quorum.js] edge=[e12 e13]
+CHECK ok   M01 killed
+CHECK ok   M01 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M02 PROPOSER_TIP_MAX_LEAD_BLOCKS 1n -> 0n (no single-report lead): head L1488
+MUTANT M02   - L1488:     const PROPOSER_TIP_MAX_LEAD_BLOCKS = 1n;
+MUTANT M02   + L1488:     const PROPOSER_TIP_MAX_LEAD_BLOCKS = 0n;
+CHECK ok   M02 applied exactly once
+MUTANT M02 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M02 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M02 test test_proposer_quorum.js rc=1
+MUTANT M02 kill test_proposer_quorum.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M02 kill test_proposer_quorum.js  | actual: 'v3',
+MUTANT M02 test test_proposer_routing.js rc=1
+MUTANT M02 kill test_proposer_routing.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M02 kill test_proposer_routing.js  | actual: 'validator-1',
+MUTANT M02 edge CASE e10 FAIL height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v3/pref:v3/pref:v3
+MUTANT M02 edge CASE e11 FAIL lead of exactly 1 block via status: quorum at 10, v3 reports 11 -> 12 % 4 = v0 :: expected=pref:v0 actual=pref:v3
+MUTANT M02 edge CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v0
+MUTANT_RESULT M02 KILLED pr_tests=[test_proposer_quorum.js test_proposer_routing.js] edge=[e10 e11 e13]
+CHECK ok   M02 killed
+CHECK ok   M02 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M03 quorumObservedTipHeight(): heights[quorum - 1] -> heights[quorum] (off by one rank): head L1636
+MUTANT M03   - L1636:         const leadLimit = heights[quorum - 1] + PROPOSER_TIP_MAX_LEAD_BLOCKS;
+MUTANT M03   + L1636:         const leadLimit = (heights[quorum] ?? heights[quorum - 1]) + PROPOSER_TIP_MAX_LEAD_BLOCKS;
+CHECK ok   M03 applied exactly once
+MUTANT M03 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M03 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M03 test test_proposer_quorum.js rc=0
+MUTANT M03 test test_proposer_routing.js rc=1
+MUTANT M03 kill test_proposer_routing.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M03 kill test_proposer_routing.js  | actual: 'validator-1',
+MUTANT M03 edge CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v0
+MUTANT_RESULT M03 KILLED pr_tests=[test_proposer_routing.js] edge=[e13]
+CHECK ok   M03 killed
+CHECK ok   M03 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M04 quorumObservedTipHeight(): accept one report fewer than a quorum: head L1634
+MUTANT M04   - L1634:         if (heights.length < quorum) return null;
+MUTANT M04   + L1634:         if (heights.length < quorum - 1) return null;
+CHECK ok   M04 applied exactly once
+MUTANT M04 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M04 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M04 test test_proposer_quorum.js rc=1
+MUTANT M04 kill test_proposer_quorum.js  | TypeError: Cannot mix BigInt and other types, use explicit conversions
+MUTANT M04 test test_proposer_routing.js rc=0
+MUTANT M04 edge CASE e02 FAIL fleet of 3 (quorum 3): 2 fresh reports -> no preference :: expected=rotate actual=error:Cannot mix BigInt and other types, use explicit conversions
+MUTANT M04 edge CASE e04 FAIL fleet of 2 (quorum 2): 1 fresh report -> no preference :: expected=rotate actual=error:Cannot mix BigInt and other types, use explicit conversions
+MUTANT_RESULT M04 KILLED pr_tests=[test_proposer_quorum.js] edge=[e02 e04]
+CHECK ok   M04 killed
+CHECK ok   M04 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M05 recordObservedTipHeight(): drop the isFleetValidatorEndpoint filter (replicas count): head L1612
+MUTANT M05   - L1612:         if (!isFleetValidatorEndpoint(endpoint)) return;
+MUTANT M05   + (line removed)
+CHECK ok   M05 applied exactly once
+MUTANT M05 stat  wallet-proxy/rpc-routing.js | 1 -
+MUTANT M05 stat  1 file changed, 1 deletion(-)
+MUTANT M05 test test_proposer_quorum.js rc=0
+MUTANT M05 test test_proposer_routing.js rc=0
+MUTANT_RESULT M05 SURVIVED pr_tests=[] edge=[]
+CHECK ok   M05 survives (equivalent, README)
+CHECK ok   M05 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M06 pruneStaleValidatorTips(): never delete stale reports: head L1598
+MUTANT M06   - L1598:             if (!isTipObservationFresh(observation, now)) validatorTipHeights.delete(key);
+MUTANT M06   + L1598:             if (false) validatorTipHeights.delete(key);
+CHECK ok   M06 applied exactly once
+MUTANT M06 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M06 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M06 test test_proposer_quorum.js rc=1
+MUTANT M06 kill test_proposer_quorum.js  | AssertionError [ERR_ASSERTION]: fewer than a quorum of fresh reports must not set a preference
+MUTANT M06 kill test_proposer_quorum.js  | actual: false,
+MUTANT M06 test test_proposer_routing.js rc=1
+MUTANT M06 kill test_proposer_routing.js  | AssertionError [ERR_ASSERTION]: duplicate replica after expiry + clock rollback must stay round-robin
+MUTANT M06 kill test_proposer_routing.js  | actual: 1,
+MUTANT M06 edge CASE e08 FAIL backward clock step of 5 s after 3 reports -> reports dropped, no preference (also after the clock returns) :: expected=rotate/rotate actual=pref:v3/pref:v3
+MUTANT M06 edge CASE e09 FAIL report age exactly PROPOSER_TIP_TTL_MS (15000) -> still fresh; 15001 -> no preference :: expected=pref:v3/rotate actual=pref:v3/pref:v3
+MUTANT M06 edge CASE e10 FAIL height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v0/pref:v0/pref:v0
+MUTANT_RESULT M06 KILLED pr_tests=[test_proposer_quorum.js test_proposer_routing.js] edge=[e08 e09 e10]
+CHECK ok   M06 killed
+CHECK ok   M06 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M07 recordObservedTipHeight(): an equal height no longer refreshes the report time (>= -> >): head L1615
+MUTANT M07   - L1615:         if (!previous || height >= previous.height) {
+MUTANT M07   + L1615:         if (!previous || height > previous.height) {
+CHECK ok   M07 applied exactly once
+MUTANT M07 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M07 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M07 test test_proposer_quorum.js rc=0
+MUTANT M07 test test_proposer_routing.js rc=0
+MUTANT M07 edge CASE e14 FAIL steady chain: a quorum re-reports the same height 10 s later -> report time refreshed, preference still set at 16 s :: expected=pref:v3 actual=rotate
+MUTANT_RESULT M07 KILLED pr_tests=[] edge=[e14]
+CHECK ok   M07 killed
+CHECK ok   M07 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M08 isTipObservationFresh(): TTL bound <= -> < (age exactly TTL counts as stale): head L1592
+MUTANT M08   - L1592:         return ageMs >= 0 && ageMs <= PROPOSER_TIP_TTL_MS;
+MUTANT M08   + L1592:         return ageMs >= 0 && ageMs < PROPOSER_TIP_TTL_MS;
+CHECK ok   M08 applied exactly once
+MUTANT M08 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M08 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M08 test test_proposer_quorum.js rc=0
+MUTANT M08 test test_proposer_routing.js rc=0
+MUTANT M08 edge CASE e09 FAIL report age exactly PROPOSER_TIP_TTL_MS (15000) -> still fresh; 15001 -> no preference :: expected=pref:v3/rotate actual=rotate/rotate
+MUTANT_RESULT M08 KILLED pr_tests=[] edge=[e09]
+CHECK ok   M08 killed
+CHECK ok   M08 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M09 isTipObservationFresh(): drop the ageMs >= 0 guard (backward clock step keeps reports): head L1592
+MUTANT M09   - L1592:         return ageMs >= 0 && ageMs <= PROPOSER_TIP_TTL_MS;
+MUTANT M09   + L1592:         return ageMs <= PROPOSER_TIP_TTL_MS;
+CHECK ok   M09 applied exactly once
+MUTANT M09 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M09 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M09 test test_proposer_quorum.js rc=0
+MUTANT M09 test test_proposer_routing.js rc=0
+MUTANT M09 edge CASE e08 FAIL backward clock step of 5 s after 3 reports -> reports dropped, no preference (also after the clock returns) :: expected=rotate/rotate actual=pref:v3/pref:v3
+MUTANT_RESULT M09 KILLED pr_tests=[] edge=[e08]
+CHECK ok   M09 killed
+CHECK ok   M09 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M10 quorumObservedTipHeight(): take the highest report, no lead cap: head L1637
+MUTANT M10   - L1637:         return heights.find((height) => height <= leadLimit);
+MUTANT M10   + L1637:         return heights[0];
+CHECK ok   M10 applied exactly once
+MUTANT M10 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M10 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M10 test test_proposer_quorum.js rc=1
+MUTANT M10 kill test_proposer_quorum.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M10 kill test_proposer_quorum.js  | actual: 'v2',
+MUTANT M10 test test_proposer_routing.js rc=0
+MUTANT M10 edge CASE e12 FAIL lead of 2 blocks via status: quorum at 10, v3 reports 12 -> ignored, 11 % 4 = v3 :: expected=pref:v3 actual=pref:v1
+MUTANT M10 edge CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v2
+MUTANT_RESULT M10 KILLED pr_tests=[test_proposer_quorum.js] edge=[e12 e13]
+CHECK ok   M10 killed
+CHECK ok   M10 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+MUTANT M11 quorumObservedTipHeight(): sort ascending instead of descending: head L1635
+MUTANT M11   - L1635:         heights.sort((a, b) => (a > b ? -1 : a < b ? 1 : 0));
+MUTANT M11   + L1635:         heights.sort((a, b) => (a > b ? 1 : a < b ? -1 : 0));
+CHECK ok   M11 applied exactly once
+MUTANT M11 stat  wallet-proxy/rpc-routing.js | 2 +-
+MUTANT M11 stat  1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M11 test test_proposer_quorum.js rc=1
+MUTANT M11 kill test_proposer_quorum.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M11 kill test_proposer_quorum.js  | actual: 'v3',
+MUTANT M11 test test_proposer_routing.js rc=1
+MUTANT M11 kill test_proposer_routing.js  | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+MUTANT M11 kill test_proposer_routing.js  | actual: 'validator-1',
+MUTANT M11 edge CASE e10 FAIL height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v3/pref:v3/pref:v3
+MUTANT M11 edge CASE e11 FAIL lead of exactly 1 block via status: quorum at 10, v3 reports 11 -> 12 % 4 = v0 :: expected=pref:v0 actual=pref:v3
+MUTANT M11 edge CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v3
+MUTANT_RESULT M11 KILLED pr_tests=[test_proposer_quorum.js test_proposer_routing.js] edge=[e10 e11 e13]
+CHECK ok   M11 killed
+CHECK ok   M11 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+
+## 8. revert: remove every inserted review file, worktrees back to their commits  (2026-12-18T16:53:58Z)
+before: head ?? wallet-proxy/review_pr796_edge.js 
+before: base ?? wallet-proxy/review_pr796_edge.js 
+before: red ?? wallet-proxy/test_proposer_quorum.js 
+after:  base status_lines=0 diff_lines=0 HEAD=f588f93ad0083a71f5216204fa72af8e2b058bc7
+CHECK ok   base clean after revert
+after:  head status_lines=0 diff_lines=0 HEAD=6f29f8f4debdabd1070aea0444a3ff56d9a6658e
+CHECK ok   head clean after revert
+after:  red status_lines=0 diff_lines=0 HEAD=f588f93ad0083a71f5216204fa72af8e2b058bc7
+CHECK ok   red clean after revert
+CHECK ok   merged clean (trial merge commit is local only, never pushed)
+
+RESULT fails=0
