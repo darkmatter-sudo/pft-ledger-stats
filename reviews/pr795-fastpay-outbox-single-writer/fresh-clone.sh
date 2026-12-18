@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Fresh anonymous check of the published PR #795 review: clone darkmatter-sudo/pft-ledger-stats at a
+# pinned commit with no credentials, verify reviews/pr795-fastpay-outbox-single-writer/SHA256SUMS, then rerun
+# review-run.sh FROM THE CLONE (every step: pins, per-file suites at base/head/trial merge, red/green, fix proof, edge tests, two-container case, mutants, revert)
+# against a postfiatl1v2 clone, and require its own "RESULT fails=0". Finally every file of the folder
+# must return HTTP 200 as a raw URL pinned to the commit.
+# Usage: fresh-clone.sh <pft-ledger-stats-commit-sha> <postfiatl1v2 clone>
+#   (prints to stdout; the caller tees it to a log). Scratch lives under ~/.cache and is removed.
+set -uo pipefail
+export TZ=UTC
+PIN=${1:?usage: fresh-clone.sh <commit-sha> <postfiatl1v2 clone>}
+L1V2=${2:?usage: fresh-clone.sh <commit-sha> <postfiatl1v2 clone>}
+REPO=https://github.com/darkmatter-sudo/pft-ledger-stats.git
+RAW=https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats
+DIR=reviews/pr795-fastpay-outbox-single-writer
+for tool in git curl sha256sum awk diff docker; do
+  command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
+done
+FAILS=0
+check() { local what=$1; shift
+  if "$@"; then echo "CHECK ok   $what"; else echo "CHECK FAIL $what"; FAILS=$((FAILS + 1)); fi; }
+WORK=$(mktemp -d "$HOME/.cache/pr795fresh.XXXXXX"); chmod 755 "$WORK"
+trap 'rm -rf "$WORK"' EXIT
+
+echo "pr795 fresh clone - $(date -u +%FT%TZ) - $REPO @ $PIN"
+echo "## A. anonymous clone of the review repo, checksums"
+echo "\$ git clone -q $REPO <tmp>/stats && git -C <tmp>/stats checkout -q $PIN"
+if ! { GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q "$REPO" "$WORK/stats" \
+       && git -C "$WORK/stats" checkout -q "$PIN"; }; then echo "clone failed"; exit 1; fi
+check "HEAD = $PIN" [ "$(git -C "$WORK/stats" rev-parse HEAD)" = "$PIN" ]
+D=$WORK/stats/$DIR
+echo "\$ (cd $DIR && sha256sum -c SHA256SUMS)"
+(cd "$D" && sha256sum -c SHA256SUMS); rc=$?
+check "sha256sum -c SHA256SUMS exit 0" [ $rc = 0 ]
+check "SHA256SUMS lists every other file of the folder" \
+  diff <(cd "$D" && git ls-files | grep -vx SHA256SUMS | sort) <(awk '{print $2}' "$D/SHA256SUMS" | sed 's/^\*//' | sort)
+
+echo "## B. rerun review-run.sh from the clone"
+echo "\$ bash $DIR/review-run.sh <postfiatl1v2 clone> <tmp>/scratch"
+bash "$D/review-run.sh" "$L1V2" "$WORK/scratch" >"$WORK/rerun.log" 2>&1; rc=$?
+grep -E '^(## |CHECK |SUITE_TOTAL |REDGREEN |EDGE [a-z]+ CASE |XC |MUTANT_RESULT |RESULT )' "$WORK/rerun.log" |
+  sed "s|$WORK|<tmp>|g"
+check "review-run.sh from the clone exit 0" [ $rc = 0 ]
+check "review-run.sh from the clone ends with RESULT fails=0" [ "$(tail -1 "$WORK/rerun.log")" = "RESULT fails=0" ]
+
+echo "## C. every folder file as a raw URL pinned to $PIN"
+while read -r f; do
+  code=$(curl -s -o "$WORK/raw" -w '%{http_code}' "$RAW/$PIN/$DIR/$f")
+  same=no; cmp -s "$WORK/raw" "$D/$f" && same=yes
+  echo "$code $RAW/$PIN/$DIR/$f identical=$same"
+  check "raw $f: HTTP 200 and identical to the clone" [ "$code:$same" = "200:yes" ]
+done < <(cd "$D" && git ls-files)
+
+echo
+echo "RESULT fails=$FAILS"
+[ "$FAILS" -eq 0 ]
