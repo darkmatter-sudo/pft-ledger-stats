@@ -1,0 +1,201 @@
+pr796 fresh clone - 2026-12-18T16:56:11Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 89c2c7369a5428ca5e1732a7331618b685f5f726
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 89c2c7369a5428ca5e1732a7331618b685f5f726
+CHECK ok   HEAD = 89c2c7369a5428ca5e1732a7331618b685f5f726
+$ (cd reviews/pr796-proposer-quorum && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+mutants.py: OK
+review-run.sh: OK
+tests/review_pr796_edge.js: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. rerun review-run.sh from the clone
+$ bash reviews/pr796-proposer-quorum/review-run.sh <postfiatl1v2 clone> <tmp>/scratch
+RERUN ## 1. pins, diff, versions  (2026-12-18T16:56:32Z)
+RERUN CHECK ok   merge base of head and main = f588f93ad0083a71f5216204fa72af8e2b058bc7
+RERUN CHECK ok   PR diff touches 4 files (got 4)
+RERUN ## 2. trees and dependencies  (2026-12-18T16:57:56Z)
+RERUN CHECK ok   trial merge of head onto main 3fe5f55011e4af5ad185bbe72455d6824f6982ce is clean
+RERUN CHECK ok   wallet-proxy/package-lock.json identical in base/head/merged/red (cd0949ac7b30ee0a78f50b8c1c898ebe33ebbf5c)
+RERUN   npm | npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+RERUN   npm | npm notice To update run: npm install -g npm@12.2.3
+RERUN   npm | npm notice
+RERUN CHECK ok   npm ci --ignore-scripts (the only networked step)
+RERUN CHECK ok   base: wallet-proxy/node_modules is git-ignored
+RERUN CHECK ok   head: wallet-proxy/node_modules is git-ignored
+RERUN CHECK ok   red: wallet-proxy/node_modules is git-ignored
+RERUN CHECK ok   merged: wallet-proxy/node_modules is git-ignored
+RERUN ## 3. full wallet-proxy suite per file, then node run_tests.js, at base, head, trial merge  (2026-12-18T16:58:31Z)
+RERUN SUITE base rc=1 retry_rc=0 retries=1 test_read_replica_routing.js
+RERUN   | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+RERUN   | actual: false,
+RERUN SUITE_TOTAL base files=73 pass=73 fail=0 failing=[]
+RERUN CHECK ok   base: reproducible per-file failures = [] (got [])
+RERUN CHECK ok   base: 127.0.0.2 file test_fastpay_fence_status_budget.js passes on Linux
+RERUN CHECK ok   base: 127.0.0.2 file test_p0_crash_and_resource_caps.js passes on Linux
+RERUN CHECK ok   base: 127.0.0.2 file test_partitioned_admission.js passes on Linux
+RERUN CHECK ok   base: 127.0.0.2 file test_proposer_routing.js passes on Linux
+RERUN OFFICIAL base try 1 rc=0 pass_lines=73 failing=[] 
+RERUN OFFICIAL base wallet-proxy regression suite passed (73/73)
+RERUN CHECK ok   node wallet-proxy/run_tests.js at base rc=0 (timing flakes retried, max 6 tries)
+RERUN SUITE_TOTAL head files=74 pass=74 fail=0 failing=[]
+RERUN CHECK ok   head: reproducible per-file failures = [] (got [])
+RERUN CHECK ok   head: 127.0.0.2 file test_fastpay_fence_status_budget.js passes on Linux
+RERUN CHECK ok   head: 127.0.0.2 file test_p0_crash_and_resource_caps.js passes on Linux
+RERUN CHECK ok   head: 127.0.0.2 file test_partitioned_admission.js passes on Linux
+RERUN CHECK ok   head: 127.0.0.2 file test_proposer_routing.js passes on Linux
+RERUN OFFICIAL head try 1 rc=0 pass_lines=74 failing=[] 
+RERUN OFFICIAL head wallet-proxy regression suite passed (74/74)
+RERUN CHECK ok   node wallet-proxy/run_tests.js at head rc=0 (timing flakes retried, max 6 tries)
+RERUN SUITE_TOTAL merged files=75 pass=75 fail=0 failing=[]
+RERUN CHECK ok   merged: reproducible per-file failures = [] (got [])
+RERUN CHECK ok   merged: 127.0.0.2 file test_fastpay_fence_status_budget.js passes on Linux
+RERUN CHECK ok   merged: 127.0.0.2 file test_p0_crash_and_resource_caps.js passes on Linux
+RERUN CHECK ok   merged: 127.0.0.2 file test_partitioned_admission.js passes on Linux
+RERUN CHECK ok   merged: 127.0.0.2 file test_proposer_routing.js passes on Linux
+RERUN OFFICIAL merged try 1 rc=0 pass_lines=75 failing=[] 
+RERUN OFFICIAL merged wallet-proxy regression suite passed (75/75)
+RERUN CHECK ok   node wallet-proxy/run_tests.js at merged rc=0 (timing flakes retried, max 6 tries)
+RERUN ## 4. single-tree failures: every file with a first-try failure on any tree, 5 runs alone on base, head and merged  (2026-12-18T17:22:12Z)
+RERUN CLASSIFY_EXTRA=[]
+RERUN CLASSIFY test_read_replica_routing.js base failed 0/5
+RERUN CLASSIFY test_read_replica_routing.js head failed 0/5
+RERUN CLASSIFY test_read_replica_routing.js merged failed 0/5
+RERUN CLASSIFY_RESULT test_read_replica_routing.js base=0/5 head=0/5 merged=0/5 touched_by_pr=0 -> pre-existing/timing (file not changed by the PR)
+RERUN CHECK ok   test_read_replica_routing.js: not a PR-caused failure
+RERUN ## 5. red/green: the PR's test_proposer_quorum.js  (2026-12-18T17:22:37Z)
+RERUN REDGREEN red rc=1 pass_lines=1
+RERUN   red | PASS a finality answer one block above the quorum moves the proposer choice at once
+RERUN   red | AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+RERUN   red |   actual: 'v2',
+RERUN   red |   expected: 'v0',
+RERUN   red |   operator: 'strictEqual'
+RERUN CHECK ok   red (base + PR test only) fails on an assertion (rc=1)
+RERUN REDGREEN head rc=0 pass_lines=6
+RERUN   head | PASS a finality answer one block above the quorum moves the proposer choice at once
+RERUN   head | PASS a single answer two blocks above the quorum does not move the proposer choice
+RERUN   head | PASS one validator reporting a far higher height does not move the proposer choice
+RERUN   head | PASS the proposer choice follows once a quorum reports the new height
+RERUN   head | PASS with fewer than a quorum of fresh reports there is no proposer preference
+RERUN   head | PASS a submit fails over to the next validator when the preferred one is unreachable
+RERUN CHECK ok   head passes (rc=0, 6 PASS lines)
+RERUN REDGREEN merged rc=0 pass_lines=6
+RERUN   merged | PASS a finality answer one block above the quorum moves the proposer choice at once
+RERUN   merged | PASS a single answer two blocks above the quorum does not move the proposer choice
+RERUN   merged | PASS one validator reporting a far higher height does not move the proposer choice
+RERUN   merged | PASS the proposer choice follows once a quorum reports the new height
+RERUN   merged | PASS with fewer than a quorum of fresh reports there is no proposer preference
+RERUN   merged | PASS a submit fails over to the next validator when the preferred one is unreachable
+RERUN CHECK ok   merged passes (rc=0, 6 PASS lines)
+RERUN ## 6. review-only edge cases at head and base (review_pr796_edge.js)  (2026-12-18T17:22:39Z)
+RERUN EDGE head CASE e01 PASS fleet of 1 (quorum 1): one report at 10 -> next 11 % 1 = v0 :: expected=pref:v0 actual=pref:v0
+RERUN EDGE head CASE e02 PASS fleet of 3 (quorum 3): 2 fresh reports -> no preference :: expected=rotate actual=rotate
+RERUN EDGE head CASE e03 PASS fleet of 3 (quorum 3): 3 reports at 10 -> 11 % 3 = v2 :: expected=pref:v2 actual=pref:v2
+RERUN EDGE head CASE e04 PASS fleet of 2 (quorum 2): 1 fresh report -> no preference :: expected=rotate actual=rotate
+RERUN EDGE head CASE e05 FAIL duplicate endpoint: v0+v1 share one host:port; reports from 2 distinct endpoints (a, c) of 4 entries, quorum 3 -> spec: no preference :: expected=rotate actual=pref:v3
+RERUN EDGE head CASE e06 PASS read replica that is also a fleet endpoint -> create() refuses the config :: expected=throw:overlaps actual=throw:overlaps
+RERUN EDGE head CASE e07 PASS read replica (not in fleet) reporting 11 while the quorum is at 10 -> ignored, stays 11 % 4 = v3 :: expected=pref:v3 actual=pref:v3
+RERUN EDGE head CASE e08 PASS backward clock step of 5 s after 3 reports -> reports dropped, no preference (also after the clock returns) :: expected=rotate/rotate actual=rotate/rotate
+RERUN EDGE head CASE e09 PASS report age exactly PROPOSER_TIP_TTL_MS (15000) -> still fresh; 15001 -> no preference :: expected=pref:v3/rotate actual=pref:v3/rotate
+RERUN EDGE head CASE e10 PASS height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v0/pref:v0/pref:v3
+RERUN EDGE head CASE e11 PASS lead of exactly 1 block via status: quorum at 10, v3 reports 11 -> 12 % 4 = v0 :: expected=pref:v0 actual=pref:v0
+RERUN EDGE head CASE e12 PASS lead of 2 blocks via status: quorum at 10, v3 reports 12 -> ignored, 11 % 4 = v3 :: expected=pref:v3 actual=pref:v3
+RERUN EDGE head CASE e13 PASS spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v1
+RERUN EDGE head CASE e14 PASS steady chain: a quorum re-reports the same height 10 s later -> report time refreshed, preference still set at 16 s :: expected=pref:v3 actual=pref:v3
+RERUN EDGE head EDGE_SUMMARY cases=14 failed=1
+RERUN EDGE head exit=1
+RERUN CHECK ok   head: all 14 edge cases reported
+RERUN CHECK ok   head: failing edge cases = [e05] (got [e05])
+RERUN EDGE base CASE e01 PASS fleet of 1 (quorum 1): one report at 10 -> next 11 % 1 = v0 :: expected=pref:v0 actual=pref:v0
+RERUN EDGE base CASE e02 FAIL fleet of 3 (quorum 3): 2 fresh reports -> no preference :: expected=rotate actual=pref:v2
+RERUN EDGE base CASE e03 PASS fleet of 3 (quorum 3): 3 reports at 10 -> 11 % 3 = v2 :: expected=pref:v2 actual=pref:v2
+RERUN EDGE base CASE e04 FAIL fleet of 2 (quorum 2): 1 fresh report -> no preference :: expected=rotate actual=pref:v1
+RERUN EDGE base CASE e05 FAIL duplicate endpoint: v0+v1 share one host:port; reports from 2 distinct endpoints (a, c) of 4 entries, quorum 3 -> spec: no preference :: expected=rotate actual=pref:v3
+RERUN EDGE base CASE e06 PASS read replica that is also a fleet endpoint -> create() refuses the config :: expected=throw:overlaps actual=throw:overlaps
+RERUN EDGE base CASE e07 FAIL read replica (not in fleet) reporting 11 while the quorum is at 10 -> ignored, stays 11 % 4 = v3 :: expected=pref:v3 actual=pref:v0
+RERUN EDGE base CASE e08 PASS backward clock step of 5 s after 3 reports -> reports dropped, no preference (also after the clock returns) :: expected=rotate/rotate actual=rotate/rotate
+RERUN EDGE base CASE e09 PASS report age exactly PROPOSER_TIP_TTL_MS (15000) -> still fresh; 15001 -> no preference :: expected=pref:v3/rotate actual=pref:v3/rotate
+RERUN EDGE base CASE e10 PASS height regression: v0 reports 11 then 10 (5 s later, others re-report 10) -> the 11 is kept until it expires :: expected=pref:v0/pref:v0/pref:v3 actual=pref:v0/pref:v0/pref:v3
+RERUN EDGE base CASE e11 PASS lead of exactly 1 block via status: quorum at 10, v3 reports 11 -> 12 % 4 = v0 :: expected=pref:v0 actual=pref:v0
+RERUN EDGE base CASE e12 FAIL lead of 2 blocks via status: quorum at 10, v3 reports 12 -> ignored, 11 % 4 = v3 :: expected=pref:v3 actual=pref:v1
+RERUN EDGE base CASE e13 FAIL spread heights 10/11/12/13 (quorum 3): 3rd highest 11 + 1 lead = 12 -> 13 % 4 = v1 :: expected=pref:v1 actual=pref:v2
+RERUN EDGE base CASE e14 PASS steady chain: a quorum re-reports the same height 10 s later -> report time refreshed, preference still set at 16 s :: expected=pref:v3 actual=pref:v3
+RERUN EDGE base EDGE_SUMMARY cases=14 failed=6
+RERUN EDGE base exit=1
+RERUN CHECK ok   base: all 14 edge cases reported
+RERUN CHECK ok   base: failing edge cases = [e02 e04 e05 e07 e12 e13] (got [e02 e04 e05 e07 e12 e13])
+RERUN ## 7. mutants of wallet-proxy/rpc-routing.js at head (each applied alone, then restored)  (2026-12-18T17:22:43Z)
+RERUN CHECK ok   M01 applied exactly once
+RERUN MUTANT_RESULT M01 KILLED pr_tests=[test_proposer_quorum.js] edge=[e12 e13]
+RERUN CHECK ok   M01 killed
+RERUN CHECK ok   M01 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M02 applied exactly once
+RERUN MUTANT_RESULT M02 KILLED pr_tests=[test_proposer_quorum.js test_proposer_routing.js] edge=[e10 e11 e13]
+RERUN CHECK ok   M02 killed
+RERUN CHECK ok   M02 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M03 applied exactly once
+RERUN MUTANT_RESULT M03 KILLED pr_tests=[test_proposer_routing.js] edge=[e13]
+RERUN CHECK ok   M03 killed
+RERUN CHECK ok   M03 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M04 applied exactly once
+RERUN MUTANT_RESULT M04 KILLED pr_tests=[test_proposer_quorum.js] edge=[e02 e04]
+RERUN CHECK ok   M04 killed
+RERUN CHECK ok   M04 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M05 applied exactly once
+RERUN MUTANT_RESULT M05 SURVIVED pr_tests=[] edge=[]
+RERUN CHECK ok   M05 survives (equivalent, README)
+RERUN CHECK ok   M05 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M06 applied exactly once
+RERUN MUTANT_RESULT M06 KILLED pr_tests=[test_proposer_quorum.js test_proposer_routing.js] edge=[e08 e09 e10]
+RERUN CHECK ok   M06 killed
+RERUN CHECK ok   M06 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M07 applied exactly once
+RERUN MUTANT_RESULT M07 KILLED pr_tests=[] edge=[e14]
+RERUN CHECK ok   M07 killed
+RERUN CHECK ok   M07 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M08 applied exactly once
+RERUN MUTANT_RESULT M08 KILLED pr_tests=[] edge=[e09]
+RERUN CHECK ok   M08 killed
+RERUN CHECK ok   M08 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M09 applied exactly once
+RERUN MUTANT_RESULT M09 KILLED pr_tests=[] edge=[e08]
+RERUN CHECK ok   M09 killed
+RERUN CHECK ok   M09 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M10 applied exactly once
+RERUN MUTANT_RESULT M10 KILLED pr_tests=[test_proposer_quorum.js] edge=[e12 e13]
+RERUN CHECK ok   M10 killed
+RERUN CHECK ok   M10 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN CHECK ok   M11 applied exactly once
+RERUN MUTANT_RESULT M11 KILLED pr_tests=[test_proposer_quorum.js test_proposer_routing.js] edge=[e10 e11 e13]
+RERUN CHECK ok   M11 killed
+RERUN CHECK ok   M11 restored (blob 24538a580990209e06ab8ee96c9c26a4c7eb91e7)
+RERUN ## 8. revert: remove every inserted review file, worktrees back to their commits  (2026-12-18T17:24:44Z)
+RERUN CHECK ok   base clean after revert
+RERUN CHECK ok   head clean after revert
+RERUN CHECK ok   red clean after revert
+RERUN CHECK ok   merged clean (trial merge commit is local only, never pushed)
+RERUN RESULT fails=0
+CHECK ok   review-run.sh from the clone exit 0
+CHECK ok   review-run.sh from the clone ends with RESULT fails=0
+## C. every folder file as a raw URL pinned to 89c2c7369a5428ca5e1732a7331618b685f5f726
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/.gitignore identical=yes
+CHECK ok   raw .gitignore: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/README.md identical=yes
+CHECK ok   raw README.md: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/SHA256SUMS identical=yes
+CHECK ok   raw SHA256SUMS: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/fresh-clone.sh identical=yes
+CHECK ok   raw fresh-clone.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/logs/01-review-run.log identical=yes
+CHECK ok   raw logs/01-review-run.log: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/mutants.py identical=yes
+CHECK ok   raw mutants.py: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/review-run.sh identical=yes
+CHECK ok   raw review-run.sh: HTTP 200 and identical to the clone
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/89c2c7369a5428ca5e1732a7331618b685f5f726/reviews/pr796-proposer-quorum/tests/review_pr796_edge.js identical=yes
+CHECK ok   raw tests/review_pr796_edge.js: HTTP 200 and identical to the clone
+
+CLONE_RESULT fails=0
