@@ -65,6 +65,9 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 02 took 02:2
    `finally` then deletes the moved lock of the starter that already holds it. The result: the refusing starter gets
    a raw `EEXIST`, not `held by another writer`, and the displaced writer fails closed on its next write. Suggested:
    map that `EEXIST` to the held error, and re-check `lockContent(lockPath) === content` at the end of `acquireLock()`.
+   A related refusal message shows up without any mutant: in run 02 the unmutated head's e18 got one writer, six
+   `held by another writer` and one `lock changed while it was being taken over` (`logs/02-review-run.log` L423; e18
+   passes because it asserts at most one writer). Refusals from the takeover path do not all use the held message.
 6. **Observation: lock identity is host + pid** (x01/x02, L453-461). Two containers sharing the outbox volume with
    the **same hostname**, both running node as PID 1: the second takes over the first's live lock at once. The first
    then logs `stopped writing … lost its writer lock` on its next heartbeat (one writer remains). With different
@@ -91,7 +94,7 @@ Run: `bash review-run.sh <postfiatl1v2 clone> <new empty dir>` (run 02 took 02:2
 | e15 | 220 | load error releases the lock | PASS | FAIL |
 | e16 | 231 | two paths, one process → both open | PASS | FAIL |
 | e17 | 259 | 8 processes, fresh JSON file → OK=1 HELD=7 | PASS | FAIL (8 OK) |
-| e18 | 265 | 8 processes, dead-pid WAL lock → at most 1 writes | PASS (OK=1 HELD=7) | FAIL (8 OK) |
+| e18 | 265 | 8 processes, dead-pid WAL lock → at most 1 writes | PASS (run 02 L423: OK=1 HELD=6 OTHER=1 `lock changed while it was being taken over`; run 01 L423: OK=1 HELD=7) | FAIL (8 OK) |
 | e19 | 277 | new lock appears before the move → put back, we refuse | PASS | FAIL |
 | e20 | 292 | third lock during the put-back → we refuse, one lock remains | PASS | FAIL |
 
