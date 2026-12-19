@@ -1,0 +1,86 @@
+# memos fresh clone | 2026-12-19T06:44:29Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ env GIT_TERMINAL_PROMPT=0 git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/repo
+
+(exit 0)
+$ git -c advice.detachedHead=false checkout -q 15719b116055ecc6de7812ed47014b521e86356a
+
+(exit 0)
+$ git rev-parse HEAD
+15719b116055ecc6de7812ed47014b521e86356a
+(exit 0)
+$ cat memos/SHA256SUMS
+5474b54115b3bafee421039980afde219bce7334890fe6aa5e17d7d2762f426c  data/window.json
+f315e5ebf82285250816fc387726cc68351297af3ad9de015ca92fdf5d61d126  data/ledgers.jsonl
+8e0a703bb0304186b50e2c85b899450bed5a7001ad0af30d6fbe02dbb65f496c  data/tx.jsonl
+3a8e95e43c926623900cbb1984a6144743af9de7e9d6be759ef7640dbb66a28a  data/crosscheck.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  data/retries.jsonl
+32affac00b1f8714894ce229b49dca2ac612744d89be1b7ac5dc1a2950c8cd0b  report/REPORT.md
+1b2097cf2f007851bf9f7e18ef43974df7fecb73fc8213a4eee669349dee99d2  report/summary.json
+adb39a46fbb580eb96778360ed69febf4f7eebb45c8be170af03085ff3da08fc  report/by_type.csv
+bb3095335d181d37ee9cc2ae5ce2448ee1932b1fa26b775d576b94e6f8b620b7  report/labels.csv
+8a967a83bc3f28bd21a9065ec6e4394ae49b4de1c0e5053441fdb93bca496606  report/bytes.csv
+b0cc350fc35081e6a2a273391e4f37ba49be98491c0e49ce601d3f5feaf121b3  report/senders.csv
+66aed03b8a40b5041d3842ab548ffd4f253f757d9391ba5b3604c819b4ecf808  report/series.csv
+(exit 0)
+$ sh -c cd "$1" && sha256sum -c SHA256SUMS _ memos
+data/window.json: OK
+data/ledgers.jsonl: OK
+data/tx.jsonl: OK
+data/crosscheck.jsonl: OK
+data/retries.jsonl: OK
+report/REPORT.md: OK
+report/summary.json: OK
+report/by_type.csv: OK
+report/labels.csv: OK
+report/bytes.csv: OK
+report/senders.csv: OK
+report/series.csv: OK
+(exit 0)
+$ <py> -m pytest -q -p no:cacheprovider tests/test_memos.py
+........................................................                 [100%]
+56 passed in 1.21s
+(exit 0)
+$ unshare -rn sh -c ip -o link | cut -d: -f2 | tr -d " " | tr "\n" " "; echo "<- links in this namespace"
+curl -s -m 5 -o /dev/null https://github.com/; echo "network probe rc=$?"
+"$1" -I "$2/analyze_memos.py" --data "$2/data" --out "$3" --xcheck "$2/data/crosscheck.jsonl" _ <py> memos <tmp>/re
+lo <- links in this namespace
+network probe rc=6
+CHECK coverage ok ledgers=20000 expected=20000 missing=0 duplicate=0 outside=0 first_missing=[] first_dup=[]
+CHECK chain ok links=19999 breaks=0 first=[]
+CHECK anchor ok ledger=9029500 own=ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528 collected=ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528 preflight_match=True
+CHECK headers ok ledgers_failing=0 first=[]
+CHECK reconcile ok ledgers=20000 tx_rows=4749 header_tx_total=4749 mismatches=0 orphan_ledgers=0 first=[]
+CHECK unique_tx ok duplicates=0
+CHECK memo_blob ok memo_txs_wellformed=77 not_in_blob=0 first=[]
+CHECK no_memodata ok rows_with_extra_fields=0 first=[]
+CHECK crosscheck ok rows=50 expected=50 memo=25 no_memo=25 seed=[20261219] second_differs=0 collected_not_in_tx_jsonl=0 first=[]
+SUMMARY txs=4749 memo_txs=77 share=1.6214% memos_ser_bytes=8904 blob_bytes=882129 storage_share=1.0094%
+ANALYZE_RESULT fails=0
+(exit 0)
+$ diff -r memos/report <tmp>/re
+
+(exit 0)
+$ grep -c MemoData in committed data (expect 0 per file)
+memos/data/window.json 0
+memos/data/crosscheck.jsonl 0
+memos/data/ledgers.jsonl 0
+memos/data/retries.jsonl 0
+memos/data/tx.jsonl 0
+$ grep -n -e ^-  -e | ok | -e | FAIL | memos/report/REPORT.md
+9:| coverage | ok | ledgers=20000 expected=20000 missing=0 duplicate=0 outside=0 first_missing=[] first_dup=[] |
+10:| chain | ok | links=19999 breaks=0 first=[] |
+11:| anchor | ok | ledger=9029500 own=ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528 collected=ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528 preflight_match=True |
+12:| headers | ok | ledgers_failing=0 first=[] |
+13:| reconcile | ok | ledgers=20000 tx_rows=4749 header_tx_total=4749 mismatches=0 orphan_ledgers=0 first=[] |
+14:| unique_tx | ok | duplicates=0 |
+15:| memo_blob | ok | memo_txs_wellformed=77 not_in_blob=0 first=[] |
+16:| no_memodata | ok | rows_with_extra_fields=0 first=[] |
+17:| crosscheck | ok | rows=50 expected=50 memo=25 no_memo=25 seed=[20261219] second_differs=0 collected_not_in_tx_jsonl=0 first=[] |
+21:- transactions: **4749** in 3753 of 20000 ledgers; senders: 42
+22:- transactions with at least one memo: **77** (1.6214%), memos: 77, malformed: 0, memo senders: 1
+23:- memo bytes: MemoData 7518 B, MemoType+MemoData+MemoFormat 8134 B, serialized Memos fields 8904 B
+24:- storage share: serialized Memos = **1.0094%** of all tx_blob bytes (8904 / 882129), 0.2991% of tx_blob+meta bytes; memo-bearing transactions are 2.6417% of tx_blob bytes
+25:- top memo sender: 100.0% of memo transactions
+26:- per-1000-ledger memo-transaction share: 0.0% to 9.0253% over 20 buckets (`series.csv`)
+(exit 0)
+2026-12-19T06:44:47Z CLONE_RESULT fails=0
