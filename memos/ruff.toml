@@ -1,0 +1,8 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "B", "I"]
+
+[lint.isort]
+known-first-party = ["lib_memos", "collect_memos", "analyze_memos", "crosscheck_memos", "lib_hashverify"]
