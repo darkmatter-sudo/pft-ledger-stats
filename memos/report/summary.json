@@ -1,0 +1,135 @@
+{
+ "by_type": [
+  {
+   "blob_bytes": 770777,
+   "memo_tx_share_pct": 1.8403,
+   "memo_txs": 77,
+   "memos": 77,
+   "memos_ser_bytes": 8904,
+   "txs": 4184,
+   "type": "Payment"
+  },
+  {
+   "blob_bytes": 55384,
+   "memo_tx_share_pct": 0.0,
+   "memo_txs": 0,
+   "memos": 0,
+   "memos_ser_bytes": 0,
+   "txs": 301,
+   "type": "NFTokenBurn"
+  },
+  {
+   "blob_bytes": 55968,
+   "memo_tx_share_pct": 0.0,
+   "memo_txs": 0,
+   "memos": 0,
+   "memos_ser_bytes": 0,
+   "txs": 264,
+   "type": "NFTokenMint"
+  }
+ ],
+ "bytes": {
+  "blob_len_memo_txs": {
+   "n": 77,
+   "p0": 300,
+   "p100": 307,
+   "p50": 300,
+   "p90": 307,
+   "p99": 307
+  },
+  "blob_len_no_memo_txs": {
+   "n": 4672,
+   "p0": 182,
+   "p100": 212,
+   "p50": 182,
+   "p90": 184,
+   "p99": 212
+  },
+  "memo_data_len_per_memo": {
+   "n": 77,
+   "p0": 95,
+   "p100": 102,
+   "p50": 95,
+   "p90": 102,
+   "p99": 102
+  },
+  "memo_field_bytes_per_memo_tx": {
+   "n": 77,
+   "p0": 103,
+   "p100": 110,
+   "p50": 103,
+   "p90": 110,
+   "p99": 110
+  },
+  "memos_ser_len_per_memo_tx": {
+   "n": 77,
+   "p0": 113,
+   "p100": 120,
+   "p50": 113,
+   "p90": 120,
+   "p99": 120
+  }
+ },
+ "checks": {
+  "anchor": true,
+  "chain": true,
+  "coverage": true,
+  "crosscheck": true,
+  "headers": true,
+  "memo_blob": true,
+  "no_memodata": true,
+  "reconcile": true,
+  "unique_tx": true
+ },
+ "labels": [
+  {
+   "data_bytes": 7518,
+   "memo_format": "v4",
+   "memo_type": "pf.ptr",
+   "memos": 77,
+   "senders": 1,
+   "share_pct": 100.0
+  }
+ ],
+ "ledgers_with_txs": 3753,
+ "memo_data_bytes": 7518,
+ "memo_field_bytes": 8134,
+ "memo_malformed_txs": 0,
+ "memo_senders": 1,
+ "memo_share_of_blob_meta_pct": 0.2991,
+ "memo_share_of_blob_pct": 1.0094,
+ "memo_tx_blob_share_pct": 2.6417,
+ "memo_tx_share_pct": 1.6214,
+ "memo_txs": 77,
+ "memos": 77,
+ "memos_ser_bytes": 8904,
+ "senders": 42,
+ "series": {
+  "buckets": 20,
+  "memo_tx_share_max_pct": 9.0253,
+  "memo_tx_share_min_pct": 0.0
+ },
+ "top_sender_share_pct": 100.0,
+ "top_senders": [
+  {
+   "account_token": "6adbbcc824d4",
+   "memo_data_bytes": 7518,
+   "memo_tx_share_pct": 100.0,
+   "memo_txs": 77,
+   "memos_ser_bytes": 8904,
+   "txs": 77
+  }
+ ],
+ "tx_blob_bytes": 882129,
+ "tx_meta_bytes": 2094762,
+ "txs": 4749,
+ "window": {
+  "anchor_hash": "ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528",
+  "end": 9029500,
+  "first_close": "2026-12-18T10:17:42Z",
+  "last_close": "2026-12-19T03:06:13Z",
+  "ledgers": 20000,
+  "pin": "d1ff20001be299396390ededff333efee6a04943",
+  "start": 9009501
+ }
+}

@@ -1,0 +1,28 @@
+# memos collection | 2026-12-19T03:14:57Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+code commit: 4f176234f597bd86d6a52dcc4cdc7656f31a28f4
+memos/ code changes vs commit (empty = clean): []
+2026-12-19T03:14:58Z PREFLIGHT complete_ledgers=8950054-9029672 validated=9029672 window=9009501-9029500 (20000 ledgers) inside=True closed=True
+2026-12-19T03:14:58Z ANCHOR ledger 9029500 own=ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528 validated=True public=ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528 match=True
+2026-12-19T03:14:58Z START ledger=9009501 end=9029500 gap=0.5s
+2026-12-19T03:25:05Z PROGRESS ledger=9010500 done=1000/20000 rate=1.65 ledgers/s requests={"ledger": 1185, "server_info": 1} retries=0
+2026-12-19T03:35:18Z PROGRESS ledger=9011500 done=2000/20000 rate=1.64 ledgers/s requests={"ledger": 2359, "server_info": 1} retries=0
+2026-12-19T03:45:22Z PROGRESS ledger=9012500 done=3000/20000 rate=1.65 ledgers/s requests={"ledger": 3548, "server_info": 1} retries=0
+2026-12-19T03:55:24Z PROGRESS ledger=9013500 done=4000/20000 rate=1.65 ledgers/s requests={"ledger": 4737, "server_info": 1} retries=0
+2026-12-19T04:05:19Z PROGRESS ledger=9014500 done=5000/20000 rate=1.66 ledgers/s requests={"ledger": 5908, "server_info": 1} retries=0
+2026-12-19T04:15:22Z PROGRESS ledger=9015500 done=6000/20000 rate=1.66 ledgers/s requests={"ledger": 7102, "server_info": 1} retries=0
+2026-12-19T04:25:32Z PROGRESS ledger=9016500 done=7000/20000 rate=1.65 ledgers/s requests={"ledger": 8295, "server_info": 1} retries=0
+2026-12-19T04:35:32Z PROGRESS ledger=9017500 done=8000/20000 rate=1.66 ledgers/s requests={"ledger": 9477, "server_info": 1} retries=0
+2026-12-19T04:45:34Z PROGRESS ledger=9018500 done=9000/20000 rate=1.66 ledgers/s requests={"ledger": 10661, "server_info": 1} retries=0
+2026-12-19T04:55:41Z PROGRESS ledger=9019500 done=10000/20000 rate=1.65 ledgers/s requests={"ledger": 11859, "server_info": 1} retries=0
+2026-12-19T05:05:42Z PROGRESS ledger=9020500 done=11000/20000 rate=1.66 ledgers/s requests={"ledger": 13041, "server_info": 1} retries=0
+2026-12-19T05:15:43Z PROGRESS ledger=9021500 done=12000/20000 rate=1.66 ledgers/s requests={"ledger": 14227, "server_info": 1} retries=0
+2026-12-19T05:25:50Z PROGRESS ledger=9022500 done=13000/20000 rate=1.66 ledgers/s requests={"ledger": 15416, "server_info": 1} retries=0
+2026-12-19T05:35:57Z PROGRESS ledger=9023500 done=14000/20000 rate=1.66 ledgers/s requests={"ledger": 16598, "server_info": 1} retries=0
+2026-12-19T05:46:02Z PROGRESS ledger=9024500 done=15000/20000 rate=1.66 ledgers/s requests={"ledger": 17785, "server_info": 1} retries=0
+2026-12-19T05:56:11Z PROGRESS ledger=9025500 done=16000/20000 rate=1.65 ledgers/s requests={"ledger": 18978, "server_info": 1} retries=0
+2026-12-19T06:06:15Z PROGRESS ledger=9026500 done=17000/20000 rate=1.65 ledgers/s requests={"ledger": 20162, "server_info": 1} retries=0
+2026-12-19T06:16:33Z PROGRESS ledger=9027500 done=18000/20000 rate=1.65 ledgers/s requests={"ledger": 21371, "server_info": 1} retries=0
+2026-12-19T06:26:53Z PROGRESS ledger=9028500 done=19000/20000 rate=1.65 ledgers/s requests={"ledger": 22564, "server_info": 1} retries=0
+2026-12-19T06:37:03Z PROGRESS ledger=9029500 done=20000/20000 rate=1.65 ledgers/s requests={"ledger": 23754, "server_info": 1} retries=0
+2026-12-19T06:37:03Z DONE window=9009501-9029500 requests={"ledger": 23754, "server_info": 1} retries=0
+2026-12-19T06:37:03Z COLLECT_RESULT rc=0

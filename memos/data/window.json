@@ -1,0 +1,20 @@
+{
+ "anchor": {
+  "ledger_index": 9029500,
+  "match": true,
+  "own_error": null,
+  "own_hash": "ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528",
+  "own_validated": true,
+  "public_hash": "ED20E93B81088867FE05F53665195475F8DA42384D428463CB3C1924885D9528",
+  "public_validated": true
+ },
+ "build_version": "1.0.9",
+ "complete_ledgers": "8950054-9029672",
+ "end": 9029500,
+ "ledgers": 20000,
+ "pin": "d1ff20001be299396390ededff333efee6a04943",
+ "preflight_utc": "2026-12-19T03:14:58Z",
+ "rpc": "https://rpc.testnet.postfiat.org/",
+ "start": 9009501,
+ "validated_ledger": 9029672
+}

@@ -1,0 +1,6 @@
+metric,n,p0,p50,p90,p99,p100
+memo_data_len_per_memo,77,95,95,102,102,102
+memo_field_bytes_per_memo_tx,77,103,103,110,110,110
+memos_ser_len_per_memo_tx,77,113,113,120,120,120
+blob_len_memo_txs,77,300,300,307,307,307
+blob_len_no_memo_txs,4672,182,182,184,212,212

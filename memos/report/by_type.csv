@@ -1,0 +1,4 @@
+type,txs,memo_txs,memo_tx_share_pct,memos,memos_ser_bytes,blob_bytes
+Payment,4184,77,1.8403,77,8904,770777
+NFTokenBurn,301,0,0.0,0,0,55384
+NFTokenMint,264,0,0.0,0,0,55968
