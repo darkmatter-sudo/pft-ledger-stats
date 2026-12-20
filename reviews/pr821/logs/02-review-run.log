@@ -1,0 +1,625 @@
+# recorded run 02 from git archive of darkmatter-sudo/pft-ledger-stats 2b0d4b5a1d5ab7b18cb6d165e58b72d84b5597d3 (reviews/pr821)
+pr821 monitor clock-skew review run - 2026-12-20T02:56:50Z
+base 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+head 8b52107960c17a6c8a68f13436e113d117f3c3db
+main 9636b309e1fab4521185a3aabf412557e8fbe246
+bundle files: review-run.sh=cefcc2e781f4948f harness.py=303ba602cf0320ee replay_doctor.py=9639a3a738a40fc8 stub_sdk.py=1cbde50bc93c024f compare.py=f71baadd73d810e3 
+host python: Python 3.10.12
+
+## 1. pins, PR state, diff, drift of the touched files
+ls-remote 9636b309e1fab4521185a3aabf412557e8fbe246	refs/heads/main
+ls-remote 8b52107960c17a6c8a68f13436e113d117f3c3db	refs/pull/821/head
+CHECK ok   refs/pull/821/head = pinned head (PR head unchanged)
+CHECK ok   refs/heads/main = pinned main (main unchanged)
+commit commit 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+commit commit 8b52107960c17a6c8a68f13436e113d117f3c3db
+commit commit 9636b309e1fab4521185a3aabf412557e8fbe246
+PR_STATE open merged=false draft=false head_sha=8b52107960c17a6c8a68f13436e113d117f3c3db base_ref=main user=bradsbots
+merge-base(head, main) = 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   merge-base(head, main) = pinned base
+main is 4 commits ahead of the base; head is 1 ahead
+PR_COMMIT 8b52107960c17a6c8a68f13436e113d117f3c3db bradsbots 2026-12-18T15:18:48+00:00 Measure monitor clock skew against each request, not the read order
+NUMSTAT 123	0	python/tests/test_monitor_clock_skew.py
+NUMSTAT 24	1	scripts/testnet-monitor-snapshot
+NUMSTAT 2	0	scripts/testnet-rpc-doctor
+CHECK ok   PR = +123 python/tests/test_monitor_clock_skew.py, +24 -1 scripts/testnet-monitor-snapshot, +2 scripts/testnet-rpc-doctor, nothing else
+DIFF diff --git a/scripts/testnet-monitor-snapshot b/scripts/testnet-monitor-snapshot
+DIFF index 39111892f..c044c9adf 100755
+DIFF --- a/scripts/testnet-monitor-snapshot
+DIFF +++ b/scripts/testnet-monitor-snapshot
+DIFF @@ -342,7 +342,21 @@ def endpoint_monitor(endpoint: dict[str, Any]) -> dict[str, Any]:
+DIFF          for result in methods
+DIFF          if isinstance(result.get("latency_ms"), (int, float))
+DIFF      ]
+DIFF -    metrics = method_response(method_by_name(endpoint, "metrics"))
+DIFF +    metrics_call = method_by_name(endpoint, "metrics")
+DIFF +    metrics = method_response(metrics_call)
+DIFF +    observed = metrics.get("observed_unix_ms")
+DIFF +    requested = metrics_call.get("requested_unix_ms")
+DIFF +    latency = metrics_call.get("latency_ms")
+DIFF +    # This node's clock minus the middle of our own request to it, so that the
+DIFF +    # doctor reading the endpoints one after another is not counted as skew.
+DIFF +    clock_offset_ms = (
+DIFF +        round(observed - (requested + latency / 2))
+DIFF +        if type(observed) is int
+DIFF +        and type(requested) is int
+DIFF +        and type(latency) in (int, float)
+DIFF +        and math.isfinite(latency)
+DIFF +        else None
+DIFF +    )
+DIFF      receipts_result = method_result(method_by_name(endpoint, "receipts"))
+DIFF      account = method_response(method_by_name(endpoint, "account"))
+DIFF      account_tx = method_response(method_by_name(endpoint, "account_tx"))
+DIFF @@ -403,6 +417,7 @@ def endpoint_monitor(endpoint: dict[str, Any]) -> dict[str, Any]:
+DIFF          "validator_count": summary.get("validator_count"),
+DIFF          "write_posture": summary.get("write_posture"),
+DIFF          "observed_unix_ms": metrics.get("observed_unix_ms"),
+DIFF +        "clock_offset_ms": clock_offset_ms,
+DIFF          "consensus": {
+DIFF              "block_certificate_count": consensus_metrics.get("block_certificate_count"),
+DIFF              "block_certificate_vote_count": consensus_metrics.get(
+DIFF @@ -560,6 +575,14 @@ def monitor_checks(
+DIFF          for monitor in monitors
+DIFF          if isinstance(monitor.get("observed_unix_ms"), int)
+DIFF      ]
+DIFF +    clock_offsets = [
+DIFF +        monitor.get("clock_offset_ms")
+DIFF +        for monitor in monitors
+DIFF +        if isinstance(monitor.get("observed_unix_ms"), int)
+DIFF +    ]
+DIFF +    # Older doctor reports have no request times: keep comparing the clocks as read.
+DIFF +    if clock_offsets and all(type(offset) is int for offset in clock_offsets):
+DIFF +        observed_clocks = clock_offsets
+DIFF      validator_clock_skew_ms = (
+DIFF          max(observed_clocks) - min(observed_clocks)
+DIFF          if len(observed_clocks) >= 2
+DIFF diff --git a/scripts/testnet-rpc-doctor b/scripts/testnet-rpc-doctor
+DIFF index 806ab88c5..7045ec263 100755
+DIFF --- a/scripts/testnet-rpc-doctor
+DIFF +++ b/scripts/testnet-rpc-doctor
+DIFF @@ -449,6 +449,7 @@ def run_method(
+DIFF          request_path=request_path,
+DIFF          args=args,
+DIFF      )
+DIFF +    requested_unix_ms = time.time_ns() // 1_000_000
+DIFF      try:
+DIFF          response_bytes, latency_ms = send_rpc(
+DIFF              endpoint=endpoint,
+DIFF @@ -474,6 +475,7 @@ def run_method(
+DIFF              "method": method,
+DIFF              "ok": True,
+DIFF              "latency_ms": latency_ms,
+DIFF +            "requested_unix_ms": requested_unix_ms,
+DIFF              "response_bytes": len(response_bytes),
+DIFF              "request_file": rel(request_path),
+DIFF              "response_file": rel(response_path),
+DRIFT base..main in the 3 touched files: []
+CHECK ok   main changed none of the 3 touched files since the base
+LAST_CHANGE 50bd47649 monitor-snapshot: critical mempool_pending_unavailable for invalid pending_count (#340) (#341)
+LAST_CHANGE 11839c14f PostFiat L1 public source candidate RC10
+
+## 2. trial merge of the head onto main (scratch clone, not pushed)
+MERGE Merge made by the 'ort' strategy.
+MERGE  python/tests/test_monitor_clock_skew.py | 123 ++++++++++++++++++++++++++++++++
+MERGE  scripts/testnet-monitor-snapshot        |  25 ++++++-
+MERGE  scripts/testnet-rpc-doctor              |   2 +
+MERGE  3 files changed, 149 insertions(+), 1 deletion(-)
+MERGE  create mode 100644 python/tests/test_monitor_clock_skew.py
+merge exit=0
+CHECK ok   git merge --no-ff 8b52107960c17a6c8a68f13436e113d117f3c3db onto 9636b309e1fab4521185a3aabf412557e8fbe246: clean (exit 0)
+merged tree 074320855e395ba2e0660d118a932d4a8634ad4e (parents 9636b309e1fab4521185a3aabf412557e8fbe246 8b52107960c17a6c8a68f13436e113d117f3c3db)
+MERGED_VS_MAIN A	python/tests/test_monitor_clock_skew.py
+MERGED_VS_MAIN M	scripts/testnet-monitor-snapshot
+MERGED_VS_MAIN M	scripts/testnet-rpc-doctor
+CHECK ok   merged tree differs from main only in the PR's 3 files
+CHECK ok   scripts/testnet-monitor-snapshot identical in the merged tree and at head (blob c044c9adf5e9)
+CHECK ok   scripts/testnet-rpc-doctor identical in the merged tree and at head (blob 7045ec2639d2)
+CHECK ok   python/tests/test_monitor_clock_skew.py identical in the merged tree and at head (blob d516723fb5b5)
+
+## 3. trees: base, head (git clones), merged, red (base + head test file), legacy (head snapshot + base doctor)
+clone base HEAD=3fe5f55011e4af5ad185bbe72455d6824f6982ce status_lines=0
+CHECK ok   base clone at 3fe5f55011e4af5ad185bbe72455d6824f6982ce, clean
+clone head HEAD=8b52107960c17a6c8a68f13436e113d117f3c3db status_lines=0
+CHECK ok   head clone at 8b52107960c17a6c8a68f13436e113d117f3c3db, clean
+SHA256 base 862767b91d44a69e4802e3b860dcd65fdcd96fdbaeea5e823feac8839399ad13 scripts/testnet-monitor-snapshot
+SHA256 base 0a721d1fc31e091ee5af9164a475d66dee57f15adaff3fa8da01c70cf6922e42 scripts/testnet-rpc-doctor
+SHA256 head 24cbffd134fc43ff52eae3364f1b16fb7a861bd37e38e0c57b2361eed9b2a3fc scripts/testnet-monitor-snapshot
+SHA256 head 3ff77bb0fc38504592d6ff24a1544d0148e97f5e50c05a854054665908a7a96b scripts/testnet-rpc-doctor
+SHA256 head 7a19709d6d6b544b94e6b468de561848d7946fad8f44a53d5d8ea24a89f9052e python/tests/test_monitor_clock_skew.py
+SHA256 merged 24cbffd134fc43ff52eae3364f1b16fb7a861bd37e38e0c57b2361eed9b2a3fc scripts/testnet-monitor-snapshot
+SHA256 merged 3ff77bb0fc38504592d6ff24a1544d0148e97f5e50c05a854054665908a7a96b scripts/testnet-rpc-doctor
+SHA256 merged 7a19709d6d6b544b94e6b468de561848d7946fad8f44a53d5d8ea24a89f9052e python/tests/test_monitor_clock_skew.py
+SHA256 red 862767b91d44a69e4802e3b860dcd65fdcd96fdbaeea5e823feac8839399ad13 scripts/testnet-monitor-snapshot
+SHA256 red 0a721d1fc31e091ee5af9164a475d66dee57f15adaff3fa8da01c70cf6922e42 scripts/testnet-rpc-doctor
+SHA256 red 7a19709d6d6b544b94e6b468de561848d7946fad8f44a53d5d8ea24a89f9052e python/tests/test_monitor_clock_skew.py
+SHA256 legacy 24cbffd134fc43ff52eae3364f1b16fb7a861bd37e38e0c57b2361eed9b2a3fc scripts/testnet-monitor-snapshot
+SHA256 legacy 0a721d1fc31e091ee5af9164a475d66dee57f15adaff3fa8da01c70cf6922e42 scripts/testnet-rpc-doctor
+CHECK ok   python/tests/test_monitor_clock_skew.py does not exist at base
+CHECK ok   red = base scripts + the head test file
+CHECK ok   legacy = head snapshot + base doctor (the base doctor writes no requested_unix_ms)
+CHECK ok   requested_unix_ms: absent from the base doctor, 2 lines in the head doctor
+
+## 4. repo runner (CI: PYTHONPATH=python python -m pytest python/tests) in python:3.12-slim + git, --network none
+image python:3.12-slim sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+CHECK ok   no leftover pr821-review-py:local before the build
+DOCKERFILE FROM python:3.12-slim
+DOCKERFILE RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git >/dev/null && rm -rf /var/lib/apt/lists/*
+BUILD             https://docs.docker.com/go/buildx/
+BUILD 
+BUILD sha256:36c55e8f8bd7a486a61a65e410528eb141edfb9cc4fbf183e9e5c3508941514a
+CHECK ok   throwaway image pr821-review-py:local built
+image pr821-review-py:local sha256:36c55e8f8bd7a486a61a65e410528eb141edfb9cc4fbf183e9e5c3508941514a git version 2.47.3
+$ python -m venv <scratch>/venv && pip install --require-hashes -r head/requirements-test.txt   (network)
+CHECK ok   requirements-test.txt identical at base and head
+CHECK ok   venv + hash-locked test requirements installed
+VERSIONS python 3.12.15 pytest 9.0.3
+$ cd base && PYTHONPATH=python python -m pytest -q -p no:cacheprovider -rfE python/tests
+SUITE base exit=1 7 failed, 1719 passed, 5 skipped, 2 warnings, 1452 subtests passed in 625.46s (0:10:25)
+SUITE_BAD base FAILED python/tests/test_pq_wallet_cli.py::PqWalletMerge::test_two_wallets_restore_and_spend
+SUITE_BAD base FAILED python/tests/test_refresh_pft_lane_export_identity.py::RefreshTests::test_main_rejects_duplicate_runs_before_fetching
+SUITE_BAD base FAILED python/tests/test_rehearse_lane_roundtrip.py::DriverProcessGroupTests::test_stopping_the_driver_stops_its_children
+SUITE_BAD base FAILED python/tests/test_release_flow.py::ReleaseFlow::test_assembly_requires_the_complete_testnet1_pair_and_correct_machine
+SUITE_BAD base FAILED python/tests/test_release_flow.py::ReleaseFlow::test_keys_manifest_two_signatures_and_the_pre_start_check
+SUITE_BAD base FAILED python/tests/test_validator_uptime_observer.py::ObserverSimulation::test_signed_bundled_and_read_by_two_implementations
+SUITE_BAD base FAILED python/tests/test_validator_uptime_observer.py::MetricV2Observer::test_a_v2_statement_is_signed_by_the_node
+$ cd head && PYTHONPATH=python python -m pytest -q -p no:cacheprovider -rfE python/tests
+SUITE head exit=1 7 failed, 1723 passed, 5 skipped, 2 warnings, 1452 subtests passed in 689.31s (0:11:29)
+SUITE_BAD head FAILED python/tests/test_pq_wallet_cli.py::PqWalletMerge::test_two_wallets_restore_and_spend
+SUITE_BAD head FAILED python/tests/test_refresh_pft_lane_export_identity.py::RefreshTests::test_main_rejects_duplicate_runs_before_fetching
+SUITE_BAD head FAILED python/tests/test_rehearse_lane_roundtrip.py::DriverProcessGroupTests::test_stopping_the_driver_stops_its_children
+SUITE_BAD head FAILED python/tests/test_release_flow.py::ReleaseFlow::test_assembly_requires_the_complete_testnet1_pair_and_correct_machine
+SUITE_BAD head FAILED python/tests/test_release_flow.py::ReleaseFlow::test_keys_manifest_two_signatures_and_the_pre_start_check
+SUITE_BAD head FAILED python/tests/test_validator_uptime_observer.py::ObserverSimulation::test_signed_bundled_and_read_by_two_implementations
+SUITE_BAD head FAILED python/tests/test_validator_uptime_observer.py::MetricV2Observer::test_a_v2_statement_is_signed_by_the_node
+SUITE_COUNTS base passed=1719 head passed=1723
+CHECK ok   base suite ran (passed=1719 > 1000, not an empty run)
+CHECK ok   head fails exactly the tests base fails (7 each): no regression
+CHECK ok   head passes base's passing tests + 4 (the new file): 1719 -> 1723
+CHECK ok   no test of python/tests/test_monitor_clock_skew.py fails at head in the full suite
+
+## 5. the PR's four tests: head, merged (green) and red (on the base snapshot/doctor)
+$ cd head && PYTHONPATH=python python -m pytest -v -p no:cacheprovider python/tests/test_monitor_clock_skew.py
+NEW head python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_clock_six_seconds_ahead_is_critical_when_read_time_hides_it PASSED [ 25%]
+NEW head python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_endpoint_without_metrics_does_not_bring_back_read_time PASSED [ 50%]
+NEW head python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_guard_reports_without_request_times_keep_comparing_clocks_as_read PASSED [ 75%]
+NEW head python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_six_validators_on_one_clock_read_in_turn_have_no_skew PASSED [100%]
+NEW head ============================== 4 passed in 0.49s ===============================
+NEW head exit=0
+$ cd merged && PYTHONPATH=python python -m pytest -v -p no:cacheprovider python/tests/test_monitor_clock_skew.py
+NEW merged python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_clock_six_seconds_ahead_is_critical_when_read_time_hides_it PASSED [ 25%]
+NEW merged python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_endpoint_without_metrics_does_not_bring_back_read_time PASSED [ 50%]
+NEW merged python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_guard_reports_without_request_times_keep_comparing_clocks_as_read PASSED [ 75%]
+NEW merged python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_six_validators_on_one_clock_read_in_turn_have_no_skew PASSED [100%]
+NEW merged ============================== 4 passed in 0.11s ===============================
+NEW merged exit=0
+$ cd red && PYTHONPATH=python python -m pytest -v -p no:cacheprovider python/tests/test_monitor_clock_skew.py
+NEW red python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_clock_six_seconds_ahead_is_critical_when_read_time_hides_it FAILED [ 25%]
+NEW red python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_endpoint_without_metrics_does_not_bring_back_read_time FAILED [ 50%]
+NEW red python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_guard_reports_without_request_times_keep_comparing_clocks_as_read PASSED [ 75%]
+NEW red python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_six_validators_on_one_clock_read_in_turn_have_no_skew FAILED [100%]
+NEW red FAILED python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_clock_six_seconds_ahead_is_critical_when_read_time_hides_it
+NEW red FAILED python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_endpoint_without_metrics_does_not_bring_back_read_time
+NEW red FAILED python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_six_validators_on_one_clock_read_in_turn_have_no_skew
+NEW red ========================= 3 failed, 1 passed in 0.14s ==========================
+NEW red exit=1
+CHECK ok   head: 4 passed
+CHECK ok   merged: 4 passed
+RED failing: test_clock_six_seconds_ahead_is_critical_when_read_time_hides_it test_endpoint_without_metrics_does_not_bring_back_read_time test_six_validators_on_one_clock_read_in_turn_have_no_skew 
+CHECK ok   red: 3 failed (the 3 behaviour tests), 1 passed (the guard test, passes on base by design)
+# red assertion lines (pytest -v short tracebacks)
+RED_ASSERT 21:E       AssertionError: 0 != 6000
+RED_ASSERT 23:python/tests/test_monitor_clock_skew.py:102: AssertionError
+RED_ASSERT 34:E       AssertionError: 'validator_clock_skew_warn' unexpectedly found in ['proof_latency_unavailable', 'write_capable_endpoint_observed', 'validator_clock_skew_warn', 'account_tx_index_unusable']
+RED_ASSERT 36:python/tests/test_monitor_clock_skew.py:110: AssertionError
+RED_ASSERT 46:E       AssertionError: 'validator_clock_skew_warn' unexpectedly found in ['proof_latency_unavailable', 'write_capable_endpoint_observed', 'validator_clock_skew_warn', 'account_tx_index_unusable']
+RED_ASSERT 48:python/tests/test_monitor_clock_skew.py:94: AssertionError
+RED_ASSERT 50:FAILED python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_clock_six_seconds_ahead_is_critical_when_read_time_hides_it
+RED_ASSERT 51:FAILED python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_endpoint_without_metrics_does_not_bring_back_read_time
+RED_ASSERT 52:FAILED python/tests/test_monitor_clock_skew.py::MonitorClockSkewTest::test_six_validators_on_one_clock_read_in_turn_have_no_skew
+CHECK ok   red: each failure is an AssertionError (no import/collection error)
+CHECK ok   throwaway image pr821-review-py:local removed
+
+## 6. six-endpoint harness: real doctor + real snapshot (live) and replayed reports (replay)
+cases: live=18 replay=24
+$ PR821_KINDS=live,replay harness.py <scratch>/base <scratch>/hw-base run
+CHECK ok   harness ran on base: 42 cases, exit 0, empty stderr
+$ PR821_KINDS=live,replay harness.py <scratch>/head <scratch>/hw-head run
+CHECK ok   harness ran on head: 42 cases, exit 0, empty stderr
+$ PR821_KINDS=live,replay harness.py <scratch>/merged <scratch>/hw-merged run
+CHECK ok   harness ran on merged: 42 cases, exit 0, empty stderr
+$ PR821_KINDS=live harness.py <scratch>/legacy <scratch>/hw-legacy run
+CHECK ok   harness ran on legacy: 18 cases, exit 0, empty stderr
+# per-case raw rows (head): label = <clock class>|<rule matched>; rows = per-endpoint observed/requested/latency/offset
+ROW head l01-shared-clock none|offset skew=11 true=0 observed_spread=12849 offset_spread=11 exit=1 secs=16.0
+ROW head l01-shared-clock   validator-0 ok=True observed=1797737112715 requested=1797737112684 latency_ms=62.303 offset=0
+ROW head l01-shared-clock   validator-1 ok=True observed=1797737115234 requested=1797737115203 latency_ms=62.583 offset=0
+ROW head l01-shared-clock   validator-2 ok=True observed=1797737117583 requested=1797737117551 latency_ms=63.964 offset=0
+ROW head l01-shared-clock   validator-3 ok=True observed=1797737120120 requested=1797737120087 latency_ms=64.023 offset=1
+ROW head l01-shared-clock   validator-4 ok=True observed=1797737122821 requested=1797737122766 latency_ms=88.851 offset=11
+ROW head l01-shared-clock   validator-5 ok=True observed=1797737125564 requested=1797737125533 latency_ms=61.277 offset=0
+ROW head l02-shared-clock-slow-metrics none|offset skew=8 true=0 observed_spread=14658 offset_spread=8 exit=1 secs=17.2
+ROW head l02-shared-clock-slow-metrics   validator-0 ok=True observed=1797737128698 requested=1797737128667 latency_ms=65.477 offset=-2
+ROW head l02-shared-clock-slow-metrics   validator-1 ok=True observed=1797737131120 requested=1797737131088 latency_ms=77.811 offset=-7
+ROW head l02-shared-clock-slow-metrics   validator-2 ok=True observed=1797737133521 requested=1797737133490 latency_ms=62.149 offset=0
+ROW head l02-shared-clock-slow-metrics   validator-3 ok=True observed=1797737137242 requested=1797737135739 latency_ms=3005.336 offset=0
+ROW head l02-shared-clock-slow-metrics   validator-4 ok=True observed=1797737141209 requested=1797737141179 latency_ms=62.221 offset=-1
+ROW head l02-shared-clock-slow-metrics   validator-5 ok=True observed=1797737143356 requested=1797737143324 latency_ms=62.451 offset=1
+ROW head l03-plus6s-middle critical|offset skew=6002 true=6000 observed_spread=12758 offset_spread=6002 exit=1 secs=14.4
+ROW head l03-plus6s-middle   validator-0 ok=True observed=1797737145874 requested=1797737145843 latency_ms=61.856 offset=0
+ROW head l03-plus6s-middle   validator-1 ok=True observed=1797737148198 requested=1797737148166 latency_ms=62.106 offset=1
+ROW head l03-plus6s-middle   validator-2 ok=True observed=1797737150450 requested=1797737150418 latency_ms=62.045 offset=1
+ROW head l03-plus6s-middle   validator-3 ok=True observed=1797737158632 requested=1797737152601 latency_ms=61.679 offset=6000
+ROW head l03-plus6s-middle   validator-4 ok=True observed=1797737155237 requested=1797737155200 latency_ms=67.514 offset=3
+ROW head l03-plus6s-middle   validator-5 ok=True observed=1797737157645 requested=1797737157614 latency_ms=65.189 offset=-2
+ROW head l04-plus6s-read-first critical|offset skew=6007 true=6000 observed_spread=9936 offset_spread=6007 exit=1 secs=16.0
+ROW head l04-plus6s-read-first   validator-0 ok=True observed=1797737166782 requested=1797737160739 latency_ms=74.38 offset=6006
+ROW head l04-plus6s-read-first   validator-1 ok=True observed=1797737163946 requested=1797737163912 latency_ms=64.361 offset=2
+ROW head l04-plus6s-read-first   validator-2 ok=True observed=1797737166750 requested=1797737166719 latency_ms=61.522 offset=0
+ROW head l04-plus6s-read-first   validator-3 ok=True observed=1797737169160 requested=1797737169119 latency_ms=73.458 offset=4
+ROW head l04-plus6s-read-first   validator-4 ok=True observed=1797737171760 requested=1797737171729 latency_ms=61.692 offset=0
+ROW head l04-plus6s-read-first   validator-5 ok=True observed=1797737173882 requested=1797737173851 latency_ms=63.837 offset=-1
+ROW head l05-minus6s-read-last critical|offset skew=6003 true=6000 observed_spread=10520 offset_spread=6003 exit=1 secs=16.9
+ROW head l05-minus6s-read-last   validator-0 ok=True observed=1797737176426 requested=1797737176376 latency_ms=99.743 offset=0
+ROW head l05-minus6s-read-last   validator-1 ok=True observed=1797737178828 requested=1797737178797 latency_ms=61.757 offset=0
+ROW head l05-minus6s-read-last   validator-2 ok=True observed=1797737182094 requested=1797737182063 latency_ms=62.735 offset=0
+ROW head l05-minus6s-read-last   validator-3 ok=True observed=1797737184530 requested=1797737184499 latency_ms=61.456 offset=0
+ROW head l05-minus6s-read-last   validator-4 ok=True observed=1797737186946 requested=1797737186916 latency_ms=61.612 offset=-1
+ROW head l05-minus6s-read-last   validator-5 ok=True observed=1797737183873 requested=1797737189842 latency_ms=67.437 offset=-6003
+ROW head l06-plus1500-warn warn|offset skew=1501 true=1500 observed_spread=11991 offset_spread=1501 exit=1 secs=14.8
+ROW head l06-plus1500-warn   validator-0 ok=True observed=1797737193315 requested=1797737193283 latency_ms=66.721 offset=-1
+ROW head l06-plus1500-warn   validator-1 ok=True observed=1797737196113 requested=1797737196082 latency_ms=64.079 offset=-1
+ROW head l06-plus1500-warn   validator-2 ok=True observed=1797737199919 requested=1797737198388 latency_ms=61.407 offset=1500
+ROW head l06-plus1500-warn   validator-3 ok=True observed=1797737200545 requested=1797737200514 latency_ms=64.922 offset=-1
+ROW head l06-plus1500-warn   validator-4 ok=True observed=1797737203003 requested=1797737202973 latency_ms=61.692 offset=-1
+ROW head l06-plus1500-warn   validator-5 ok=True observed=1797737205306 requested=1797737205275 latency_ms=61.575 offset=0
+ROW head l07-plus2000-minus2000 warn|offset skew=3997 true=4000 observed_spread=13984 offset_spread=3997 exit=1 secs=18.0
+ROW head l07-plus2000-minus2000   validator-0 ok=True observed=1797737208028 requested=1797737207997 latency_ms=63.426 offset=-1
+ROW head l07-plus2000-minus2000   validator-1 ok=True observed=1797737212159 requested=1797737210128 latency_ms=63.638 offset=1999
+ROW head l07-plus2000-minus2000   validator-2 ok=True observed=1797737212702 requested=1797737212663 latency_ms=70.767 offset=4
+ROW head l07-plus2000-minus2000   validator-3 ok=True observed=1797737215152 requested=1797737215122 latency_ms=61.585 offset=-1
+ROW head l07-plus2000-minus2000   validator-4 ok=True observed=1797737215635 requested=1797737217601 latency_ms=64.883 offset=-1998
+ROW head l07-plus2000-minus2000   validator-5 ok=True observed=1797737222012 requested=1797737221908 latency_ms=164.058 offset=22
+ROW head l08-asym-late-reply-900 none|offset skew=907 true=0 observed_spread=14240 offset_spread=907 exit=1 secs=16.8
+ROW head l08-asym-late-reply-900   validator-0 ok=True observed=1797737226170 requested=1797737226136 latency_ms=64.367 offset=2
+ROW head l08-asym-late-reply-900   validator-1 ok=True observed=1797737228575 requested=1797737228544 latency_ms=61.662 offset=0
+ROW head l08-asym-late-reply-900   validator-2 ok=True observed=1797737230950 requested=1797737230949 latency_ms=1801.297 offset=-900
+ROW head l08-asym-late-reply-900   validator-3 ok=True observed=1797737235350 requested=1797737235303 latency_ms=80.01 offset=7
+ROW head l08-asym-late-reply-900   validator-4 ok=True observed=1797737238074 requested=1797737238042 latency_ms=63.799 offset=0
+ROW head l08-asym-late-reply-900   validator-5 ok=True observed=1797737240410 requested=1797737240380 latency_ms=61.269 offset=-1
+ROW head l09-asym-slow-node-1200 warn|offset skew=1217 true=0 observed_spread=14671 offset_spread=1217 exit=1 secs=17.8
+ROW head l09-asym-slow-node-1200   validator-0 ok=True observed=1797737243093 requested=1797737243051 latency_ms=76.002 offset=4
+ROW head l09-asym-slow-node-1200   validator-1 ok=True observed=1797737245451 requested=1797737245420 latency_ms=61.808 offset=0
+ROW head l09-asym-slow-node-1200   validator-2 ok=True observed=1797737250169 requested=1797737247740 latency_ms=2429.752 offset=1214
+ROW head l09-asym-slow-node-1200   validator-3 ok=True observed=1797737252743 requested=1797737252712 latency_ms=63.478 offset=-1
+ROW head l09-asym-slow-node-1200   validator-4 ok=True observed=1797737254948 requested=1797737254917 latency_ms=68.107 offset=-3
+ROW head l09-asym-slow-node-1200   validator-5 ok=True observed=1797737257764 requested=1797737257731 latency_ms=63.312 offset=1
+ROW head l10-asym-hides-1500 none|offset skew=12 true=1500 observed_spread=16430 offset_spread=12 exit=1 secs=19.2
+ROW head l10-asym-hides-1500   validator-0 ok=True observed=1797737260741 requested=1797737260706 latency_ms=67.877 offset=1
+ROW head l10-asym-hides-1500   validator-1 ok=True observed=1797737263607 requested=1797737263569 latency_ms=68.741 offset=4
+ROW head l10-asym-hides-1500   validator-2 ok=True observed=1797737267404 requested=1797737265903 latency_ms=3008.742 offset=-3
+ROW head l10-asym-hides-1500   validator-3 ok=True observed=1797737271593 requested=1797737271542 latency_ms=83.298 offset=9
+ROW head l10-asym-hides-1500   validator-4 ok=True observed=1797737274354 requested=1797737274306 latency_ms=78.683 offset=9
+ROW head l10-asym-hides-1500   validator-5 ok=True observed=1797737277171 requested=1797737277137 latency_ms=65.14 offset=1
+ROW head l11-metrics-okfalse nosnap|none skew=None true=0 observed_spread=17758 offset_spread=3 exit=1 secs=21.0
+ROW head l11-metrics-okfalse   validator-0 ok=True observed=1797737279878 requested=1797737279847 latency_ms=61.723 offset=0
+ROW head l11-metrics-okfalse   validator-1 ok=True observed=1797737284611 requested=1797737284580 latency_ms=62.336 offset=0
+ROW head l11-metrics-okfalse   validator-2 ok=False observed=None requested=None latency_ms=None offset=None
+ROW head l11-metrics-okfalse   validator-3 ok=True observed=1797737291418 requested=1797737291387 latency_ms=67.45 offset=-3
+ROW head l11-metrics-okfalse   validator-4 ok=True observed=1797737294149 requested=1797737294118 latency_ms=62.504 offset=0
+ROW head l11-metrics-okfalse   validator-5 ok=True observed=1797737297636 requested=1797737297605 latency_ms=65.689 offset=-2
+ROW head l12-closed-port nosnap|none skew=None true=0 observed_spread=11450 offset_spread=3 exit=1 secs=14.4
+ROW head l12-closed-port   validator-0 ok=True observed=1797737300898 requested=1797737300867 latency_ms=61.709 offset=0
+ROW head l12-closed-port   validator-1 ok=True observed=1797737303695 requested=1797737303664 latency_ms=63.272 offset=-1
+ROW head l12-closed-port   validator-2 ok=False observed=None requested=None latency_ms=None offset=None
+ROW head l12-closed-port   validator-3 ok=True observed=1797737307220 requested=1797737307188 latency_ms=67.955 offset=-2
+ROW head l12-closed-port   validator-4 ok=True observed=1797737309866 requested=1797737309831 latency_ms=68.551 offset=1
+ROW head l12-closed-port   validator-5 ok=True observed=1797737312348 requested=1797737312317 latency_ms=61.976 offset=0
+ROW head l13-metrics-bad-id nosnap|none skew=None true=0 observed_spread=12354 offset_spread=5 exit=1 secs=15.4
+ROW head l13-metrics-bad-id   validator-0 ok=True observed=1797737315690 requested=1797737315647 latency_ms=82.803 offset=2
+ROW head l13-metrics-bad-id   validator-1 ok=True observed=1797737318095 requested=1797737318063 latency_ms=65.392 offset=-1
+ROW head l13-metrics-bad-id   validator-2 ok=False observed=1797737320492 requested=None latency_ms=None offset=None
+ROW head l13-metrics-bad-id   validator-3 ok=True observed=1797737322719 requested=1797737322688 latency_ms=61.552 offset=0
+ROW head l13-metrics-bad-id   validator-4 ok=True observed=1797737325517 requested=1797737325486 latency_ms=67.17 offset=-3
+ROW head l13-metrics-bad-id   validator-5 ok=True observed=1797737328044 requested=1797737328013 latency_ms=62.219 offset=0
+ROW head l14-metrics-secret-key nosnap|none skew=None true=0 observed_spread=19133 offset_spread=12 exit=1 secs=22.8
+ROW head l14-metrics-secret-key   validator-0 ok=True observed=1797737330855 requested=1797737330823 latency_ms=67.374 offset=-2
+ROW head l14-metrics-secret-key   validator-1 ok=True observed=1797737333478 requested=1797737333446 latency_ms=62.37 offset=1
+ROW head l14-metrics-secret-key   validator-2 ok=False observed=1797737337258 requested=None latency_ms=None offset=None
+ROW head l14-metrics-secret-key   validator-3 ok=True observed=1797737340133 requested=1797737340098 latency_ms=67.2 offset=1
+ROW head l14-metrics-secret-key   validator-4 ok=True observed=1797737346508 requested=1797737346476 latency_ms=63.073 offset=0
+ROW head l14-metrics-secret-key   validator-5 ok=True observed=1797737349988 requested=1797737349926 latency_ms=146.042 offset=-11
+ROW head l15-observed-string none|offset skew=17 true=0 observed_spread=16784 offset_spread=17 exit=1 secs=20.2
+ROW head l15-observed-string   validator-0 ok=True observed=1797737353616 requested=1797737353584 latency_ms=63.745 offset=0
+ROW head l15-observed-string   validator-1 ok=True observed=1797737357459 requested=1797737357423 latency_ms=72.912 offset=0
+ROW head l15-observed-string   validator-2 ok=True observed=1797737360853 requested=1797737360820 latency_ms=63.136 offset=None
+ROW head l15-observed-string   validator-3 ok=True observed=1797737364330 requested=1797737364298 latency_ms=97.712 offset=-17
+ROW head l15-observed-string   validator-4 ok=True observed=1797737367346 requested=1797737367314 latency_ms=64.061 offset=0
+ROW head l15-observed-string   validator-5 ok=True observed=1797737370400 requested=1797737370367 latency_ms=66.82 offset=0
+ROW head l16-observed-float none|offset skew=3 true=0 observed_spread=12989 offset_spread=3 exit=1 secs=15.8
+ROW head l16-observed-float   validator-0 ok=True observed=1797737373911 requested=1797737373879 latency_ms=65.002 offset=-1
+ROW head l16-observed-float   validator-1 ok=True observed=1797737376668 requested=1797737376637 latency_ms=61.342 offset=0
+ROW head l16-observed-float   validator-2 ok=True observed=1797737379390.0 requested=1797737379315 latency_ms=105.587 offset=None
+ROW head l16-observed-float   validator-3 ok=True observed=1797737381844 requested=1797737381813 latency_ms=64.887 offset=-1
+ROW head l16-observed-float   validator-4 ok=True observed=1797737384218 requested=1797737384184 latency_ms=64.259 offset=2
+ROW head l16-observed-float   validator-5 ok=True observed=1797737386900 requested=1797737386869 latency_ms=62.842 offset=0
+ROW head l17-observed-absent none|offset skew=8 true=0 observed_spread=19185 offset_spread=8 exit=1 secs=24.7
+ROW head l17-observed-absent   validator-0 ok=True observed=1797737389570 requested=1797737389538 latency_ms=62.081 offset=1
+ROW head l17-observed-absent   validator-1 ok=True observed=1797737392158 requested=1797737392126 latency_ms=62.758 offset=1
+ROW head l17-observed-absent   validator-2 ok=True observed=None requested=1797737394526 latency_ms=63.435 offset=None
+ROW head l17-observed-absent   validator-3 ok=True observed=1797737397130 requested=1797737397090 latency_ms=71.244 offset=4
+ROW head l17-observed-absent   validator-4 ok=True observed=1797737399927 requested=1797737399895 latency_ms=62.654 offset=1
+ROW head l17-observed-absent   validator-5 ok=True observed=1797737408755 requested=1797737408707 latency_ms=78.292 offset=9
+ROW head l18-observed-bool critical|observed skew=1797737431885 true=0 observed_spread=1797737431885 offset_spread=6 exit=1 secs=20.8
+ROW head l18-observed-bool   validator-0 ok=True observed=1797737414526 requested=1797737414495 latency_ms=65.501 offset=-2
+ROW head l18-observed-bool   validator-1 ok=True observed=1797737418174 requested=1797737418128 latency_ms=83.672 offset=4
+ROW head l18-observed-bool   validator-2 ok=True observed=True requested=1797737422101 latency_ms=62.372 offset=None
+ROW head l18-observed-bool   validator-3 ok=True observed=1797737425401 requested=1797737425366 latency_ms=65.831 offset=2
+ROW head l18-observed-bool   validator-4 ok=True observed=1797737428824 requested=1797737428793 latency_ms=61.459 offset=0
+ROW head l18-observed-bool   validator-5 ok=True observed=1797737431886 requested=1797737431854 latency_ms=61.98 offset=1
+ROW head r01-warn-edge-1000 none|offset skew=1000 true=None observed_spread=8500 offset_spread=1000 exit=1 secs=0.2
+ROW head r01-warn-edge-1000   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r01-warn-edge-1000   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r01-warn-edge-1000   validator-2 ok=True observed=4005 requested=4000 latency_ms=10.0 offset=0
+ROW head r01-warn-edge-1000   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r01-warn-edge-1000   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r01-warn-edge-1000   validator-5 ok=True observed=9505 requested=8500 latency_ms=10.0 offset=1000
+ROW head r02-warn-1001 warn|offset skew=1001 true=None observed_spread=8501 offset_spread=1001 exit=1 secs=0.1
+ROW head r02-warn-1001   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r02-warn-1001   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r02-warn-1001   validator-2 ok=True observed=4005 requested=4000 latency_ms=10.0 offset=0
+ROW head r02-warn-1001   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r02-warn-1001   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r02-warn-1001   validator-5 ok=True observed=9506 requested=8500 latency_ms=10.0 offset=1001
+ROW head r03-critical-edge-5000 warn|offset skew=5000 true=None observed_spread=12500 offset_spread=5000 exit=1 secs=0.2
+ROW head r03-critical-edge-5000   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r03-critical-edge-5000   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r03-critical-edge-5000   validator-2 ok=True observed=4005 requested=4000 latency_ms=10.0 offset=0
+ROW head r03-critical-edge-5000   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r03-critical-edge-5000   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r03-critical-edge-5000   validator-5 ok=True observed=13505 requested=8500 latency_ms=10.0 offset=5000
+ROW head r04-critical-5001 critical|offset skew=5001 true=None observed_spread=12501 offset_spread=5001 exit=1 secs=0.4
+ROW head r04-critical-5001   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r04-critical-5001   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r04-critical-5001   validator-2 ok=True observed=4005 requested=4000 latency_ms=10.0 offset=0
+ROW head r04-critical-5001   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r04-critical-5001   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r04-critical-5001   validator-5 ok=True observed=13506 requested=8500 latency_ms=10.0 offset=5001
+ROW head r05-split-500-500 none|offset skew=1000 true=None observed_spread=8500 offset_spread=1000 exit=1 secs=0.2
+ROW head r05-split-500-500   validator-0 ok=True observed=505 requested=1000 latency_ms=10.0 offset=-500
+ROW head r05-split-500-500   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r05-split-500-500   validator-2 ok=True observed=4005 requested=4000 latency_ms=10.0 offset=0
+ROW head r05-split-500-500   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r05-split-500-500   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r05-split-500-500   validator-5 ok=True observed=9005 requested=8500 latency_ms=10.0 offset=500
+ROW head r06-legacy-report critical|observed skew=7500 true=None observed_spread=7500 offset_spread=None exit=1 secs=0.2
+ROW head r06-legacy-report   validator-0 ok=True observed=1005 requested=None latency_ms=10.0 offset=None
+ROW head r06-legacy-report   validator-1 ok=True observed=2505 requested=None latency_ms=10.0 offset=None
+ROW head r06-legacy-report   validator-2 ok=True observed=4005 requested=None latency_ms=10.0 offset=None
+ROW head r06-legacy-report   validator-3 ok=True observed=5505 requested=None latency_ms=10.0 offset=None
+ROW head r06-legacy-report   validator-4 ok=True observed=7005 requested=None latency_ms=10.0 offset=None
+ROW head r06-legacy-report   validator-5 ok=True observed=8505 requested=None latency_ms=10.0 offset=None
+ROW head r07-legacy-report-close none|observed skew=750 true=None observed_spread=750 offset_spread=None exit=1 secs=0.3
+ROW head r07-legacy-report-close   validator-0 ok=True observed=1000 requested=None latency_ms=10.0 offset=None
+ROW head r07-legacy-report-close   validator-1 ok=True observed=1150 requested=None latency_ms=10.0 offset=None
+ROW head r07-legacy-report-close   validator-2 ok=True observed=1300 requested=None latency_ms=10.0 offset=None
+ROW head r07-legacy-report-close   validator-3 ok=True observed=1450 requested=None latency_ms=10.0 offset=None
+ROW head r07-legacy-report-close   validator-4 ok=True observed=1600 requested=None latency_ms=10.0 offset=None
+ROW head r07-legacy-report-close   validator-5 ok=True observed=1750 requested=None latency_ms=10.0 offset=None
+ROW head r08-one-without-request-time critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r08-one-without-request-time   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r08-one-without-request-time   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r08-one-without-request-time   validator-2 ok=True observed=4005 requested=None latency_ms=10.0 offset=None
+ROW head r08-one-without-request-time   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r08-one-without-request-time   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r08-one-without-request-time   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r09-requested-string critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.3
+ROW head r09-requested-string   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r09-requested-string   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r09-requested-string   validator-2 ok=True observed=4005 requested=2000 latency_ms=10.0 offset=None
+ROW head r09-requested-string   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r09-requested-string   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r09-requested-string   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r10-requested-bool critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r10-requested-bool   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r10-requested-bool   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r10-requested-bool   validator-2 ok=True observed=4005 requested=True latency_ms=10.0 offset=None
+ROW head r10-requested-bool   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r10-requested-bool   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r10-requested-bool   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r11-requested-float critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r11-requested-float   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r11-requested-float   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r11-requested-float   validator-2 ok=True observed=4005 requested=4000.0 latency_ms=10.0 offset=None
+ROW head r11-requested-float   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r11-requested-float   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r11-requested-float   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r12-latency-absent critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.1
+ROW head r12-latency-absent   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r12-latency-absent   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r12-latency-absent   validator-2 ok=True observed=4005 requested=4000 latency_ms=None offset=None
+ROW head r12-latency-absent   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r12-latency-absent   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r12-latency-absent   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r13-latency-string critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r13-latency-string   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r13-latency-string   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r13-latency-string   validator-2 ok=True observed=4005 requested=4000 latency_ms=10 offset=None
+ROW head r13-latency-string   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r13-latency-string   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r13-latency-string   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r14-latency-nan critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.1
+ROW head r14-latency-nan   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r14-latency-nan   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r14-latency-nan   validator-2 ok=True observed=4005 requested=4000 latency_ms=nan offset=None
+ROW head r14-latency-nan   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r14-latency-nan   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r14-latency-nan   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r15-latency-inf critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r15-latency-inf   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r15-latency-inf   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r15-latency-inf   validator-2 ok=True observed=4005 requested=4000 latency_ms=inf offset=None
+ROW head r15-latency-inf   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r15-latency-inf   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r15-latency-inf   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r16-latency-bool critical|observed skew=7500 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r16-latency-bool   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r16-latency-bool   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r16-latency-bool   validator-2 ok=True observed=4005 requested=4000 latency_ms=True offset=None
+ROW head r16-latency-bool   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r16-latency-bool   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r16-latency-bool   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r17-latency-int none|offset skew=0 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.1
+ROW head r17-latency-int   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r17-latency-int   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r17-latency-int   validator-2 ok=True observed=4005 requested=4000 latency_ms=10 offset=0
+ROW head r17-latency-int   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r17-latency-int   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r17-latency-int   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r18-observed-bool critical|observed skew=8504 true=None observed_spread=8504 offset_spread=0 exit=1 secs=0.2
+ROW head r18-observed-bool   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r18-observed-bool   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r18-observed-bool   validator-2 ok=True observed=True requested=4000 latency_ms=10.0 offset=None
+ROW head r18-observed-bool   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r18-observed-bool   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r18-observed-bool   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r19-observed-string none|offset skew=0 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r19-observed-string   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r19-observed-string   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r19-observed-string   validator-2 ok=True observed=4005 requested=4000 latency_ms=10.0 offset=None
+ROW head r19-observed-string   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r19-observed-string   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r19-observed-string   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r20-observed-float none|offset skew=0 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.3
+ROW head r20-observed-float   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r20-observed-float   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r20-observed-float   validator-2 ok=True observed=4005.0 requested=4000 latency_ms=10.0 offset=None
+ROW head r20-observed-float   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r20-observed-float   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r20-observed-float   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r21-observed-absent none|offset skew=0 true=None observed_spread=7500 offset_spread=0 exit=1 secs=0.2
+ROW head r21-observed-absent   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r21-observed-absent   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r21-observed-absent   validator-2 ok=True observed=None requested=4000 latency_ms=10.0 offset=None
+ROW head r21-observed-absent   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r21-observed-absent   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r21-observed-absent   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+ROW head r22-one-clock-only none|none skew=None true=None observed_spread=None offset_spread=None exit=1 secs=0.3
+ROW head r22-one-clock-only   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r22-one-clock-only   validator-1 ok=True observed=None requested=2500 latency_ms=10.0 offset=None
+ROW head r22-one-clock-only   validator-2 ok=True observed=None requested=4000 latency_ms=10.0 offset=None
+ROW head r22-one-clock-only   validator-3 ok=True observed=None requested=5500 latency_ms=10.0 offset=None
+ROW head r22-one-clock-only   validator-4 ok=True observed=None requested=7000 latency_ms=10.0 offset=None
+ROW head r22-one-clock-only   validator-5 ok=True observed=None requested=8500 latency_ms=10.0 offset=None
+ROW head r23-two-endpoints critical|offset skew=6000 true=None observed_spread=7500 offset_spread=6000 exit=1 secs=0.3
+ROW head r23-two-endpoints   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r23-two-endpoints   validator-1 ok=True observed=8505 requested=2500 latency_ms=10.0 offset=6000
+ROW head r24-negative-latency none|offset skew=15 true=None observed_spread=7500 offset_spread=15 exit=1 secs=0.2
+ROW head r24-negative-latency   validator-0 ok=True observed=1005 requested=1000 latency_ms=10.0 offset=0
+ROW head r24-negative-latency   validator-1 ok=True observed=2505 requested=2500 latency_ms=10.0 offset=0
+ROW head r24-negative-latency   validator-2 ok=True observed=4005 requested=4000 latency_ms=-20.0 offset=15
+ROW head r24-negative-latency   validator-3 ok=True observed=5505 requested=5500 latency_ms=10.0 offset=0
+ROW head r24-negative-latency   validator-4 ok=True observed=7005 requested=7000 latency_ms=10.0 offset=0
+ROW head r24-negative-latency   validator-5 ok=True observed=8505 requested=8500 latency_ms=10.0 offset=0
+# base value of every case (read-order rule)
+ROW base l01-shared-clock critical|observed skew=12062 observed_spread=12062 offset_spread=None exit=1
+ROW base l02-shared-clock-slow-metrics critical|observed skew=16904 observed_spread=16904 offset_spread=None exit=1
+ROW base l03-plus6s-middle critical|observed skew=13099 observed_spread=13099 offset_spread=None exit=1
+ROW base l04-plus6s-read-first critical|observed skew=8719 observed_spread=8719 offset_spread=None exit=1
+ROW base l05-minus6s-read-last critical|observed skew=8754 observed_spread=8754 offset_spread=None exit=1
+ROW base l06-plus1500-warn critical|observed skew=13120 observed_spread=13120 offset_spread=None exit=1
+ROW base l07-plus2000-minus2000 critical|observed skew=13242 observed_spread=13242 offset_spread=None exit=1
+ROW base l08-asym-late-reply-900 critical|observed skew=13856 observed_spread=13856 offset_spread=None exit=1
+ROW base l09-asym-slow-node-1200 critical|observed skew=13453 observed_spread=13453 offset_spread=None exit=1
+ROW base l10-asym-hides-1500 critical|observed skew=15112 observed_spread=15112 offset_spread=None exit=1
+ROW base l11-metrics-okfalse nosnap|none skew=None observed_spread=11856 offset_spread=None exit=1
+ROW base l12-closed-port nosnap|none skew=None observed_spread=9672 offset_spread=None exit=1
+ROW base l13-metrics-bad-id nosnap|none skew=None observed_spread=11707 offset_spread=None exit=1
+ROW base l14-metrics-secret-key nosnap|none skew=None observed_spread=13521 offset_spread=None exit=1
+ROW base l15-observed-string critical|observed skew=11333 observed_spread=11333 offset_spread=None exit=1
+ROW base l16-observed-float critical|observed skew=10919 observed_spread=10919 offset_spread=None exit=1
+ROW base l17-observed-absent critical|observed skew=10859 observed_spread=10859 offset_spread=None exit=1
+ROW base l18-observed-bool critical|observed skew=1797737104005 observed_spread=1797737104005 offset_spread=None exit=1
+ROW base r01-warn-edge-1000 critical|observed skew=8500 observed_spread=8500 offset_spread=1000 exit=1
+ROW base r02-warn-1001 critical|observed skew=8501 observed_spread=8501 offset_spread=1001 exit=1
+ROW base r03-critical-edge-5000 critical|observed skew=12500 observed_spread=12500 offset_spread=5000 exit=1
+ROW base r04-critical-5001 critical|observed skew=12501 observed_spread=12501 offset_spread=5001 exit=1
+ROW base r05-split-500-500 critical|observed skew=8500 observed_spread=8500 offset_spread=1000 exit=1
+ROW base r06-legacy-report critical|observed skew=7500 observed_spread=7500 offset_spread=None exit=1
+ROW base r07-legacy-report-close none|observed skew=750 observed_spread=750 offset_spread=None exit=1
+ROW base r08-one-without-request-time critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r09-requested-string critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r10-requested-bool critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r11-requested-float critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r12-latency-absent critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r13-latency-string critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r14-latency-nan critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r15-latency-inf critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r16-latency-bool critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r17-latency-int critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r18-observed-bool critical|observed skew=8504 observed_spread=8504 offset_spread=0 exit=1
+ROW base r19-observed-string critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r20-observed-float critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r21-observed-absent critical|observed skew=7500 observed_spread=7500 offset_spread=0 exit=1
+ROW base r22-one-clock-only none|none skew=None observed_spread=None offset_spread=None exit=1
+ROW base r23-two-endpoints critical|observed skew=7500 observed_spread=7500 offset_spread=6000 exit=1
+ROW base r24-negative-latency critical|observed skew=7500 observed_spread=7500 offset_spread=15 exit=1
+CASE ok   l01-shared-clock                 FIXED  true=0 base=critical|observed(12062) head=none|offset(11) merged=none|offset(53) legacy=critical|observed(14076) want_head=none|offset range=[0, 150]
+CASE ok   l02-shared-clock-slow-metrics    FIXED  true=0 base=critical|observed(16904) head=none|offset(8) merged=none|offset(51) legacy=critical|observed(14677) want_head=none|offset range=[0, 150]
+CASE ok   l03-plus6s-middle                KEPT   true=6000 base=critical|observed(13099) head=critical|offset(6002) merged=critical|offset(6001) legacy=critical|observed(12173) want_head=critical|offset range=[5850, 6150]
+CASE ok   l04-plus6s-read-first            KEPT   true=6000 base=critical|observed(8719) head=critical|offset(6007) merged=critical|offset(6002) legacy=critical|observed(9868) want_head=critical|offset range=[5850, 6150]
+CASE ok   l05-minus6s-read-last            KEPT   true=6000 base=critical|observed(8754) head=critical|offset(6003) merged=critical|offset(6023) legacy=critical|observed(10150) want_head=critical|offset range=[5850, 6150]
+CASE ok   l06-plus1500-warn                FIXED  true=1500 base=critical|observed(13120) head=warn|offset(1501) merged=warn|offset(1500) legacy=critical|observed(12195) want_head=warn|offset range=[1350, 1650]
+CASE ok   l07-plus2000-minus2000           KEPT   true=4000 base=critical|observed(13242) head=warn|offset(3997) merged=warn|offset(3998) legacy=critical|observed(11424) want_head=warn|offset range=[3850, 4150]
+CASE ok   l08-asym-late-reply-900          LIMIT  true=0 base=critical|observed(13856) head=none|offset(907) merged=none|offset(901) legacy=critical|observed(13537) want_head=none|offset range=[750, 1050]
+CASE ok   l09-asym-slow-node-1200          LIMIT  true=0 base=critical|observed(13453) head=warn|offset(1217) merged=warn|offset(1200) legacy=critical|observed(16289) want_head=warn|offset range=[1050, 1350]
+CASE ok   l10-asym-hides-1500              LIMIT  true=1500 base=critical|observed(15112) head=none|offset(12) merged=none|offset(2) legacy=critical|observed(14745) want_head=none|offset range=[0, 150]
+CASE ok   l11-metrics-okfalse              SAME   true=0 base=nosnap|none(None) head=nosnap|none(None) merged=nosnap|none(None) legacy=nosnap|none(None) want_head=nosnap|none range=None
+CASE ok   l12-closed-port                  SAME   true=0 base=nosnap|none(None) head=nosnap|none(None) merged=nosnap|none(None) legacy=nosnap|none(None) want_head=nosnap|none range=None
+CASE ok   l13-metrics-bad-id               SAME   true=0 base=nosnap|none(None) head=nosnap|none(None) merged=nosnap|none(None) legacy=nosnap|none(None) want_head=nosnap|none range=None
+CASE ok   l14-metrics-secret-key           SAME   true=0 base=nosnap|none(None) head=nosnap|none(None) merged=nosnap|none(None) legacy=nosnap|none(None) want_head=nosnap|none range=None
+CASE ok   l15-observed-string              FIXED  true=0 base=critical|observed(11333) head=none|offset(17) merged=none|offset(8) legacy=critical|observed(11677) want_head=none|offset range=[0, 150]
+CASE ok   l16-observed-float               FIXED  true=0 base=critical|observed(10919) head=none|offset(3) merged=none|offset(10) legacy=critical|observed(15298) want_head=none|offset range=[0, 150]
+CASE ok   l17-observed-absent              FIXED  true=0 base=critical|observed(10859) head=none|offset(8) merged=none|offset(4) legacy=critical|observed(13719) want_head=none|offset range=[0, 150]
+CASE ok   l18-observed-bool                GAP    true=0 base=critical|observed(1797737104005) head=critical|observed(1797737431885) merged=critical|observed(1797737750722) legacy=critical|observed(1797738041513) want_head=critical|observed range=None
+CASE ok   r01-warn-edge-1000               FIXED  true=None base=critical|observed(8500) head=none|offset(1000) merged=none|offset(1000) legacy=- want_head=none|offset range=[1000, 1000]
+CASE ok   r02-warn-1001                    FIXED  true=None base=critical|observed(8501) head=warn|offset(1001) merged=warn|offset(1001) legacy=- want_head=warn|offset range=[1001, 1001]
+CASE ok   r03-critical-edge-5000           FIXED  true=None base=critical|observed(12500) head=warn|offset(5000) merged=warn|offset(5000) legacy=- want_head=warn|offset range=[5000, 5000]
+CASE ok   r04-critical-5001                KEPT   true=None base=critical|observed(12501) head=critical|offset(5001) merged=critical|offset(5001) legacy=- want_head=critical|offset range=[5001, 5001]
+CASE ok   r05-split-500-500                FIXED  true=None base=critical|observed(8500) head=none|offset(1000) merged=none|offset(1000) legacy=- want_head=none|offset range=[1000, 1000]
+CASE ok   r06-legacy-report                GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r07-legacy-report-close          GUARD  true=None base=none|observed(750) head=none|observed(750) merged=none|observed(750) legacy=- want_head=none|observed range=[750, 750]
+CASE ok   r08-one-without-request-time     GAP    true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r09-requested-string             GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r10-requested-bool               GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r11-requested-float              GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r12-latency-absent               GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r13-latency-string               GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r14-latency-nan                  GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r15-latency-inf                  GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r16-latency-bool                 GUARD  true=None base=critical|observed(7500) head=critical|observed(7500) merged=critical|observed(7500) legacy=- want_head=critical|observed range=[7500, 7500]
+CASE ok   r17-latency-int                  GUARD  true=None base=critical|observed(7500) head=none|offset(0) merged=none|offset(0) legacy=- want_head=none|offset range=[0, 0]
+CASE ok   r18-observed-bool                GAP    true=None base=critical|observed(8504) head=critical|observed(8504) merged=critical|observed(8504) legacy=- want_head=critical|observed range=[8504, 8504]
+CASE ok   r19-observed-string              FIXED  true=None base=critical|observed(7500) head=none|offset(0) merged=none|offset(0) legacy=- want_head=none|offset range=[0, 0]
+CASE ok   r20-observed-float               FIXED  true=None base=critical|observed(7500) head=none|offset(0) merged=none|offset(0) legacy=- want_head=none|offset range=[0, 0]
+CASE ok   r21-observed-absent              FIXED  true=None base=critical|observed(7500) head=none|offset(0) merged=none|offset(0) legacy=- want_head=none|offset range=[0, 0]
+CASE ok   r22-one-clock-only               SAME   true=None base=none|none(None) head=none|none(None) merged=none|none(None) legacy=- want_head=none|none range=None
+CASE ok   r23-two-endpoints                KEPT   true=None base=critical|observed(7500) head=critical|offset(6000) merged=critical|offset(6000) legacy=- want_head=critical|offset range=[6000, 6000]
+CASE ok   r24-negative-latency             GUARD  true=None base=critical|observed(7500) head=none|offset(15) merged=none|offset(15) legacy=- want_head=none|offset range=[15, 15]
+TAG FIXED 13
+TAG GAP 3
+TAG GUARD 12
+TAG KEPT 6
+TAG LIMIT 3
+TAG SAME 5
+COMPARE cases=42 fails=0
+CHECK ok   compare.py: every base/head/merged/legacy result equals its written want (fails=0)
+sha256 base.cases.jsonl fc687c7d405d2e6dd47a00b75818abc541c143a2a2300650a4f80c3d02ff7908
+sha256 head.cases.jsonl f51b67b90551729885dfb7a84ed8ca858eb71d3a4b5af1fc6ac36cfd64e0d56c
+sha256 merged.cases.jsonl c17f892bb95832e037a2ec5ef8e701f8213f14b6471d7789d165f772d97d7e27
+sha256 legacy.cases.jsonl d67f7e36b778b0aeb25a50f176cbd39d4836d7d8c173a82f03aa0e7c0bb6906a
+
+## 7. cleanup
+scratch trees removed
+
+RESULT fails=0
+# runner exit=0
