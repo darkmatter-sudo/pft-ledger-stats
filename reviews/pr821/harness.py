@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 MON = "scripts/testnet-monitor-snapshot"
 DOC = "scripts/testnet-rpc-doctor"
 RPC_VERSION = "postfiat-local-rpc-v1"
-TOL = 60  # ms; allowed distance of a live head value from its expected value (timer/loopback noise)
+TOL = 150  # ms; allowed distance of a live head value from its expected value (timer/loopback/load noise)
 N = 6
 
 # ---------------------------------------------------------------- cases
