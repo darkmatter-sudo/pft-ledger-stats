@@ -50,4 +50,33 @@ are never pushed upstream.
 
 ## Claim table
 
-(filled from the recorded log)
+All line numbers are in [`logs/01-review-run.log`](logs/01-review-run.log) (recorded run 01, code at the freeze commit
+`c14e0767a92b68d8d99b8ab270151de0dd64e774`, `RESULT fails=0` at L381). "rel" = `--release --features new-devnet-accounts --lib`
+(CI job `release-node`), "dbg" = default features, debug profile.
+
+| card clause | result | log:line |
+|---|---|---|
+| base 276b64cb, head a02fad83, main 9636b309; merge base = base | all present, merge base = pinned base | L9-15 |
+| PR scope | exactly one file, `crates/execution/src/fastswap.rs` (+76 -11) | L17-18 |
+| capped `rust:1.95.0-bookworm` builds, both trees, rel and dbg | 4 lib test binaries built (`--memory 4500m`), sha256 per binary | L5, L25-26, L37-48 |
+| existing fee test, 10,000 fresh release-binary runs per tree | base 11/10000 fail, head 0/10000 | L51, L62, L65-66 |
+| base panic lines | all 11 at `fastswap.rs:1092:9`, `check_fastswap_fee(...).is_ok()` | L54-55, L67 |
+| red on base + new test (red-a), tree diff | 200/200 fail at L1128 `is_ok()`; diff +81 -0 | L72-169, L203 |
+| green on head, 200 runs | 200/200 pass | L70, L205 |
+| red with only `price_settlement_half` reverted (red-c), tree diff | 200/200 fail at L1106 `is_ok()`; diff +5 -11 | L170-202, L204 |
+| scratch probe, >= 2,000 hedged-signature settlements | 2000 settlements, payload 529655-529971 bytes | L207-215 |
+| payload lengths | 64-byte histogram | L216-222 |
+| 512-byte-step parity | 4 settlements crossed a step when the fees were set (q 1035 -> 1036); the probe asserts `half != oneshot` exactly when the step count before is odd (probe.rs L54) | L224-227 |
+| bounded fixpoint iterations | iters2=1996, iters3=4, iters4=0 (bound 4) | L214, L236 |
+| probe assertions | 14000 passed (7 per settlement); the base one-shot price was rejected by `check_fastswap_fee` in the same 4 rows | L214, L229-235 |
+| >= 5 named head-test mutants, all killed | M1-M3, M5-M7: 6/6 KILLED, each with its killing assertion (`KILL_ASSERT`) | L239-246, L247-335, L348-349 |
+| mutant-killing assertions | M1 L1070 + L1106; M2, M3, M7 L1106; M5 L1101 `pinned % 512 == rem`; M6 L1111 `is_err()` | L257, L260, L273, L286, L308, L321, L334 |
+| equivalence checks (outside the mutant set) | M4, M8 survived as predicted, reasons in their definitions | L242, L246, L295, L345, L347, L350 |
+| full `--lib` suites, base vs head, both feature configurations | rel 504 vs 505 passed, dbg 477 vs 478 passed, 0 failing in all four; failure sets identical; +1 = the new test | L353-366 |
+| head `cargo fmt --all -- --check` | rc 0, 0 `Diff in` lines (208 nightly-option warnings from the repo's rustfmt.toml) | L367-368 |
+| head `cargo clippy -p postfiat-execution --all-targets -- -D warnings` | rc 0, 0 warning/error lines | L373-374 |
+| no live network, `postfiat-node` not built, live nodes untouched | builds `--network none --offline` after the fetch; containers unchanged | L2-3, L376-379 |
+| deviations | M4 and M8 are run and reported as equivalence checks, not as mutants (no assertion can see them with this fixture; reasons at L242/L246); every other clause is met as written | L242, L246, L347 |
+
+The fresh public-clone transcript (`logs/02-fresh-clone.log`, hashes + red/green + probe re-run with empty caches, review read-back)
+is committed after this commit, with only that log file added.

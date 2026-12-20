@@ -1,0 +1,381 @@
+
+## 1. pins, environment, review-file hashes, dependency fetch  (2026-12-20T09:58:38Z)
+# live node containers (before):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+steps: 1 2 3 4 5 6 7  FLAKE_N=10000 GREEN_N=200 PROBE_N=2000 REHEARSAL=0 MEM=4500m CPUS=2 BUILD_JOBS=2
+sha256 review review-run.sh cae0ab292cda4f27fd603ae71ec465c7bcfc229d1a9d9d81dcf2f81fbed96cd6
+sha256 review mutants.py 01598d0bb78363bf0e8fa52f9911a8c8964433778ec967d6c19f8e234cacefbc
+sha256 review probe.rs 4e8efccc93b6b0e4431a11af7454a1afecaa69c1709ee36f9120d9620a04ae28
+CHECK ok   base tree at 276b64cbdb77b1e8acfc6445669561dc461f0d20
+CHECK ok   head tree at a02fad831245a302007d7bce3e73068ce2550f9b
+CHECK ok   commit 276b64cbdb77b1e8acfc6445669561dc461f0d20 present
+CHECK ok   commit a02fad831245a302007d7bce3e73068ce2550f9b present
+CHECK ok   commit 9636b309e1fab4521185a3aabf412557e8fbe246 present
+merge-base(head, main) = 276b64cbdb77b1e8acfc6445669561dc461f0d20
+CHECK ok   merge base of head and main is the pinned base
+PR commit a02fad831245a302007d7bce3e73068ce2550f9b 2026-12-19T04:03:49+00:00 Price the payload the FastSwap fee test checks, and pin the 512-byte step
+PR numstat 76	11	crates/execution/src/fastswap.rs
+CHECK ok   PR changes exactly one file: crates/execution/src/fastswap.rs
+main-since-base crates/execution crates/execution/src/issued_asset_ledger_helpers.rs
+main-since-base crates/execution crates/execution/src/nav_vault_asset_execution.rs
+sha256 base crates/execution/src/fastswap.rs 71a40a77bcfc9464b4ed809460c6c8c6b956667156465a934e0a379ba6b8d674
+sha256 head crates/execution/src/fastswap.rs 7ed634dbd863d073e999ecc165ac5233d5cc726f8c3d15fb81a62d1d4a2cf52b
+all 8 mutants + red-revert match exactly once
+CHECK ok   every mutant and the red revert match head exactly once
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+image id: sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+CHECK ok   cargo fetch --locked (base)
+CHECK ok   cargo fetch --locked (head)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+
+## 2. builds: lib test binaries, base and head, rel (release + new-devnet-accounts) and dbg (default, debug)  (2026-12-20T09:58:54Z)
+BUILD base rel rc=0 compiled_postfiat-execution=1 bin=/target/release/deps/postfiat_execution-43cb2535b08bba4f
+BUILD base rel sha256 fcfd22fd78dac0b6b920d1d9e1455cadcf5dd2435049516f8b88127422b2c726
+CHECK ok   base rel lib test binary built
+BUILD base dbg rc=0 compiled_postfiat-execution=1 bin=/target/debug/deps/postfiat_execution-2e64f65fabde3ac5
+BUILD base dbg sha256 21ce934cc717944e1bb58d26a7114c86d06eac4be3221f76bc3297d9c5785350
+CHECK ok   base dbg lib test binary built
+BUILD head rel rc=0 compiled_postfiat-execution=1 bin=/target/release/deps/postfiat_execution-43cb2535b08bba4f
+BUILD head rel sha256 e97f815c06f906db752e10aa04af4fbec84b8835f30d612146458c67b85876c6
+CHECK ok   head rel lib test binary built
+BUILD head dbg rc=0 compiled_postfiat-execution=1 bin=/target/debug/deps/postfiat_execution-2e64f65fabde3ac5
+BUILD head dbg sha256 e315e463a24fcafaf4ab9c145f4f6723237db192c4bb083d1ee1a24181669290
+CHECK ok   head dbg lib test binary built
+
+## 3. existing fee test: 10000 fresh release-binary runs per tree  (2026-12-20T10:32:23Z)
+LOOP flake-base runs=10000 passed=9989 failed=11 other=0
+flake-base took 229 s
+panic lines (count, text):
+PANIC flake-base      11 assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+PANIC flake-base      11 panicked at crates/execution/src/fastswap.rs:1092:9:
+PANIC_RUN flake-base run 376 panicked at crates/execution/src/fastswap.rs:1092:9:
+PANIC_RUN flake-base run 376 assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+PANIC_RUN flake-base run 781 panicked at crates/execution/src/fastswap.rs:1092:9:
+PANIC_RUN flake-base run 781 assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+PANIC_RUN flake-base run 1048 panicked at crates/execution/src/fastswap.rs:1092:9:
+PANIC_RUN flake-base run 1048 assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+LOOP flake-head runs=10000 passed=10000 failed=0 other=0
+flake-head took 225 s
+panic lines (count, text):
+CHECK ok   base: 11 of 10000 runs fail (>0), no other outcome
+CHECK ok   head: 0 of 10000 runs fail
+CHECK ok   every base failure panics at the same location (11 panics, 1 distinct)
+
+## 4. red/green of the new 512-byte-step test (200 fresh runs each)  (2026-12-20T10:39:57Z)
+LOOP green-head runs=200 passed=200 failed=0 other=0
+TREE green-head blob f5e75837e1764a8a8231640d6235a9d65fe31f99 (checkout f5e75837e1764a8a8231640d6235a9d65fe31f99)
+CHECK ok   red-a tree built (base + new test, one-shot helper)
+TREE red-a status  M crates/execution/src/fastswap.rs
+TREE red-a numstat 81	0	crates/execution/src/fastswap.rs
+TREE red-a diff diff --git a/crates/execution/src/fastswap.rs b/crates/execution/src/fastswap.rs
+TREE red-a diff index c23ab8309..dc3c19045 100644
+TREE red-a diff --- a/crates/execution/src/fastswap.rs
+TREE red-a diff +++ b/crates/execution/src/fastswap.rs
+TREE red-a diff @@ -1096,2 +1096,83 @@ mod tests {
+TREE red-a diff  
+TREE red-a diff +    #[test]
+TREE red-a diff +    fn fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step() {
+TREE red-a diff +        // The fixture's ML-DSA signatures are randomized, so the payload length
+TREE red-a diff +        // changes from run to run. Fix their bytes so that, with both fees at
+TREE red-a diff +        // 500, the payload ends one byte below a 512-byte step (511) or exactly
+TREE red-a diff +        // on one (0). Raising both fees to four digits adds two bytes, which
+TREE red-a diff +        // crosses the step.
+TREE red-a diff +        for rem in [511, 0] {
+TREE red-a diff +            let mut signed = fixture().signed;
+TREE red-a diff +            signed.intent.party_0.fee_burn_pft = 500;
+TREE red-a diff +            signed.intent.party_1.fee_burn_pft = 500;
+TREE red-a diff +            let cert = settlement_certificate(&signed);
+TREE red-a diff +            let len = |signed: &SignedFastSwapIntentV1| {
+TREE red-a diff +                serde_json::to_vec(&(signed, &cert, &cert)).unwrap().len()
+TREE red-a diff +            };
+TREE red-a diff +            signed.authorization_0.signature.fill(0);
+TREE red-a diff +            signed.authorization_1.signature.fill(0);
+TREE red-a diff +            // Each byte changed from 0 to 10 adds one character to the JSON.
+TREE red-a diff +            let unpadded = len(&signed);
+TREE red-a diff +            let mut pad = (rem + 512 - unpadded % 512) % 512;
+TREE red-a diff +            // The next step raises the half only when the step count is odd.
+TREE red-a diff +            if (unpadded + pad).div_ceil(512) % 2 == 0 {
+TREE red-a diff +                pad += 512;
+TREE red-a diff +            }
+TREE red-a diff +            signed.authorization_0.signature[..pad].fill(10);
+TREE red-a diff +            let pinned = len(&signed);
+TREE red-a diff +            assert_eq!(pinned % 512, rem);
+TREE red-a diff +            assert_eq!(pinned.div_ceil(512) % 2, 1);
+TREE red-a diff +
+TREE red-a diff +            let settlement = Some((&cert, &cert));
+TREE red-a diff +            let half = price_settlement_half(&mut signed, &cert);
+TREE red-a diff +            assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+TREE red-a diff +            signed.intent.party_0.fee_burn_pft = half - 1;
+TREE red-a diff +            assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_err());
+TREE red-a diff +            signed.intent.party_0.fee_burn_pft = half;
+TREE red-a diff +            signed.intent.party_1.fee_burn_pft = half - 1;
+TREE red-a diff +            assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_err());
+TREE red-a diff +        }
+TREE red-a diff +    }
+TREE red-a diff +
+TREE red-a diff +    /// A settlement certificate with 17 votes and full-length signatures.
+TREE red-a diff +    fn settlement_certificate(
+TREE red-a diff +        signed: &SignedFastSwapIntentV1,
+TREE red-a diff +    ) -> postfiat_types::FastSwapCertificateV1 {
+TREE red-a diff +        use postfiat_types::{
+TREE red-a diff +            FastSwapCertificateV1, FastSwapEffectsDigestV1, FastSwapIdV1, FastSwapPhaseV1,
+TREE red-a diff +            FastSwapVoteV1,
+TREE red-a diff +        };
+TREE red-a diff +        FastSwapCertificateV1 {
+TREE red-a diff +            votes: (0..17)
+TREE red-a diff +                .map(|i| FastSwapVoteV1 {
+TREE red-a diff +                    domain: signed.intent.domain.clone(),
+TREE red-a diff +                    swap_id: FastSwapIdV1::ZERO,
+TREE red-a diff +                    phase: FastSwapPhaseV1::Precommit,
+TREE red-a diff +                    round: 0,
+TREE red-a diff +                    decision: None,
+TREE red-a diff +                    justification_digest: None,
+TREE red-a diff +                    effects_digest: FastSwapEffectsDigestV1::ZERO,
+TREE red-a diff +                    receipt_digest: None,
+TREE red-a diff +                    validator_id: format!("validator-{i}"),
+TREE red-a diff +                    signature: vec![255; postfiat_crypto_provider::ML_DSA_65_SIGNATURE_BYTES],
+TREE red-a diff +                })
+TREE red-a diff +                .collect(),
+TREE red-a diff +        }
+TREE red-a diff +    }
+TREE red-a diff +
+TREE red-a diff +    /// Sets both parties' `fee_burn_pft` to half the settlement floor of the
+TREE red-a diff +    /// payload `check_fastswap_fee` measures, and returns that half. The fee
+TREE red-a diff +    /// fields are part of that payload, so measure again after setting them
+TREE red-a diff +    /// until the half stops changing.
+TREE red-a diff +    fn price_settlement_half(
+TREE red-a diff +        signed: &mut SignedFastSwapIntentV1,
+TREE red-a diff +        cert: &postfiat_types::FastSwapCertificateV1,
+TREE red-a diff +    ) -> u64 {
+TREE red-a diff +        let bytes = serde_json::to_vec(&(&*signed, cert, cert)).unwrap().len() as u64;
+TREE red-a diff +        let half = (bytes.div_ceil(512) + 34 * 16 + 500 + 37).div_ceil(2);
+TREE red-a diff +        signed.intent.party_0.fee_burn_pft = half;
+TREE red-a diff +        signed.intent.party_1.fee_burn_pft = half;
+TREE red-a diff +        half
+TREE red-a diff +    }
+TREE red-a diff +
+TREE red-a diff      fn fixture() -> Fixture {
+TREE red-a blob dc3c190452767eb4b3ce765a1f59cad7ad9164bb (checkout c23ab83095dd7231247782745fed56ac8f0d852d)
+BUILD red-a rc=0 compiled_postfiat-execution=1 bin=/target/release/deps/postfiat_execution-43cb2535b08bba4f
+CHECK ok   red-a builds (crate recompiled)
+LOOP red-a runs=200 passed=0 failed=200 other=0
+PANIC red-a     200 assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+PANIC red-a     200 panicked at crates/execution/src/fastswap.rs:1128:13:
+RED_ASSERT red-a L1128: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+CHECK ok   red-c tree built (head, helper reverted)
+TREE red-c status  M crates/execution/src/fastswap.rs
+TREE red-c numstat 5	11	crates/execution/src/fastswap.rs
+TREE red-c diff diff --git a/crates/execution/src/fastswap.rs b/crates/execution/src/fastswap.rs
+TREE red-c diff index f5e75837e..91dfb8a99 100644
+TREE red-c diff --- a/crates/execution/src/fastswap.rs
+TREE red-c diff +++ b/crates/execution/src/fastswap.rs
+TREE red-c diff @@ -1148,13 +1148,7 @@ mod tests {
+TREE red-c diff      ) -> u64 {
+TREE red-c diff -        let mut half = 0;
+TREE red-c diff -        loop {
+TREE red-c diff -            let bytes = serde_json::to_vec(&(&*signed, cert, cert)).unwrap().len() as u64;
+TREE red-c diff -            let next = (bytes.div_ceil(512) + 34 * 16 + 500 + 37).div_ceil(2);
+TREE red-c diff -            if next == half {
+TREE red-c diff -                return half;
+TREE red-c diff -            }
+TREE red-c diff -            half = next;
+TREE red-c diff -            signed.intent.party_0.fee_burn_pft = half;
+TREE red-c diff -            signed.intent.party_1.fee_burn_pft = half;
+TREE red-c diff -        }
+TREE red-c diff +        let bytes = serde_json::to_vec(&(&*signed, cert, cert)).unwrap().len() as u64;
+TREE red-c diff +        let half = (bytes.div_ceil(512) + 34 * 16 + 500 + 37).div_ceil(2);
+TREE red-c diff +        signed.intent.party_0.fee_burn_pft = half;
+TREE red-c diff +        signed.intent.party_1.fee_burn_pft = half;
+TREE red-c diff +        half
+TREE red-c diff      }
+TREE red-c blob 91dfb8a992c9db29e594c748c483612eefcd3856 (checkout f5e75837e1764a8a8231640d6235a9d65fe31f99)
+BUILD red-c rc=0 compiled_postfiat-execution=1 bin=/target/release/deps/postfiat_execution-43cb2535b08bba4f
+CHECK ok   red-c builds (crate recompiled)
+LOOP red-c runs=200 passed=0 failed=200 other=0
+PANIC red-c     200 assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+PANIC red-c     200 panicked at crates/execution/src/fastswap.rs:1106:13:
+RED_ASSERT red-c L1106: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+CHECK ok   red-a: new test fails 200 of 200 runs
+CHECK ok   red-c: new test fails 200 of 200 runs
+CHECK ok   head: new test passes 200 of 200 runs
+
+## 5. scratch probe: 2000 hedged-signature settlements priced by the PR helper (head + probe.rs)  (2026-12-20T10:56:49Z)
+CHECK ok   probe inserted at the end of mod tests (scratch tree only)
+TREE probe numstat 86	0	crates/execution/src/fastswap.rs
+BUILD probe rc=0 compiled_postfiat-execution=1 bin=/target/release/deps/postfiat_execution-43cb2535b08bba4f
+CHECK ok   probe tree builds (crate recompiled)
+probe rc=0 took 35 s
+probe rows: 2000
+PROBE_SUMMARY n=2000 min_len=529655 max_len=529971 iters1=0 iters2=1996 iters3=4 iters4=0 crossed_step=4 crossed_and_raised=4 base_oneshot_rejected=4 asserts_passed=14000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 520 filtered out; finished in 34.37s
+probe payload length histogram (bytes with fees 500, 64-byte buckets):
+HIST       2 529600
+HIST      65 529664
+HIST     532 529728
+HIST    1018 529792
+HIST     353 529856
+HIST      30 529920
+probe rows whose step count changed when the fees were set:
+STEP_ROW i=236 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+STEP_ROW i=326 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+STEP_ROW i=822 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+STEP_ROW i=1333 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+probe rows where the base test's one-shot price was rejected by check_fastswap_fee:
+BASE_REJECT_ROW i=236 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+BASE_REJECT_ROW i=326 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+BASE_REJECT_ROW i=822 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+BASE_REJECT_ROW i=1333 before=529919 after=529921 q_before=1035 q_after=1036 oneshot=1058 half=1059 iters=3 base_check_ok=false
+CHECK ok   probe test passed (every in-probe assertion held)
+CHECK ok   probe priced 2000 settlements (want 2000)
+CHECK ok   probe assertions passed: 14000 (7 per settlement)
+CHECK ok   fixpoint settled within 4 measurements for every settlement (iters2=1996 iters3=4 iters4=0)
+
+## 6. test-code mutants of the PR's tests (mutants.py), each on head, both PR tests per mutant  (2026-12-20T11:02:20Z)
+MUTANT_DEF M1	kill	price_settlement_half: party_1 fee not written
+MUTANT_DEF M2	kill	price_settlement_half: fixed term 37 -> 36 (prices one atom low on even sums)
+MUTANT_DEF M3	kill	price_settlement_half: div_ceil(2) -> / 2 (floor of an odd floor)
+MUTANT_DEF M4	equivalent	512-step test: second signature left randomized (not zeroed); equivalent: pad is computed from the length measured after this line and authorization_1 is never padded, so every assertion sees the same pinned remainder
+MUTANT_DEF M5	kill	512-step test: padding byte 10 -> 9 (one JSON digit, pads nothing)
+MUTANT_DEF M6	kill	512-step test: party_1 negative check uses half instead of half - 1
+MUTANT_DEF M7	kill	price_settlement_half: returns the first priced half without re-measuring (fields set once)
+MUTANT_DEF M8	equivalent	512-step test: odd-step-count parity correction removed; equivalent for this fixture: the signatures are zeroed and the keys seeded, so the length is fixed and the step count is already odd at both remainders (the test's own pinned.div_ceil(512) % 2 == 1 assert still passes without the branch)
+CHECK ok   M1 applied exactly once
+MUTANT M1 @@ -1158 +1157,0 @@ mod tests {
+MUTANT M1 -            signed.intent.party_1.fee_burn_pft = half;
+MUTANT M1 numstat 0	1	crates/execution/src/fastswap.rs
+CHECK ok   M1 builds (crate recompiled, rc=0)
+MUTANT_TEST M1 FAILED fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M1 FAILED fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+  KILL M1 fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split thread 'fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split' (7) panicked at crates/execution/src/fastswap.rs:1070:9:
+  KILL M1 fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+  KILL M1 fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  KILL_ASSERT M1 fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split L1070: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+  KILL M1 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step thread 'fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step' (8) panicked at crates/execution/src/fastswap.rs:1106:13:
+  KILL M1 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+  KILL_ASSERT M1 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step L1106: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+MUTANT_RESULT M1 rc=101 passed=0 failed=2 -> KILLED
+CHECK ok   M2 applied exactly once
+MUTANT M2 @@ -1152 +1152 @@ mod tests {
+MUTANT M2 -            let next = (bytes.div_ceil(512) + 34 * 16 + 500 + 37).div_ceil(2);
+MUTANT M2 +            let next = (bytes.div_ceil(512) + 34 * 16 + 500 + 36).div_ceil(2);
+MUTANT M2 numstat 1	1	crates/execution/src/fastswap.rs
+CHECK ok   M2 builds (crate recompiled, rc=0)
+MUTANT_TEST M2 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M2 FAILED fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+  KILL M2 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step thread 'fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step' (7) panicked at crates/execution/src/fastswap.rs:1106:13:
+  KILL M2 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+  KILL M2 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  KILL_ASSERT M2 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step L1106: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+MUTANT_RESULT M2 rc=101 passed=1 failed=1 -> KILLED
+CHECK ok   M3 applied exactly once
+MUTANT M3 @@ -1152 +1152 @@ mod tests {
+MUTANT M3 -            let next = (bytes.div_ceil(512) + 34 * 16 + 500 + 37).div_ceil(2);
+MUTANT M3 +            let next = (bytes.div_ceil(512) + 34 * 16 + 500 + 37) / 2;
+MUTANT M3 numstat 1	1	crates/execution/src/fastswap.rs
+CHECK ok   M3 builds (crate recompiled, rc=0)
+MUTANT_TEST M3 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M3 FAILED fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+  KILL M3 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step thread 'fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step' (8) panicked at crates/execution/src/fastswap.rs:1106:13:
+  KILL M3 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+  KILL M3 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  KILL_ASSERT M3 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step L1106: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+MUTANT_RESULT M3 rc=101 passed=1 failed=1 -> KILLED
+CHECK ok   M4 applied exactly once
+MUTANT M4 @@ -1091 +1090,0 @@ mod tests {
+MUTANT M4 -            signed.authorization_1.signature.fill(0);
+MUTANT M4 numstat 0	1	crates/execution/src/fastswap.rs
+CHECK ok   M4 builds (crate recompiled, rc=0)
+MUTANT_TEST M4 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M4 ok fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+EQUIV_RESULT M4 rc=0 passed=2 failed=0 -> SURVIVED (equivalence check, predicted SURVIVED)
+CHECK ok   M5 applied exactly once
+MUTANT M5 @@ -1099 +1099 @@ mod tests {
+MUTANT M5 -            signed.authorization_0.signature[..pad].fill(10);
+MUTANT M5 +            signed.authorization_0.signature[..pad].fill(9);
+MUTANT M5 numstat 1	1	crates/execution/src/fastswap.rs
+CHECK ok   M5 builds (crate recompiled, rc=0)
+MUTANT_TEST M5 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M5 FAILED fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+  KILL M5 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step thread 'fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step' (8) panicked at crates/execution/src/fastswap.rs:1101:13:
+  KILL M5 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step assertion `left == right` failed
+  KILL M5 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step   left: 315
+  KILL M5 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step  right: 511
+  KILL_ASSERT M5 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step L1101: assert_eq!(pinned % 512, rem);
+MUTANT_RESULT M5 rc=101 passed=1 failed=1 -> KILLED
+CHECK ok   M6 applied exactly once
+MUTANT M6 @@ -1110 +1110 @@ mod tests {
+MUTANT M6 -            signed.intent.party_1.fee_burn_pft = half - 1;
+MUTANT M6 +            signed.intent.party_1.fee_burn_pft = half;
+MUTANT M6 numstat 1	1	crates/execution/src/fastswap.rs
+CHECK ok   M6 builds (crate recompiled, rc=0)
+MUTANT_TEST M6 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M6 FAILED fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+  KILL M6 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step thread 'fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step' (8) panicked at crates/execution/src/fastswap.rs:1111:13:
+  KILL M6 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_err()
+  KILL M6 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  KILL_ASSERT M6 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step L1111: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_err());
+MUTANT_RESULT M6 rc=101 passed=1 failed=1 -> KILLED
+CHECK ok   M7 applied exactly once
+MUTANT M7 @@ -1153 +1153 @@ mod tests {
+MUTANT M7 -            if next == half {
+MUTANT M7 +            if half != 0 {
+MUTANT M7 numstat 1	1	crates/execution/src/fastswap.rs
+CHECK ok   M7 builds (crate recompiled, rc=0)
+MUTANT_TEST M7 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M7 FAILED fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+  KILL M7 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step thread 'fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step' (8) panicked at crates/execution/src/fastswap.rs:1106:13:
+  KILL M7 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step assertion failed: check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok()
+  KILL M7 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  KILL_ASSERT M7 fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step L1106: assert!(check_fastswap_fee(&signed, settlement, 10, Some(10)).is_ok());
+MUTANT_RESULT M7 rc=101 passed=1 failed=1 -> KILLED
+CHECK ok   M8 applied exactly once
+MUTANT M8 @@ -1096,3 +1095,0 @@ mod tests {
+MUTANT M8 -            if (unpadded + pad).div_ceil(512) % 2 == 0 {
+MUTANT M8 -                pad += 512;
+MUTANT M8 -            }
+MUTANT M8 numstat 0	3	crates/execution/src/fastswap.rs
+CHECK ok   M8 builds (crate recompiled, rc=0)
+MUTANT_TEST M8 ok fastswap::tests::fee_schedule_v1_fastswap_height_and_party_split
+MUTANT_TEST M8 ok fastswap::tests::fee_schedule_v1_fastswap_settlement_fee_at_a_512_byte_step
+EQUIV_RESULT M8 rc=0 passed=2 failed=0 -> SURVIVED (equivalence check, predicted SURVIVED)
+MUTANTS total=6 killed=6 survived=0
+EQUIVALENCE_CHECKS total=2 survived_as_predicted=2 (candidates shown not to change any assertion; not part of the mutant set)
+CHECK ok   at least 5 named mutants (6)
+CHECK ok   every mutant killed (6/6)
+CHECK ok   every equivalence check survived as predicted (2/2)
+
+## 7. full postfiat-execution --lib suites, base vs head, rel and dbg; head cargo fmt --check and clippy -D warnings  (2026-12-20T11:42:25Z)
+FULL base rel rc=0 passed=504 failed=0 ignored=15 result_lines=1
+CHECK ok   base rel: lib suite ran (504 passed, 1 result line)
+FULL head rel rc=0 passed=505 failed=0 ignored=15 result_lines=1
+CHECK ok   head rel: lib suite ran (505 passed, 1 result line)
+FULL rel head passed - base passed = 1 (the PR adds 1 test)
+CHECK ok   rel: head runs exactly one more passing test than base (or a failure explains the difference)
+CHECK ok   rel: base and head failure sets identical (0 failing)
+FULL base dbg rc=0 passed=477 failed=0 ignored=13 result_lines=1
+CHECK ok   base dbg: lib suite ran (477 passed, 1 result line)
+FULL head dbg rc=0 passed=478 failed=0 ignored=13 result_lines=1
+CHECK ok   head dbg: lib suite ran (478 passed, 1 result line)
+FULL dbg head passed - base passed = 1 (the PR adds 1 test)
+CHECK ok   dbg: head runs exactly one more passing test than base (or a failure explains the difference)
+CHECK ok   dbg: base and head failure sets identical (0 failing)
+cargo fmt --all -- --check rc=0 nightly-option warnings=208 'Diff in' lines=0 other lines=0
+CHECK ok   head rustfmt clean
+    Checking postfiat-nav-reserve-protocol v0.1.0 (/src/crates/nav_reserve_protocol)
+    Checking postfiat-bridge v0.1.0 (/src/crates/bridge)
+    Checking postfiat-execution v0.1.0 (/src/crates/execution)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 31s
+cargo clippy -p postfiat-execution --all-targets -- -D warnings rc=0 warning/error lines=0
+CHECK ok   head clippy clean with -D warnings
+
+## 8. live nodes untouched  (2026-12-20T12:15:49Z)
+# live node containers (after):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+
+RESULT fails=0
