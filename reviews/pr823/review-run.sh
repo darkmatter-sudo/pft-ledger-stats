@@ -138,9 +138,13 @@ live_nodes() { # read-only: name, state, start time of local postfiatd container
     docker inspect -f '{{.Name}} {{.State.Status}} {{.State.StartedAt}} restarts={{.RestartCount}}' "$c"
   done
 }
-clone_tree() { # <name> <commit>
+has_pins() { # <dir> : every pinned commit (base, head, main) is in the clone
+  local c
+  for c in "$BASE" "$HEAD_" "$MAIN"; do git -C "$1" cat-file -e "$c^{commit}" 2>/dev/null || return 1; done
+}
+clone_tree() { # <name> <commit> ; every tree gets all three pins (make_red reads the head blob in the base tree)
   git clone -q --no-checkout "$REPO" "$(tree "$1")" &&
-    { git -C "$(tree "$1")" cat-file -e "$2^{commit}" 2>/dev/null ||
+    { has_pins "$(tree "$1")" ||
       git -C "$(tree "$1")" fetch -q https://github.com/postfiatorg/postfiatl1v2.git "$MAIN" pull/823/head; } &&
     git -C "$(tree "$1")" checkout -q --detach "$2"
 }
@@ -174,7 +178,9 @@ for f in review-run.sh mutants.py probe.rs; do
   echo "sha256 review $f $(sha256sum <"$HERE/$f" | cut -d' ' -f1)"
 done
 clone_tree base "$BASE"; check $? "base tree at $BASE"
+has_pins "$(tree base)"; check $? "base tree holds base, head and main commits"
 clone_tree head "$HEAD_"; check $? "head tree at $HEAD_"
+has_pins "$(tree head)"; check $? "head tree holds base, head and main commits"
 H=$(tree head)
 git -C "$H" cat-file -e "$MAIN^{commit}" 2>/dev/null || git -C "$H" fetch -q https://github.com/postfiatorg/postfiatl1v2.git "$MAIN"
 # local refs, so later clones of the head tree (mut, merge) carry main and head
