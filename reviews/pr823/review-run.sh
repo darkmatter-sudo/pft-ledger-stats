@@ -177,6 +177,9 @@ clone_tree base "$BASE"; check $? "base tree at $BASE"
 clone_tree head "$HEAD_"; check $? "head tree at $HEAD_"
 H=$(tree head)
 git -C "$H" cat-file -e "$MAIN^{commit}" 2>/dev/null || git -C "$H" fetch -q https://github.com/postfiatorg/postfiatl1v2.git "$MAIN"
+# local refs, so later clones of the head tree (mut, merge) carry main and head
+git -C "$H" update-ref refs/heads/review-main "$MAIN" && git -C "$H" update-ref refs/heads/review-head "$HEAD_"
+check $? "local refs review-main -> $MAIN, review-head -> $HEAD_ in the head tree"
 for c in "$BASE" "$HEAD_" "$MAIN"; do git -C "$H" cat-file -e "$c^{commit}"; check $? "commit $c present"; done
 MB=$(git -C "$H" merge-base "$HEAD_" "$MAIN"); echo "merge-base(head, main) = $MB"
 [ "$MB" = "$BASE" ]; check $? "merge base of head and main is the pinned base"
@@ -364,10 +367,14 @@ fi
 if want 7; then
 step "7. trial merge of head onto main $MAIN (local only), the seven tests there"
 G=$(tree merge)
-git clone -q --no-checkout "$H" "$G" && git -C "$G" checkout -q --detach "$MAIN"; check $? "merge tree at main"
-git -C "$G" -c user.name=review -c user.email=review@invalid merge -q --no-ff --no-edit "$HEAD_" >"$OUT/merge.log" 2>&1
+git clone -q --no-checkout "$H" "$G" && git -C "$G" checkout -q --detach "$MAIN" &&
+  [ "$(git -C "$G" rev-parse HEAD)" = "$MAIN" ]; mrc=$?; check $mrc "merge tree at main"
+if [ "$mrc" = 0 ]; then
+  git -C "$G" -c user.name=review -c user.email=review@invalid merge -q --no-ff --no-edit "$HEAD_" >"$OUT/merge.log" 2>&1
+else false; fi
 check $? "head merges onto main without conflicts"
 echo "merge commit tree: $(git -C "$G" rev-parse 'HEAD^{tree}') parents: $(git -C "$G" log -1 --format=%P)"
+[ "$(git -C "$G" log -1 --format=%P)" = "$MAIN $HEAD_" ]; check $? "merge commit parents = main, head"
 for f in "$F" "$TF" "$LT"; do
   [ "$(git -C "$G" rev-parse "HEAD:$f")" = "$(git -C "$G" rev-parse "$HEAD_:$f")" ] && echo "MERGE $f = head blob" || echo "MERGE $f differs from head blob"
 done
@@ -394,6 +401,11 @@ for t in head base; do
   echo "CLIPPY $t rc=$rc warning/error lines=$NW"
   awk '/^(warning|error)(\[|:)/ {msg = $0} /^ *--> / {print $2 " " msg}' "$OUT/clippy-$t.log" | sort -u | sed "s/^/CLIPPY_AT $t /" | head -40
 done
+for t in head base; do
+  awk '/^(warning|error)(\[|:)/ {msg = $0} /^ *--> / {print $2 " " msg}' "$OUT/clippy-$t.log" | sort -u >"$OUT/clippy-$t-at"
+done
+cmp -s "$OUT/clippy-head-at" "$OUT/clippy-base-at"
+check $? "clippy findings identical at base and head ($(wc -l <"$OUT/clippy-head-at") file:line findings, pre-existing)"
 awk '/^ *--> / {print $2}' "$OUT/clippy-head.log" | sed 's/:[0-9:]*$//' | sort -u >"$OUT/clippy-head-files"
 grep -qxE "$F|$TF|$LT" "$OUT/clippy-head-files"; [ $? = 1 ]
 check $? "no clippy finding in the PR's Rust files at head"
