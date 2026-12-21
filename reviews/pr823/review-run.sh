@@ -317,7 +317,8 @@ if want 6; then
 step "6. full $PKG --lib suites, base vs head, profiles: $PROFILES (fresh-process chunks of $CHUNK tests, 2 threads)"
 # One test process for the whole postfiat-node lib suite was OOM-killed on this class of host after ~3 h (a
 # build-up across ~1100 tests, not one test), so every chunk is a fresh process with an in-container timeout;
-# a test without a result line after the chunks (killed or timed-out chunk) is re-run alone once.
+# a test without a result line after the chunks (killed or timed-out chunk) is re-run alone once; one that still
+# has no result is listed (NORESULT) and must be the same in base and head.
 echo "chunk=$CHUNK chunk_timeout=${CHUNK_TIMEOUT}s alone_timeout=${ALONE_TIMEOUT}s suite_limit=$SUITE_LIMIT"
 for p in $PROFILES; do
   for t in base head; do
@@ -357,8 +358,13 @@ for p in $PROFILES; do
       cat "$L"/chunk-[0-9][0-9][0-9].log "$L"/alone.log 2>/dev/null | awk -v t="$tn" '$0 == "---- " t " stdout ----" {on = 1; next}
         on && (/^---- / || /^failures:$/) {exit} on && NF' | head -2 | sed "s/^/  PANIC $t $p $tn /"
     done <"$OUT/failset-$t-$p"
-    [ "$P" -gt 0 ] && [ ! -s "$L/missing" ]; check $? "$t $p: every listed test has a result ($P passed, $(wc -l <"$L/missing") without result)"
+    cp "$L/missing" "$OUT/noresult-$t-$p"
+    [ "$P" -gt 0 ]; check $? "$t $p: suite ran ($P passed, $(wc -l <"$L/missing") still without a result after the alone re-run)"
   done
+  # A test that ends without a result even alone (e.g. one that outgrows the memory cap or the alone timeout) is
+  # graded like a failure: it must end that way in BOTH trees, so the PR adds no hang and removes no result.
+  cmp -s "$OUT/noresult-base-$p" "$OUT/noresult-head-$p"
+  check $? "$p: base and head no-result sets identical ($(wc -l <"$OUT/noresult-base-$p") without a result)"
   hn=$(grep -c " $MOD::" "$OUT/full-head-$p/results"); bn=$(grep -c " $MOD::" "$OUT/full-base-$p/results")
   want_n=0; [ "$p" = feat ] && want_n=7; [ "$SUITE_LIMIT" -gt 0 ] && want_n=$hn
   echo "FULL $p PR-module tests with a result: head=$hn base=$bn (expected head=$want_n: module is cfg(feature = \"new-devnet-accounts\"))"
