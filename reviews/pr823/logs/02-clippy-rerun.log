@@ -1,0 +1,86 @@
+
+## 1. pins, environment, review-file hashes, dependency fetch  (2026-12-21T09:51:16Z)
+# live node containers (before):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+steps: 1 8 profiles: dbg mutants: all MEM=4500m CPUS=3 BUILD_JOBS=2
+sha256 review review-run.sh 897c64b6530b82b6c5998408c098366dc44610bc6b5348ad624f08fad3fa14c1
+sha256 review mutants.py 1b780bff0a5e4fb7aeb91d1a05446e74945d488098ec5a5b9a7386d895ef8339
+sha256 review probe.rs 9add01e800128f39fe892044cb45f8186205941713f48ad3771c9a00ca4d3b20
+CHECK ok   base tree at 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   base tree holds base, head and main commits
+CHECK ok   head tree at ca1c408cf79106b59f341ed19a4559a50445955a
+CHECK ok   head tree holds base, head and main commits
+CHECK ok   local refs review-main -> 9636b309e1fab4521185a3aabf412557e8fbe246, review-head -> ca1c408cf79106b59f341ed19a4559a50445955a in the head tree
+CHECK ok   commit 3fe5f55011e4af5ad185bbe72455d6824f6982ce present
+CHECK ok   commit ca1c408cf79106b59f341ed19a4559a50445955a present
+CHECK ok   commit 9636b309e1fab4521185a3aabf412557e8fbe246 present
+merge-base(head, main) = 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   merge base of head and main is the pinned base
+PR commit ca1c408cf79106b59f341ed19a4559a50445955a 2026-12-18T17:10:26+00:00 Keep transfer fee quotes working while a committed root control is pending
+PR numstat 2	0	crates/node/src/lib_tests.rs
+PR numstat 21	1	crates/node/src/lifecycle_queries.rs
+PR numstat 326	0	crates/node/src/tests/transfer_fee_quote_pending_root_control.rs
+PR numstat 2	0	docs/status/payment-performance-tracker.md
+CHECK ok   PR changes exactly four files: crates/node/src/lib_tests.rs crates/node/src/lifecycle_queries.rs crates/node/src/tests/transfer_fee_quote_pending_root_control.rs docs/status/payment-performance-tracker.md
+main-since-base crates/node crates/node/src/account_block_budget.rs
+main-since-base crates/node crates/node/src/atomic_swap_rpc_server.rs
+main-since-base crates/node crates/node/src/block_replay_wallet.rs
+main-since-base crates/node crates/node/src/consensus_artifacts.rs
+main-since-base crates/node crates/node/src/execution_actions.rs
+main-since-base crates/node crates/node/src/fastpay_recovery_node.rs
+main-since-base crates/node crates/node/src/governance.rs
+main-since-base crates/node crates/node/src/keyed_ledger.rs
+main-since-base crates/node crates/node/src/keyed_ledger/runtime.rs
+main-since-base crates/node crates/node/src/market_bridge.rs
+main-since-base crates/node crates/node/src/mempool_proposals.rs
+main-since-base crates/node crates/node/src/nft_finality_rpc.rs
+main-since-base crates/node crates/node/src/pfusdc_tier4.rs
+main-since-base crates/node crates/node/src/rpc_cli.rs
+main-since-base crates/node crates/node/src/rpc_dispatch.rs
+main-since-base crates/node crates/node/src/solana_exit_governance.rs
+main-since-base crates/node crates/node/src/tests/fastpay_account_epoch.rs
+main-since-base crates/node crates/node/src/tests/solana_exit.rs
+main-since-base crates/node crates/node/src/validator_loop.rs
+main-since-base crates/node crates/node/src/validator_loop_tests.rs
+main-since-base crates/node crates/node/tests/nft_finality_submit.rs
+main-since-base crates/node crates/node/tests/validator_loop_crash_restart_recovery.rs
+sha256 head crates/node/src/lifecycle_queries.rs e3bb63ed2dd9c25ab3b902491461de319410b7e93aa0a83b93760810e35eea68
+sha256 head crates/node/src/tests/transfer_fee_quote_pending_root_control.rs 7a300af69ec6bc128ffda7688dc9b14f48e142d89819b1ce66ccf7f14838d67c
+sha256 head crates/node/src/lib_tests.rs 4322e35c24b21aec06a0b068de7f597423e8a38e0b2dea5592fcf9ae6181e985
+PR test file #[test] count 7
+CHECK ok   PR test file has exactly 7 tests
+all 8 mutants match exactly once
+CHECK ok   every mutant matches head exactly once
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+image id: sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+CHECK ok   cargo fetch --locked (base)
+CHECK ok   cargo fetch --locked (head)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+
+## 8. cargo fmt --check (head) and clippy -D warnings (head and base, warnings by file:line)  (2026-12-21T09:51:34Z)
+cargo fmt --all -- --check rc=0 'Diff in' lines=0
+CHECK ok   no rustfmt diff in the PR's Rust files
+CLIPPY head rc=101 warning/error lines=3 file:line lines=1
+CLIPPY_AT head crates/node/src/transport_session.rs:317:17 error: deref which would be done by auto-deref
+CLIPPY_STOP head error: could not compile `postfiat-node` (bin "postfiat-node" test) due to 1 previous error
+CLIPPY_STOP head error: could not compile `postfiat-node` (bin "postfiat-node") due to 1 previous error
+CHECK ok   clippy head ran to completion (no compiler killed, nonzero exit only with file:line findings)
+CLIPPY base rc=101 warning/error lines=3 file:line lines=1
+CLIPPY_AT base crates/node/src/transport_session.rs:317:17 error: deref which would be done by auto-deref
+CLIPPY_STOP base error: could not compile `postfiat-node` (bin "postfiat-node" test) due to 1 previous error
+CLIPPY_STOP base error: could not compile `postfiat-node` (bin "postfiat-node") due to 1 previous error
+CHECK ok   clippy base ran to completion (no compiler killed, nonzero exit only with file:line findings)
+CHECK ok   clippy findings identical at base and head (1 file:line findings, pre-existing)
+CHECK ok   no clippy finding in the PR's Rust files at head
+
+## 9. live nodes untouched  (2026-12-21T10:17:36Z)
+# live node containers (after):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+
+RESULT fails=0

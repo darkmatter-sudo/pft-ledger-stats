@@ -1,0 +1,553 @@
+
+## 1. pins, environment, review-file hashes, dependency fetch  (2026-12-20T20:12:04Z)
+# live node containers (before):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+steps: 1 2 3 4 5 6 7 8 profiles: dbg mutants: all MEM=4500m CPUS=3 BUILD_JOBS=2
+sha256 review review-run.sh 7a15e9d46ca3e1980e404a93fdea2157ff2d9007c1e96f6e72aa97f5f09accc3
+sha256 review mutants.py 1b780bff0a5e4fb7aeb91d1a05446e74945d488098ec5a5b9a7386d895ef8339
+sha256 review probe.rs 9add01e800128f39fe892044cb45f8186205941713f48ad3771c9a00ca4d3b20
+CHECK ok   base tree at 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   base tree holds base, head and main commits
+CHECK ok   head tree at ca1c408cf79106b59f341ed19a4559a50445955a
+CHECK ok   head tree holds base, head and main commits
+CHECK ok   local refs review-main -> 9636b309e1fab4521185a3aabf412557e8fbe246, review-head -> ca1c408cf79106b59f341ed19a4559a50445955a in the head tree
+CHECK ok   commit 3fe5f55011e4af5ad185bbe72455d6824f6982ce present
+CHECK ok   commit ca1c408cf79106b59f341ed19a4559a50445955a present
+CHECK ok   commit 9636b309e1fab4521185a3aabf412557e8fbe246 present
+merge-base(head, main) = 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   merge base of head and main is the pinned base
+PR commit ca1c408cf79106b59f341ed19a4559a50445955a 2026-12-18T17:10:26+00:00 Keep transfer fee quotes working while a committed root control is pending
+PR numstat 2	0	crates/node/src/lib_tests.rs
+PR numstat 21	1	crates/node/src/lifecycle_queries.rs
+PR numstat 326	0	crates/node/src/tests/transfer_fee_quote_pending_root_control.rs
+PR numstat 2	0	docs/status/payment-performance-tracker.md
+CHECK ok   PR changes exactly four files: crates/node/src/lib_tests.rs crates/node/src/lifecycle_queries.rs crates/node/src/tests/transfer_fee_quote_pending_root_control.rs docs/status/payment-performance-tracker.md
+main-since-base crates/node crates/node/src/account_block_budget.rs
+main-since-base crates/node crates/node/src/atomic_swap_rpc_server.rs
+main-since-base crates/node crates/node/src/block_replay_wallet.rs
+main-since-base crates/node crates/node/src/consensus_artifacts.rs
+main-since-base crates/node crates/node/src/execution_actions.rs
+main-since-base crates/node crates/node/src/fastpay_recovery_node.rs
+main-since-base crates/node crates/node/src/governance.rs
+main-since-base crates/node crates/node/src/keyed_ledger.rs
+main-since-base crates/node crates/node/src/keyed_ledger/runtime.rs
+main-since-base crates/node crates/node/src/market_bridge.rs
+main-since-base crates/node crates/node/src/mempool_proposals.rs
+main-since-base crates/node crates/node/src/nft_finality_rpc.rs
+main-since-base crates/node crates/node/src/pfusdc_tier4.rs
+main-since-base crates/node crates/node/src/rpc_cli.rs
+main-since-base crates/node crates/node/src/rpc_dispatch.rs
+main-since-base crates/node crates/node/src/solana_exit_governance.rs
+main-since-base crates/node crates/node/src/tests/fastpay_account_epoch.rs
+main-since-base crates/node crates/node/src/tests/solana_exit.rs
+main-since-base crates/node crates/node/src/validator_loop.rs
+main-since-base crates/node crates/node/src/validator_loop_tests.rs
+main-since-base crates/node crates/node/tests/nft_finality_submit.rs
+main-since-base crates/node crates/node/tests/validator_loop_crash_restart_recovery.rs
+sha256 head crates/node/src/lifecycle_queries.rs e3bb63ed2dd9c25ab3b902491461de319410b7e93aa0a83b93760810e35eea68
+sha256 head crates/node/src/tests/transfer_fee_quote_pending_root_control.rs 7a300af69ec6bc128ffda7688dc9b14f48e142d89819b1ce66ccf7f14838d67c
+sha256 head crates/node/src/lib_tests.rs 4322e35c24b21aec06a0b068de7f597423e8a38e0b2dea5592fcf9ae6181e985
+PR test file #[test] count 7
+CHECK ok   PR test file has exactly 7 tests
+all 8 mutants match exactly once
+CHECK ok   every mutant matches head exactly once
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+image id: sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+CHECK ok   cargo fetch --locked (base)
+CHECK ok   cargo fetch --locked (head)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+
+## 2. builds: lib test binaries, base and head, profiles: dbg (feat = debug + new-devnet-accounts, dbg = default features, debug)  (2026-12-20T20:12:21Z)
+BUILD base dbg rc=0 compiled_postfiat-node=1 bin=/target/debug/deps/postfiat_node-f35394c175d08f0f
+CHECK ok   base dbg lib test binary built
+BUILD head dbg rc=0 compiled_postfiat-node=1 bin=/target/debug/deps/postfiat_node-f35394c175d08f0f
+CHECK ok   head dbg lib test binary built
+
+## 3. the seven new tests: green at head, then on the red tree (base + test file + registration only)  (2026-12-20T20:30:36Z)
+SEVEN head rc=0 totals(passed failed ignored lines)=7 0 0 1
+T head ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+T head ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+T head ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+T head ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+T head ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+T head ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+T head ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+CHECK ok   head: all seven new tests pass (7/7)
+CHECK ok   red tree built (base + crates/node/src/tests/transfer_fee_quote_pending_root_control.rs + crates/node/src/lib_tests.rs registration)
+TREE red status  M crates/node/src/lib_tests.rs
+TREE red status ?? crates/node/src/tests/transfer_fee_quote_pending_root_control.rs
+TREE red numstat 2	0	crates/node/src/lib_tests.rs
+TREE red lib_tests +    #[cfg(feature = "new-devnet-accounts")]
+TREE red lib_tests +    mod transfer_fee_quote_pending_root_control;
+CHECK ok   red tree: crates/node/src/lifecycle_queries.rs identical to base
+BUILD red rc=0 compiled_postfiat-node=1 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   red tree builds (crate recompiled)
+SEVEN red rc=101 totals(passed failed ignored lines)=0 7 0 1
+T red FAILED transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+  PANIC red transfer_fee_quote_works_while_a_committed_appointment_is_still_listed thread 'tests::transfer_fee_quote_pending_root_control::transfer_fee_quote_works_while_a_committed_appointment_is_still_listed' (13) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:141:10:
+  PANIC red transfer_fee_quote_works_while_a_committed_appointment_is_still_listed quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `a142e7272dc19b582e2c9a6fca6528d4b607781def89dea1ac0e08e592c28a114fcefcd3637023f56b855634107e9c6b`: root sequence or epoch mismatch" }
+T red FAILED the_appointing_account_quotes_the_same_before_and_after_cleanup
+  PANIC red the_appointing_account_quotes_the_same_before_and_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::the_appointing_account_quotes_the_same_before_and_after_cleanup' (12) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:155:10:
+  PANIC red the_appointing_account_quotes_the_same_before_and_after_cleanup own quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `79ad44e85a6a8d375a8aaec8b663641c04238e8cbc9ccff50f51256f86e16a8e95602a1014a732d2a75d9ba25cb30aaa`: root sequence or epoch mismatch" }
+T red FAILED a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+  PANIC red a_committed_root_payment_still_listed_is_not_counted_for_its_sender thread 'tests::transfer_fee_quote_pending_root_control::a_committed_root_payment_still_listed_is_not_counted_for_its_sender' (9) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:192:10:
+  PANIC red a_committed_root_payment_still_listed_is_not_counted_for_its_sender own quote while the committed root payment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `6d87cf1841b84067854f005fd83d16cb1818e391a1394c36bd7648b3c7c67f9aca456ae1e97322f679487ce0efc785ab`: root sequence or epoch mismatch" }
+T red FAILED a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+  PANIC red a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup' (7) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:248:30:
+  PANIC red a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup own quote with two committed entries listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `c6713917c13dc6a33a0c7ad679f1c02f8d3c68d93ec2b9ee8be16bc60bebc5234fb30bb9a428c8d90559dd1c16a0e174`: root sequence or epoch mismatch" }
+  PANIC red a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+T red FAILED a_root_sequence_gap_behind_a_committed_appointment_still_fails
+  PANIC red a_root_sequence_gap_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_sequence_gap_behind_a_committed_appointment_still_fails' (11) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:272:5:
+  PANIC red a_root_sequence_gap_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `778367909755d14d7423aeceaa441d978383e8e5448ac89ad8af689270837dc5ea4c6e56f602bbe34dee0b783ab7c95b`: root sequence or epoch mismatch
+T red FAILED a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+  PANIC red a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails' (10) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:293:5:
+  PANIC red a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `1b79899feefcdda1e457fdfae968db19c10463043513794753f109caca4f257695fe3fe56736a131783d70b13635b2a6`: root sequence or epoch mismatch
+T red FAILED a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+  PANIC red a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes thread 'tests::transfer_fee_quote_pending_root_control::a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes' (8) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:318:10:
+  PANIC red a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes own quote while the committed replacement is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `a6e4e51fa5a6b748d6f16cdf864e3700c7fcaf912727afa0fdf6a725aa521e175cbf02764e74dd5a8c5db38f95a07543`: minimum asset transaction fee is 265" }
+CHECK ok   red: all seven tests ran (7/7)
+OBS red: 7 of 7 new tests fail at base; all seven fail at base: yes
+OBS red guard a_root_sequence_gap_behind_a_committed_appointment_still_fails -> FAILED
+OBS red guard a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails -> FAILED
+CHECK ok   red: non-guard test fails at base: transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+CHECK ok   red: non-guard test fails at base: the_appointing_account_quotes_the_same_before_and_after_cleanup
+CHECK ok   red: non-guard test fails at base: a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+CHECK ok   red: non-guard test fails at base: a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+CHECK ok   red: non-guard test fails at base: a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+
+## 4. lifecycle_queries.rs mutants (mutants.py), each on head + probe.rs; the seven tests + the retention probe  (2026-12-20T21:04:20Z)
+MUTANT_DEF M1	kill	L3175: retry no longer entered for bad_key_epoch (code list back to bad_sequence | fee_too_low)
+MUTANT_DEF M2	kill	L3175: retry no longer entered for fee_too_low (prepaid key edit case)
+MUTANT_DEF M3	kill	L3204: root control counted as used only below the root sequence (<= -> <)
+MUTANT_DEF M4	kill	L3204: next root sequence (root_sequence()+1) also dropped (<= r -> <= r + 1)
+MUTANT_DEF M5	kill	L3206: key edits also decremented from the sender's pending count (!is_key_edit() dropped)
+MUTANT_DEF M6	kill	L3206: decrement no longer limited to the quoted sender (tx.source == options.from dropped)
+MUTANT_DEF M7	survive	L3198-3200: non-root asset transactions dropped from the retry copy too (return true -> false); predicted SURVIVOR: no PR test lists a non-root-authority asset transaction; proposed gap test: a committed appointment plus a live everyday-key asset transaction must still be priced in the retry
+MUTANT_DEF M8	kill	L3198: every asset transaction kept in the retry copy (root controls never skipped; base behaviour of the retain for asset entries)
+CHECK ok   M1 applied exactly once
+CHECK ok   M1: probe appended (scratch)
+MUTANT M1 @@ -3175 +3175 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M1 -                "bad_sequence" | "bad_key_epoch" | "fee_too_low"
+MUTANT M1 +                "bad_sequence" | "fee_too_low"
+CHECK ok   M1 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M1 rc=101 totals(passed failed ignored lines)=1 7 0 1
+MUTANT_TEST T M1 FAILED transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST   PANIC M1 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed thread 'tests::transfer_fee_quote_pending_root_control::transfer_fee_quote_works_while_a_committed_appointment_is_still_listed' (14) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:141:10:
+MUTANT_TEST   PANIC M1 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `332c0d797da7ad419b6de9ac8aadda3e9a787488b0b4442a21fa0fbae01f6825570a725f48a63f1d55867c7d1af34da1`: root sequence or epoch mismatch" }
+MUTANT_TEST T M1 FAILED the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST   PANIC M1 the_appointing_account_quotes_the_same_before_and_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::the_appointing_account_quotes_the_same_before_and_after_cleanup' (13) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:155:10:
+MUTANT_TEST   PANIC M1 the_appointing_account_quotes_the_same_before_and_after_cleanup own quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `2f0ee1f83791ebf22909b1283ddcc209bf5ab9baf6857785fe1dc999debb6e1fa4366671978d0c1e5607af87c88331f8`: root sequence or epoch mismatch" }
+MUTANT_TEST T M1 FAILED a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST   PANIC M1 a_committed_root_payment_still_listed_is_not_counted_for_its_sender thread 'tests::transfer_fee_quote_pending_root_control::a_committed_root_payment_still_listed_is_not_counted_for_its_sender' (9) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:192:10:
+MUTANT_TEST   PANIC M1 a_committed_root_payment_still_listed_is_not_counted_for_its_sender own quote while the committed root payment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `fbe8cd1d3fdcc751700fb1cee9a7a8173e72de7cfe4fd768bd6db53c4f546a1505cf0854c7ce213ea82c643212f2c2d1`: root sequence or epoch mismatch" }
+MUTANT_TEST T M1 FAILED a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST   PANIC M1 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup' (7) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:248:30:
+MUTANT_TEST   PANIC M1 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup own quote with two committed entries listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `fc75bbda2205fd423ee4db68e941fad44ba38d9dd1eaa6d1aa3c0f7e158d8e697d1642c92e204a13b01c0bdbf000bbc5`: root sequence or epoch mismatch" }
+MUTANT_TEST   PANIC M1 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M1 FAILED a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M1 a_root_sequence_gap_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_sequence_gap_behind_a_committed_appointment_still_fails' (11) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:272:5:
+MUTANT_TEST   PANIC M1 a_root_sequence_gap_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `e83d3c0523c4ab980376c8bb50bfb4c69b197c77172807160286bec1fb52d2e9b1db456fc7ea67f5dc14f8ee53815296`: root sequence or epoch mismatch
+MUTANT_TEST T M1 FAILED a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M1 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails' (10) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:293:5:
+MUTANT_TEST   PANIC M1 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `1e7209a1c257dd900e0be108677bc88d140e6a6250352f6147a897401488d810de21dc8750e6308057f43703173e511d`: root sequence or epoch mismatch
+MUTANT_TEST T M1 ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST T M1 FAILED pr823_probe_next_root_sequence_is_retained
+MUTANT_TEST   PANIC M1 pr823_probe_next_root_sequence_is_retained thread 'tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained' (12) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:372:30:
+MUTANT_TEST   PANIC M1 pr823_probe_next_root_sequence_is_retained own quote: committed appointment + live root payment listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `9e2b013e0d5ad0fb028f3e246c4ae0b6fc9a97466d60e0dba41efdb7e9e88945bbe66ec7697cb3481c52ac5d30c6abf8`: root sequence or epoch mismatch" }
+  KILLED_BY M1 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+  KILLED_BY M1 the_appointing_account_quotes_the_same_before_and_after_cleanup
+  KILLED_BY M1 a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+  KILLED_BY M1 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+  KILLED_BY M1 a_root_sequence_gap_behind_a_committed_appointment_still_fails
+  KILLED_BY M1 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+  PROBE M1 pr823_probe_next_root_sequence_is_retained -> FAILED
+MUTANT_RESULT M1 expect=kill pr_tests_failed=6 -> KILLED
+CHECK ok   M2 applied exactly once
+CHECK ok   M2: probe appended (scratch)
+MUTANT M2 @@ -3175 +3175 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M2 -                "bad_sequence" | "bad_key_epoch" | "fee_too_low"
+MUTANT M2 +                "bad_sequence" | "bad_key_epoch"
+CHECK ok   M2 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M2 rc=101 totals(passed failed ignored lines)=7 1 0 1
+MUTANT_TEST T M2 ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST T M2 ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST T M2 ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST T M2 ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST T M2 ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M2 ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M2 FAILED a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST   PANIC M2 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes thread 'tests::transfer_fee_quote_pending_root_control::a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes' (9) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:318:10:
+MUTANT_TEST   PANIC M2 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes own quote while the committed replacement is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `ef50f9e1434240dd05150be306e9fac9dec161c717f70e52c8a54f43a57d91ea0b4295b8a4f9b4b63cbc6b88cef7eef3`: minimum asset transaction fee is 265" }
+MUTANT_TEST   PANIC M2 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M2 ok pr823_probe_next_root_sequence_is_retained
+  KILLED_BY M2 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+  PROBE M2 pr823_probe_next_root_sequence_is_retained -> ok
+MUTANT_RESULT M2 expect=kill pr_tests_failed=1 -> KILLED
+CHECK ok   M3 applied exactly once
+CHECK ok   M3: probe appended (scratch)
+MUTANT M3 @@ -3204 +3204 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M3 -                    .is_some_and(|auth| tx.sequence <= auth.root_sequence());
+MUTANT M3 +                    .is_some_and(|auth| tx.sequence < auth.root_sequence());
+CHECK ok   M3 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M3 rc=101 totals(passed failed ignored lines)=0 8 0 1
+MUTANT_TEST T M3 FAILED transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST   PANIC M3 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed thread 'tests::transfer_fee_quote_pending_root_control::transfer_fee_quote_works_while_a_committed_appointment_is_still_listed' (13) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:141:10:
+MUTANT_TEST   PANIC M3 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `83f32c86c55fa7c4ea092ffe3e930945d540000e50c30c99a3f9b7af274ec63aa6a5325adea7fc7b0b644b5068407718`: root sequence or epoch mismatch" }
+MUTANT_TEST T M3 FAILED the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST   PANIC M3 the_appointing_account_quotes_the_same_before_and_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::the_appointing_account_quotes_the_same_before_and_after_cleanup' (12) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:155:10:
+MUTANT_TEST   PANIC M3 the_appointing_account_quotes_the_same_before_and_after_cleanup own quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `3308ad3bcc54702c83b8d1dd71baa6c2cece8bcdb53c70b9c43b5f28485c4bc8720b1bb65cf1a2ff190511e117ab772d`: root sequence or epoch mismatch" }
+MUTANT_TEST T M3 FAILED a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST   PANIC M3 a_committed_root_payment_still_listed_is_not_counted_for_its_sender thread 'tests::transfer_fee_quote_pending_root_control::a_committed_root_payment_still_listed_is_not_counted_for_its_sender' (8) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:192:10:
+MUTANT_TEST   PANIC M3 a_committed_root_payment_still_listed_is_not_counted_for_its_sender own quote while the committed root payment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `7d58049aa2fc4c7cf61be30c1898a276d3186cc81d9dd2244d151fcfd4989635e1f12cdae2ecd6c55820f400b8d33fd6`: root sequence or epoch mismatch" }
+MUTANT_TEST T M3 FAILED a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST   PANIC M3 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup' (6) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:248:30:
+MUTANT_TEST   PANIC M3 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup own quote with two committed entries listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `3813b1849383e234b7ae73ced08e7d46c12b2557092be5f2fd2f3f1a335167384db691478e3709d087491fc52a9f3eaf`: root sequence or epoch mismatch" }
+MUTANT_TEST   PANIC M3 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M3 FAILED a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M3 a_root_sequence_gap_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_sequence_gap_behind_a_committed_appointment_still_fails' (10) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:272:5:
+MUTANT_TEST   PANIC M3 a_root_sequence_gap_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `fe13c48c9a31bb1d058de48827fc47ae5232ef33f7444904ed44f5092d502071c7b19463d3fd98eafe3e4e35ef75b16f`: root sequence or epoch mismatch
+MUTANT_TEST T M3 FAILED a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M3 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails' (9) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:293:5:
+MUTANT_TEST   PANIC M3 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `818490e98c1c50470ef43b8da43e525ceaf142e9bee2e36016909e0a535fe2c671c95d33bfda44f6155b629673db8d73`: root sequence or epoch mismatch
+MUTANT_TEST T M3 FAILED a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST   PANIC M3 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes thread 'tests::transfer_fee_quote_pending_root_control::a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes' (7) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:318:10:
+MUTANT_TEST   PANIC M3 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes own quote while the committed replacement is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `e2acf41c00eb0b703057bc4c2bd921dc8557540c70910ae240fff511e34d0382cefb4321a13c57e90f7ea64099bc53a7`: minimum asset transaction fee is 265" }
+MUTANT_TEST T M3 FAILED pr823_probe_next_root_sequence_is_retained
+MUTANT_TEST   PANIC M3 pr823_probe_next_root_sequence_is_retained thread 'tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained' (11) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:372:30:
+MUTANT_TEST   PANIC M3 pr823_probe_next_root_sequence_is_retained own quote: committed appointment + live root payment listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `f19635866cfbe7a87d03efeae2a088c66e37c0ef3bb25db917e80356752268623c06c9831670c029633541523733c05d`: root sequence or epoch mismatch" }
+  KILLED_BY M3 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+  KILLED_BY M3 the_appointing_account_quotes_the_same_before_and_after_cleanup
+  KILLED_BY M3 a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+  KILLED_BY M3 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+  KILLED_BY M3 a_root_sequence_gap_behind_a_committed_appointment_still_fails
+  KILLED_BY M3 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+  KILLED_BY M3 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+  PROBE M3 pr823_probe_next_root_sequence_is_retained -> FAILED
+MUTANT_RESULT M3 expect=kill pr_tests_failed=7 -> KILLED
+CHECK ok   M4 applied exactly once
+CHECK ok   M4: probe appended (scratch)
+MUTANT M4 @@ -3204 +3204 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M4 -                    .is_some_and(|auth| tx.sequence <= auth.root_sequence());
+MUTANT M4 +                    .is_some_and(|auth| tx.sequence <= auth.root_sequence() + 1);
+CHECK ok   M4 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M4 rc=101 totals(passed failed ignored lines)=6 2 0 1
+MUTANT_TEST T M4 ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST T M4 ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST T M4 ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST T M4 ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST T M4 ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M4 FAILED a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M4 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails' (10) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:292:10:
+MUTANT_TEST   PANIC M4 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails a control for epoch 2 cannot run at epoch 1: TransferFeeQuoteReport { quote_height: 4, fee_schedule_v1_active: true, effective_minimum_fee: 40, schema: "postfiat-transfer-fee-quote-v1", transaction_kind: Some("transparent_transfer"), chain_id: "postfiat-local", genesis_hash: "89069883d8a9db3159fb4ac8d0b0a5747ff1a1284ffb54b198b3e92a7e2b6cdfc60d3d98eee37df5c5bee0a7c3681e81", protocol_version: 1, from: "pf5de7fcac757935b65fd98384e2a9dfa0a540cee650bfbce4fb97ca749221c8f1", to: "pf5c431c4ae07132635dade5d2e09b2da2d58ac09ca6e42dadbc9d6b411fef8199", amount: 1000, sequence: 1, sequence_source: "ledger_mempool", sender_balance: 1000000, sender_sequence: 0, mempool_pending_for_sender: 0, recipient_exists: true, will_create_recipient_account: false, base_transfer_fee: 40, state_expansion_fee: 0, minimum_fee: 40, account_reserve: 10, transfer_account_creation_fee: 10, transfer_fee_byte_quantum: 512, transfer_fee_per_quantum: 1, transfer_weight_bytes: 14988, memo_count: Some(0), memo_bytes: Some(0), sender_balance_after_amount_and_fee: Some(998960), sender_meets_reserve_after_transfer: true, recipient_balance_after_amount: Some(999999500), recipient_meets_reserve_after_transfer: true }
+MUTANT_TEST   PANIC M4 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M4 ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST T M4 FAILED pr823_probe_next_root_sequence_is_retained
+MUTANT_TEST   PANIC M4 pr823_probe_next_root_sequence_is_retained PROBE_RETAIN root_sequence=1 listed_seq=2 own_pending=0 other_balance_ledger=1000000 other_balance_quoted=1000000
+MUTANT_TEST   PANIC M4 pr823_probe_next_root_sequence_is_retained thread 'tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained' (12) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:381:5:
+MUTANT_TEST   PANIC M4 pr823_probe_next_root_sequence_is_retained assertion `left == right` failed: the live root payment is counted for its sender
+MUTANT_TEST   PANIC M4 pr823_probe_next_root_sequence_is_retained   left: 0
+MUTANT_TEST   PANIC M4 pr823_probe_next_root_sequence_is_retained  right: 1
+  KILLED_BY M4 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+  PROBE M4 pr823_probe_next_root_sequence_is_retained -> FAILED
+MUTANT_RESULT M4 expect=kill pr_tests_failed=1 -> KILLED
+CHECK ok   M5 applied exactly once
+CHECK ok   M5: probe appended (scratch)
+MUTANT M5 @@ -3206 +3206 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M5 -                if used && tx.source == options.from && !tx.operation.is_key_edit() {
+MUTANT M5 +                if used && tx.source == options.from {
+CHECK ok   M5 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M5 rc=101 totals(passed failed ignored lines)=4 4 0 1
+MUTANT_TEST T M5 ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST T M5 FAILED the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST   PANIC M5 the_appointing_account_quotes_the_same_before_and_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::the_appointing_account_quotes_the_same_before_and_after_cleanup' (12) panicked at crates/node/src/lifecycle_queries.rs:3207:21:
+MUTANT_TEST   PANIC M5 the_appointing_account_quotes_the_same_before_and_after_cleanup attempt to subtract with overflow
+MUTANT_TEST T M5 ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST T M5 FAILED a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST   PANIC M5 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup' (6) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:249:5:
+MUTANT_TEST   PANIC M5 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup assertion `left == right` failed
+MUTANT_TEST   PANIC M5 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup   left: 0
+MUTANT_TEST   PANIC M5 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup  right: 1
+MUTANT_TEST   PANIC M5 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M5 ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M5 ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M5 FAILED a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST   PANIC M5 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes thread 'tests::transfer_fee_quote_pending_root_control::a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes' (7) panicked at crates/node/src/lifecycle_queries.rs:3207:21:
+MUTANT_TEST   PANIC M5 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes attempt to subtract with overflow
+MUTANT_TEST T M5 FAILED pr823_probe_next_root_sequence_is_retained
+MUTANT_TEST   PANIC M5 pr823_probe_next_root_sequence_is_retained PROBE_RETAIN root_sequence=1 listed_seq=2 own_pending=0 other_balance_ledger=1000000 other_balance_quoted=1005000
+MUTANT_TEST   PANIC M5 pr823_probe_next_root_sequence_is_retained thread 'tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained' (11) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:381:5:
+MUTANT_TEST   PANIC M5 pr823_probe_next_root_sequence_is_retained assertion `left == right` failed: the live root payment is counted for its sender
+MUTANT_TEST   PANIC M5 pr823_probe_next_root_sequence_is_retained   left: 0
+MUTANT_TEST   PANIC M5 pr823_probe_next_root_sequence_is_retained  right: 1
+  KILLED_BY M5 the_appointing_account_quotes_the_same_before_and_after_cleanup
+  KILLED_BY M5 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+  KILLED_BY M5 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+  PROBE M5 pr823_probe_next_root_sequence_is_retained -> FAILED
+MUTANT_RESULT M5 expect=kill pr_tests_failed=3 -> KILLED
+CHECK ok   M6 applied exactly once
+CHECK ok   M6: probe appended (scratch)
+MUTANT M6 @@ -3206 +3206 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M6 -                if used && tx.source == options.from && !tx.operation.is_key_edit() {
+MUTANT M6 +                if used && !tx.operation.is_key_edit() {
+CHECK ok   M6 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M6 rc=101 totals(passed failed ignored lines)=7 1 0 1
+MUTANT_TEST T M6 ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST T M6 ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST T M6 FAILED a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST   PANIC M6 a_committed_root_payment_still_listed_is_not_counted_for_its_sender thread 'tests::transfer_fee_quote_pending_root_control::a_committed_root_payment_still_listed_is_not_counted_for_its_sender' (9) panicked at crates/node/src/lifecycle_queries.rs:3207:21:
+MUTANT_TEST   PANIC M6 a_committed_root_payment_still_listed_is_not_counted_for_its_sender attempt to subtract with overflow
+MUTANT_TEST   PANIC M6 a_committed_root_payment_still_listed_is_not_counted_for_its_sender note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M6 ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST T M6 ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M6 ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M6 ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST T M6 ok pr823_probe_next_root_sequence_is_retained
+  KILLED_BY M6 a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+  PROBE M6 pr823_probe_next_root_sequence_is_retained -> ok
+MUTANT_RESULT M6 expect=kill pr_tests_failed=1 -> KILLED
+CHECK ok   M7 applied exactly once
+CHECK ok   M7: probe appended (scratch)
+MUTANT M7 @@ -3199 +3199 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M7 -                    return true;
+MUTANT M7 +                    return false;
+CHECK ok   M7 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M7 rc=0 totals(passed failed ignored lines)=8 0 0 1
+MUTANT_TEST T M7 ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST T M7 ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST T M7 ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST T M7 ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST T M7 ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M7 ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST T M7 ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST T M7 ok pr823_probe_next_root_sequence_is_retained
+  PROBE M7 pr823_probe_next_root_sequence_is_retained -> ok
+MUTANT_RESULT M7 expect=survive pr_tests_failed=0 -> SURVIVED
+CHECK ok   M8 applied exactly once
+CHECK ok   M8: probe appended (scratch)
+MUTANT M8 @@ -3198 +3198 @@ pub fn transfer_fee_quote(options: TransferFeeQuoteOptions) -> io::Result<Transf
+MUTANT M8 -                if !tx.uses_root_authority() {
+MUTANT M8 +                if true || !tx.uses_root_authority() {
+CHECK ok   M8 builds (crate recompiled, rc=0)
+MUTANT_TEST SEVEN M8 rc=101 totals(passed failed ignored lines)=0 8 0 1
+MUTANT_TEST T M8 FAILED transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+MUTANT_TEST   PANIC M8 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed thread 'tests::transfer_fee_quote_pending_root_control::transfer_fee_quote_works_while_a_committed_appointment_is_still_listed' (14) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:141:10:
+MUTANT_TEST   PANIC M8 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `8e3d59c380e23d67d0dca1f3111cf793be3d9cb479cf7d9f4ee117373c247ef1d9b455d5846b773684b9eb9d87ebac2f`: root sequence or epoch mismatch" }
+MUTANT_TEST T M8 FAILED the_appointing_account_quotes_the_same_before_and_after_cleanup
+MUTANT_TEST   PANIC M8 the_appointing_account_quotes_the_same_before_and_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::the_appointing_account_quotes_the_same_before_and_after_cleanup' (13) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:155:10:
+MUTANT_TEST   PANIC M8 the_appointing_account_quotes_the_same_before_and_after_cleanup own quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `83cd3412cb925b43adb6e90e1e20514b0106f7e751336d798db906dabcff4ebefe6a34224e792ea7fee9923d976fb823`: root sequence or epoch mismatch" }
+MUTANT_TEST T M8 FAILED a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+MUTANT_TEST   PANIC M8 a_committed_root_payment_still_listed_is_not_counted_for_its_sender thread 'tests::transfer_fee_quote_pending_root_control::a_committed_root_payment_still_listed_is_not_counted_for_its_sender' (9) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:192:10:
+MUTANT_TEST   PANIC M8 a_committed_root_payment_still_listed_is_not_counted_for_its_sender own quote while the committed root payment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `13e6d0472baf4129cc6c432f307708ae317bc1d367e794ffd617f5356a5bc0351a6fb0dabe0d105097fc611c9f0bcdef`: root sequence or epoch mismatch" }
+MUTANT_TEST T M8 FAILED a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+MUTANT_TEST   PANIC M8 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup' (7) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:248:30:
+MUTANT_TEST   PANIC M8 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup own quote with two committed entries listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `616201017f359f6b826259a636d26b643964549628153629cab6b4aa5d1c8150c6c4b3bb7c63dc10cbae8afdf7a4c56a`: root sequence or epoch mismatch" }
+MUTANT_TEST   PANIC M8 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+MUTANT_TEST T M8 FAILED a_root_sequence_gap_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M8 a_root_sequence_gap_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_sequence_gap_behind_a_committed_appointment_still_fails' (11) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:272:5:
+MUTANT_TEST   PANIC M8 a_root_sequence_gap_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `91c04b0fe2973ef7c660337350bc00fe9a85fcb9477072ac2c8b111f86a6036e08c8802bd8a7dfe65f7d0abf5c1855ad`: root sequence or epoch mismatch
+MUTANT_TEST T M8 FAILED a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+MUTANT_TEST   PANIC M8 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails' (10) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:293:5:
+MUTANT_TEST   PANIC M8 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `d73246f76e8abed91543b8e0b8bc2908604570f0d504388680bd89d8550c0ebf1d707daa7a3290f06c20aba17638b0fd`: root sequence or epoch mismatch
+MUTANT_TEST T M8 FAILED a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+MUTANT_TEST   PANIC M8 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes thread 'tests::transfer_fee_quote_pending_root_control::a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes' (8) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:318:10:
+MUTANT_TEST   PANIC M8 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes own quote while the committed replacement is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `fa50f3c288335e454b9e93ac6dd7e1fb7234bc7cd6556143626f4a66238ac85c7b22be2d2fbbe69fd9b28eafc4044dc5`: minimum asset transaction fee is 265" }
+MUTANT_TEST T M8 FAILED pr823_probe_next_root_sequence_is_retained
+MUTANT_TEST   PANIC M8 pr823_probe_next_root_sequence_is_retained thread 'tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained' (12) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:372:30:
+MUTANT_TEST   PANIC M8 pr823_probe_next_root_sequence_is_retained own quote: committed appointment + live root payment listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `13340b1499fb02dca149a5d4d2f04b2a277f9f9f42f2763622a2018bfe8848814ad3af5c96b906ab8b012f7758c39af1`: root sequence or epoch mismatch" }
+  KILLED_BY M8 transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+  KILLED_BY M8 the_appointing_account_quotes_the_same_before_and_after_cleanup
+  KILLED_BY M8 a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+  KILLED_BY M8 a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+  KILLED_BY M8 a_root_sequence_gap_behind_a_committed_appointment_still_fails
+  KILLED_BY M8 a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+  KILLED_BY M8 a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+  PROBE M8 pr823_probe_next_root_sequence_is_retained -> FAILED
+MUTANT_RESULT M8 expect=kill pr_tests_failed=7 -> KILLED
+MUTANTS predicted-kill total=7 killed=7; predicted-survive total=1 survived=1
+CHECK ok   at least 5 named mutants (8)
+CHECK ok   every predicted-kill mutant killed by a PR test (7/7)
+CHECK ok   every disclosed survivor survived as predicted (1/1)
+
+## 5. scratch probes: root_sequence()+1 retention at head; base vs head quotes with no committed entry listed  (2026-12-20T23:17:24Z)
+CHECK ok   probe appended to head scratch copy
+BUILD head+probe rc=0 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   head+probe builds
+test tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained ... PROBE_RETAIN root_sequence=1 listed_seq=2 own_pending=1 other_balance_ledger=1000000 other_balance_quoted=1005000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1350 filtered out; finished in 82.17s
+CHECK ok   head: a live root payment at root_sequence()+1 is kept in the retry (counted, and ran in the quote ledger)
+CHECK ok   fixtures written by the head binary
+test tests::transfer_fee_quote_pending_root_control::pr823_probe_fixture_dump ... PROBE_DUMP ok /out/fixtures/set
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1350 filtered out; finished in 64.75s
+FIXTURE 22889f5bace7bb540d3da231e3e9bb9d1dd3fe67915e0029ab085c1e7305964f  ./s1-appointment-pending.parties
+FIXTURE 4c149082570a20c2ffa70fe570fd06d48a89915dd2a2e1ec22d77dab67c9f72c  ./s1-appointment-pending/.integrity.key
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s1-appointment-pending/.mempool.mutation.lock
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s1-appointment-pending/.ordered-commit.mutation.lock
+FIXTURE 2407b2fc47e4c2cc77649d29e0623da3e4aa6eb0fca27f239e6669eafcf739d5  ./s1-appointment-pending/batch_archive.json
+FIXTURE 6c1c10aa21851da790e87d69c13fda24ba5be4bd6aaaf40872ce0023e1db6b37  ./s1-appointment-pending/blocks.json
+FIXTURE 9798afa0a1876bba0bf8bf4452c61d404fcd321716d3063f534de0760bd22459  ./s1-appointment-pending/bridge.json
+FIXTURE 8cdc499e24d5e8f68041213da55f49281c445210e1497313275064cf27b2e39f  ./s1-appointment-pending/chain_tip.json
+FIXTURE f9a87dc9039f4cae3d18924e02fe68c61e8f28a266f8a48809c82ea9ceffb643  ./s1-appointment-pending/faucet_account.json
+FIXTURE 181b3aeaa254f2310a9c4ce268267c9288db4ce6f3c637bdd66b5830fdbc3168  ./s1-appointment-pending/faucet_key.json
+FIXTURE 601a7989c603d692178eb4c625ed274341719f19b029115e2292d9e02076512b  ./s1-appointment-pending/genesis.json
+FIXTURE 70b4d1034643f8abdcf6ce9a924342249d8bdeaa65e906be8885bd17aa927a37  ./s1-appointment-pending/governance.json
+FIXTURE b7400490523a2ada304290a91226c737327824ba372f80dcd02c059598ad93e4  ./s1-appointment-pending/inventory-incarnation
+FIXTURE 9befe9e13a9204d49e1414a3304b7251a06dd3b4e832daee8fbc0dcaca382860  ./s1-appointment-pending/ledger.json
+FIXTURE 3dc7e3904d6a65ccee885c27ee6130f2606650d33a0a52e10c0b510068d476e1  ./s1-appointment-pending/mempool.json
+FIXTURE cbb5789d5f4d3a196e2068fd13639d8587a2b56415d7d341e135ac0181795ca7  ./s1-appointment-pending/node_state.json
+FIXTURE 19921835c737003d2904c907dab4cb31220761f27560904c462b0c80f34cbcca  ./s1-appointment-pending/ordered_batches.json
+FIXTURE 19921835c737003d2904c907dab4cb31220761f27560904c462b0c80f34cbcca  ./s1-appointment-pending/receipts.json
+FIXTURE 9cdc091c8060334f7ec0e94fefe093eb11cd4a82e571a7ad9469c68243bfd5f8  ./s1-appointment-pending/shielded.json
+FIXTURE 91f77b3c7e5951a46b32e649b29efb22d394557ac372045cb3ca61af9c4efedd  ./s1-appointment-pending/validator_registry.json
+FIXTURE 91f77b3c7e5951a46b32e649b29efb22d394557ac372045cb3ca61af9c4efedd  ./s1-appointment-pending/validator_registry_genesis.json
+FIXTURE 22889f5bace7bb540d3da231e3e9bb9d1dd3fe67915e0029ab085c1e7305964f  ./s2-appointment-and-two-payments-pending.parties
+FIXTURE 4c149082570a20c2ffa70fe570fd06d48a89915dd2a2e1ec22d77dab67c9f72c  ./s2-appointment-and-two-payments-pending/.integrity.key
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s2-appointment-and-two-payments-pending/.mempool.mutation.lock
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s2-appointment-and-two-payments-pending/.ordered-commit.mutation.lock
+FIXTURE 2407b2fc47e4c2cc77649d29e0623da3e4aa6eb0fca27f239e6669eafcf739d5  ./s2-appointment-and-two-payments-pending/batch_archive.json
+FIXTURE 6c1c10aa21851da790e87d69c13fda24ba5be4bd6aaaf40872ce0023e1db6b37  ./s2-appointment-and-two-payments-pending/blocks.json
+FIXTURE 9798afa0a1876bba0bf8bf4452c61d404fcd321716d3063f534de0760bd22459  ./s2-appointment-and-two-payments-pending/bridge.json
+FIXTURE 8cdc499e24d5e8f68041213da55f49281c445210e1497313275064cf27b2e39f  ./s2-appointment-and-two-payments-pending/chain_tip.json
+FIXTURE f9a87dc9039f4cae3d18924e02fe68c61e8f28a266f8a48809c82ea9ceffb643  ./s2-appointment-and-two-payments-pending/faucet_account.json
+FIXTURE 181b3aeaa254f2310a9c4ce268267c9288db4ce6f3c637bdd66b5830fdbc3168  ./s2-appointment-and-two-payments-pending/faucet_key.json
+FIXTURE 601a7989c603d692178eb4c625ed274341719f19b029115e2292d9e02076512b  ./s2-appointment-and-two-payments-pending/genesis.json
+FIXTURE 70b4d1034643f8abdcf6ce9a924342249d8bdeaa65e906be8885bd17aa927a37  ./s2-appointment-and-two-payments-pending/governance.json
+FIXTURE b7400490523a2ada304290a91226c737327824ba372f80dcd02c059598ad93e4  ./s2-appointment-and-two-payments-pending/inventory-incarnation
+FIXTURE 9befe9e13a9204d49e1414a3304b7251a06dd3b4e832daee8fbc0dcaca382860  ./s2-appointment-and-two-payments-pending/ledger.json
+FIXTURE 9f22cfa268286ca5f646f77e6db7b25fcac65d4bdd8b64baa2b63b131ccfc298  ./s2-appointment-and-two-payments-pending/mempool.json
+FIXTURE cbb5789d5f4d3a196e2068fd13639d8587a2b56415d7d341e135ac0181795ca7  ./s2-appointment-and-two-payments-pending/node_state.json
+FIXTURE 19921835c737003d2904c907dab4cb31220761f27560904c462b0c80f34cbcca  ./s2-appointment-and-two-payments-pending/ordered_batches.json
+FIXTURE 19921835c737003d2904c907dab4cb31220761f27560904c462b0c80f34cbcca  ./s2-appointment-and-two-payments-pending/receipts.json
+FIXTURE 9cdc091c8060334f7ec0e94fefe093eb11cd4a82e571a7ad9469c68243bfd5f8  ./s2-appointment-and-two-payments-pending/shielded.json
+FIXTURE 91f77b3c7e5951a46b32e649b29efb22d394557ac372045cb3ca61af9c4efedd  ./s2-appointment-and-two-payments-pending/validator_registry.json
+FIXTURE 91f77b3c7e5951a46b32e649b29efb22d394557ac372045cb3ca61af9c4efedd  ./s2-appointment-and-two-payments-pending/validator_registry_genesis.json
+CHECK ok   head quoted all fixtures
+CHECK ok   red tree + probe built
+BUILD red+probe rc=0 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   red+probe builds
+CHECK ok   base quoted all fixtures
+CHECK ok   fixture files unchanged by both quote runs
+quote lines head=4 base=4
+QUOTE_SHA256 head s1-appointment-pending root 28f0f5d02044cfc027903239a7b53371fcc13fb61c90dcb7a3b80c084a226e34
+QUOTE_SHA256 head s1-appointment-pending other f6f3d9426fd6adadea7509144fb9e867ac19a1397db7801fa090eae59bf653d1
+QUOTE_SHA256 head s2-appointment-and-two-payments-pending root 7bfdd8b4331851352a75025e6a722553b8dee2b1ce2c94ef5529af8489b4401d
+QUOTE_SHA256 head s2-appointment-and-two-payments-pending other 8ee59557bd03650b1247d378d494e62d6552a09ae0e31160b842a4feaadb6016
+QUOTE_SHA256 base s1-appointment-pending root 28f0f5d02044cfc027903239a7b53371fcc13fb61c90dcb7a3b80c084a226e34
+QUOTE_SHA256 base s1-appointment-pending other f6f3d9426fd6adadea7509144fb9e867ac19a1397db7801fa090eae59bf653d1
+QUOTE_SHA256 base s2-appointment-and-two-payments-pending root 7bfdd8b4331851352a75025e6a722553b8dee2b1ce2c94ef5529af8489b4401d
+QUOTE_SHA256 base s2-appointment-and-two-payments-pending other 8ee59557bd03650b1247d378d494e62d6552a09ae0e31160b842a4feaadb6016
+QUOTE_SAMPLE head PROBE_QUOTE s1-appointment-pending root {"quote_height":4,"fee_schedule_v1_active":true,"effective_minimum_fee":40,"schema":"postfiat-transfer-fee-quote-v1","transaction_kind":"transparent_transfer","chain_id":"postfiat-local","genesis_hash":"0780fdc1c9c048ffd805d18aa32c218c73c48252839f3e14e5243d8d618334766a92c64bd86f3cde0950f328f2977e70","protocol_version":1,"from":"pfa215feb8ee159e3e587adb140e2c
+CHECK ok   base and head quote reports byte-identical for 2 fixtures x 2 senders with no committed entry listed
+
+## 6. full postfiat-node --lib suites, base vs head, profiles: dbg (fresh-process chunks of 50 tests, 2 threads)  (2026-12-20T23:27:57Z)
+chunk=50 chunk_timeout=7200s alone_timeout=1800s suite_limit=0
+BUILD base dbg rc=0 compiled_postfiat-node=1 bin=/target/debug/deps/postfiat_node-f35394c175d08f0f
+CHECK ok   base dbg lib test binary ready (step 6 build is a no-op when step 2 built it)
+LIST base dbg tests=1244
+CHECK ok   base dbg: test list not empty (1244)
+CHUNK base dbg 000 tests=50 rc=0 results=50 took=7s
+CHUNK base dbg 001 tests=50 rc=0 results=50 took=125s
+CHUNK base dbg 002 tests=50 rc=0 results=50 took=19s
+CHUNK base dbg 003 tests=50 rc=0 results=50 took=11s
+CHUNK base dbg 004 tests=50 rc=0 results=50 took=51s
+CHUNK base dbg 005 tests=50 rc=0 results=50 took=104s
+CHUNK base dbg 006 tests=50 rc=0 results=50 took=5817s
+CHUNK base dbg 007 tests=50 rc=101 results=50 took=277s
+CHUNK base dbg 008 tests=50 rc=0 results=50 took=27s
+CHUNK base dbg 009 tests=50 rc=0 results=50 took=945s
+CHUNK base dbg 010 tests=50 rc=0 results=50 took=685s
+CHUNK base dbg 011 tests=50 rc=0 results=50 took=167s
+CHUNK base dbg 012 tests=50 rc=0 results=50 took=386s
+CHUNK base dbg 013 tests=50 rc=0 results=50 took=286s
+CHUNK base dbg 014 tests=50 rc=0 results=50 took=258s
+CHUNK base dbg 015 tests=50 rc=0 results=50 took=1216s
+CHUNK base dbg 016 tests=50 rc=0 results=50 took=1634s
+CHUNK base dbg 017 tests=50 rc=0 results=50 took=57s
+CHUNK base dbg 018 tests=50 rc=0 results=50 took=127s
+CHUNK base dbg 019 tests=50 rc=0 results=50 took=38s
+CHUNK base dbg 020 tests=50 rc=0 results=50 took=60s
+CHUNK base dbg 021 tests=50 rc=0 results=50 took=3864s
+CHUNK base dbg 022 tests=50 rc=0 results=50 took=46s
+CHUNK base dbg 023 tests=50 rc=0 results=50 took=6s
+CHUNK base dbg 024 tests=44 rc=0 results=44 took=23s
+FULL base dbg listed=1244 passed=1178 failed=1 ignored=65 rerun_alone=0 no_result=0 took=16470s
+FAILSET base dbg tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows
+  PANIC base dbg tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows warning: genesis `/dev/shm/postfiat-block-work-7-1797815652231590643/.validator-1.snapshot-import-7-1797815661999250544-0/genesis.json` has no integrity tag (legacy format); upgrading it to the keyed format
+  PANIC base dbg tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows warning: node state `/dev/shm/postfiat-block-work-7-1797815652231590643/.validator-1.snapshot-import-7-1797815661999250544-0/node_state.json` has no integrity tag (legacy format); upgrading it to the keyed format
+CHECK ok   base dbg: every listed test has a result (1178 passed, 0 without result)
+BUILD head dbg rc=0 compiled_postfiat-node=0 bin=/target/debug/deps/postfiat_node-f35394c175d08f0f
+CHECK ok   head dbg lib test binary ready (step 6 build is a no-op when step 2 built it)
+LIST head dbg tests=1244
+CHECK ok   head dbg: test list not empty (1244)
+CHUNK head dbg 000 tests=50 rc=0 results=50 took=9s
+CHUNK head dbg 001 tests=50 rc=0 results=50 took=149s
+CHUNK head dbg 002 tests=50 rc=0 results=50 took=24s
+CHUNK head dbg 003 tests=50 rc=0 results=50 took=17s
+CHUNK head dbg 004 tests=50 rc=0 results=50 took=51s
+CHUNK head dbg 005 tests=50 rc=0 results=50 took=119s
+CHUNK head dbg 006 tests=50 rc=0 results=50 took=6554s
+CHUNK head dbg 007 tests=50 rc=101 results=50 took=265s
+CHUNK head dbg 008 tests=50 rc=0 results=50 took=22s
+CHUNK head dbg 009 tests=50 rc=0 results=50 took=922s
+CHUNK head dbg 010 tests=50 rc=0 results=50 took=691s
+CHUNK head dbg 011 tests=50 rc=0 results=50 took=192s
+CHUNK head dbg 012 tests=50 rc=0 results=50 took=406s
+CHUNK head dbg 013 tests=50 rc=0 results=50 took=242s
+CHUNK head dbg 014 tests=50 rc=0 results=50 took=170s
+CHUNK head dbg 015 tests=50 rc=0 results=50 took=853s
+CHUNK head dbg 016 tests=50 rc=0 results=50 took=1532s
+CHUNK head dbg 017 tests=50 rc=0 results=50 took=52s
+CHUNK head dbg 018 tests=50 rc=0 results=50 took=120s
+CHUNK head dbg 019 tests=50 rc=0 results=50 took=26s
+CHUNK head dbg 020 tests=50 rc=0 results=50 took=65s
+CHUNK head dbg 021 tests=50 rc=0 results=50 took=3578s
+CHUNK head dbg 022 tests=50 rc=0 results=50 took=50s
+CHUNK head dbg 023 tests=50 rc=0 results=50 took=3s
+CHUNK head dbg 024 tests=44 rc=0 results=44 took=21s
+FULL head dbg listed=1244 passed=1178 failed=1 ignored=65 rerun_alone=0 no_result=0 took=16140s
+FAILSET head dbg tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows
+  PANIC head dbg tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows warning: genesis `/dev/shm/postfiat-block-work-7-1797832684394333166/.validator-1.snapshot-import-7-1797832693141806794-0/genesis.json` has no integrity tag (legacy format); upgrading it to the keyed format
+  PANIC head dbg tests::block_ledger_work::block_work_is_constant_as_the_ledger_grows warning: node state `/dev/shm/postfiat-block-work-7-1797832684394333166/.validator-1.snapshot-import-7-1797832693141806794-0/node_state.json` has no integrity tag (legacy format); upgrading it to the keyed format
+CHECK ok   head dbg: every listed test has a result (1178 passed, 0 without result)
+FULL dbg PR-module tests with a result: head=0 base=0 (expected head=0: module is cfg(feature = "new-devnet-accounts"))
+CHECK ok   dbg: PR module present only where expected
+CHECK ok   dbg: base and head failure sets identical (1 failing)
+
+## 7. trial merge of head onto main 9636b309e1fab4521185a3aabf412557e8fbe246 (local only), the seven tests there  (2026-12-21T08:31:27Z)
+CHECK ok   merge tree at main
+CHECK ok   head merges onto main without conflicts
+merge commit tree: 48e39abfd43cd069a18cf70b1bf76f7ad47cf1d3 parents: 9636b309e1fab4521185a3aabf412557e8fbe246 ca1c408cf79106b59f341ed19a4559a50445955a
+CHECK ok   merge commit parents = main, head
+MERGE crates/node/src/lifecycle_queries.rs = head blob
+MERGE crates/node/src/tests/transfer_fee_quote_pending_root_control.rs = head blob
+MERGE crates/node/src/lib_tests.rs = head blob
+BUILD merge rc=0 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   merge tree builds
+SEVEN merge rc=0 totals(passed failed ignored lines)=7 0 0 1
+T merge ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+T merge ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+T merge ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+T merge ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+T merge ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+T merge ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+T merge ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+CHECK ok   merge: all seven new tests pass (7/7)
+
+## 8. cargo fmt --check (head) and clippy -D warnings (head and base, warnings by file:line)  (2026-12-21T08:49:54Z)
+cargo fmt --all -- --check rc=0 'Diff in' lines=0
+CHECK ok   no rustfmt diff in the PR's Rust files
+CLIPPY head rc=101 warning/error lines=2
+CLIPPY base rc=101 warning/error lines=2
+CHECK ok   clippy findings identical at base and head (0 file:line findings, pre-existing)
+CHECK ok   no clippy finding in the PR's Rust files at head
+
+## 9. live nodes untouched  (2026-12-21T08:58:27Z)
+# live node containers (after):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+
+RESULT fails=0
