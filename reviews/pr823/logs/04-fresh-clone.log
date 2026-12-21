@@ -1,0 +1,233 @@
+pr823 fresh clone - 2026-12-21T10:39:32Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 90b73e442fa3c5360cdc232039a90bb1838d3939
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 90b73e442fa3c5360cdc232039a90bb1838d3939
+CHECK ok   HEAD = 90b73e442fa3c5360cdc232039a90bb1838d3939
+$ (cd reviews/pr823 && sha256sum -c SHA256SUMS)
+README.md: OK
+fresh-clone.sh: OK
+mutants.py: OK
+probe.rs: OK
+review-run.sh: OK
+logs/01-review-run.log: OK
+logs/02-clippy-rerun.log: OK
+logs/03-relay-feat-partial.log: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh STEPS="1 3 5" (fresh scratch, empty caches)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ STEPS="1 3 5" PR823_CACHE=<tmp>/cache reviews/pr823/review-run.sh <tmp>/l1v2 <tmp>/scratch
+
+## 1. pins, environment, review-file hashes, dependency fetch  (2026-12-21T10:40:11Z)
+# live node containers (before):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+steps: 1 3 5 profiles: feat dbg mutants: all MEM=4500m CPUS=3 BUILD_JOBS=2
+sha256 review review-run.sh 897c64b6530b82b6c5998408c098366dc44610bc6b5348ad624f08fad3fa14c1
+sha256 review mutants.py 1b780bff0a5e4fb7aeb91d1a05446e74945d488098ec5a5b9a7386d895ef8339
+sha256 review probe.rs 9add01e800128f39fe892044cb45f8186205941713f48ad3771c9a00ca4d3b20
+CHECK ok   base tree at 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   base tree holds base, head and main commits
+CHECK ok   head tree at ca1c408cf79106b59f341ed19a4559a50445955a
+CHECK ok   head tree holds base, head and main commits
+CHECK ok   local refs review-main -> 9636b309e1fab4521185a3aabf412557e8fbe246, review-head -> ca1c408cf79106b59f341ed19a4559a50445955a in the head tree
+CHECK ok   commit 3fe5f55011e4af5ad185bbe72455d6824f6982ce present
+CHECK ok   commit ca1c408cf79106b59f341ed19a4559a50445955a present
+CHECK ok   commit 9636b309e1fab4521185a3aabf412557e8fbe246 present
+merge-base(head, main) = 3fe5f55011e4af5ad185bbe72455d6824f6982ce
+CHECK ok   merge base of head and main is the pinned base
+PR commit ca1c408cf79106b59f341ed19a4559a50445955a 2026-12-18T17:10:26+00:00 Keep transfer fee quotes working while a committed root control is pending
+PR numstat 2	0	crates/node/src/lib_tests.rs
+PR numstat 21	1	crates/node/src/lifecycle_queries.rs
+PR numstat 326	0	crates/node/src/tests/transfer_fee_quote_pending_root_control.rs
+PR numstat 2	0	docs/status/payment-performance-tracker.md
+CHECK ok   PR changes exactly four files: crates/node/src/lib_tests.rs crates/node/src/lifecycle_queries.rs crates/node/src/tests/transfer_fee_quote_pending_root_control.rs docs/status/payment-performance-tracker.md
+main-since-base crates/node crates/node/src/account_block_budget.rs
+main-since-base crates/node crates/node/src/atomic_swap_rpc_server.rs
+main-since-base crates/node crates/node/src/block_replay_wallet.rs
+main-since-base crates/node crates/node/src/consensus_artifacts.rs
+main-since-base crates/node crates/node/src/execution_actions.rs
+main-since-base crates/node crates/node/src/fastpay_recovery_node.rs
+main-since-base crates/node crates/node/src/governance.rs
+main-since-base crates/node crates/node/src/keyed_ledger.rs
+main-since-base crates/node crates/node/src/keyed_ledger/runtime.rs
+main-since-base crates/node crates/node/src/market_bridge.rs
+main-since-base crates/node crates/node/src/mempool_proposals.rs
+main-since-base crates/node crates/node/src/nft_finality_rpc.rs
+main-since-base crates/node crates/node/src/pfusdc_tier4.rs
+main-since-base crates/node crates/node/src/rpc_cli.rs
+main-since-base crates/node crates/node/src/rpc_dispatch.rs
+main-since-base crates/node crates/node/src/solana_exit_governance.rs
+main-since-base crates/node crates/node/src/tests/fastpay_account_epoch.rs
+main-since-base crates/node crates/node/src/tests/solana_exit.rs
+main-since-base crates/node crates/node/src/validator_loop.rs
+main-since-base crates/node crates/node/src/validator_loop_tests.rs
+main-since-base crates/node crates/node/tests/nft_finality_submit.rs
+main-since-base crates/node crates/node/tests/validator_loop_crash_restart_recovery.rs
+sha256 head crates/node/src/lifecycle_queries.rs e3bb63ed2dd9c25ab3b902491461de319410b7e93aa0a83b93760810e35eea68
+sha256 head crates/node/src/tests/transfer_fee_quote_pending_root_control.rs 7a300af69ec6bc128ffda7688dc9b14f48e142d89819b1ce66ccf7f14838d67c
+sha256 head crates/node/src/lib_tests.rs 4322e35c24b21aec06a0b068de7f597423e8a38e0b2dea5592fcf9ae6181e985
+PR test file #[test] count 7
+CHECK ok   PR test file has exactly 7 tests
+all 8 mutants match exactly once
+CHECK ok   every mutant matches head exactly once
+CHECK ok   image rust:1.95.0-bookworm present locally (never pulled by this script)
+image id: sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1
+[toolchain]
+channel = "1.95.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+CHECK ok   cargo fetch --locked (base)
+CHECK ok   cargo fetch --locked (head)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+
+## 3. the seven new tests: green at head, then on the red tree (base + test file + registration only)  (2026-12-21T10:41:04Z)
+SEVEN head rc=0 totals(passed failed ignored lines)=7 0 0 1
+T head ok transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+T head ok the_appointing_account_quotes_the_same_before_and_after_cleanup
+T head ok a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+T head ok a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+T head ok a_root_sequence_gap_behind_a_committed_appointment_still_fails
+T head ok a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+T head ok a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+CHECK ok   head: all seven new tests pass (7/7)
+CHECK ok   red tree built (base + crates/node/src/tests/transfer_fee_quote_pending_root_control.rs + crates/node/src/lib_tests.rs registration)
+TREE red status  M crates/node/src/lib_tests.rs
+TREE red status ?? crates/node/src/tests/transfer_fee_quote_pending_root_control.rs
+TREE red numstat 2	0	crates/node/src/lib_tests.rs
+TREE red lib_tests +    #[cfg(feature = "new-devnet-accounts")]
+TREE red lib_tests +    mod transfer_fee_quote_pending_root_control;
+CHECK ok   red tree: crates/node/src/lifecycle_queries.rs identical to base
+BUILD red rc=0 compiled_postfiat-node=1 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   red tree builds (crate recompiled)
+SEVEN red rc=101 totals(passed failed ignored lines)=0 7 0 1
+T red FAILED transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+  PANIC red transfer_fee_quote_works_while_a_committed_appointment_is_still_listed thread 'tests::transfer_fee_quote_pending_root_control::transfer_fee_quote_works_while_a_committed_appointment_is_still_listed' (13) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:141:10:
+  PANIC red transfer_fee_quote_works_while_a_committed_appointment_is_still_listed quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `54bac84e2cc321609704f9da9a7c5a020eaa1c31f8ef9ad8f36e00557c9a6754ebf090e66efcd90f3eaa29eadbf904d7`: root sequence or epoch mismatch" }
+T red FAILED the_appointing_account_quotes_the_same_before_and_after_cleanup
+  PANIC red the_appointing_account_quotes_the_same_before_and_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::the_appointing_account_quotes_the_same_before_and_after_cleanup' (12) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:155:10:
+  PANIC red the_appointing_account_quotes_the_same_before_and_after_cleanup own quote while the committed appointment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `936abc1df85aa0cf2068452fdee30513836a2fd6e985d3f48b4b14943c9e94b65160920c4fe02c612b50e068eba46fa5`: root sequence or epoch mismatch" }
+T red FAILED a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+  PANIC red a_committed_root_payment_still_listed_is_not_counted_for_its_sender thread 'tests::transfer_fee_quote_pending_root_control::a_committed_root_payment_still_listed_is_not_counted_for_its_sender' (9) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:192:10:
+  PANIC red a_committed_root_payment_still_listed_is_not_counted_for_its_sender own quote while the committed root payment is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `e1ffc5b6148c0eaef5500d908d817cd792c5e16839f7ad0ed1894993cad5a9fd1bdeba4a96196d6562d1d0c991860d4b`: root sequence or epoch mismatch" }
+T red FAILED a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+  PANIC red a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup thread 'tests::transfer_fee_quote_pending_root_control::a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup' (7) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:248:30:
+  PANIC red a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup own quote with two committed entries listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `ed6d0a4d8a6e7d571acd799d1cd153e37ded855a65bbfd5873d3b2d96557383bb18b2efe1a10f82713e078931771299f`: root sequence or epoch mismatch" }
+  PANIC red a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+T red FAILED a_root_sequence_gap_behind_a_committed_appointment_still_fails
+  PANIC red a_root_sequence_gap_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_sequence_gap_behind_a_committed_appointment_still_fails' (11) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:272:5:
+  PANIC red a_root_sequence_gap_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `839e7cf9a1414b5ec4a5bd1a0ec673465e2824343beecb933ee02014d222dc88889a632cedc041c37f82bb75ee12ed88`: root sequence or epoch mismatch
+T red FAILED a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails
+  PANIC red a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails thread 'tests::transfer_fee_quote_pending_root_control::a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails' (10) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:293:5:
+  PANIC red a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails mempool dry-run blocked by stale pending `1b1dddf01ea285545fa0f2645fdf3638bd8d9d363662221b1e8dc22e22542e9547387b9677a1fd137f007921515d144f`: root sequence or epoch mismatch
+T red FAILED a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+  PANIC red a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes thread 'tests::transfer_fee_quote_pending_root_control::a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes' (8) panicked at crates/node/src/tests/transfer_fee_quote_pending_root_control.rs:318:10:
+  PANIC red a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes own quote while the committed replacement is still listed: Custom { kind: InvalidInput, error: "mempool dry-run blocked by stale pending `97afa9524b3b59b3e0cdf9fd0629bef45e5df0a86d1d3c24f425f8bbe663229310e6496b495cf5e1ee461cd847f06eb0`: minimum asset transaction fee is 265" }
+CHECK ok   red: all seven tests ran (7/7)
+OBS red: 7 of 7 new tests fail at base; all seven fail at base: yes
+OBS red guard a_root_sequence_gap_behind_a_committed_appointment_still_fails -> FAILED
+OBS red guard a_root_control_for_another_epoch_behind_a_committed_appointment_still_fails -> FAILED
+CHECK ok   red: non-guard test fails at base: transfer_fee_quote_works_while_a_committed_appointment_is_still_listed
+CHECK ok   red: non-guard test fails at base: the_appointing_account_quotes_the_same_before_and_after_cleanup
+CHECK ok   red: non-guard test fails at base: a_committed_root_payment_still_listed_is_not_counted_for_its_sender
+CHECK ok   red: non-guard test fails at base: a_committed_appointment_and_payment_beside_a_live_payment_quote_as_after_cleanup
+CHECK ok   red: non-guard test fails at base: a_committed_prepaid_key_replacement_still_listed_does_not_block_quotes
+
+## 5. scratch probes: root_sequence()+1 retention at head; base vs head quotes with no committed entry listed  (2026-12-21T11:19:10Z)
+CHECK ok   probe appended to head scratch copy
+BUILD head+probe rc=0 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   head+probe builds
+test tests::transfer_fee_quote_pending_root_control::pr823_probe_next_root_sequence_is_retained ... PROBE_RETAIN root_sequence=1 listed_seq=2 own_pending=1 other_balance_ledger=1000000 other_balance_quoted=1005000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1350 filtered out; finished in 89.83s
+CHECK ok   head: a live root payment at root_sequence()+1 is kept in the retry (counted, and ran in the quote ledger)
+CHECK ok   fixtures written by the head binary
+test tests::transfer_fee_quote_pending_root_control::pr823_probe_fixture_dump ... PROBE_DUMP ok /out/fixtures/set
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1350 filtered out; finished in 69.80s
+FIXTURE 3026d40913058f0b2ddcc6aae6af3cb3e8787f5a3ac0ebc6dd83a2c5c3aa8544  ./s1-appointment-pending.parties
+FIXTURE a0d0d3b3493f5c6b5baa478c8a3682125f202f9936dfdbe308b37a69bb109ccd  ./s1-appointment-pending/.integrity.key
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s1-appointment-pending/.mempool.mutation.lock
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s1-appointment-pending/.ordered-commit.mutation.lock
+FIXTURE 9788b86dd7a4f619c9df244127c92ef38bec443bace339412c14a3763088a171  ./s1-appointment-pending/batch_archive.json
+FIXTURE 40062f4645f5d82fae19e53d845a16bae94f5d32ed0046eeeabb10ca8a8d5489  ./s1-appointment-pending/blocks.json
+FIXTURE a5e6e52f7204954dbfcdb34740ec69ede6d41c35888f044d1c4f309cdea98a70  ./s1-appointment-pending/bridge.json
+FIXTURE 4e1846ad3192324f0db5b4c8c67bde9e92eac964089d71e633ace91699b36af3  ./s1-appointment-pending/chain_tip.json
+FIXTURE a6beea6070c956ff6e92b93de17e0a1fad38312f9ba9cfa3f4a16532b87558e0  ./s1-appointment-pending/faucet_account.json
+FIXTURE 617424a854502aec1c2501013874ad085d7a80de0dbe5eef2f90d937735969dd  ./s1-appointment-pending/faucet_key.json
+FIXTURE fea26500b657ab7f74abfc94a9eb87d9340b3da71bd02ebefbea7c033d0f312c  ./s1-appointment-pending/genesis.json
+FIXTURE 8f8dcf6de43a5b6d911427b17ee87faf93c5a350aaedd25e2a1d0422971ab1c7  ./s1-appointment-pending/governance.json
+FIXTURE 5dd7191ec3046761ba690ddf080c527f1ebbd106217f7ed85bb309f7457a9f77  ./s1-appointment-pending/inventory-incarnation
+FIXTURE 331dccf4180f46bf5eaadfc6482559b3f48d3cef6d690b940052b740740788ea  ./s1-appointment-pending/ledger.json
+FIXTURE b08055fac9864c5ac35668ff4a847fc25d84deba86f88cafaea8e5579e0b48f5  ./s1-appointment-pending/mempool.json
+FIXTURE c3b20294cfebea436679aebf053fc48774b9258ef1a08b7aef0dab683513a519  ./s1-appointment-pending/node_state.json
+FIXTURE f84a0e211392079f19483ade5f863db94296eda4813efff1e966fce71a7bb3bd  ./s1-appointment-pending/ordered_batches.json
+FIXTURE f84a0e211392079f19483ade5f863db94296eda4813efff1e966fce71a7bb3bd  ./s1-appointment-pending/receipts.json
+FIXTURE 6bfe200f99ba4ad686d20a7d6bbabd710498d4c775fed042769f708a2632ba6c  ./s1-appointment-pending/shielded.json
+FIXTURE 2622b1b334b1e35b4be09fadc7cadf64f56cdadba19dd34d11b5d24fb2a38d0c  ./s1-appointment-pending/validator_registry.json
+FIXTURE 2622b1b334b1e35b4be09fadc7cadf64f56cdadba19dd34d11b5d24fb2a38d0c  ./s1-appointment-pending/validator_registry_genesis.json
+FIXTURE 3026d40913058f0b2ddcc6aae6af3cb3e8787f5a3ac0ebc6dd83a2c5c3aa8544  ./s2-appointment-and-two-payments-pending.parties
+FIXTURE a0d0d3b3493f5c6b5baa478c8a3682125f202f9936dfdbe308b37a69bb109ccd  ./s2-appointment-and-two-payments-pending/.integrity.key
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s2-appointment-and-two-payments-pending/.mempool.mutation.lock
+FIXTURE e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./s2-appointment-and-two-payments-pending/.ordered-commit.mutation.lock
+FIXTURE 9788b86dd7a4f619c9df244127c92ef38bec443bace339412c14a3763088a171  ./s2-appointment-and-two-payments-pending/batch_archive.json
+FIXTURE 40062f4645f5d82fae19e53d845a16bae94f5d32ed0046eeeabb10ca8a8d5489  ./s2-appointment-and-two-payments-pending/blocks.json
+FIXTURE a5e6e52f7204954dbfcdb34740ec69ede6d41c35888f044d1c4f309cdea98a70  ./s2-appointment-and-two-payments-pending/bridge.json
+FIXTURE 4e1846ad3192324f0db5b4c8c67bde9e92eac964089d71e633ace91699b36af3  ./s2-appointment-and-two-payments-pending/chain_tip.json
+FIXTURE a6beea6070c956ff6e92b93de17e0a1fad38312f9ba9cfa3f4a16532b87558e0  ./s2-appointment-and-two-payments-pending/faucet_account.json
+FIXTURE 617424a854502aec1c2501013874ad085d7a80de0dbe5eef2f90d937735969dd  ./s2-appointment-and-two-payments-pending/faucet_key.json
+FIXTURE fea26500b657ab7f74abfc94a9eb87d9340b3da71bd02ebefbea7c033d0f312c  ./s2-appointment-and-two-payments-pending/genesis.json
+FIXTURE 8f8dcf6de43a5b6d911427b17ee87faf93c5a350aaedd25e2a1d0422971ab1c7  ./s2-appointment-and-two-payments-pending/governance.json
+FIXTURE 5dd7191ec3046761ba690ddf080c527f1ebbd106217f7ed85bb309f7457a9f77  ./s2-appointment-and-two-payments-pending/inventory-incarnation
+FIXTURE 331dccf4180f46bf5eaadfc6482559b3f48d3cef6d690b940052b740740788ea  ./s2-appointment-and-two-payments-pending/ledger.json
+FIXTURE e91619feafb41ecbfb53a9d94f2d6fdb4fad48fdf24016618b9a5823ebb8cdeb  ./s2-appointment-and-two-payments-pending/mempool.json
+FIXTURE c3b20294cfebea436679aebf053fc48774b9258ef1a08b7aef0dab683513a519  ./s2-appointment-and-two-payments-pending/node_state.json
+FIXTURE f84a0e211392079f19483ade5f863db94296eda4813efff1e966fce71a7bb3bd  ./s2-appointment-and-two-payments-pending/ordered_batches.json
+FIXTURE f84a0e211392079f19483ade5f863db94296eda4813efff1e966fce71a7bb3bd  ./s2-appointment-and-two-payments-pending/receipts.json
+FIXTURE 6bfe200f99ba4ad686d20a7d6bbabd710498d4c775fed042769f708a2632ba6c  ./s2-appointment-and-two-payments-pending/shielded.json
+FIXTURE 2622b1b334b1e35b4be09fadc7cadf64f56cdadba19dd34d11b5d24fb2a38d0c  ./s2-appointment-and-two-payments-pending/validator_registry.json
+FIXTURE 2622b1b334b1e35b4be09fadc7cadf64f56cdadba19dd34d11b5d24fb2a38d0c  ./s2-appointment-and-two-payments-pending/validator_registry_genesis.json
+CHECK ok   head quoted all fixtures
+CHECK ok   red tree + probe built
+BUILD red+probe rc=0 bin=/target/debug/deps/postfiat_node-f4ffc06fed7c0ebb
+CHECK ok   red+probe builds
+CHECK ok   base quoted all fixtures
+CHECK ok   fixture files unchanged by both quote runs
+quote lines head=4 base=4
+QUOTE_SHA256 head s1-appointment-pending root 579bbb71970a0f51aded02d712c1baff69ff44f776b5fd7326d88bcfd2209e08
+QUOTE_SHA256 head s1-appointment-pending other 60205b62f1f6deb5ad8f3f52dd0ce57675a02f6a3028bbb6499f1467a2bc362c
+QUOTE_SHA256 head s2-appointment-and-two-payments-pending root f5356f4c3db9174399560fb8b419c688792534a0889d741ee5bc0fb860ecf281
+QUOTE_SHA256 head s2-appointment-and-two-payments-pending other cf1becb78d85b2246ce684feea3a720ceb018a73aefbdf41b44c2f44b2e4be9e
+QUOTE_SHA256 base s1-appointment-pending root 579bbb71970a0f51aded02d712c1baff69ff44f776b5fd7326d88bcfd2209e08
+QUOTE_SHA256 base s1-appointment-pending other 60205b62f1f6deb5ad8f3f52dd0ce57675a02f6a3028bbb6499f1467a2bc362c
+QUOTE_SHA256 base s2-appointment-and-two-payments-pending root f5356f4c3db9174399560fb8b419c688792534a0889d741ee5bc0fb860ecf281
+QUOTE_SHA256 base s2-appointment-and-two-payments-pending other cf1becb78d85b2246ce684feea3a720ceb018a73aefbdf41b44c2f44b2e4be9e
+QUOTE_SAMPLE head PROBE_QUOTE s1-appointment-pending root {"quote_height":4,"fee_schedule_v1_active":true,"effective_minimum_fee":40,"schema":"postfiat-transfer-fee-quote-v1","transaction_kind":"transparent_transfer","chain_id":"postfiat-local","genesis_hash":"1f47689194d5eb58d696a523f2e0ad8b3b279b4a8bfd17d0530fae1f0135c9cf9c360828c37afb65d6d6f45889d727dd","protocol_version":1,"from":"pf3e41ca5e3898a930edab748006b7
+CHECK ok   base and head quote reports byte-identical for 2 fixtures x 2 senders with no committed entry listed
+
+## 9. live nodes untouched  (2026-12-21T11:29:48Z)
+# live node containers (after):
+/postfiatd running 2026-12-16T08:11:23.367924252Z restarts=0
+CHECK ok   live node containers unchanged (name, state, start time, restarts)
+
+RERUN_RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 36 ok, 0 FAIL
+## C. raw URLs pinned to 90b73e442fa3c5360cdc232039a90bb1838d3939 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/logs/01-review-run.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/logs/02-clippy-rerun.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/logs/03-relay-feat-partial.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/mutants.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/probe.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/90b73e442fa3c5360cdc232039a90bb1838d3939/reviews/pr823/review-run.sh
+# raw URLs checked: 9
+## D. PR #823 review 6438665255 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/823#pullrequestreview-6438665255
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/823/reviews/6438665255
+single-review API status line: HTTP/2 200 
+review state=COMMENTED user=darkmatter-sudo commit_id=ca1c408cf79106b59f341ed19a4559a50445955a submitted_at=2026-12-21T10:39:28Z
+review body L1: Thanks @bradsbots for the fix and the seven focused tests. This independent review was prepared by an AI coding agent operated by darkmatter-sudo.
+review body L2: 
+
+FRESH CLONE 90b73e442fa3c5360cdc232039a90bb1838d3939 fails=0
