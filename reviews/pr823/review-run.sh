@@ -405,13 +405,20 @@ echo "cargo fmt --all -- --check rc=$rc 'Diff in' lines=$NDIFF"
 grep '^Diff in' "$OUT/fmt.log" | sed 's/^/FMT /' | head -20
 grep -q "^Diff in /src/\(crates/node/src/lifecycle_queries.rs\|$TF\|$LT\)" "$OUT/fmt.log"; [ $? = 1 ]
 check $? "no rustfmt diff in the PR's Rust files"
+# -j 1 + --keep-going: with 2 jobs the postfiat-node lib test check was SIGKILLed at the 4.5 GB cap in both
+# trees (run 03), and without --keep-going a lint error in one target stops the remaining targets unchecked.
 for t in head base; do
   # shellcheck disable=SC2046
-  cargo_c none "$t" cargo clippy --locked --offline -p "$PKG" $(pflags feat) --all-targets -- -D warnings >"$OUT/clippy-$t.log" 2>&1
+  cargo_c none "$t" cargo clippy --locked --offline -j 1 -p "$PKG" $(pflags feat) --all-targets --keep-going -- -D warnings >"$OUT/clippy-$t.log" 2>&1
   rc=$?
   NW=$(grep -cE '^(warning|error)(\[|:)' "$OUT/clippy-$t.log")
-  echo "CLIPPY $t rc=$rc warning/error lines=$NW"
+  NAT=$(grep -cE '^ *--> ' "$OUT/clippy-$t.log")
+  echo "CLIPPY $t rc=$rc warning/error lines=$NW file:line lines=$NAT"
   awk '/^(warning|error)(\[|:)/ {msg = $0} /^ *--> / {print $2 " " msg}' "$OUT/clippy-$t.log" | sort -u | sed "s/^/CLIPPY_AT $t /" | head -40
+  grep -E '^error: could not compile|signal: ' "$OUT/clippy-$t.log" | sed "s/^/CLIPPY_STOP $t /" | cut -c1-200 | head -10
+  # completed = no compiler killed by a signal, and a nonzero exit is explained by at least one file:line finding
+  ! grep -q 'signal: ' "$OUT/clippy-$t.log" && { [ "$rc" = 0 ] || [ "$NAT" -gt 0 ]; }
+  check $? "clippy $t ran to completion (no compiler killed, nonzero exit only with file:line findings)"
 done
 for t in head base; do
   awk '/^(warning|error)(\[|:)/ {msg = $0} /^ *--> / {print $2 " " msg}' "$OUT/clippy-$t.log" | sort -u >"$OUT/clippy-$t-at"
