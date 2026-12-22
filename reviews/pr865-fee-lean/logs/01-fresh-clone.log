@@ -1,0 +1,280 @@
+pr865 fresh clone - 2026-12-22T21:45:35Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ c8ce62199d3541e19eb0705a3c95f2284361ba5c
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q c8ce62199d3541e19eb0705a3c95f2284361ba5c
+CHECK ok   HEAD = c8ce62199d3541e19eb0705a3c95f2284361ba5c
+$ (cd reviews/pr865-fee-lean && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+compare.py: OK
+fee_diff.rs: OK
+fresh-clone.sh: OK
+gen_inputs.py: OK
+inner.sh: OK
+leanmodel/Main.lean: OK
+leanmodel/lakefile.toml: OK
+leanmodel/lean-toolchain: OK
+peakmem_run.py: OK
+review-run.sh: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh scratch)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr865-fee-lean/review-run.sh <tmp>/l1v2 <tmp>/scratch <tmp>/out
+pr865 fee lean review run - 2026-12-22T21:46:27Z
+head a6ecc0cef1b24715005764a8b80cd0b6e34d5a07
+base 85c307b1784b60bd532f203ed9c4a4119484ce99
+bundle files: review-run.sh=67e3ed993dca7138 inner.sh=14130e2ae41c6fce peakmem_run.py=29672bbc852f07c7 gen_inputs.py=107a949d4bff7d7d compare.py=dda54f0017571c66 fee_diff.rs=8c3c0716e0429e3b leanmodel/Main.lean=ca676d0fa55bd07d leanmodel/lakefile.toml=cf26fec3c8c53c90 
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, image rust:1.95.0-bookworm sha256:6258907abe69
+
+## 1. pins, diff scope, source.sha256
+ls-remote cbeb61f9dc15fe18c2291d5adec2ed4a4799a92b	refs/heads/main
+ls-remote a6ecc0cef1b24715005764a8b80cd0b6e34d5a07	refs/pull/865/head
+CHECK ok   PR #865 head is still a6ecc0cef1b24715005764a8b80cd0b6e34d5a07
+api state=open merged=False head=a6ecc0cef1b24715005764a8b80cd0b6e34d5a07 base_ref=main author=kwandoletcher changed_files=19 additions=1686 deletions=0
+CHECK ok   API: PR open, unmerged, head a6ecc0cef1b24715005764a8b80cd0b6e34d5a07, base branch main
+CHECK ok   merge-base(head, base) = base 85c307b1784b60bd532f203ed9c4a4119484ce99
+diff A	formal/lean-extraction/fee-schedule-v1/.gitignore
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/Axioms.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/Controls.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/Funs.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/FunsExternal.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/FunsExternal_Template.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/MinimumFee.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/ProofUnits.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/StateBytes.lean
+diff A	formal/lean-extraction/fee-schedule-v1/FeeExtraction/Types.lean
+diff A	formal/lean-extraction/fee-schedule-v1/README.md
+diff A	formal/lean-extraction/fee-schedule-v1/altered_copies.py
+diff A	formal/lean-extraction/fee-schedule-v1/lake-manifest.json
+diff A	formal/lean-extraction/fee-schedule-v1/lakefile.toml
+diff A	formal/lean-extraction/fee-schedule-v1/lean-toolchain
+diff A	formal/lean-extraction/fee-schedule-v1/regenerate.sh
+diff A	formal/lean-extraction/fee-schedule-v1/source.sha256
+diff A	formal/lean-extraction/fee-schedule-v1/translate.sh
+files changed=19 outside formal/lean-extraction/fee-schedule-v1/=0
+CHECK ok   diff touches only formal/lean-extraction/fee-schedule-v1/ (19 files, 0 outside)
+source.sha256 59ea011ed6f750f30b4ab5f7e777c9be825f5d1eac0f2a4a417d0e4171fd8b6a  crates/execution/src/fee_schedule_v1.rs
+source.sha256 419e014a5c7beadcdd778395515219547f73f911d199b34aeaea3942ddab49eb  formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean
+source.sha256 552593eb655c0dcbd8549869459a58f508a729d63c63f5566f11136272424a28  formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean
+base: crates/execution/src/fee_schedule_v1.rs: OK
+base: formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean: OK
+base: formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean: OK
+CHECK ok   source.sha256 (3 files) matches the base tree 85c307b1784b60bd532f203ed9c4a4119484ce99
+CHECK ok   source.sha256 also matches the head tree (Rust and model unedited by the PR)
+CHECK ok   crates/execution/src/fee_schedule_v1.rs identical at base and head
+CHECK ok   crates/types/src/core_chain.rs identical at base and head
+lean files importing FunsExternal_Template=0; sorry/admit/native_decide hits=0; axiom declarations=0 (template excluded)
+CHECK ok   no sorry/admit/native_decide/axiom in the package, template not imported
+
+## 2-3. regenerate.sh, lake build --wfail, axioms, altered_copies.py (throwaway container, network on)
+<scratch>/elan-init.sh: OK
+inner lean: rustc 1.95.0 (59807616e 2026-04-14), elan 4.5.0
+== regenerate.sh
+crates/execution/src/fee_schedule_v1.rs: OK
+formal/lean/fee-schedule-v1/FeeScheduleV1/Types.lean: OK
+formal/lean/fee-schedule-v1/FeeScheduleV1/Schedule.lean: OK
+<scratch>/aeneas-tools/aeneas.tar.gz: OK
+The required toolchain is not installed. Installing...
+info: syncing channel updates for nightly-2026-11-25-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-25 for version 1.102.0-nightly (739adecd4 2026-11-24)
+info: downloading 3 components
+
+  nightly-2026-11-25-x86_64-unknown-linux-gnu installed - rustc 1.102.0-nightly (739adecd4 2026-11-24)
+
+info: checking for self-update (current version: 1.29.0)
+info: downloading self-update (new version: 1.29.4)
+info: downloading component rustc-dev
+info: downloading component llvm-tools
+info: downloading component rust-src
+info: downloading component miri
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 53s
+[[92mInfo[39m ] Imported: /tmp/tmp.j0KNp2mw6i/fee.llbc
+[?25lApplied prepasses:  [--------------------------------------------------]  0/95 ⠋Applied prepasses:  [--------------------------------------------------]  1/95 ⠙Applied prepasses:  [###########---------------------------------------] 21/95 ⠙Applied prepasses:  [############--------------------------------------] 23/95 ⠹Applied prepasses:  [##################################################] 95/95 ✔️
+[?25h[?25lTranslated globals:  [-------------------------------------------------]  0/30 ⠋Translated globals:  [#################################################] 30/30 ✔️
+[?25h[?25lTranslated opaque functions:  [----------------------------------------]  0/11 ⠋Translated opaque functions:  [########################################] 11/11 ✔️
+[?25h[?25lTranslated transparent functions:  [-----------------------------------]  0/36 ⠋Translated transparent functions:  [-----------------------------------]  1/36 ⠙Translated transparent functions:  [############################-------] 29/36 ⠹Translated transparent functions:  [##############################-----] 31/36 ⠹Translated transparent functions:  [################################---] 33/36 ⠸Translated transparent functions:  [#################################--] 34/36 ⠼Translated transparent functions:  [##################################-] 35/36 ⠼Translated transparent functions:  [###################################] 36/36 ⠴Translated transparent functions:  [###################################] 36/36 ✔️
+[?25h[?25lTranslated trait declarations:  [--------------------------------------]  0/20 ⠋Translated trait declarations:  [#-------------------------------------]  1/20 ✔️
+[?25h[?25lTranslated trait impls:  [---------------------------------------------]  0/41 ⠋Translated trait impls:  [---------------------------------------------]  0/41 ✔️
+[?25h[?25lPost-processed translated opaque functions:  [-------------------------]  0/11 ⠋Post-processed translated opaque functions:  [##-----------------------]  1/11 ⠙Post-processed translated opaque functions:  [#########################] 11/11 ✔️
+[?25h[?25lPost-processed translated transparent functions:  [--------------------]  0/36 ⠋Post-processed translated transparent functions:  [--------------------]  1/36 ⠙Post-processed translated transparent functions:  [#####---------------]  9/36 ⠙Post-processed translated transparent functions:  [#######-------------] 14/36 ⠹Post-processed translated transparent functions:  [###############-----] 27/36 ⠹Post-processed translated transparent functions:  [#################---] 31/36 ⠹Post-processed translated transparent functions:  [##################--] 33/36 ⠹Post-processed translated transparent functions:  [###################-] 35/36 ⠸Post-processed translated transparent functions:  [####################] 36/36 ⠼Post-processed translated transparent functions:  [####################] 36/36 ✔️
+[?25h[[92mInfo[39m ] Creating missing directory: /tmp/tmp.j0KNp2mw6i/FeeExtraction
+[[92mInfo[39m ] Generated: /tmp/tmp.j0KNp2mw6i/FeeExtraction/Types.lean
+[[92mInfo[39m ] Generated: /tmp/tmp.j0KNp2mw6i/FeeExtraction/FunsExternal_Template.lean
+[[92mInfo[39m ] Generated: /tmp/tmp.j0KNp2mw6i/FeeExtraction/Funs.lean
+[[92mInfo[39m ] Total execution time: 5.745093 seconds
+Types.lean is identical to a fresh translation: 1dade43a11ed64959fd4f422557055430639991cf16cbcc6d5de2d7950a4b271
+Funs.lean is identical to a fresh translation: ef4680f4721cb1cdfde3d141ea10e71ce0273c71a13f8d722e311c147d5d175b
+FunsExternal_Template.lean is identical to a fresh translation: 01da1d842ca65acc9446674b91146686596099541ccbdf740a03f220818180b1
+STEP regenerate rc=0
+== lake exe cache get
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 566 KB/s]Downloaded: 56 file(s) [attempted 56/9117 = 0%, 788 KB/s]Downloaded: 96 file(s) [attempted 96/9117 = 1%, 192 KB/s]Downloaded: 146 file(s) [attempted 146/9117 = 1%, 1306 KB/s]Downloaded: 202 file(s) [attempted 202/9117 = 2%, 770 KB/s]Downloaded: 212 file(s) [attempted 212/9117 = 2%, 909 KB/s]Downloaded: 271 file(s) [attempted 271/9117 = 2%, 1453 KB/s]Downloaded: 334 file(s) [attempted 334/9117 = 3%, 1468 KB/s]Downloaded: 370 file(s) [attempted 370/9117 = 4%, 467 KB/s]Downloaded: 423 file(s) [attempted 423/9117 = 4%, 178 KB/s]Downloaded: 462 file(s) [attempted 462/9117 = 5%, 110 KB/s]Downloaded: 512 file(s) [attempted 512/9117 = 5%, 31 KB/s]Downloaded: 558 file(s) [attempted 558/9117 = 6%, 999 KB/s]Downloaded: 611 file(s) [attempted 611/9117 = 6%, 233 KB/s]Downloaded: 635 file(s) [attempted 635/9117 = 6%, 103 KB/s]Downloaded: 687 file(s) [attempted 687/9117 = 7%, 965 KB/s]Downloaded: 747 file(s) [attempted 747/9117 = 8%, 580 KB/s]Downloaded: 796 file(s) [attempted 796/9117 = 8%, 1707 KB/s]Downloaded: 839 file(s) [attempted 839/9117 = 9%, 198 KB/s]Downloaded: 843 file(s) [attempted 843/9117 = 9%, 631 KB/s]Downloaded: 895 file(s) [attempted 895/9117 = 9%, 153 KB/s]Downloaded: 954 file(s) [attempted 954/9117 = 10%, 961 KB/s]Downloaded: 988 file(s) [attempted 988/9117 = 10%, 51 KB/s]Downloaded: 1043 file(s) [attempted 1043/9117 = 11%, 1181 KB/s]Downloaded: 1057 file(s) [attempted 1057/9117 = 11%, 673 KB/s]Downloaded: 1060 file(s) [attempted 1060/9117 = 11%, 736 KB/s]Downloaded: 1117 file(s) [attempted 1117/9117 = 12%, 303 KB/s]Downloaded: 1160 file(s) [attempted 1160/9117 = 12%, 721 KB/s]Downloaded: 1197 file(s) [attempted 1197/9117 = 13%, 316 KB/s]Downloaded: 1250 file(s) [attempted 1250/9117 = 13%, 240 KB/s]Downloaded: 1296 file(s) [attempted 1296/9117 = 14%, 645 KB/s]Downloaded: 1339 file(s) [attempted 1339/9117 = 14%, 717 KB/s]Downloaded: 1382 file(s) [attempted 1382/9117 = 15%, 74 KB/s]Downloaded: 1445 file(s) [attempted 1445/9117 = 15%, 372 KB/s]Downloaded: 1491 file(s) [attempted 1491/9117 = 16%, 228 KB/s]Downloaded: 1537 file(s) [attempted 1537/9117 = 16%, 245 KB/s]Downloaded: 1594 file(s) [attempted 1594/9117 = 17%, 896 KB/s]Downloaded: 1670 file(s) [attempted 1670/9117 = 18%, 513 KB/s]Downloaded: 1706 file(s) [attempted 1706/9117 = 18%, 1117 KB/s]Downloaded: 1759 file(s) [attempted 1759/9117 = 19%, 260 KB/s]Downloaded: 1802 file(s) [attempted 1802/9117 = 19%, 150 KB/s]Downloaded: 1852 file(s) [attempted 1852/9117 = 20%, 68 KB/s]Downloaded: 1905 file(s) [attempted 1905/9117 = 20%, 244 KB/s]Downloaded: 1954 file(s) [attempted 1954/9117 = 21%, 520 KB/s]Downloaded: 1978 file(s) [attempted 1978/9117 = 21%, 457 KB/s]Downloaded: 2024 file(s) [attempted 2024/9117 = 22%, 206 KB/s]Downloaded: 2075 file(s) [attempted 2075/9117 = 22%, 529 KB/s]Downloaded: 2117 file(s) [attempted 2117/9117 = 23%, 109 KB/s]Downloaded: 2160 file(s) [attempted 2160/9117 = 23%, 794 KB/s]Downloaded: 2206 file(s) [attempted 2206/9117 = 24%, 92 KB/s]Downloaded: 2220 file(s) [attempted 2220/9117 = 24%, 741 KB/s]Downloaded: 2271 file(s) [attempted 2271/9117 = 24%, 471 KB/s]Downloaded: 2322 file(s) [attempted 2322/9117 = 25%, 479 KB/s]Downloaded: 2371 file(s) [attempted 2371/9117 = 26%, 776 KB/s]Downloaded: 2434 file(s) [attempted 2434/9117 = 26%, 213 KB/s]Downloaded: 2454 file(s) [attempted 2454/9117 = 26%, 2365 KB/s]Downloaded: 2510 file(s) [attempted 2510/9117 = 27%, 953 KB/s]Downloaded: 2547 file(s) [attempted 2547/9117 = 27%, 870 KB/s]Downloaded: 2583 file(s) [attempted 2583/9117 = 28%, 148 KB/s]Downloaded: 2620 file(s) [attempted 2620/9117 = 28%, 541 KB/s]Downloaded: 2656 file(s) [attempted 2656/9117 = 29%, 35 KB/s]Downloaded: 2706 file(s) [attempted 2706/9117 = 29%, 1099 KB/s]Downloaded: 2752 file(s) [attempted 2752/9117 = 30%, 222 KB/s]Downloaded: 2802 file(s) [attempted 2802/9117 = 30%, 798 KB/s]Downloaded: 2855 file(s) [attempted 2855/9117 = 31%, 121 KB/s]Downloaded: 2868 file(s) [attempted 2868/9117 = 31%, 2194 KB/s]Downloaded: 2917 file(s) [attempted 2917/9117 = 31%, 351 KB/s]Downloaded: 2944 file(s) [attempted 2944/9117 = 32%, 761 KB/s]Downloaded: 2980 file(s) [attempted 2980/9117 = 32%, 59 KB/s]Downloaded: 3030 file(s) [attempted 3030/9117 = 33%, 97 KB/s]Downloaded: 3066 file(s) [attempted 3066/9117 = 33%, 202 KB/s]Downloaded: 3099 file(s) [attempted 3099/9117 = 33%, 1515 KB/s]Downloaded: 3146 file(s) [attempted 3146/9117 = 34%, 413 KB/s]Downloaded: 3182 file(s) [attempted 3182/9117 = 34%, 140 KB/s]Downloaded: 3232 file(s) [attempted 3232/9117 = 35%, 435 KB/s]Downloaded: 3278 file(s) [attempted 3278/9117 = 35%, 320 KB/s]Downloaded: 3311 file(s) [attempted 3311/9117 = 36%, 138 KB/s]Downloaded: 3354 file(s) [attempted 3354/9117 = 36%, 912 KB/s]Downloaded: 3420 file(s) [attempted 3420/9117 = 37%, 1446 KB/s]Downloaded: 3467 file(s) [attempted 3467/9117 = 38%, 367 KB/s]Downloaded: 3516 file(s) [attempted 3516/9117 = 38%, 447 KB/s]Downloaded: 3576 file(s) [attempted 3576/9117 = 39%, 656 KB/s]Downloaded: 3625 file(s) [attempted 3625/9117 = 39%, 510 KB/s]Downloaded: 3665 file(s) [attempted 3665/9117 = 40%, 544 KB/s]Downloaded: 3718 file(s) [attempted 3718/9117 = 40%, 105 KB/s]Downloaded: 3754 file(s) [attempted 3754/9117 = 41%, 175 KB/s]Downloaded: 3768 file(s) [attempted 3768/9117 = 41%, 231 KB/s]Downloaded: 3844 file(s) [attempted 3844/9117 = 42%, 539 KB/s]Downloaded: 3903 file(s) [attempted 3903/9117 = 42%, 342 KB/s]Downloaded: 3936 file(s) [attempted 3936/9117 = 43%, 183 KB/s]Downloaded: 3999 file(s) [attempted 3999/9117 = 43%, 1165 KB/s]Downloaded: 4053 file(s) [attempted 4053/9117 = 44%, 504 KB/s]Downloaded: 4105 file(s) [attempted 4105/9117 = 45%, 95 KB/s]Downloaded: 4135 file(s) [attempted 4135/9117 = 45%, 189 KB/s]Downloaded: 4175 file(s) [attempted 4175/9117 = 45%, 1303 KB/s]Downloaded: 4214 file(s) [attempted 4214/9117 = 46%, 185 KB/s]Downloaded: 4261 file(s) [attempted 4261/9117 = 46%, 150 KB/s]Downloaded: 4308 file(s) [attempted 4308/9117 = 47%, 31 KB/s]Downloaded: 4353 file(s) [attempted 4353/9117 = 47%, 200 KB/s]Downloaded: 4416 file(s) [attempted 4416/9117 = 48%, 166 KB/s]Downloaded: 4449 file(s) [attempted 4449/9117 = 48%, 374 KB/s]Downloaded: 4499 file(s) [attempted 4499/9117 = 49%, 285 KB/s]Downloaded: 4535 file(s) [attempted 4535/9117 = 49%, 210 KB/s]Downloaded: 4568 file(s) [attempted 4568/9117 = 50%, 610 KB/s]Downloaded: 4618 file(s) [attempted 4618/9117 = 50%, 279 KB/s]Downloaded: 4651 file(s) [attempted 4651/9117 = 51%, 1025 KB/s]Downloaded: 4691 file(s) [attempted 4691/9117 = 51%, 272 KB/s]Downloaded: 4750 file(s) [attempted 4750/9117 = 52%, 258 KB/s]Downloaded: 4803 file(s) [attempted 4803/9117 = 52%, 258 KB/s]Downloaded: 4853 file(s) [attempted 4853/9117 = 53%, 60 KB/s]Downloaded: 4876 file(s) [attempted 4876/9117 = 53%, 706 KB/s]Downloaded: 4906 file(s) [attempted 4906/9117 = 53%, 370 KB/s]Downloaded: 4931 file(s) [attempted 4931/9117 = 54%, 450 KB/s]Downloaded: 4942 file(s) [attempted 4942/9117 = 54%, 341 KB/s]Downloaded: 4982 file(s) [attempted 4982/9117 = 54%, 48 KB/s]Downloaded: 5018 file(s) [attempted 5018/9117 = 55%, 263 KB/s]Downloaded: 5038 file(s) [attempted 5038/9117 = 55%, 356 KB/s]Downloaded: 5065 file(s) [attempted 5065/9117 = 55%, 119 KB/s]Downloaded: 5091 file(s) [attempted 5091/9117 = 55%, 652 KB/s]Downloaded: 5124 file(s) [attempted 5124/9117 = 56%, 89 KB/s]Downloaded: 5174 file(s) [attempted 5174/9117 = 56%, 136 KB/s]Downloaded: 5224 file(s) [attempted 5224/9117 = 57%, 162 KB/s]Downloaded: 5273 file(s) [attempted 5273/9117 = 57%, 93 KB/s]Downloaded: 5296 file(s) [attempted 5296/9117 = 58%, 165 KB/s]Downloaded: 5313 file(s) [attempted 5313/9117 = 58%, 102 KB/s]Downloaded: 5359 file(s) [attempted 5359/9117 = 58%, 475 KB/s]Downloaded: 5402 file(s) [attempted 5402/9117 = 59%, 1090 KB/s]Downloaded: 5455 file(s) [attempted 5455/9117 = 59%, 154 KB/s]Downloaded: 5492 file(s) [attempted 5492/9117 = 60%, 257 KB/s]Downloaded: 5505 file(s) [attempted 5505/9117 = 60%, 1083 KB/s]Downloaded: 5515 file(s) [attempted 5515/9117 = 60%, 116 KB/s]Downloaded: 5558 file(s) [attempted 5558/9117 = 60%, 25 KB/s]Downloaded: 5614 file(s) [attempted 5614/9117 = 61%, 349 KB/s]Downloaded: 5660 file(s) [attempted 5660/9117 = 62%, 792 KB/s]Downloaded: 5707 file(s) [attempted 5707/9117 = 62%, 164 KB/s]Downloaded: 5717 file(s) [attempted 5717/9117 = 62%, 41 KB/s]Downloaded: 5723 file(s) [attempted 5723/9117 = 62%, 26 KB/s]Downloaded: 5737 file(s) [attempted 5737/9117 = 62%, 213 KB/s]Downloaded: 5743 file(s) [attempted 5743/9117 = 62%, 251 KB/s]Downloaded: 5756 file(s) [attempted 5756/9117 = 63%, 151 KB/s]Downloaded: 5770 file(s) [attempted 5770/9117 = 63%, 112 KB/s]Downloaded: 5789 file(s) [attempted 5789/9117 = 63%, 193 KB/s]Downloaded: 5803 file(s) [attempted 5803/9117 = 63%, 69 KB/s]Downloaded: 5842 file(s) [attempted 5842/9117 = 64%, 364 KB/s]Downloaded: 5872 file(s) [attempted 5872/9117 = 64%, 312 KB/s]Downloaded: 5902 file(s) [attempted 5902/9117 = 64%, 584 KB/s]Downloaded: 5922 file(s) [attempted 5922/9117 = 64%, 47 KB/s]Downloaded: 5965 file(s) [attempted 5965/9117 = 65%, 269 KB/s]Downloaded: 6028 file(s) [attempted 6028/9117 = 66%, 238 KB/s]Downloaded: 6074 file(s) [attempted 6074/9117 = 66%, 531 KB/s]Downloaded: 6107 file(s) [attempted 6107/9117 = 66%, 599 KB/s]Downloaded: 6134 file(s) [attempted 6134/9117 = 67%, 461 KB/s]Downloaded: 6170 file(s) [attempted 6170/9117 = 67%, 355 KB/s]Downloaded: 6177 file(s) [attempted 6177/9117 = 67%, 263 KB/s]Downloaded: 6200 file(s) [attempted 6200/9117 = 68%, 340 KB/s]Downloaded: 6229 file(s) [attempted 6229/9117 = 68%, 103 KB/s]Downloaded: 6302 file(s) [attempted 6302/9117 = 69%, 838 KB/s]Downloaded: 6345 file(s) [attempted 6345/9117 = 69%, 96 KB/s]Downloaded: 6379 file(s) [attempted 6379/9117 = 69%, 539 KB/s]Downloaded: 6388 file(s) [attempted 6388/9117 = 70%, 1424 KB/s]Downloaded: 6398 file(s) [attempted 6398/9117 = 70%, 80 KB/s]Downloaded: 6448 file(s) [attempted 6448/9117 = 70%, 347 KB/s]Downloaded: 6484 file(s) [attempted 6484/9117 = 71%, 504 KB/s]Downloaded: 6531 file(s) [attempted 6531/9117 = 71%, 630 KB/s]Downloaded: 6570 file(s) [attempted 6570/9117 = 72%, 450 KB/s]Downloaded: 6600 file(s) [attempted 6600/9117 = 72%, 1111 KB/s]Downloaded: 6610 file(s) [attempted 6610/9117 = 72%, 224 KB/s]Downloaded: 6643 file(s) [attempted 6643/9117 = 72%, 54 KB/s]Downloaded: 6678 file(s) [attempted 6678/9117 = 73%, 411 KB/s]Downloaded: 6706 file(s) [attempted 6706/9117 = 73%, 58 KB/s]Downloaded: 6743 file(s) [attempted 6743/9117 = 73%, 164 KB/s]Downloaded: 6776 file(s) [attempted 6776/9117 = 74%, 345 KB/s]Downloaded: 6802 file(s) [attempted 6802/9117 = 74%, 128 KB/s]Downloaded: 6809 file(s) [attempted 6809/9117 = 74%, 605 KB/s]Downloaded: 6819 file(s) [attempted 6819/9117 = 74%, 19 KB/s]Downloaded: 6862 file(s) [attempted 6862/9117 = 75%, 113 KB/s]Downloaded: 6907 file(s) [attempted 6907/9117 = 75%, 420 KB/s]Downloaded: 6944 file(s) [attempted 6944/9117 = 76%, 145 KB/s]Downloaded: 6987 file(s) [attempted 6987/9117 = 76%, 491 KB/s]Downloaded: 7027 file(s) [attempted 7027/9117 = 77%, 2158 KB/s]Downloaded: 7073 file(s) [attempted 7073/9117 = 77%, 246 KB/s]Downloaded: 7130 file(s) [attempted 7130/9117 = 78%, 202 KB/s]Downloaded: 7179 file(s) [attempted 7179/9117 = 78%, 105 KB/s]Downloaded: 7232 file(s) [attempted 7232/9117 = 79%, 1144 KB/s]Downloaded: 7245 file(s) [attempted 7245/9117 = 79%, 1085 KB/s]Downloaded: 7275 file(s) [attempted 7275/9117 = 79%, 79 KB/s]Downloaded: 7314 file(s) [attempted 7314/9117 = 80%, 95 KB/s]Downloaded: 7335 file(s) [attempted 7335/9117 = 80%, 130 KB/s]Downloaded: 7381 file(s) [attempted 7381/9117 = 80%, 81 KB/s]Downloaded: 7424 file(s) [attempted 7424/9117 = 81%, 264 KB/s]Downloaded: 7454 file(s) [attempted 7454/9117 = 81%, 3545 KB/s]Downloaded: 7513 file(s) [attempted 7513/9117 = 82%, 98 KB/s]Downloaded: 7560 file(s) [attempted 7560/9117 = 82%, 220 KB/s]Downloaded: 7600 file(s) [attempted 7600/9117 = 83%, 117 KB/s]Downloaded: 7639 file(s) [attempted 7639/9117 = 83%, 680 KB/s]Downloaded: 7659 file(s) [attempted 7659/9117 = 84%, 163 KB/s]Downloaded: 7712 file(s) [attempted 7712/9117 = 84%, 997 KB/s]Downloaded: 7768 file(s) [attempted 7768/9117 = 85%, 215 KB/s]Downloaded: 7811 file(s) [attempted 7811/9117 = 85%, 615 KB/s]Downloaded: 7861 file(s) [attempted 7861/9117 = 86%, 554 KB/s]Downloaded: 7874 file(s) [attempted 7874/9117 = 86%, 413 KB/s]Downloaded: 7918 file(s) [attempted 7918/9117 = 86%, 85 KB/s]Downloaded: 7979 file(s) [attempted 7979/9117 = 87%, 620 KB/s]Downloaded: 8027 file(s) [attempted 8027/9117 = 88%, 490 KB/s]Downloaded: 8072 file(s) [attempted 8072/9117 = 88%, 273 KB/s]Downloaded: 8089 file(s) [attempted 8089/9117 = 88%, 1075 KB/s]Downloaded: 8128 file(s) [attempted 8128/9117 = 89%, 70 KB/s]Downloaded: 8182 file(s) [attempted 8182/9117 = 89%, 1711 KB/s]Downloaded: 8237 file(s) [attempted 8237/9117 = 90%, 1399 KB/s]Downloaded: 8286 file(s) [attempted 8286/9117 = 90%, 1017 KB/s]Downloaded: 8316 file(s) [attempted 8316/9117 = 91%, 267 KB/s]Downloaded: 8359 file(s) [attempted 8359/9117 = 91%, 1180 KB/s]Downloaded: 8392 file(s) [attempted 8392/9117 = 92%, 476 KB/s]Downloaded: 8418 file(s) [attempted 8418/9117 = 92%, 584 KB/s]Downloaded: 8468 file(s) [attempted 8468/9117 = 92%, 71 KB/s]Downloaded: 8504 file(s) [attempted 8504/9117 = 93%, 914 KB/s]Downloaded: 8537 file(s) [attempted 8537/9117 = 93%, 133 KB/s]Downloaded: 8580 file(s) [attempted 8580/9117 = 94%, 310 KB/s]Downloaded: 8606 file(s) [attempted 8606/9117 = 94%, 162 KB/s]Downloaded: 8633 file(s) [attempted 8633/9117 = 94%, 67 KB/s]Downloaded: 8665 file(s) [attempted 8665/9117 = 95%, 429 KB/s]Downloaded: 8702 file(s) [attempted 8702/9117 = 95%, 284 KB/s]Downloaded: 8745 file(s) [attempted 8745/9117 = 95%, 837 KB/s]Downloaded: 8748 file(s) [attempted 8748/9117 = 95%, 774 KB/s]Downloaded: 8804 file(s) [attempted 8804/9117 = 96%, 725 KB/s]Downloaded: 8849 file(s) [attempted 8849/9117 = 97%, 131 KB/s]Downloaded: 8886 file(s) [attempted 8886/9117 = 97%, 164 KB/s]Downloaded: 8927 file(s) [attempted 8927/9117 = 97%, 1213 KB/s]Downloaded: 8953 file(s) [attempted 8953/9117 = 98%, 106 KB/s]Downloaded: 9012 file(s) [attempted 9012/9117 = 98%, 885 KB/s]Downloaded: 9058 file(s) [attempted 9058/9117 = 99%, 170 KB/s]Downloaded: 9088 file(s) [attempted 9088/9117 = 99%, 1201 KB/s]Downloaded: 9091 file(s) [attempted 9091/9117 = 99%, 4075 KB/s]Downloaded: 9108 file(s) [attempted 9108/9117 = 99%, 1502 KB/s]Downloaded: 9111 file(s) [attempted 9111/9117 = 99%, 9577 KB/s]Downloaded: 9115 file(s) [attempted 9115/9117 = 99%, 20167 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 20167 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)
+STEP cache rc=0
+== lake build --wfail
+info: FeeExtraction/Axioms.lean:8:0: 'postfiat_execution.canonical_state_bytes_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FeeExtraction/Axioms.lean:9:0: 'postfiat_execution.tx_proof_units_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FeeExtraction/Axioms.lean:10:0: 'postfiat_execution.minimum_fee_v1_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3634 jobs).
+PEAKMEM cmd='lake build --wfail' rc=0 wall_s=169.7 peak_rss_mib=2861
+STEP build rc=0
+== altered_copies.py
+PASS  copy 0: nothing (unedited file): all proofs pass
+PASS  copy 1: transfer loses its floor: proof fails at minimum_fee_v1_spec for TransparentTransfer
+PASS  copy 2: FastPay ignores its input count: proof fails at minimum_fee_v1_spec for FastPayCert, FastPayUnwrap
+PASS  copy 3: FastPay deposit is not charged the reserve: proof fails at minimum_fee_v1_spec for FastPayDeposit
+PASS  copy 4: FastLane certificate is not charged for votes: proof fails at minimum_fee_v1_spec for FastLaneCertificate
+PASS  copy 5: FastSwap takes the smaller of floor and cost: proof fails at minimum_fee_v1_spec for FastSwapSettlement
+PASS  copy 6: SP1 asset is priced without its proof count: proof fails at minimum_fee_v1_spec for Sp1Groth16Asset
+PASS  copy 7: NAVCoin mint is not charged for its signature: proof fails at minimum_fee_v1_spec for NavCoinMint
+PASS  copy 8: Orchard adds its minimum instead of applying it: proof fails at minimum_fee_v1_spec for OrchardNative
+PASS  copy 9: private primary is priced for one proof: proof fails at minimum_fee_v1_spec for AssetOrchardPrivatePrimary
+PASS  copy 10: PQ multiplier rounds down: proof fails at minimum_fee_v1_spec for PqBiniusShielded
+PASS  copy 11: NFT mint is not charged for its signature: proof fails at minimum_fee_v1_spec for NftMint
+PASS  copy 12: NFT offer accept is charged the reserve: proof fails at minimum_fee_v1_spec for NftOfferAccept
+PASS  copy 13: quorum batch is charged by the byte: proof fails at minimum_fee_v1_spec for GovernanceQuorumBatch
+PASS  copy 14: relayed batch is not charged for its work: proof fails at minimum_fee_v1_spec for GovernanceRelayedBatch
+PASS  copy 15: asset Orchard fee is one atom low per proof: proof fails at minimum_fee_v1_spec for AssetOrchardPrivateEgress, AssetOrchardPrivatePrimary, AssetOrchardSwap
+PASS  copy 16: byte counts round down: proof fails at ceil_div_exact
+PASS  copy 17: amendment state bytes wrap instead of refusing: proof fails at canonical_state_bytes_exact
+PASS  copy 18: an unwrap stores 256 bytes less: proof fails at canonical_state_bytes_exact
+PASS  copy 19: a fee above u64 is cut to 64 bits instead of refused: proof fails at minimum_fee_v1_spec
+PASS  copy 20: private primary uses one proof of units: proof fails at tx_proof_units_exact
+PASS  copy 21: root signature constant is one atom low: proof fails at sig_fee_spec
+PEAKMEM cmd='python3 altered_copies.py' rc=0 wall_s=2460.1 peak_rss_mib=2842
+STEP altered rc=0
+CHECK ok   regenerate.sh rc=0 (source.sha256 OK + translation)
+CHECK ok   Types.lean identical to a fresh pinned translation
+CHECK ok   Funs.lean identical to a fresh pinned translation
+CHECK ok   FunsExternal_Template.lean identical to a fresh pinned translation
+CHECK ok   no diff -u hunks printed by regenerate.sh
+CHECK ok   lake exe cache get rc=0
+CHECK ok   lake build --wfail rc=0
+PEAKMEM cmd='lake build --wfail' rc=0 wall_s=169.7 peak_rss_mib=2861
+CHECK ok   lake build wall time and peak RSS recorded
+CHECK ok   axioms of canonical_state_bytes_exact = [propext, Classical.choice, Quot.sound]
+CHECK ok   axioms of tx_proof_units_exact = [propext, Classical.choice, Quot.sound]
+CHECK ok   axioms of minimum_fee_v1_exact = [propext, Classical.choice, Quot.sound]
+CHECK ok   no sorryAx in the build output
+altered copies: PASS=22 FAIL=0 (copy 0 = unedited control)
+CHECK ok   altered_copies.py rc=0, 22/22 PASS (control 0 + 21 altered copies)
+CHECK ok   altered copy 1 rejected by the build
+CHECK ok   altered copy 2 rejected by the build
+CHECK ok   altered copy 3 rejected by the build
+CHECK ok   altered copy 4 rejected by the build
+CHECK ok   altered copy 5 rejected by the build
+CHECK ok   altered copy 6 rejected by the build
+CHECK ok   altered copy 7 rejected by the build
+CHECK ok   altered copy 8 rejected by the build
+CHECK ok   altered copy 9 rejected by the build
+CHECK ok   altered copy 10 rejected by the build
+CHECK ok   altered copy 11 rejected by the build
+CHECK ok   altered copy 12 rejected by the build
+CHECK ok   altered copy 13 rejected by the build
+CHECK ok   altered copy 14 rejected by the build
+CHECK ok   altered copy 15 rejected by the build
+CHECK ok   altered copy 16 rejected by the build
+CHECK ok   altered copy 17 rejected by the build
+CHECK ok   altered copy 18 rejected by the build
+CHECK ok   altered copy 19 rejected by the build
+CHECK ok   altered copy 20 rejected by the build
+CHECK ok   altered copy 21 rejected by the build
+CHECK ok   copy 0 (unedited) passes all proofs
+
+## 4. Rust vs Lean-model differential (inputs generated here; Rust example in the scratch head clone, never pushed)
+CHECK ok   gen_inputs.py seed=865 per_pair=40
+inner rust: rustc 1.95.0 (59807616e 2026-04-14), elan 4.5.0
+info: syncing channel updates for 1.95.0-x86_64-unknown-linux-gnu
+info: latest update on 2026-04-16 for version 1.95.0 (59807616e 2026-04-14)
+info: downloading 2 components
+    Finished `release` profile [optimized] target(s) in 5m 50s
+STEP rustbuild rc=0
+CHECK ok   fee_diff example builds (cargo --locked --release, Rust 1.95.0)
+✔ [6/8] Built Main
+✔ [7/8] Built Main:c.o
+✔ [8/8] Built fee_model_eval
+Build completed successfully.
+STEP modelbuild rc=0
+CHECK ok   Lean model evaluator builds (Lean 4.20.0, model files in place)
+CHECK ok   Rust run (--network none) exit 0
+CHECK ok   Lean model run (--network none) exit 0
+inputs=15436 families=17 schemes=4 cases={'default': 68, 'edge': 12648, 'random': 2720}
+comparisons=46308 mismatches=0
+NONE_EDGE fn=canonical_state_bytes family=GovernanceQuorumBatch why='model>u64' rows=47
+NONE_EDGE fn=canonical_state_bytes family=GovernanceRelayedBatch why='model>u64' rows=49
+NONE_EDGE fn=canonical_state_bytes family=OrchardNative why='model>u64' rows=63
+NONE_EDGE fn=canonical_state_bytes family=Sp1Groth16Asset why='model>u64' rows=114
+NONE_EDGE fn=minimum_fee_v1 family=AssetOrchardPrivateEgress why='model>u64' rows=163
+NONE_EDGE fn=minimum_fee_v1 family=AssetOrchardPrivatePrimary why='model>u64' rows=163
+NONE_EDGE fn=minimum_fee_v1 family=AssetOrchardSwap why='model>u64' rows=157
+NONE_EDGE fn=minimum_fee_v1 family=FastLaneCertificate why='model>u64' rows=77
+NONE_EDGE fn=minimum_fee_v1 family=FastPayCert why='model>u64' rows=113
+NONE_EDGE fn=minimum_fee_v1 family=FastPayDeposit why='model>u64' rows=23
+NONE_EDGE fn=minimum_fee_v1 family=FastPayUnwrap why='model>u64' rows=84
+NONE_EDGE fn=minimum_fee_v1 family=FastSwapSettlement why='model>u64' rows=56
+NONE_EDGE fn=minimum_fee_v1 family=GovernanceQuorumBatch why='state_bytes>u64, model fee fits u64' rows=47
+NONE_EDGE fn=minimum_fee_v1 family=GovernanceRelayedBatch why='model>u64' rows=63
+NONE_EDGE fn=minimum_fee_v1 family=GovernanceRelayedBatch why='state_bytes>u64, model fee fits u64' rows=10
+NONE_EDGE fn=minimum_fee_v1 family=NavCoinMint why='model>u64' rows=22
+NONE_EDGE fn=minimum_fee_v1 family=NftMint why='model>u64' rows=23
+NONE_EDGE fn=minimum_fee_v1 family=OrchardNative why='model>u64' rows=136
+NONE_EDGE fn=minimum_fee_v1 family=PqBiniusShielded why='model>u64' rows=39
+NONE_EDGE fn=minimum_fee_v1 family=Sp1Groth16Asset why='model>u64' rows=182
+NONE_EDGE fn=minimum_fee_v1 family=TransparentTransfer why='model>u64' rows=23
+NONE_EDGE fn=tx_proof_units_v1 family=AssetOrchardPrivateEgress why='model>u64' rows=89
+NONE_EDGE fn=tx_proof_units_v1 family=AssetOrchardPrivatePrimary why='model>u64' rows=89
+NONE_EDGE fn=tx_proof_units_v1 family=AssetOrchardSwap why='model>u64' rows=84
+NONE_EDGE fn=tx_proof_units_v1 family=OrchardNative why='model>u64' rows=37
+NONE_EDGE fn=tx_proof_units_v1 family=PqBiniusShielded why='model>u64' rows=41
+NONE_EDGE fn=tx_proof_units_v1 family=Sp1Groth16Asset why='model>u64' rows=66
+176be3c750ad73cc179102e27d6ebcfd3bace51a0e1b8b833833f5584b2ef409  inputs.jsonl
+8011e874f7926e9e7daee8b8bd79c8603ce3cebccf0fa9051df3ec970599c0df  rust.jsonl
+78d4369826ed2a1d64c1d8481224a626b72ee1fb4b2851a821d59e939b21ee66  lean.jsonl
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  mismatches.jsonl
+bb144a5fdfb9af5ab2f114741134c64f0c5b24a15acb98a2ebc00b6c802853c6  none_edges.jsonl
+  15436 inputs.jsonl
+  15436 rust.jsonl
+  15436 lean.jsonl
+      0 mismatches.jsonl
+   2060 none_edges.jsonl
+  48368 total
+CHECK ok   15436 >= 5000 shared inputs covering 17 families x 4 schemes
+CHECK ok   default, boundary/overflow edge and seeded random rows all present
+CHECK ok   0 mismatches over 46308 comparisons (minimum_fee_v1, tx_proof_units_v1, canonical_state_bytes)
+CHECK ok   None-edge: GovernanceQuorumBatch fee is None while the model says 0 (documented in README/Controls.lean)
+CHECK ok   None-edge: GovernanceRelayedBatch fee is None while the model fee fits u64 (finding F1: README names only the quorum batch)
+F1 GovernanceQuorumBatch: rows=47 e.g. id=13781 model_fee=0 model_state_bytes=18446744073709555968
+F1 GovernanceRelayedBatch: rows=10 e.g. id=14689 model_fee=72057594037927953 model_state_bytes=18446744073709555968
+
+RERUN_RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 54 ok, 0 FAIL
+# kept the JSONL files of this run
+## C. raw URLs pinned to c8ce62199d3541e19eb0705a3c95f2284361ba5c (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/.gitignore
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/compare.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/fee_diff.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/gen_inputs.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/inner.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/leanmodel/Main.lean
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/leanmodel/lakefile.toml
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/leanmodel/lean-toolchain
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/peakmem_run.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/c8ce62199d3541e19eb0705a3c95f2284361ba5c/reviews/pr865-fee-lean/review-run.sh
+# raw URLs checked: 13
+## D. PR #865 review 6469056221 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/865#pullrequestreview-6469056221
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/865/reviews/6469056221
+single-review API status line: HTTP/2 200 
+review state=COMMENTED user=darkmatter-sudo commit_id=a6ecc0cef1b24715005764a8b80cd0b6e34d5a07 submitted_at=2026-12-22T21:44:59Z
+review body L1: Independent Linux review of @kwandoletcher's fee extraction at `a6ecc0cef1b24715005764a8b80cd0b6e34d5a07`, prepared by an AI coding agent operated by darkmatter-sudo. COMMENT only: nothing here blocks the PR.
+review body L2: 
+
+FRESH CLONE c8ce62199d3541e19eb0705a3c95f2284361ba5c fails=0
