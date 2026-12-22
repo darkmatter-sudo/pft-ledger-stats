@@ -1,0 +1,222 @@
+pr834 fresh clone - 2026-12-22T17:26:17Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 3e33b6517f4bfb483ce489f08ae92943c6d17b70
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 3e33b6517f4bfb483ce489f08ae92943c6d17b70
+CHECK ok   HEAD = 3e33b6517f4bfb483ce489f08ae92943c6d17b70
+$ (cd reviews/pr834-bmnrc-schedule && sha256sum -c SHA256SUMS)
+README.md: OK
+fresh-clone.sh: OK
+review-run.sh: OK
+test_pr834_edges.py: OK
+timer_week.py: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh scratch)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr834-bmnrc-schedule/review-run.sh <tmp>/l1v2 <tmp>/scratch
+pr834 bmnrc schedule review run - 2026-12-22T17:27:02Z
+head 42692bac5bbada29c08a8c2d665a674346ba54ef
+base 530c970e23f39815e5979945a93b6f043ffcc31f (ops/nav-r14-issuer-rpc)
+bundle files: review-run.sh=bc7525339f7db2b3 timer_week.py=44b5b7f2c5aeaeb2 test_pr834_edges.py=1ff37ed3abd25887 
+host: Ubuntu 22.04.5 LTS, systemd 249 (249.11-0ubuntu3.23), python 3.10.12, docker 29.1.3
+
+## 1. pins and PR state
+ls-remote e15140aaae125247e98aeee99f032e3445d95ce2	refs/heads/main
+ls-remote 530c970e23f39815e5979945a93b6f043ffcc31f	refs/heads/ops/nav-r14-issuer-rpc
+ls-remote 42692bac5bbada29c08a8c2d665a674346ba54ef	refs/pull/834/head
+CHECK ok   refs/pull/834/head = pinned head (PR unchanged)
+base branch now: 530c970e23f39815e5979945a93b6f043ffcc31f (= pinned base)
+CHECK ok   commit 42692bac5bbada29c08a8c2d665a674346ba54ef present
+CHECK ok   commit 530c970e23f39815e5979945a93b6f043ffcc31f present
+PR_STATE open merged=false draft=true head_sha=42692bac5bbada29c08a8c2d665a674346ba54ef base_ref=ops/nav-r14-issuer-rpc user=goodalexander
+$ git diff --stat base head -- <the five BMNRC files>
+ docs/runbooks/b24-schwab-nav-reading.md |  31 ++++++-
+ ops/b24-live/bmnrc-nav.service          |  18 ++++
+ ops/b24-live/bmnrc-nav.timer            |  12 +++
+ ops/b24-live/bmnrc_reading.py           | 146 +++++++++++++++++++++++++-------
+ ops/b24-live/test_bmnrc_reading.py      | 129 ++++++++++++++++++++++++++++
+ 5 files changed, 304 insertions(+), 32 deletions(-)
+PR_COMMIT 42692bac5 Merge branch 'ops/nav-r14-issuer-rpc' into ops/bmnrc-scheduled-reading
+PR_COMMIT 2be65f6b0 Exercise the live issuer and committee gates in BMNRC preflight
+PR_COMMIT 723893501 Check local Groth16 container access before collecting BMNRC observations
+PR_COMMIT a7f0689d8 Schedule fresh BMNRC reserve readings with guarded retries on testnet
+
+## 2. trees: head, and base-reader (head with bmnrc_reading.py from the base)
+CHECK ok   basereader keeps the head test file
+CHECK ok   basereader bmnrc_reading.py = base blob
+basereader reader sha256 be1c41e3370676d2, head reader f50defbadc9fb5fd
+
+## 3. throwaway python image + venv; tool versions
+image base: python@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 (local python:3.12-slim, id a6e34c598f24; FROM pinned by digest)
+CHECK ok   throwaway image built (python:3.12-slim + git)
+$ python -m venv venv && pip install --require-hashes -r head/requirements-test.txt   (network)
+CHECK ok   hash-locked requirements-test.txt installed
+$ (F1 probe) the PR's pytest command with only requirements-test.txt installed
+F1 E   ModuleNotFoundError: No module named 'cryptography'
+F1 !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+F1 1 error in 0.57s
+CHECK ok   F1 reproduced: collection fails, cryptography not in requirements-test.txt (rc 2)
+$ pip install cryptography==51.0.1   (network; not hash-locked, version pinned)
+CHECK ok   cryptography==51.0.1 installed
+VERSIONS python 3.12.15 pytest 9.0.3 cryptography 51.0.1
+
+## 4. the PR's own checks at head
+$ python -m pytest -p no:cacheprovider -q ops/b24-live/{test_bmnrc_reading,test_nav_issuer,test_r14_limits,test_daily}.py
+OWN =============================== warnings summary ===============================
+OWN ../venv/lib/python3.12/site-packages/websockets/legacy/__init__.py:6
+OWN   /s/venv/lib/python3.12/site-packages/websockets/legacy/__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+OWN     warnings.warn(  # deprecated in 14.0 - 2024-11-09
+OWN -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+OWN 64 passed, 1 warning, 13 subtests passed in 3.09s
+OWN_SUMMARY 64 passed, 1 warning, 13 subtests passed in 3.09s (PR text: 62 tests and 13 subtests passed)
+CHECK ok   PR pytest command exit 0, no failures (64 passed, 1 warning, 13 subtests passed in 3.09s)
+test functions per file at head: test_bmnrc_reading=7 test_nav_issuer=7 test_r14_limits=6 test_daily=44 
+test functions in the same files: head 64, PR commit 2be65f6 (before the base merge 42692ba) 63
+$ XDG_RUNTIME_DIR=<tmp> systemd-analyze --user verify ops/b24-live/bmnrc-nav.timer ops/b24-live/bmnrc-nav.service
+CHECK ok   systemd-analyze --user verify both units exit 0, 0 output lines
+
+## 5. red/green: the PR's test_bmnrc_reading.py on the base reader and on head
+RG basereader FAILED ScheduledReading::test_check_uses_scheduled_release_gate_without_collecting
+RG basereader FAILED ScheduledReading::test_failed_proof_recollects_into_new_directory
+RG basereader FAILED ScheduledReading::test_freshness_rechecked_after_final_rpc
+RG basereader FAILED ScheduledReading::test_packet_without_local_evidence_blocks_collection
+RG basereader FAILED ScheduledReading::test_resume_requires_submit_receipt_and_no_finalize_intent
+RG basereader FAILED ScheduledReading::test_same_day_skips_and_next_day_advances_epoch
+RG basereader FAILED ScheduledReading::test_stale_felix_defers_before_collection_or_intent
+RG basereader summary: 7 failed in 1.53s
+RG head PASSED ScheduledReading::test_check_uses_scheduled_release_gate_without_collecting
+RG head PASSED ScheduledReading::test_failed_proof_recollects_into_new_directory
+RG head PASSED ScheduledReading::test_freshness_rechecked_after_final_rpc
+RG head PASSED ScheduledReading::test_packet_without_local_evidence_blocks_collection
+RG head PASSED ScheduledReading::test_resume_requires_submit_receipt_and_no_finalize_intent
+RG head PASSED ScheduledReading::test_same_day_skips_and_next_day_advances_epoch
+RG head PASSED ScheduledReading::test_stale_felix_defers_before_collection_or_intent
+RG head summary: 7 passed in 0.44s
+CHECK ok   red at base, green at head: test_check_uses_scheduled_release_gate_without_collecting
+CHECK ok   red at base, green at head: test_stale_felix_defers_before_collection_or_intent
+CHECK ok   red at base, green at head: test_freshness_rechecked_after_final_rpc
+CHECK ok   red at base, green at head: test_failed_proof_recollects_into_new_directory
+CHECK ok   red at base, green at head: test_resume_requires_submit_receipt_and_no_finalize_intent
+CHECK ok   red at base, green at head: test_same_day_skips_and_next_day_advances_epoch
+CHECK ok   red at base, green at head: test_packet_without_local_evidence_blocks_collection
+# 7 tests in test_bmnrc_reading.py
+
+## 6. timer schedule: every tick of one UTC week (systemd-analyze calendar), units vs runbook
+UNIT Persistent=false
+UNIT AccuracySec=1s
+UNIT RandomizedDelaySec=0
+WEEK 2026-12-28T00:00:00+00:00 -> 2027-01-04T00:00:00+00:00 (UTC)
+CAL ok   Mon..Fri *-*-* 01:05/5:00 UTC [TZ=UTC]: 1500 iterations reach past the week end
+EXPR Mon..Fri *-*-* 01:05/5:00 UTC        TZ=UTC        ticks in week 55, first Mon 01:05, last Fri 01:55
+CAL ok   Mon..Fri *-*-* 02..23:00/5:00 UTC [TZ=UTC]: 1500 iterations reach past the week end
+EXPR Mon..Fri *-*-* 02..23:00/5:00 UTC    TZ=UTC        ticks in week 1320, first Mon 02:00, last Fri 23:55
+CAL ok   Mon..Fri *-*-* 01:05/5:00 UTC [TZ=Asia/Tokyo]: 1500 iterations reach past the week end
+EXPR Mon..Fri *-*-* 01:05/5:00 UTC        TZ=Asia/Tokyo ticks in week 55, first Mon 01:05, last Fri 01:55
+CAL ok   Mon..Fri *-*-* 02..23:00/5:00 UTC [TZ=Asia/Tokyo]: 1500 iterations reach past the week end
+EXPR Mon..Fri *-*-* 02..23:00/5:00 UTC    TZ=Asia/Tokyo ticks in week 1320, first Mon 02:00, last Fri 23:55
+CAL ok   same 1375 UTC instants with TZ=UTC and TZ=Asia/Tokyo
+DAY Mon 2026-12-28 ticks 275 first 01:05 last 23:55 gaps_s [300]
+CAL ok   Mon 2026-12-28: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+DAY Tue 2026-12-29 ticks 275 first 01:05 last 23:55 gaps_s [300]
+CAL ok   Tue 2026-12-29: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+DAY Wed 2026-12-30 ticks 275 first 01:05 last 23:55 gaps_s [300]
+CAL ok   Wed 2026-12-30: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+DAY Thu 2026-12-31 ticks 275 first 01:05 last 23:55 gaps_s [300]
+CAL ok   Thu 2026-12-31: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+DAY Fri 2027-01-01 ticks 275 first 01:05 last 23:55 gaps_s [300]
+CAL ok   Fri 2027-01-01: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+DAY Sat 2027-01-02 ticks 0
+CAL ok   Sat 2027-01-02: no ticks
+DAY Sun 2027-01-03 ticks 0
+CAL ok   Sun 2027-01-03: no ticks
+CAL ok   no tick between 00:00 and 01:04 UTC on any day (0 found)
+CALENDAR fails=0
+CHECK ok   calendar: Mon-Fri 01:05..23:55 UTC every 5 min, 0 weekend ticks, TZ-independent (13 ok, 0 FAIL)
+CAL_MUTANT CHECK FAIL Mon..Sun *-*-* 02..23:00/5:00 UTC [TZ=UTC]: 1500 iterations reach past the week end
+CAL_MUTANT CHECK FAIL Mon..Sun *-*-* 02..23:00/5:00 UTC [TZ=Asia/Tokyo]: 1500 iterations reach past the week end
+CAL_MUTANT CHECK FAIL Mon 2026-12-28: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+CAL_MUTANT CHECK FAIL Tue 2026-12-29: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+CAL_MUTANT CHECK FAIL Wed 2026-12-30: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+CAL_MUTANT CHECK FAIL Thu 2026-12-31: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+CAL_MUTANT CHECK FAIL Fri 2027-01-01: 275 ticks, 01:05 .. 23:55 UTC, every gap 300 s
+CAL_MUTANT CHECK FAIL Sat 2027-01-02: no ticks
+CAL_MUTANT CHECK FAIL Sun 2027-01-03: no ticks
+CAL_MUTANT CHECK FAIL no tick between 00:00 and 01:04 UTC on any day (7 found)
+CHECK ok   negative control: mutant timer (Mon..Sun, 01:00) fails the calendar checks (10 failed)
+RUNBOOK L73:- After a missed window and explicit authorization for a paid observation, use
+RUNBOOK L106:The timer calls `scheduled --allow-public-balance-reads` every five minutes from
+RUNBOOK L107:01:05 through 23:55 UTC Monday through Friday. A stale quote logs a deferral and leaves
+RUNBOOK L110:A successful day skips subsequent triggers. A daily reading does not cover all 100-block
+RUNBOOK L114:A successful service exit alone can mean a deferral. Only a certified submit with a
+TIMER L5:OnCalendar=Mon..Fri *-*-* 01:05/5:00 UTC
+TIMER L6:OnCalendar=Mon..Fri *-*-* 02..23:00/5:00 UTC
+TIMER L7:AccuracySec=1s
+TIMER L8:RandomizedDelaySec=0
+TIMER L9:Persistent=false
+SERVICE L6:Type=oneshot
+SERVICE L12:ExecStartPre=/usr/bin/sg docker -c 'docker info >/dev/null && docker image inspect ghcr.io/succinctlabs/sp1-gnark:v6.1.0 >/dev/null'
+SERVICE L13:ExecStart=:/usr/bin/sg docker -c 'exec "$BMNRC_PYTHON" -B ops/b24-live/bmnrc_reading.py scheduled --allow-public-balance-reads'
+SERVICE L17:TimeoutStartSec=45min
+SERVICE L18:KillMode=control-group
+CHECK ok   runbook states 01:05 through 23:55 UTC Mon-Fri every five minutes (matches the calendar)
+CHECK ok   timer Persistent=false: ticks missed while the host is off are not replayed
+NOTE runbook mentions Persistent / missed ticks: 1 lines
+
+## 7. adversarial edge cases (scratch test file, not pushed upstream)
+EDGE test_edge_01_age_exactly_at_limit_is_fresh :: Expected: age == 120 000 ms is not stale (limit is inclusive).
+EDGE test_edge_02_age_one_ms_over_limit_defers :: Expected: age == 120 001 ms defers without collecting.
+EDGE test_edge_03_missing_timestamp_raises_before_collection :: Expected: a clear deferral or refusal. Observed: KeyError traceback, nothing collected.
+EDGE test_edge_04_null_timestamp_raises_before_collection :: Expected: a clear deferral or refusal. Observed: TypeError traceback, nothing collected.
+EDGE test_edge_05_future_quote_passes_scheduled_precheck :: Expected: a quote timestamped in the future is refused before collection. Observed: the scheduled pre-check only tests age > limit, so age -500 ms is handed on to te.price_row (adapter, not in this repo; stubbed here).
+EDGE test_edge_06_future_evidence_refused_at_binding :: Expected and observed: fresh_at_binding refuses evidence 1 ms in the future.
+EDGE test_edge_07_second_run_while_lock_held :: Expected: the second run exits without touching inputs. Observed: it raises BlockingIOError (non-zero exit, traceback) before reading inputs.
+EDGE test_edge_08_success_skips_rest_of_utc_day :: Expected and observed: after a success at 23:50, the 23:55 tick skips.
+EDGE test_edge_09_run_crossing_midnight_keeps_start_day :: Expected and observed: a 23:55 run that finishes after 00:00 records the start day, and the next weekday's 01:05 tick runs again for the new day.
+EDGE test_edge_10_deferral_does_not_mark_day_done :: Expected and observed: a deferred tick (run returns False) leaves the day open.
+EDGE_RUN Felix age_ms 120000 limit_s 120
+EDGE_RUN BMNRC next epoch 1
+EDGE_RUN Felix age_ms 120001 limit_s 120
+EDGE_RUN BMNRC deferred, stale Felix quote. Waiting for next timer tick.
+EDGE_RUN BMNRC next epoch 1
+EDGE_RUN BMNRC next epoch 1
+EDGE_RUN Felix age_ms -500 limit_s 120
+EDGE_RUN BMNRC profile profile
+EDGE_RUN BMNRC already finalized for 2026-12-21
+EDGE_RUN BMNRC profile profile
+EDGE_RUN BMNRC profile profile
+EDGE_RUN BMNRC profile profile
+EDGE_RUN PASSED test_edge_01_age_exactly_at_limit_is_fresh
+EDGE_RUN PASSED test_edge_02_age_one_ms_over_limit_defers
+EDGE_RUN PASSED test_edge_03_missing_timestamp_raises_before_collection
+EDGE_RUN PASSED test_edge_04_null_timestamp_raises_before_collection
+EDGE_RUN PASSED test_edge_05_future_quote_passes_scheduled_precheck
+EDGE_RUN PASSED test_edge_06_future_evidence_refused_at_binding
+EDGE_RUN PASSED test_edge_07_second_run_while_lock_held
+EDGE_RUN PASSED test_edge_08_success_skips_rest_of_utc_day
+EDGE_RUN PASSED test_edge_09_run_crossing_midnight_keeps_start_day
+EDGE_RUN PASSED test_edge_10_deferral_does_not_mark_day_done
+EDGE summary: 10 passed, 7 deselected in 0.45s
+CHECK ok   all 10 edge tests behave as each docstring's 'Observed' states
+$ (negative control) edges 01, 02, 08 against the base reader (no scheduled mode, no last-success day)
+EDGE_NEG summary: 3 failed, 14 deselected in 0.93s
+EDGE_NEG FAILED test_edge_01_age_exactly_at_limit_is_fresh
+EDGE_NEG FAILED test_edge_02_age_one_ms_over_limit_defers
+EDGE_NEG FAILED test_edge_08_success_skips_rest_of_utc_day
+CHECK ok   negative control: edges 01, 02 and 08 fail on the base reader (rc 1)
+
+## 8. cleanup
+CHECK ok   throwaway image removed
+
+RERUN_RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 25 ok, 0 FAIL
+## C. raw URLs pinned to 3e33b6517f4bfb483ce489f08ae92943c6d17b70 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/3e33b6517f4bfb483ce489f08ae92943c6d17b70/reviews/pr834-bmnrc-schedule/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/3e33b6517f4bfb483ce489f08ae92943c6d17b70/reviews/pr834-bmnrc-schedule/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/3e33b6517f4bfb483ce489f08ae92943c6d17b70/reviews/pr834-bmnrc-schedule/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/3e33b6517f4bfb483ce489f08ae92943c6d17b70/reviews/pr834-bmnrc-schedule/review-run.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/3e33b6517f4bfb483ce489f08ae92943c6d17b70/reviews/pr834-bmnrc-schedule/test_pr834_edges.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/3e33b6517f4bfb483ce489f08ae92943c6d17b70/reviews/pr834-bmnrc-schedule/timer_week.py
+# raw URLs checked: 6
+
+FRESH CLONE 3e33b6517f4bfb483ce489f08ae92943c6d17b70 fails=0
