@@ -1,0 +1,457 @@
+# recorded run 01 from git archive of darkmatter-sudo/pft-ledger-stats 67cfd6a9df621ab3da02dafe63a309d3d164c330, reviews/pr840-memo-redaction
+pr840 memo-redaction review run - 2026-12-22T08:23:50Z
+base 85c307b1784b60bd532f203ed9c4a4119484ce99
+head 08ba092d2cf41be7350267fd09e9fdd2112bc390
+merge-base 9636b309e1fab4521185a3aabf412557e8fbe246
+bundle files: review-run.sh=634caea3381b6d68 harness.py=8064657282036fe3 
+host python: Python 3.10.12; docker: 29.1.3
+
+## 1. pins, PR state, diff, drift of the touched files
+ls-remote 85c307b1784b60bd532f203ed9c4a4119484ce99	refs/heads/main
+ls-remote 08ba092d2cf41be7350267fd09e9fdd2112bc390	refs/pull/840/head
+CHECK ok   refs/pull/840/head = pinned head (PR head unchanged)
+main now: 85c307b1784b60bd532f203ed9c4a4119484ce99 (= card base)
+commit commit 85c307b1784b60bd532f203ed9c4a4119484ce99
+commit commit 08ba092d2cf41be7350267fd09e9fdd2112bc390
+commit commit 9636b309e1fab4521185a3aabf412557e8fbe246
+PR_STATE open merged=false draft=false head_sha=08ba092d2cf41be7350267fd09e9fdd2112bc390 base_ref=main user=kemevo
+merge-base(head, base) = 9636b309e1fab4521185a3aabf412557e8fbe246
+CHECK ok   merge-base(head, card base) = pinned merge base
+card base is 19 commits ahead of the merge base; head is 1 ahead
+PR_COMMIT 08ba092d2cf41be7350267fd09e9fdd2112bc390 kemevo 2026-12-20T23:09:16+00:00 Leave public payment memos out of the RPC report sensitive scan (#839)
+NUMSTAT 20	1	python/postfiat_rpc/__main__.py
+NUMSTAT 95	0	python/tests/test_report_memo_redaction.py
+NUMSTAT 20	1	scripts/postfiat-rpc-account-tx
+CHECK ok   PR = +20 -1 python/postfiat_rpc/__main__.py, +95 python/tests/test_report_memo_redaction.py, +20 -1 scripts/postfiat-rpc-account-tx, nothing else
+DIFF diff --git a/python/postfiat_rpc/__main__.py b/python/postfiat_rpc/__main__.py
+DIFF index b89081d9c..4706e6776 100644
+DIFF --- a/python/postfiat_rpc/__main__.py
+DIFF +++ b/python/postfiat_rpc/__main__.py
+DIFF @@ -112,8 +112,27 @@ def method_checks(method: str, result: Any, args: argparse.Namespace) -> dict[st
+DIFF      return checks
+DIFF  
+DIFF  
+DIFF +# Payment memos are public chain data whose text the payer chooses freely, so a
+DIFF +# memo such as "srv 10.0.0.1" or "secret santa" is not sensitive material from
+DIFF +# this report. Leave memo payloads out of the scan; the rest of the report is
+DIFF +# still checked (#839).
+DIFF +PUBLIC_MEMO_KEYS = frozenset({"memos"})
+DIFF +
+DIFF +
+DIFF +def without_public_memos(value: Any) -> Any:
+DIFF +    if isinstance(value, dict):
+DIFF +        return {
+DIFF +            key: without_public_memos(child)
+DIFF +            for key, child in value.items()
+DIFF +            if key not in PUBLIC_MEMO_KEYS
+DIFF +        }
+DIFF +    if isinstance(value, list):
+DIFF +        return [without_public_memos(child) for child in value]
+DIFF +    return value
+DIFF +
+DIFF +
+DIFF  def report_has_sensitive_text(report: dict[str, Any]) -> bool:
+DIFF -    text = json.dumps(report, sort_keys=True)
+DIFF +    text = json.dumps(without_public_memos(report), sort_keys=True)
+DIFF      if NONLOCAL_IPV4_RE.search(text):
+DIFF          return True
+DIFF      if SENSITIVE_RE.search(text):
+DIFF diff --git a/scripts/postfiat-rpc-account-tx b/scripts/postfiat-rpc-account-tx
+DIFF index d39ec9d6f..09ead10fd 100755
+DIFF --- a/scripts/postfiat-rpc-account-tx
+DIFF +++ b/scripts/postfiat-rpc-account-tx
+DIFF @@ -217,8 +217,27 @@ def pull_endpoint(endpoint_ref: EndpointRef, args: argparse.Namespace) -> dict[s
+DIFF      return report
+DIFF  
+DIFF  
+DIFF +# Payment memos are public chain data whose text the payer chooses freely, so a
+DIFF +# memo that reads like an IPv4 address is not network material leaking from this
+DIFF +# report. Leave memo payloads out of the text scan; every other field, and every
+DIFF +# key name, is still checked (#839).
+DIFF +PUBLIC_MEMO_KEYS = frozenset({"memos"})
+DIFF +
+DIFF +
+DIFF +def without_public_memos(value: Any) -> Any:
+DIFF +    if isinstance(value, dict):
+DIFF +        return {
+DIFF +            key: without_public_memos(child)
+DIFF +            for key, child in value.items()
+DIFF +            if key not in PUBLIC_MEMO_KEYS
+DIFF +        }
+DIFF +    if isinstance(value, list):
+DIFF +        return [without_public_memos(child) for child in value]
+DIFF +    return value
+DIFF +
+DIFF +
+DIFF  def report_has_sensitive_text(report: dict[str, Any]) -> bool:
+DIFF -    text = json.dumps(report, sort_keys=True)
+DIFF +    text = json.dumps(without_public_memos(report), sort_keys=True)
+DIFF      if NONLOCAL_IPV4_RE.search(text):
+DIFF          return True
+DIFF      sensitive_keys = re.compile(
+DRIFT merge-base..card-base in the touched files + python/postfiat_rpc: []
+CHECK ok   the card base changed none of the touched files (nor python/postfiat_rpc) since the merge base
+USES python/postfiat_rpc/__main__.py:119:PUBLIC_MEMO_KEYS = frozenset({"memos"})
+USES python/postfiat_rpc/__main__.py:122:def without_public_memos(value: Any) -> Any:
+USES python/postfiat_rpc/__main__.py:125:            key: without_public_memos(child)
+USES python/postfiat_rpc/__main__.py:127:            if key not in PUBLIC_MEMO_KEYS
+USES python/postfiat_rpc/__main__.py:130:        return [without_public_memos(child) for child in value]
+USES python/postfiat_rpc/__main__.py:135:    text = json.dumps(without_public_memos(report), sort_keys=True)
+CHECK ok   python/postfiat_rpc/__main__.py: without_public_memos( appears 4 times = def + 2 recursive calls + 1 call inside report_has_sensitive_text
+USES scripts/postfiat-rpc-account-tx:224:PUBLIC_MEMO_KEYS = frozenset({"memos"})
+USES scripts/postfiat-rpc-account-tx:227:def without_public_memos(value: Any) -> Any:
+USES scripts/postfiat-rpc-account-tx:230:            key: without_public_memos(child)
+USES scripts/postfiat-rpc-account-tx:232:            if key not in PUBLIC_MEMO_KEYS
+USES scripts/postfiat-rpc-account-tx:235:        return [without_public_memos(child) for child in value]
+USES scripts/postfiat-rpc-account-tx:240:    text = json.dumps(without_public_memos(report), sort_keys=True)
+CHECK ok   scripts/postfiat-rpc-account-tx: without_public_memos( appears 4 times = def + 2 recursive calls + 1 call inside report_has_sensitive_text
+FLOW python/postfiat_rpc/__main__.py:686:    report["sensitive_material_redacted"] = not report_has_sensitive_text(report)
+FLOW python/postfiat_rpc/__main__.py:693:    path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+FLOW scripts/postfiat-rpc-account-tx:412:    checks["sensitive_material_redacted"] = not report_has_sensitive_text(report)
+FLOW scripts/postfiat-rpc-account-tx:423:    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+## 2. trial merge of the head onto the card base (scratch clone, not pushed)
+MERGE Merge made by the 'ort' strategy.
+MERGE  python/postfiat_rpc/__main__.py            | 21 ++++++-
+MERGE  python/tests/test_report_memo_redaction.py | 95 ++++++++++++++++++++++++++++++
+MERGE  scripts/postfiat-rpc-account-tx            | 21 ++++++-
+MERGE  3 files changed, 135 insertions(+), 2 deletions(-)
+MERGE  create mode 100644 python/tests/test_report_memo_redaction.py
+merge exit=0
+CHECK ok   git merge --no-ff 08ba092d2cf41be7350267fd09e9fdd2112bc390 onto 85c307b1784b60bd532f203ed9c4a4119484ce99: clean (exit 0)
+MERGED_VS_BASE M	python/postfiat_rpc/__main__.py
+MERGED_VS_BASE A	python/tests/test_report_memo_redaction.py
+MERGED_VS_BASE M	scripts/postfiat-rpc-account-tx
+CHECK ok   merged tree differs from the card base only in the PR's 3 files
+CHECK ok   python/postfiat_rpc/__main__.py identical in the merged tree and at head (blob 4706e6776522)
+CHECK ok   scripts/postfiat-rpc-account-tx identical in the merged tree and at head (blob 09ead10fd12a)
+CHECK ok   python/tests/test_report_memo_redaction.py identical in the merged tree and at head (blob 3e1940191457)
+
+## 3. trees: base, head (git clones), merged, red (head with the fix reverted: both code files from the merge base)
+clone base HEAD=85c307b1784b60bd532f203ed9c4a4119484ce99 status_lines=0
+CHECK ok   base clone at 85c307b1784b60bd532f203ed9c4a4119484ce99, clean
+clone head HEAD=08ba092d2cf41be7350267fd09e9fdd2112bc390 status_lines=0
+CHECK ok   head clone at 08ba092d2cf41be7350267fd09e9fdd2112bc390, clean
+$ git -C <scratch>/red checkout 9636b309e1fab4521185a3aabf412557e8fbe246 -- python/postfiat_rpc/__main__.py scripts/postfiat-rpc-account-tx   (revert the fix, keep the head tests)
+RED_STATUS M  python/postfiat_rpc/__main__.py
+RED_STATUS M  scripts/postfiat-rpc-account-tx
+RED_NUMSTAT 1	20	python/postfiat_rpc/__main__.py
+RED_NUMSTAT 1	20	scripts/postfiat-rpc-account-tx
+CHECK ok   red = head with exactly the PR's 2 code hunks reverted (blobs = merge base), python/tests/test_report_memo_redaction.py kept
+SHA256 base 7a239f32d0e61e3d0d1911ab48934ebff7fd2c05af99f0254a52096eb2f9dd49 python/postfiat_rpc/__main__.py
+SHA256 base 3cdc6b6a1a36f8174a21c8c5e3ed3219499c904d599f36b22131b45ac9a6aae5 scripts/postfiat-rpc-account-tx
+SHA256 head 2953ef93e250dbc9499073b5615d489701c81927ae98c9d9de611c2c72af0ea0 python/postfiat_rpc/__main__.py
+SHA256 head 64283ec37fe039e6cb1d195dce95641470bda6c7effc3bc1a58020839b18bb80 scripts/postfiat-rpc-account-tx
+SHA256 head 8741ab8212d424d6d0dc7922f2523bafc5b8b47a639f6c87ff4f0e9cd40727f6 python/tests/test_report_memo_redaction.py
+SHA256 merged 2953ef93e250dbc9499073b5615d489701c81927ae98c9d9de611c2c72af0ea0 python/postfiat_rpc/__main__.py
+SHA256 merged 64283ec37fe039e6cb1d195dce95641470bda6c7effc3bc1a58020839b18bb80 scripts/postfiat-rpc-account-tx
+SHA256 merged 8741ab8212d424d6d0dc7922f2523bafc5b8b47a639f6c87ff4f0e9cd40727f6 python/tests/test_report_memo_redaction.py
+SHA256 red 7a239f32d0e61e3d0d1911ab48934ebff7fd2c05af99f0254a52096eb2f9dd49 python/postfiat_rpc/__main__.py
+SHA256 red 3cdc6b6a1a36f8174a21c8c5e3ed3219499c904d599f36b22131b45ac9a6aae5 scripts/postfiat-rpc-account-tx
+SHA256 red 8741ab8212d424d6d0dc7922f2523bafc5b8b47a639f6c87ff4f0e9cd40727f6 python/tests/test_report_memo_redaction.py
+CHECK ok   python/tests/test_report_memo_redaction.py does not exist at base
+CHECK ok   red code files are byte-identical to base (no drift between merge base and card base)
+
+## 4. throwaway python image + hash-locked venv; tool versions
+image python:3.12-slim sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+CHECK ok   no leftover pr840-review-py:local before the build
+DOCKERFILE FROM python:3.12-slim
+DOCKERFILE RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git >/dev/null && rm -rf /var/lib/apt/lists/*
+BUILD             https://docs.docker.com/go/buildx/
+BUILD 
+BUILD sha256:fd18ac362770512c9dd4430aa25265ff88009e8ca6d06bab6a11dec5bd16405f
+CHECK ok   throwaway image pr840-review-py:local built
+image pr840-review-py:local sha256:fd18ac362770512c9dd4430aa25265ff88009e8ca6d06bab6a11dec5bd16405f git version 2.47.3
+CHECK ok   requirements-test.txt identical at base and head
+$ python -m venv <scratch>/venv && pip install --require-hashes -r head/requirements-test.txt   (network)
+CHECK ok   venv + hash-locked test requirements installed
+VERSIONS python 3.12.15 pytest 9.0.3
+VERSIONS pip 25.0.1
+
+## 5. the PR's five new tests: head, merged (green) and red (fix reverted)
+$ cd head && PYTHONPATH=python python -m pytest -v -p no:cacheprovider python/tests/test_report_memo_redaction.py
+NEW head python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive 
+NEW head python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive PASSED [ 20%]
+NEW head python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_outside_memos_is_still_sensitive PASSED [ 40%]
+NEW head python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_sensitive_key_name_is_still_sensitive PASSED [ 60%]
+NEW head python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive 
+NEW head python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive PASSED [ 80%]
+NEW head python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_sensitive_text_outside_memos_is_still_sensitive 
+NEW head python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_sensitive_text_outside_memos_is_still_sensitive PASSED [100%]
+NEW head ===================== 5 passed, 8 subtests passed in 0.37s =====================
+NEW head exit=0
+$ cd merged && PYTHONPATH=python python -m pytest -v -p no:cacheprovider python/tests/test_report_memo_redaction.py
+NEW merged python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive 
+NEW merged python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive PASSED [ 20%]
+NEW merged python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_outside_memos_is_still_sensitive PASSED [ 40%]
+NEW merged python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_sensitive_key_name_is_still_sensitive PASSED [ 60%]
+NEW merged python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive 
+NEW merged python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive PASSED [ 80%]
+NEW merged python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_sensitive_text_outside_memos_is_still_sensitive 
+NEW merged python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_sensitive_text_outside_memos_is_still_sensitive PASSED [100%]
+NEW merged ===================== 5 passed, 8 subtests passed in 0.52s =====================
+NEW merged exit=0
+$ cd red && PYTHONPATH=python python -m pytest -v -p no:cacheprovider python/tests/test_report_memo_redaction.py
+NEW red python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive 
+NEW red python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive PASSED [ 20%]
+NEW red python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_outside_memos_is_still_sensitive PASSED [ 40%]
+NEW red python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_sensitive_key_name_is_still_sensitive PASSED [ 60%]
+NEW red python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive 
+NEW red python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive PASSED [ 80%]
+NEW red python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_sensitive_text_outside_memos_is_still_sensitive 
+NEW red python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_sensitive_text_outside_memos_is_still_sensitive PASSED [100%]
+NEW red SUBFAILED(memo='srv 10.0.0.1') python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive
+NEW red SUBFAILED(memo='order v1.4.2.0') python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive
+NEW red SUBFAILED(memo='srv 10.0.0.1') python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive
+NEW red SUBFAILED(memo='secret santa gift') python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive
+NEW red SUBFAILED(memo='new password reset fee') python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive
+NEW red ================ 5 failed, 5 passed, 3 subtests passed in 0.54s ================
+NEW red exit=1
+CHECK ok   head: 5 passed, 8 subtests passed (pytest 9 counts subTest blocks separately)
+CHECK ok   merged: 5 passed, 8 subtests passed (pytest 9 counts subTest blocks separately)
+RED failing tests: test_ipv4_like_memo_is_not_sensitive test_memo_text_is_not_sensitive 
+RED failing subtests: memo='srv 10.0.0.1';memo='order v1.4.2.0';memo='srv 10.0.0.1';memo='secret santa gift';memo='new password reset fee';
+CHECK ok   red: exit 1, 5 failing subtests = every memo subtest of the two memo tests (3 account-tx/CLI IPv4-like + 'secret' + 'password'); the 3 'still sensitive' guard tests and the benign 'invoice 42' subtest pass without the fix by design
+# red assertion lines (pytest -v short tracebacks)
+RED_ASSERT 24:E               AssertionError: True is not false
+RED_ASSERT 26:python/tests/test_report_memo_redaction.py:69: AssertionError
+RED_ASSERT 35:E               AssertionError: True is not false
+RED_ASSERT 37:python/tests/test_report_memo_redaction.py:69: AssertionError
+RED_ASSERT 46:E               AssertionError: True is not false
+RED_ASSERT 48:python/tests/test_report_memo_redaction.py:85: AssertionError
+RED_ASSERT 57:E               AssertionError: True is not false
+RED_ASSERT 59:python/tests/test_report_memo_redaction.py:85: AssertionError
+RED_ASSERT 68:E               AssertionError: True is not false
+RED_ASSERT 70:python/tests/test_report_memo_redaction.py:85: AssertionError
+RED_ASSERT 72:SUBFAILED(memo='srv 10.0.0.1') python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive
+RED_ASSERT 73:SUBFAILED(memo='order v1.4.2.0') python/tests/test_report_memo_redaction.py::AccountTxReportMemoTests::test_ipv4_like_memo_is_not_sensitive
+RED_ASSERT 74:SUBFAILED(memo='srv 10.0.0.1') python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive
+RED_ASSERT 75:SUBFAILED(memo='secret santa gift') python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive
+RED_ASSERT 76:SUBFAILED(memo='new password reset fee') python/tests/test_report_memo_redaction.py::RpcQueryReportMemoTests::test_memo_text_is_not_sensitive
+CHECK ok   red: all 5 failures are 'AssertionError: True is not false' (scan returned True for a memo; no import/collection error)
+
+## 6. tests of the touched modules (python/tests files that import/run either module) at base and head
+$ cd base && PYTHONPATH=python python -m pytest -q -p no:cacheprovider -rfE python/tests/test_cli_doc_examples.py python/tests/test_client_account_collection_binding.py python/tests/test_pq_wallet_cli.py python/tests/test_rpc_method_inventory_generator.py python/tests/test_tasknode_unl.py python/tests/test_tasknode_unl_binding.py
+TOUCHED base exit=1 1 failed, 56 passed, 43 subtests passed in 15.45s
+TOUCHED_BAD base FAILED python/tests/test_pq_wallet_cli.py::PqWalletMerge::test_two_wallets_restore_and_spend
+$ cd head && PYTHONPATH=python python -m pytest -q -p no:cacheprovider -rfE python/tests/test_cli_doc_examples.py python/tests/test_client_account_collection_binding.py python/tests/test_pq_wallet_cli.py python/tests/test_rpc_method_inventory_generator.py python/tests/test_tasknode_unl.py python/tests/test_tasknode_unl_binding.py python/tests/test_report_memo_redaction.py
+TOUCHED head exit=1 1 failed, 61 passed, 51 subtests passed in 15.55s
+TOUCHED_BAD head FAILED python/tests/test_pq_wallet_cli.py::PqWalletMerge::test_two_wallets_restore_and_spend
+TOUCHED_COUNTS base passed=56 failed=1; head passed=61 failed=1
+CHECK ok   base touched-module tests ran (passed=56 > 50, not an empty run)
+CHECK ok   head fails exactly the tests base fails (1 each): no regression
+TOUCHED_CAUSE base 195:E                   FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+TOUCHED_CAUSE head 195:E                   FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+CHECK ok   the one failure on both sides is test_two_wallets_restore_and_spend, which shells out to cargo (no Rust toolchain here, by card scope), unrelated to the PR
+CHECK ok   head passes base's tests + the 5 new ones: 56 -> 61
+
+## 7. edge harness: scan cases (both entry points' report_has_sensitive_text) on base/head/merged/red
+$ cd base && python /b/harness.py scan /s/base > base.scan.jsonl
+CHECK ok   scan harness ran on base: 46 cases, exit 0, empty stderr
+$ cd head && python /b/harness.py scan /s/head > head.scan.jsonl
+CHECK ok   scan harness ran on head: 46 cases, exit 0, empty stderr
+$ cd merged && python /b/harness.py scan /s/merged > merged.scan.jsonl
+CHECK ok   scan harness ran on merged: 46 cases, exit 0, empty stderr
+$ cd red && python /b/harness.py scan /s/red > red.scan.jsonl
+CHECK ok   scan harness ran on red: 46 cases, exit 0, empty stderr
+# per-case raw rows (head): id entry sensitive input_unchanged memo_objects_same input_bytes secs desc
+ROW head s01-acct  acct sensitive=False unchanged=True memos_same=True bytes=701 secs=0.001  memo key absent, benign row
+ROW head s02-acct  acct sensitive=True  unchanged=True memos_same=True bytes=732 secs=0.0  memo key absent, IPv4 in the error text
+ROW head s03-acct  acct sensitive=False unchanged=True memos_same=True bytes=733 secs=0.0  memos: null
+ROW head s04-acct  acct sensitive=False unchanged=True memos_same=True bytes=731 secs=0.0  memos: [] (empty list)
+ROW head s05-acct  acct sensitive=False unchanged=True memos_same=True bytes=806 secs=0.0  one memo with empty strings
+ROW head s06-acct  acct sensitive=False unchanged=True memos_same=True bytes=842 secs=0.0  IPv4-like memo text 'srv 10.0.0.1'
+ROW head s07-acct  acct sensitive=False unchanged=True memos_same=True bytes=848 secs=0.0  version-like memo text 'order v1.4.2.0'
+ROW head s08-acct  acct sensitive=False unchanged=True memos_same=True bytes=857 secs=0.0  word memo text 'secret santa gift'
+ROW head s09-acct  acct sensitive=False unchanged=True memos_same=True bytes=907 secs=0.0  IPv4 in memo_type_text and memo_format_text
+ROW head s10-acct  acct sensitive=False unchanged=True memos_same=True bytes=822 secs=0.0  hex-only memo (hex of 'srv 10.0.0.1 secret', no *_text)
+ROW head s11-acct  acct sensitive=False unchanged=True memos_same=True bytes=2589 secs=0.0  nested: memos in rows of 3 endpoints/windows + a memo object holding a nested list/dict
+ROW head s12-acct  acct sensitive=True  unchanged=True memos_same=True bytes=886 secs=0.0  error object (dict) with IPv4 outside memos + benign memo
+ROW head s13-acct  acct sensitive=False unchanged=True memos_same=True bytes=780 secs=0.0  error-object-shaped entry INSIDE memos ({'error': '10.0.0.1 secret'})
+ROW head s14-acct  acct sensitive=False unchanged=True memos_same=True bytes=63570323 secs=0.569  large: 5000 rows x 4 memos x ~1 KiB text with IPv4
+ROW head s15-acct  acct sensitive=True  unchanged=True memos_same=True bytes=63570289 secs=0.141  large memos + one IPv4 in a non-memo row field (to)
+ROW head s16-acct  acct sensitive=True  unchanged=True memos_same=True bytes=808 secs=0.0  IPv4 memo + IPv4 in a non-memo row field (to)
+ROW head s17-acct  acct sensitive=True  unchanged=True memos_same=True bytes=839 secs=0.0  IPv4 memo + IPv4 in an endpoint/result field
+ROW head s18-acct  acct sensitive=True  unchanged=True memos_same=True bytes=863 secs=0.0  benign memo + sensitive KEY name (private_key) outside memos
+ROW head s19-acct  acct sensitive=True  unchanged=True memos_same=True bytes=856 secs=0.0  sensitive KEY name inside a memo object ({'private_key': 'x'})
+ROW head s20-acct  acct sensitive=False unchanged=True memos_same=True bytes=854 secs=0.0  'secret' as a VALUE outside memos (error text)
+ROW head s21-acct  acct sensitive=False unchanged=True memos_same=True bytes=735 secs=0.0  key 'memos' used outside a row, holding an IPv4
+ROW head s22-acct  acct sensitive=False unchanged=True memos_same=True bytes=845 secs=0.0  loopback 127.0.0.1 memo (never sensitive)
+ROW head s23-acct  acct sensitive=False unchanged=True memos_same=True bytes=1327 secs=0.0  two memos: benign + IPv4, plus a row without memos
+ROW head s01-cli   cli  sensitive=False unchanged=True memos_same=True bytes=557 secs=0.0  memo key absent, benign row
+ROW head s02-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=588 secs=0.0  memo key absent, IPv4 in the error text
+ROW head s03-cli   cli  sensitive=False unchanged=True memos_same=True bytes=589 secs=0.0  memos: null
+ROW head s04-cli   cli  sensitive=False unchanged=True memos_same=True bytes=587 secs=0.0  memos: [] (empty list)
+ROW head s05-cli   cli  sensitive=False unchanged=True memos_same=True bytes=662 secs=0.0  one memo with empty strings
+ROW head s06-cli   cli  sensitive=False unchanged=True memos_same=True bytes=698 secs=0.0  IPv4-like memo text 'srv 10.0.0.1'
+ROW head s07-cli   cli  sensitive=False unchanged=True memos_same=True bytes=704 secs=0.0  version-like memo text 'order v1.4.2.0'
+ROW head s08-cli   cli  sensitive=False unchanged=True memos_same=True bytes=713 secs=0.0  word memo text 'secret santa gift'
+ROW head s09-cli   cli  sensitive=False unchanged=True memos_same=True bytes=763 secs=0.0  IPv4 in memo_type_text and memo_format_text
+ROW head s10-cli   cli  sensitive=False unchanged=True memos_same=True bytes=678 secs=0.0  hex-only memo (hex of 'srv 10.0.0.1 secret', no *_text)
+ROW head s11-cli   cli  sensitive=False unchanged=True memos_same=True bytes=2382 secs=0.001  nested: memos in rows of 3 endpoints/windows + a memo object holding a nested list/dict
+ROW head s12-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=742 secs=0.0  error object (dict) with IPv4 outside memos + benign memo
+ROW head s13-cli   cli  sensitive=False unchanged=True memos_same=True bytes=636 secs=0.0  error-object-shaped entry INSIDE memos ({'error': '10.0.0.1 secret'})
+ROW head s14-cli   cli  sensitive=False unchanged=True memos_same=True bytes=63570179 secs=0.637  large: 5000 rows x 4 memos x ~1 KiB text with IPv4
+ROW head s15-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=63570145 secs=0.142  large memos + one IPv4 in a non-memo row field (to)
+ROW head s16-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=664 secs=0.0  IPv4 memo + IPv4 in a non-memo row field (to)
+ROW head s17-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=718 secs=0.0  IPv4 memo + IPv4 in an endpoint/result field
+ROW head s18-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=719 secs=0.0  benign memo + sensitive KEY name (private_key) outside memos
+ROW head s19-cli   cli  sensitive=False unchanged=True memos_same=True bytes=712 secs=0.0  sensitive KEY name inside a memo object ({'private_key': 'x'})
+ROW head s20-cli   cli  sensitive=True  unchanged=True memos_same=True bytes=710 secs=0.0  'secret' as a VALUE outside memos (error text)
+ROW head s21-cli   cli  sensitive=False unchanged=True memos_same=True bytes=591 secs=0.002  key 'memos' used outside a row, holding an IPv4
+ROW head s22-cli   cli  sensitive=False unchanged=True memos_same=True bytes=701 secs=0.0  loopback 127.0.0.1 memo (never sensitive)
+ROW head s23-cli   cli  sensitive=False unchanged=True memos_same=True bytes=1183 secs=0.0  two memos: benign + IPv4, plus a row without memos
+CASE s01-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.001 head=0.001 
+CASE s01-cli   ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s02-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s02-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s03-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s03-cli   ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s04-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s04-cli   ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s05-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s05-cli   ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s06-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s06-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s07-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s07-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s08-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s08-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s09-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s09-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s10-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s10-cli   ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s11-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s11-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.001 
+CASE s12-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s12-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s13-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s13-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s14-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.657 head=0.569 
+CASE s14-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.52 head=0.637 
+CASE s15-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.352 head=0.141 
+CASE s15-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.389 head=0.142 
+CASE s16-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s16-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s17-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s17-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s18-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.001 head=0.0 
+CASE s18-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s19-acct  ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s19-cli   ok    NOTE   base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s20-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s20-cli   ok    KEPT   base=True  head=True  merged=True  red=True  secs base=0.0 head=0.0 
+CASE s21-acct  ok    NOTE   base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s21-cli   ok    NOTE   base=True  head=False merged=False red=True  secs base=0.0 head=0.002 
+CASE s22-acct  ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s22-cli   ok    SAME   base=False head=False merged=False red=False secs base=0.0 head=0.0 
+CASE s23-acct  ok    FIXED  base=True  head=False merged=False red=True  secs base=0.0 head=0.0 
+CASE s23-cli   ok    FIXED  base=True  head=False merged=False red=True  secs base=0.001 head=0.0 
+TAGS FIXED=15 KEPT=14 NOTE=3 SAME=14
+COMPARE scan cases=46 fails=0
+CHECK ok   scan: every base/head/merged/red result equals its written want, input never mutated (fails=0)
+# negative control: red graded as if it were head must fail on every FIXED and NOTE case
+CONTROL COMPARE scan cases=46 fails=18
+CHECK ok   control: grader rejects the reverted tree as head (fails=18 = 15 FIXED + 3 NOTE)
+
+## 8. end to end: real CLI (account_tx, account_tx_history, tx) and account-tx script vs a fake node on 127.0.0.1
+$ cd base && python /b/harness.py e2e /s/base /s/out-base > base.e2e.jsonl
+CHECK ok   e2e harness ran on base: 16 runs, exit 0, empty stderr
+$ cd head && python /b/harness.py e2e /s/head /s/out-head > head.e2e.jsonl
+CHECK ok   e2e harness ran on head: 16 runs, exit 0, empty stderr
+$ cd merged && python /b/harness.py e2e /s/merged /s/out-merged > merged.e2e.jsonl
+CHECK ok   e2e harness ran on merged: 16 runs, exit 0, empty stderr
+$ cd red && python /b/harness.py e2e /s/red /s/out-red > red.e2e.jsonl
+CHECK ok   e2e harness ran on red: 16 runs, exit 0, empty stderr
+# per-run raw rows (base, head): id entry method data exit passed sensitive_material_redacted memos_equal_node node_calls report_sha256
+RUN base e01 acct -                  ip     exit=1 passed=False redacted=False memos_equal_node=True calls=status,account_tx sha=e295696001f9607f stdout=['postfiat_rpc_account_tx_passed=false']
+RUN base e02 acct -                  secret exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=a547a6a9752deaa5 stdout=['postfiat_rpc_account_tx_passed=true']
+RUN base e03 acct -                  benign exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=5055e71e6d6ae147 stdout=['postfiat_rpc_account_tx_passed=true']
+RUN base e04 acct -                  nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=f2ca755c1166d5ca stdout=['postfiat_rpc_account_tx_passed=true']
+RUN base e05 cli  account_tx         ip     exit=1 passed=False redacted=False memos_equal_node=True calls=account_tx sha=2dbe4fe7c443053f stdout=['postfiat_rpc_query_passed=false']
+RUN base e06 cli  account_tx         secret exit=1 passed=False redacted=False memos_equal_node=True calls=account_tx sha=3e8a81560d69c990 stdout=['postfiat_rpc_query_passed=false']
+RUN base e07 cli  account_tx         benign exit=0 passed=True redacted=True memos_equal_node=True calls=account_tx sha=248eb0a978760819 stdout=['postfiat_rpc_query_passed=true']
+RUN base e08 cli  account_tx         nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=account_tx sha=96a39bfdccfb03d2 stdout=['postfiat_rpc_query_passed=true']
+RUN base e09 cli  account_tx_history ip     exit=1 passed=False redacted=False memos_equal_node=True calls=status,account_tx sha=ecbc1ae707abf95d stdout=['postfiat_rpc_query_passed=false']
+RUN base e10 cli  account_tx_history secret exit=1 passed=False redacted=False memos_equal_node=True calls=status,account_tx sha=a71371a0ec6ccda3 stdout=['postfiat_rpc_query_passed=false']
+RUN base e11 cli  account_tx_history benign exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=0aaa04ee91cb854d stdout=['postfiat_rpc_query_passed=true']
+RUN base e12 cli  account_tx_history nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=c1e54b78df738604 stdout=['postfiat_rpc_query_passed=true']
+RUN base e13 cli  tx                 ip     exit=1 passed=False redacted=False memos_equal_node=True calls=tx sha=111ee53eabf2e0f6 stdout=['postfiat_rpc_query_passed=false']
+RUN base e14 cli  tx                 secret exit=1 passed=False redacted=False memos_equal_node=True calls=tx sha=88dbb4da45b0aa10 stdout=['postfiat_rpc_query_passed=false']
+RUN base e15 cli  tx                 benign exit=0 passed=True redacted=True memos_equal_node=True calls=tx sha=cde718f97229e822 stdout=['postfiat_rpc_query_passed=true']
+RUN base e16 cli  tx                 nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=tx sha=aa857c8db14bbf96 stdout=['postfiat_rpc_query_passed=true']
+RUN head e01 acct -                  ip     exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=9e63a207c4b340eb stdout=['postfiat_rpc_account_tx_passed=true']
+RUN head e02 acct -                  secret exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=a547a6a9752deaa5 stdout=['postfiat_rpc_account_tx_passed=true']
+RUN head e03 acct -                  benign exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=5055e71e6d6ae147 stdout=['postfiat_rpc_account_tx_passed=true']
+RUN head e04 acct -                  nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=f2ca755c1166d5ca stdout=['postfiat_rpc_account_tx_passed=true']
+RUN head e05 cli  account_tx         ip     exit=0 passed=True redacted=True memos_equal_node=True calls=account_tx sha=f5bea9f8171caa1a stdout=['postfiat_rpc_query_passed=true']
+RUN head e06 cli  account_tx         secret exit=0 passed=True redacted=True memos_equal_node=True calls=account_tx sha=adbbeb4571471249 stdout=['postfiat_rpc_query_passed=true']
+RUN head e07 cli  account_tx         benign exit=0 passed=True redacted=True memos_equal_node=True calls=account_tx sha=248eb0a978760819 stdout=['postfiat_rpc_query_passed=true']
+RUN head e08 cli  account_tx         nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=account_tx sha=96a39bfdccfb03d2 stdout=['postfiat_rpc_query_passed=true']
+RUN head e09 cli  account_tx_history ip     exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=22fd406f3f35f25c stdout=['postfiat_rpc_query_passed=true']
+RUN head e10 cli  account_tx_history secret exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=ad5f8474205c2aa0 stdout=['postfiat_rpc_query_passed=true']
+RUN head e11 cli  account_tx_history benign exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=0aaa04ee91cb854d stdout=['postfiat_rpc_query_passed=true']
+RUN head e12 cli  account_tx_history nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=status,account_tx sha=c1e54b78df738604 stdout=['postfiat_rpc_query_passed=true']
+RUN head e13 cli  tx                 ip     exit=0 passed=True redacted=True memos_equal_node=True calls=tx sha=a11b2e5ebb8e5cd8 stdout=['postfiat_rpc_query_passed=true']
+RUN head e14 cli  tx                 secret exit=0 passed=True redacted=True memos_equal_node=True calls=tx sha=d4289f817b6c5cbb stdout=['postfiat_rpc_query_passed=true']
+RUN head e15 cli  tx                 benign exit=0 passed=True redacted=True memos_equal_node=True calls=tx sha=cde718f97229e822 stdout=['postfiat_rpc_query_passed=true']
+RUN head e16 cli  tx                 nomemo exit=0 passed=True redacted=True memos_equal_node=True calls=tx sha=aa857c8db14bbf96 stdout=['postfiat_rpc_query_passed=true']
+# memos as written in the head reports (e01 account-tx script, e05/e09/e13 CLI account_tx/account_tx_history/tx)
+MEMOS head e01 [[{"memo_data": "7372762031302e302e302e31", "memo_data_text": "srv 10.0.0.1", "memo_format": "", "memo_type": ""}], [{"memo_data": "6f726465722076312e342e322e30", "memo_data_text": "order v1.4.2.0", "memo_format": "", "memo_type": ""}]]
+MEMOS head e05 [[{"memo_data": "7372762031302e302e302e31", "memo_data_text": "srv 10.0.0.1", "memo_format": "", "memo_type": ""}], [{"memo_data": "6f726465722076312e342e322e30", "memo_data_text": "order v1.4.2.0", "memo_format": "", "memo_type": ""}]]
+MEMOS head e09 [[{"memo_data": "7372762031302e302e302e31", "memo_data_text": "srv 10.0.0.1", "memo_format": "", "memo_type": ""}], [{"memo_data": "6f726465722076312e342e322e30", "memo_data_text": "order v1.4.2.0", "memo_format": "", "memo_type": ""}]]
+MEMOS head e13 [[{"memo_data": "7372762031302e302e302e31", "memo_data_text": "srv 10.0.0.1", "memo_format": "", "memo_type": ""}], [{"memo_data": "6f726465722076312e342e322e30", "memo_data_text": "order v1.4.2.0", "memo_format": "", "memo_type": ""}]]
+# e05 head report, verdict lines (grep -n of the written JSON)
+REPORT head e05 13:  "error": null,
+REPORT head e05 17:  "passed": true,
+REPORT head e05 45:            "memo_data_text": "srv 10.0.0.1",
+REPORT head e05 84:            "memo_data_text": "order v1.4.2.0",
+REPORT head e05 110:  "sensitive_material_redacted": true
+REPORT base e05 13:  "error": "method result failed one or more checks",
+REPORT base e05 17:  "passed": false,
+REPORT base e05 45:            "memo_data_text": "srv 10.0.0.1",
+REPORT base e05 84:            "memo_data_text": "order v1.4.2.0",
+REPORT base e05 110:  "sensitive_material_redacted": false
+CASE e01       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=blocked_reason,checks.sensitive_material_redacted,passed 
+CASE e02       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e03       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e04       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e05       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=error,passed,sensitive_material_redacted 
+CASE e06       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=error,passed,sensitive_material_redacted 
+CASE e07       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e08       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e09       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=error,passed,sensitive_material_redacted 
+CASE e10       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=error,passed,sensitive_material_redacted 
+CASE e11       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e12       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e13       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=error,passed,sensitive_material_redacted 
+CASE e14       ok    FIXED  base=False head=True  merged=True  red=False exit base=1 head=0 diff_vs_base=error,passed,sensitive_material_redacted 
+CASE e15       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+CASE e16       ok    SAME   base=True  head=True  merged=True  red=True  exit base=0 head=0 bytes=identical(4) 
+TAGS FIXED=7 SAME=9
+COMPARE e2e cases=16 fails=0
+CHECK ok   e2e: verdicts/exits as written, memos unchanged, memo-free and benign reports byte-identical, FIXED reports differ only in verdict fields (fails=0)
+# byte compare of the memo-free reports (e04 script, e08/e12/e16 CLI), sha256 per tree
+BYTES e04 base=f2ca755c1166d5ca head=f2ca755c1166d5ca merged=f2ca755c1166d5ca red=f2ca755c1166d5ca 
+CHECK ok   e04 memo-free report: base and head/merged bytes identical (cmp)
+BYTES e08 base=96a39bfdccfb03d2 head=96a39bfdccfb03d2 merged=96a39bfdccfb03d2 red=96a39bfdccfb03d2 
+CHECK ok   e08 memo-free report: base and head/merged bytes identical (cmp)
+BYTES e12 base=c1e54b78df738604 head=c1e54b78df738604 merged=c1e54b78df738604 red=c1e54b78df738604 
+CHECK ok   e12 memo-free report: base and head/merged bytes identical (cmp)
+BYTES e16 base=aa857c8db14bbf96 head=aa857c8db14bbf96 merged=aa857c8db14bbf96 red=aa857c8db14bbf96 
+CHECK ok   e16 memo-free report: base and head/merged bytes identical (cmp)
+sha256 base.scan.jsonl 8d2e3aa71c79b86c920145b2e2660cc37321cf3dfa108d3a0c5b586f3279a8b7
+sha256 base.e2e.jsonl e1bfc7664880b8affb03d46f280187d397cf5aaf2e35f17353d70e3eaaed749d
+sha256 head.scan.jsonl 547ab94704ffce87b9a2e1ee35705bebb550f58e284da223564c8262bc1135e3
+sha256 head.e2e.jsonl b34996e2982f9f338365a94577ccea5620da9ab14c9da2e89a870328ef8c0caf
+sha256 merged.scan.jsonl 3879bda70b52bf362cbb12c66fd7a9929601024499dcceb000fc22154a79ea61
+sha256 merged.e2e.jsonl b34996e2982f9f338365a94577ccea5620da9ab14c9da2e89a870328ef8c0caf
+sha256 red.scan.jsonl 692a6baa13ae06a3c7ea46530d408a0d6e71e6a62002f40f361c65bd81615231
+sha256 red.e2e.jsonl e1bfc7664880b8affb03d46f280187d397cf5aaf2e35f17353d70e3eaaed749d
+CHECK ok   throwaway image pr840-review-py:local removed
+
+## 9. cleanup
+scratch trees removed
+
+RESULT fails=0
+runner exit=0
