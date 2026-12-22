@@ -1,0 +1,13 @@
+name = "fee_model_eval"
+defaultTargets = ["fee_model_eval"]
+
+# The specification's model, compiled in place from the PR #865 head worktree (same bytes as base, see source.sha256) and unedited.
+[[lean_lib]]
+name = "FeeScheduleV1"
+srcDir = "../head/formal/lean/fee-schedule-v1"
+roots = ["FeeScheduleV1.Types", "FeeScheduleV1.Schedule"]
+
+[[lean_exe]]
+name = "fee_model_eval"
+root = "Main"
+supportInterpreter = true
