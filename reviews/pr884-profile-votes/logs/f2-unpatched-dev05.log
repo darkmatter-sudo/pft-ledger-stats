@@ -1,0 +1,20 @@
+/s/dev-reh/vote-profile-ctllsc4v
+5 validators ready
+1 transparent 13789.620773401111 21109e0b7374662b7e13547209deda9b607693944cd979889446d40a1bd258dc1b1c893efbb046637f059f56a4e87b82
+2 governance 14149.504544679075 d10a0a4fa1cb3011ec92e4bfe1fd1c32ba06d3332339c10eddafadf271b267b563690b40c01c434c4493a0d3f2de4425
+3 governance 7667.172568384558 a6695c33ed48152db1a5fb7d0fe7c334bd4ad68fbeb2136016e7b696062db0be9e4e2bb0f531b3123cf1292f09fd35d2
+Traceback (most recent call last):
+  File "/s/head/scripts/devnet-validator-profile-check", line 1178, in <module>
+    json.loads(run("verify-blocks", "--data-dir", dirs[5]))["block_count"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/s/head/scripts/devnet-validator-profile-check", line 133, in run
+    raise RuntimeError(f"{args[0]} failed: {detail}")
+RuntimeError: verify-blocks failed: error: verify-blocks failed: receipt `b47223d4b2b130b1f36d4119de1829163d91df7d6962e966f4cc957656c37803d6cbcec2a63b8dc51658d03c63e7194b` appears 1 time(s) in receipts but 0 time(s) in blocks
+usage:
+  postfiat-node init [--data-dir PATH] [--chain-id ID] [--node-id ID] [--validators N] [--native-supply-atoms N] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node init --genesis-file PATH [--data-dir PATH] [--node-id ID] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node init-consensus-v2 [--data-dir PATH] [--chain-id ID] [--node-id ID] [--validators N] [--native-supply-atoms N] --activation-height N [--storage-activation-height N] [--heartbeat-activation-height N] [--block-clock-activation-height N] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node topology [--chain-id ID] [--validators N] [--native-supply-atoms N] [--base-port PORT] [--hosts CSV --rpc-base-port PORT] [--output PATH]
+  postfiat-node topology --genesis-file PATH [--base-port PORT] [--hosts CSV --rpc-base-port PORT] [--output PATH]
+  postfiat-node topology-consensus-v2 [--chain-id ID] [--validators N] [--native-supply-atoms N] [--base-port PORT] [--hosts CSV 
+exit=1

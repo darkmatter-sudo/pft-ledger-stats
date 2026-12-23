@@ -1,0 +1,20 @@
+/s/dev-reh/vote-profile-iek7mwvv
+5 validators ready
+1 transparent 21533.307262230664 5375109606ec556ec2cd3e58a4e6095aa1b1ef4fd98a09912a74a215ad1fc604a88a269a24f6d4879550615c7e343a2e
+2 governance 6799.444970674813 617caa4b751af274d57aaa5a99e6927a83648a5fddaf69f0836c85bee890fc85cf9a93afa84d7ae553ac4e643beb4a94
+3 governance 6069.920849986374 750a38897ea2d1f9c28607e70bc253e28920aca45b2674a3c523198900044e6616a08375167396cc99184cd296d47176
+Traceback (most recent call last):
+  File "/s/head/scripts/devnet-validator-profile-check", line 1178, in <module>
+    json.loads(run("verify-blocks", "--data-dir", dirs[5]))["block_count"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/s/head/scripts/devnet-validator-profile-check", line 133, in run
+    raise RuntimeError(f"{args[0]} failed: {detail}")
+RuntimeError: verify-blocks failed: error: verify-blocks failed: ordered batch journal length 1 does not match checkpoint prefix 0 plus block count 0
+usage:
+  postfiat-node init [--data-dir PATH] [--chain-id ID] [--node-id ID] [--validators N] [--native-supply-atoms N] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node init --genesis-file PATH [--data-dir PATH] [--node-id ID] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node init-consensus-v2 [--data-dir PATH] [--chain-id ID] [--node-id ID] [--validators N] [--native-supply-atoms N] --activation-height N [--storage-activation-height N] [--heartbeat-activation-height N] [--block-clock-activation-height N] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node topology [--chain-id ID] [--validators N] [--native-supply-atoms N] [--base-port PORT] [--hosts CSV --rpc-base-port PORT] [--output PATH]
+  postfiat-node topology --genesis-file PATH [--base-port PORT] [--hosts CSV --rpc-base-port PORT] [--output PATH]
+  postfiat-node topology-consensus-v2 [--chain-id ID] [--validators N] [--native-supply-atoms N] [--base-port PORT] [--hosts CSV --rpc-base-port PORT] --activation-height N [--storage-activation-height N] 
+exit=1
