@@ -1,0 +1,29 @@
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[ML-DSA-65] PASSED
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[ML-DSA-87] PASSED
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[SLH-DSA-SHA2-256s] PASSED
+python/tests/test_profile_block_votes.py::test_a_block_before_activation_cannot_name_a_precommit PASSED
+python/tests/test_profile_block_votes.py::test_refused[position of a validator that did not vote] PASSED
+python/tests/test_profile_block_votes.py::test_refused[one position missing] PASSED
+python/tests/test_profile_block_votes.py::test_refused[positions out of order] PASSED
+python/tests/test_profile_block_votes.py::test_refused[unknown field in the reference] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another precommit] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a header under another certificate] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a header of another block] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another registry] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another committee] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another quorum] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a second set of votes] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a list of votes as well] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a prepare certificate] PASSED
+python/tests/test_profile_block_votes.py::test_refused[the precommit of another round] PASSED
+python/tests/test_profile_block_votes.py::test_refused[the precommit of another block] PASSED
+python/tests/test_profile_block_votes.py::test_refused[votes under another scheme] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a scheme no validator votes with] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a key of another scheme] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a key of the wrong size] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a profile registry that names no scheme] PASSED
+python/tests/test_profile_block_votes.py::test_a_reference_without_a_commit_is_refused PASSED
+python/tests/test_profile_block_votes.py::test_wallet_accepts_a_checkpoint_on_a_profile_chain PASSED
+python/tests/test_profile_block_votes.py::test_browser_confirms_a_payment_on_a_profile_chain PASSED
+python/tests/test_profile_block_votes.py::test_observer_counts_attendance_across_a_change_of_scheme PASSED
+============================== 28 passed in 1.28s ==============================

@@ -1,0 +1,19 @@
+<scratch>/unpatched-1/vote-profile-qxmngl2b
+5 validators ready
+1 transparent 14904.509061016142 1228915174f8ce3ea0f11792ad57a226860c721f7be9d7fc40f1f6e4fa1dba5872ca5e041004ff3e8bfe7b57b307c7aa
+2 governance 9295.495273079723 b2a28ef534314daacea1c547526c3786da70bd627f6ca8d02ca46ce1c3cd0a6b3b547867afb8d7a8bf2e14ab12f1ec06
+3 governance 6557.935583870858 bc1ad9bdb044dba128fdb91ce82f1364ad60ed96af03eeeb6573fb7ed12d0cc2e8f8a07c35a2d87f28a69d3ec6c30a93
+Traceback (most recent call last):
+  File "<scratch>/head/scripts/devnet-validator-profile-check", line 1178, in <module>
+    json.loads(run("verify-blocks", "--data-dir", dirs[5]))["block_count"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/head/scripts/devnet-validator-profile-check", line 133, in run
+    raise RuntimeError(f"{args[0]} failed: {detail}")
+RuntimeError: verify-blocks failed: error: verify-blocks failed: ordered batch journal length 1 does not match checkpoint prefix 0 plus block count 0
+usage:
+  postfiat-node init [--data-dir PATH] [--chain-id ID] [--node-id ID] [--validators N] [--native-supply-atoms N] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node init --genesis-file PATH [--data-dir PATH] [--node-id ID] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node init-consensus-v2 [--data-dir PATH] [--chain-id ID] [--node-id ID] [--validators N] [--native-supply-atoms N] --activation-height N [--storage-activation-height N] [--heartbeat-activation-height N] [--block-clock-activation-height N] (--faucet-key-output PATH | --faucet-account-file PATH)
+  postfiat-node topology [--chain-id ID] [--validators N] [--native-supply-atoms N] [--base-port PORT] [--hosts CSV --rpc-base-port PORT] [--output PATH]
+  postfiat-node topology --genesis-file PATH [--base-port PORT] [--hosts CSV --rpc-base-port PORT] [--output PATH]
+  postfiat-node topology-consensus-v2 [--chain-id ID] [--validators N] [--native-supply-atoms N] [--base-port PORT] [--hosts CSV --rpc-base-port PORT] --activation-height N [--storage-activation-height N] 

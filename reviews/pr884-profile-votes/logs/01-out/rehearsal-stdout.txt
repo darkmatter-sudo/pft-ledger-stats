@@ -1,0 +1,54 @@
+<scratch>/rehearsal/vote-profile-ylsyr5q2
+5 validators ready
+1 transparent 17797.676970250905 10eea32c53f79f2fb8b477e2a408852e53ee2ba535c4a87db41bc424d78fa7e105f499134b6e8efb5b6eb1bde09945e1
+2 governance 10324.423540849239 b4d7ba3212489ae17902a3a908d5feae5164d438d1e5198da8662096f1a95a61824bf1d23babf55ca5651611b3745c02
+3 governance 6682.103152852505 e9f6db92d2719af02769881160536cdc70c5c50fb4026a7714cb7ffe2893303f0d55d7fdd6e0d11186e1a1a6edd3a14e
+Sixth validator joined from genesis and matched all 3 preceding roots
+4 transparent 9468.546126037836 eeb6a680721268e471acb761590f6414ff3ca6374a71244373a7f8b24ace681207f012e89e13fa1d24f9323a7a361d99
+5 transparent 11530.890117865056 ca3a905dc5c0252d8b85452198735896e5108bcaf081319a9a1cfb7f2e51ad5ae7f783e6d5b814b65c17529a999782d4
+6 governance 8408.503696788102 ab8533a1da37235b6a127c186babf219cca2fad160f96507e74fe29e1e1a9bb3d97c41076b2f052c86bf3dd1617ee24b
+7 transparent 8715.667459182441 e61273120667a3dd3fc7b039757b8f1ad845d72c742f91779ee65d1a2b2ce3a09ceb64495aed1c57c1a9ec7e87107ad3
+8 transparent 36253.064014948905 ff7364afd7fa1ec4eab4f3ba4671c9fb7decb40204eaa30008af147e8b15b2e1ef9d96834fa2f9a4de4fa4383b68663c
+All six histories matched at all 8 heights
+archive height 1 historical certificate accepted=True
+archive height 1 reordered attendance index accepted=False
+archive height 1 legacy certificate kind accepted=False
+archive height 1 proposal signature accepted=False
+archive height 1 prepare_qc signature accepted=False
+archive height 1 precommit_qc signature accepted=False
+archive height 1 different ordered receipts accepted=False
+historical registry 1 ML-DSA-87 epoch 1
+Python SDK read 5 votes at height 1
+archive height 4 historical certificate accepted=True
+archive height 4 reordered attendance index accepted=False
+archive height 4 legacy certificate kind accepted=False
+archive height 4 proposal signature accepted=False
+archive height 4 prepare_qc signature accepted=False
+archive height 4 precommit_qc signature accepted=False
+archive height 4 different ordered receipts accepted=False
+historical registry 4 ML-DSA-87 epoch 2
+Python SDK read 6 votes at height 4
+archive height 7 historical certificate accepted=True
+archive height 7 reordered attendance index accepted=False
+archive height 7 legacy certificate kind accepted=False
+archive height 7 proposal signature accepted=False
+archive height 7 prepare_qc signature accepted=False
+archive height 7 precommit_qc signature accepted=False
+archive height 7 different ordered receipts accepted=False
+historical registry 7 ML-DSA-87 epoch 2
+Python SDK read 6 votes at height 7
+archive height 8 historical certificate accepted=True
+archive height 8 reordered attendance index accepted=False
+archive height 8 legacy certificate kind accepted=False
+archive height 8 proposal signature accepted=False
+archive height 8 prepare_qc signature accepted=False
+archive height 8 precommit_qc signature accepted=False
+archive height 8 different ordered receipts accepted=False
+historical registry 8 SLH-DSA-SHA2-256s epoch 3
+Python SDK read 6 votes at height 8
+timeout height 4 key active accepted=False
+timeout height 7 key emergency accepted=False
+timeout height 8 key new accepted=False
+timeout height 9 key emergency accepted=True
+timeout height 4 key link accepted=False
+timeout height 8 key link accepted=False

@@ -1,0 +1,313 @@
+caches passed to review-run.sh: CARGO_CACHE=set TARGET_CACHE=set
+pr884 fresh clone - 2026-12-23T07:38:30Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7
+CHECK ok   HEAD = 5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7
+$ (cd reviews/pr884-profile-votes && sha256sum -c SHA256SUMS)
+README.md: OK
+edge_pr884.py: OK
+fresh-clone.sh: OK
+logs/f2-unpatched-dev05.log: OK
+logs/f2-unpatched-dev06.log: OK
+mutants_pr884.py: OK
+poll_patch.py: OK
+readers_pr884.py: OK
+review-run.sh: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh scratch)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr884-profile-votes/review-run.sh <tmp>/l1v2 <tmp>/scratch <tmp>/out
+pr884 profile votes review run - 2026-12-23T07:39:19Z
+head 87640fce2c32ee3cd20f9cc7ae11478226e41601
+base 804fdb674699c5e39db2355158d9ca9dfe2c9676
+bundle files: review-run.sh=60325805716f3130 edge_pr884.py=28b84b0778f5ce28 mutants_pr884.py=3a35ce1865ee5202 readers_pr884.py=3c2b75db51b17c57 poll_patch.py=944255cfa2e5fe36 
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, images python:3.12-slim sha256:a6e34c598f24 rust:1.95.0-bookworm sha256:6258907abe69
+caches: cargo reused target reused
+
+## 1. pins and diff scope
+ls-remote f9cf859597788044c670261a673d7fa21cb792e0	refs/heads/main
+ls-remote 87640fce2c32ee3cd20f9cc7ae11478226e41601	refs/pull/884/head
+CHECK ok   PR #884 head is still 87640fce2c32ee3cd20f9cc7ae11478226e41601
+api state=open merged=False head=87640fce2c32ee3cd20f9cc7ae11478226e41601 base_ref=main author=kwandoletcher changed_files=6 additions=267 deletions=10
+CHECK ok   API: PR open, unmerged, head 87640fce2c32ee3cd20f9cc7ae11478226e41601, base main, author kwandoletcher, 6 files +267 -10
+CHECK ok   merge-base(head, base) = base 804fdb674699c5e39db2355158d9ca9dfe2c9676
+diff 39	5	python/postfiat_rpc/compact_votes.py
+diff 1	1	python/postfiat_rpc/pq_browser.py
+diff 1	1	python/postfiat_rpc/pq_wallet.py
+diff 201	0	python/tests/test_profile_block_votes.py
+diff 22	0	scripts/devnet-validator-profile-check
+diff 3	3	scripts/validator-uptime-observer.py
+CHECK ok   diff is exactly the six pinned files
+Rust/Cargo files changed: 0
+CHECK ok   no Rust source, Cargo manifest/lock or crates/ change (the node binary is the base's)
+CHECK ok   scratch clones checked out at base and head
+CHECK ok   requirements-test.txt identical at base and head
+
+## 2. hash-locked venv (python:3.12-slim)
+python 3.12.15 pytest 9.0.3
+CHECK ok   venv ready (pip --require-hashes)
+
+## 3. targeted tests: python/tests/test_profile_block_votes.py
+$ (head) python -m pytest -v python/tests/test_profile_block_votes.py
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[ML-DSA-65] PASSED
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[ML-DSA-87] PASSED
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[SLH-DSA-SHA2-256s] PASSED
+python/tests/test_profile_block_votes.py::test_a_block_before_activation_cannot_name_a_precommit PASSED
+python/tests/test_profile_block_votes.py::test_refused[position of a validator that did not vote] PASSED
+python/tests/test_profile_block_votes.py::test_refused[one position missing] PASSED
+python/tests/test_profile_block_votes.py::test_refused[positions out of order] PASSED
+python/tests/test_profile_block_votes.py::test_refused[unknown field in the reference] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another precommit] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a header under another certificate] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a header of another block] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another registry] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another committee] PASSED
+python/tests/test_profile_block_votes.py::test_refused[another quorum] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a second set of votes] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a list of votes as well] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a prepare certificate] PASSED
+python/tests/test_profile_block_votes.py::test_refused[the precommit of another round] PASSED
+python/tests/test_profile_block_votes.py::test_refused[the precommit of another block] PASSED
+python/tests/test_profile_block_votes.py::test_refused[votes under another scheme] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a scheme no validator votes with] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a key of another scheme] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a key of the wrong size] PASSED
+python/tests/test_profile_block_votes.py::test_refused[a profile registry that names no scheme] PASSED
+python/tests/test_profile_block_votes.py::test_a_reference_without_a_commit_is_refused PASSED
+python/tests/test_profile_block_votes.py::test_wallet_accepts_a_checkpoint_on_a_profile_chain PASSED
+python/tests/test_profile_block_votes.py::test_browser_confirms_a_payment_on_a_profile_chain PASSED
+python/tests/test_profile_block_votes.py::test_observer_counts_attendance_across_a_change_of_scheme PASSED
+============================== 28 passed in 1.28s ==============================
+CHECK ok   head: all 28 new tests pass
+$ (base + the new test file copied in, unchanged) python -m pytest python/tests/test_profile_block_votes.py
+ImportError while importing test module '<scratch>/base/python/tests/test_profile_block_votes.py'.
+E   ImportError: cannot import name 'block_voters' from 'postfiat_rpc.compact_votes' (<scratch>/base/python/postfiat_rpc/compact_votes.py)
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.65s
+CHECK ok   base + copied test: collection fails (block_voters does not exist on main)
+$ (base + copied test, import replaced by main's readers: block_voters = compact_voters(certificate, kind 1); accepting_voters ignores the header)
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[ML-DSA-65] FAILED
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[ML-DSA-87] FAILED
+python/tests/test_profile_block_votes.py::test_votes_of_every_scheme_are_read_through_the_precommit[SLH-DSA-SHA2-256s] FAILED
+python/tests/test_profile_block_votes.py::test_a_block_before_activation_cannot_name_a_precommit FAILED
+python/tests/test_profile_block_votes.py::test_refused[position of a validator that did not vote] FAILED
+python/tests/test_profile_block_votes.py::test_refused[one position missing] FAILED
+python/tests/test_profile_block_votes.py::test_refused[positions out of order] FAILED
+python/tests/test_profile_block_votes.py::test_refused[unknown field in the reference] FAILED
+python/tests/test_profile_block_votes.py::test_refused[another precommit] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a header under another certificate] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a header of another block] FAILED
+python/tests/test_profile_block_votes.py::test_refused[another registry] FAILED
+python/tests/test_profile_block_votes.py::test_refused[another committee] FAILED
+python/tests/test_profile_block_votes.py::test_refused[another quorum] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a second set of votes] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a list of votes as well] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a prepare certificate] FAILED
+python/tests/test_profile_block_votes.py::test_refused[the precommit of another round] FAILED
+python/tests/test_profile_block_votes.py::test_refused[the precommit of another block] FAILED
+python/tests/test_profile_block_votes.py::test_refused[votes under another scheme] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a scheme no validator votes with] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a key of another scheme] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a key of the wrong size] FAILED
+python/tests/test_profile_block_votes.py::test_refused[a profile registry that names no scheme] FAILED
+python/tests/test_profile_block_votes.py::test_a_reference_without_a_commit_is_refused FAILED
+python/tests/test_profile_block_votes.py::test_wallet_accepts_a_checkpoint_on_a_profile_chain FAILED
+python/tests/test_profile_block_votes.py::test_browser_confirms_a_payment_on_a_profile_chain FAILED
+python/tests/test_profile_block_votes.py::test_observer_counts_attendance_across_a_change_of_scheme FAILED
+============================== 28 failed in 2.00s ==============================
+base-fail/head-pass tests: 28
+CHECK ok   base readers: the same 28 tests fail (all 28 are base-fail/head-pass)
+CHECK ok   base clone clean again
+
+## 4. full python/tests suite at both pins (PYTHONPATH=python, as the python-sdk CI job)
+$ (base) python -m pytest -q -rfE python/tests
+rc=1
+6 failed, 1720 passed, 5 skipped, 2 warnings, 1453 subtests passed in 677.72s (0:11:17)
+  FAILED python/tests/test_pq_wallet_cli.py::PqWalletMerge::test_two_wallets_restore_and_spend
+  FAILED python/tests/test_refresh_pft_lane_export_identity.py::RefreshTests::test_main_rejects_duplicate_runs_before_fetching
+  FAILED python/tests/test_release_flow.py::ReleaseFlow::test_assembly_requires_the_complete_testnet1_pair_and_correct_machine
+  FAILED python/tests/test_release_flow.py::ReleaseFlow::test_keys_manifest_two_signatures_and_the_pre_start_check
+  FAILED python/tests/test_validator_uptime_observer.py::MetricV2Observer::test_a_v2_statement_is_signed_by_the_node
+  FAILED python/tests/test_validator_uptime_observer.py::ObserverSimulation::test_signed_bundled_and_read_by_two_implementations
+$ (head) python -m pytest -q -rfE python/tests
+rc=1
+6 failed, 1748 passed, 5 skipped, 2 warnings, 1453 subtests passed in 667.79s (0:11:07)
+  FAILED python/tests/test_pq_wallet_cli.py::PqWalletMerge::test_two_wallets_restore_and_spend
+  FAILED python/tests/test_refresh_pft_lane_export_identity.py::RefreshTests::test_main_rejects_duplicate_runs_before_fetching
+  FAILED python/tests/test_release_flow.py::ReleaseFlow::test_assembly_requires_the_complete_testnet1_pair_and_correct_machine
+  FAILED python/tests/test_release_flow.py::ReleaseFlow::test_keys_manifest_two_signatures_and_the_pre_start_check
+  FAILED python/tests/test_validator_uptime_observer.py::MetricV2Observer::test_a_v2_statement_is_signed_by_the_node
+  FAILED python/tests/test_validator_uptime_observer.py::ObserverSimulation::test_signed_bundled_and_read_by_two_implementations
+base: passed=1720 failed=6 errors=0 skipped=5
+head: passed=1748 failed=6 errors=0 skipped=5
+regressions (fail at head only): 0
+fixed (fail at base only): 0
+CHECK ok   both full runs completed with a pytest summary
+CHECK ok   0 regressions: every test failing at head also fails at base
+CHECK ok   head passes exactly 28 more tests than base
+base failures with the last exception line of each report:
+  PqWalletMerge.test_two_wallets_restore_and_spend: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+  RefreshTests.test_main_rejects_duplicate_runs_before_fetching: AssertionError: "distinct runs" does not match "refresh-pft-lane-export-identity: needs the GitHub CLI (gh)"
+  ReleaseFlow.test_assembly_requires_the_complete_testnet1_pair_and_correct_machine: subprocess.CalledProcessError: Command '['<scratch>/base/scripts/release-assemble', '/tmp/tmpm21c81en'
+  ReleaseFlow.test_keys_manifest_two_signatures_and_the_pre_start_check: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+  ObserverSimulation.test_signed_bundled_and_read_by_two_implementations: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+  MetricV2Observer.test_a_v2_statement_is_signed_by_the_node: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+head failures with the last exception line of each report:
+  PqWalletMerge.test_two_wallets_restore_and_spend: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+  RefreshTests.test_main_rejects_duplicate_runs_before_fetching: AssertionError: "distinct runs" does not match "refresh-pft-lane-export-identity: needs the GitHub CLI (gh)"
+  ReleaseFlow.test_assembly_requires_the_complete_testnet1_pair_and_correct_machine: subprocess.CalledProcessError: Command '['<scratch>/head/scripts/release-assemble', '/tmp/tmpoqwdf55r'
+  ReleaseFlow.test_keys_manifest_two_signatures_and_the_pre_start_check: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+  ObserverSimulation.test_signed_bundled_and_read_by_two_implementations: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+  MetricV2Observer.test_a_v2_statement_is_signed_by_the_node: FileNotFoundError: [Errno 2] No such file or directory: 'cargo'
+
+## 5. adversarial cases (PR reader block_voters vs main reader, own fixture)
+control (unchanged block): PR reader accepted 5
+| id | area | case | expected | PR reader (block_voters) | main reader (compact_voters kind 1) | verdict |
+|---|---|---|---|---|---|---|
+| E01 | registry | two validators share one node_id | refused: invalid compact slot or committee | refused: invalid compact slot or committee | refused: invalid compact slot or committee | as expected |
+| E02 | registry | registry rows not in sorted node_id order | refused: invalid compact slot or committee | refused: invalid compact slot or committee | refused: invalid compact slot or committee | as expected |
+| E03 | registry | registry served for another height | refused: registry is for another height | refused: registry is for another height | refused: registry is for another height | as expected |
+| E04 | registry | SLH-DSA epoch registry but ML-DSA-87 signatures in the precommit | refused: signature scheme differs from registered key | refused: signature scheme differs from registered key | raised KeyError: 'vote_set' | as expected |
+| E05 | registry | legacy registry (no vote_scheme) with ML-DSA-65 keys reading an ML-DSA-65 precommit | accepted 5 | accepted 5 | raised KeyError: 'vote_set' | as expected |
+| E06 | certificate | precommit vote_set carries another committee root | refused: invalid compact certificate header | refused: invalid compact certificate header | raised KeyError: 'vote_set' | as expected |
+| E07 | certificate | header certificate has an explicit votes: null next to precommit | refused: ambiguous block certificate | refused: ambiguous block certificate | refused: ambiguous compact slot | as expected |
+| E08 | certificate | precommit vote_set with one trailing byte | refused: trailing compact vote data | refused: trailing compact vote data | raised KeyError: 'vote_set' | as expected |
+| E09 | certificate | precommit vote_set in non-canonical base64 (newline inserted) | refused:  | refused: Only base64 data is allowed | raised KeyError: 'vote_set' | as expected |
+| E10 | signer-position | duplicate signer position in the reference only | refused: block certificate differs from its precommit | refused: block certificate differs from its precommit | raised KeyError: 'vote_set' | as expected |
+| E11 | signer-position | duplicate signer inside the precommit vote_set | refused: invalid compact certificate signer or scheme | refused: invalid compact certificate signer or scheme | raised KeyError: 'vote_set' | as expected |
+| E12 | signer-position | signer position equal to committee size (6) | refused: invalid compact certificate signer or scheme | refused: invalid compact certificate signer or scheme | raised KeyError: 'vote_set' | as expected |
+| E13 | signer-position | reference positions as strings | refused: block certificate differs from its precommit | refused: block certificate differs from its precommit | raised KeyError: 'vote_set' | as expected |
+| E14 | quorum | four of six signers (below 2n/3+1 = 5) | refused: invalid compact certificate committee or quorum | refused: invalid compact certificate committee or quorum | raised KeyError: 'vote_set' | as expected |
+| E15 | quorum | certificate and precommit both claim quorum 4 | refused: invalid compact certificate committee or quorum | refused: invalid compact certificate committee or quorum | raised KeyError: 'vote_set' | as expected |
+| E16 | quorum | all six validators signed | accepted 6 | accepted 6 | raised KeyError: 'vote_set' | as expected |
+| E17 | precommit | precommit names the right block but view 3 (view is not part of the reference) | accepted 5 | accepted 5 | raised KeyError: 'vote_set' | as expected |
+| E18 | precommit | certificate.precommit is null | refused: block certificate differs from its precommit | refused: block certificate differs from its precommit | raised KeyError: 'vote_set' | as expected |
+| E19 | precommit | precommit names another block id at the same height | refused: block certificate differs from its precommit | refused: block certificate differs from its precommit | raised KeyError: 'vote_set' | as expected |
+| E20 | precommit | consensus_v2_commit is an empty object | refused: block certificate names a precommit but the block has no commit | refused: block certificate names a precommit but the block has no commit | raised KeyError: 'vote_set' | as expected |
+| E21 | precommit | commit without precommit_qc (prepare_qc only) | refused:  | raised KeyError: 'precommit_qc' | raised KeyError: 'vote_set' | FINDING |
+| E22 | precommit | prepare_qc and precommit_qc swapped | refused: invalid compact certificate header | refused: invalid compact certificate header | raised KeyError: 'vote_set' | as expected |
+EDGE_RESULT cases=22 as_expected=21 findings=E21
+CHECK ok   22 adversarial cases: 21 as expected, 1 finding (E21, reported in the review as F1)
+
+## 6. mutants: remove each validation rule PR #884 adds, run python/tests/test_profile_block_votes.py
+compact_votes.py sha256 f5e7879dcd9b20c9cfbfd19c040ed048fe6a819e54b72f5e40632f747f2ab6ba
+| id | rule removed | failing tests | killed |
+|---|---|---|---|
+| M01 | precommit reference must equal {certificate_id, signer_positions} of the commit | 6: test_refused[another precommit], test_refused[one position missing], test_refused[position of a validator that did not vote], test_refused[positions out of order], test_refused[unknown field in the reference], test_wallet_accepts_a_checkpoint_on_a_profile_chain | yes |
+M01 pytest: 6 failed, 22 passed in 1.02s
+| M02 | header certificate_id must equal the precommit certificate_id | 1: test_refused[a header under another certificate] | yes |
+M02 pytest: 1 failed, 27 passed in 0.95s
+| M03 | block certificate registry_root must equal the registry | 1: test_refused[another registry] | yes |
+M03 pytest: 1 failed, 27 passed in 1.07s
+| M04 | block certificate validators must equal the registry names | 1: test_refused[another committee] | yes |
+M04 pytest: 1 failed, 27 passed in 0.97s
+| M05 | block certificate quorum must equal the precommit quorum | 1: test_refused[another quorum] | yes |
+M05 pytest: 1 failed, 27 passed in 0.94s
+| M06 | the referenced QC must be a precommit | 1: test_refused[a prepare certificate] | yes |
+M06 pytest: 1 failed, 27 passed in 0.86s
+| M07 | precommit round height must equal the block height | 1: test_refused[the precommit of another round] | yes |
+M07 pytest: 1 failed, 27 passed in 1.14s
+| M08 | precommit block height must equal the block height | 1: test_refused[the precommit of another block] | yes |
+M08 pytest: 1 failed, 27 passed in 0.93s
+| M09 | precommit block_id must equal the header block_hash | 1: test_refused[a header of another block] | yes |
+M09 pytest: 1 failed, 27 passed in 0.79s
+| M10 | a precommit reference may not also carry votes / vote_set | 2: test_refused[a list of votes as well], test_refused[a second set of votes] | yes |
+M10 pytest: 2 failed, 26 passed in 0.91s
+| M11 | a precommit reference needs a consensus_v2_commit | 1: test_a_reference_without_a_commit_is_refused | yes |
+M11 pytest: 1 failed, 27 passed in 0.94s
+| M12 | registry keys must have the public key size of the vote scheme | 1: test_refused[a key of the wrong size] | yes |
+M12 pytest: 1 failed, 27 passed in 1.00s
+| M13 | registry key algorithm must equal the vote scheme | 1: test_refused[a key of another scheme] | yes |
+M13 pytest: 1 failed, 27 passed in 0.94s
+| M14 | vote tags must equal the registry scheme's tag | 1: test_refused[votes under another scheme] | yes |
+M14 pytest: 1 failed, 27 passed in 0.92s
+| M15 | a block before activation may not name a precommit | 1: test_a_block_before_activation_cannot_name_a_precommit | yes |
+M15 pytest: 1 failed, 27 passed in 0.88s
+compact_votes.py restored: yes
+MUTANT_RESULT mutants=15 killed=15 survived=none
+CHECK ok   15/15 mutants killed by the new tests
+CHECK ok   head clone clean after the mutants
+
+## 7. head node build (cargo --locked --release, features new-devnet-accounts)
+$ cargo build --locked --release --config 'profile.release.package.postfiat-node.opt-level=1' -p postfiat-node --features new-devnet-accounts --bin postfiat-node --example validator_profile_network
+    Finished `release` profile [optimized] target(s) in 48m 10s
+build rc=0 in 2894 s
+CHECK ok   postfiat-node and validator_profile_network built at head
+postfiat-node sha256 bd2804279c379695
+
+## 8. disposable six-validator rehearsal (loopback, --network none)
+$ validator_profile_network <scratch>/fixture
+CHECK ok   throwaway fixture generated (keys stay in the scratch dir)
+$ python3 scripts/devnet-validator-profile-check --binary <target>/release/postfiat-node --work-dir <dir> --fixture-dir <scratch>/fixture --rehearse
+# 8a. the script exactly as pinned, twice (informational: finding F2, a race in its height-4 wait loop)
+unpatched run 1: rc=1 in 50 s; heights committed: 3; last error: RuntimeError: verify-blocks failed: error: verify-blocks failed: ordered batch journal length 1 does not match checkpoint prefix 0 plus block count 0
+unpatched run 2: rc=0 in 157 s; heights committed: 8; last error: 
+  12:All six histories matched at all 8 heights
+  21:Python SDK read 5 votes at height 1
+  30:Python SDK read 6 votes at height 4
+  39:Python SDK read 6 votes at height 7
+  48:Python SDK read 6 votes at height 8
+# 8b. graded run with poll_patch.py (retries a verify-blocks error in that loop until the same 180 s deadline)
+poll patch applied
+   scripts/devnet-validator-profile-check | 12 ++++++++----
+   1 file changed, 8 insertions(+), 4 deletions(-)
+CHECK ok   review patch touches only the pre-existing wait loop of scripts/devnet-validator-profile-check
+rehearsal rc=0 in 162 s, 54 lines; selected lines (line numbers of rehearsal-stdout.txt):
+2:5 validators ready
+6:Sixth validator joined from genesis and matched all 3 preceding roots
+12:All six histories matched at all 8 heights
+20:historical registry 1 ML-DSA-87 epoch 1
+21:Python SDK read 5 votes at height 1
+29:historical registry 4 ML-DSA-87 epoch 2
+30:Python SDK read 6 votes at height 4
+38:historical registry 7 ML-DSA-87 epoch 2
+39:Python SDK read 6 votes at height 7
+47:historical registry 8 SLH-DSA-SHA2-256s epoch 3
+48:Python SDK read 6 votes at height 8
+CHECK ok   rehearsal exit 0
+CHECK ok   all six histories matched
+CHECK ok   the PR's new rehearsal check passed at all 4 historical heights (1, 4, 7, retirement)
+CHECK ok   head clone clean again after the rehearsal
+CHECK ok   rehearsal data dir of validator-5 kept for the reader comparison
+
+## 9. main vs PR readers at every height of the rehearsal chain (offline rpc on stopped node-5)
+main read rc=0
+PR read rc=0
+main: {"label": "main", "tree_has_block_voters": false, "accepting_voters_takes_header": false, "tip": 8, "compact_vote_activation_height": 1}
+pr:   {"label": "pr", "tree_has_block_voters": true, "accepting_voters_takes_header": true, "tip": 8, "compact_vote_activation_height": 1}
+| height | certificate | vote scheme | epoch | quorum/n | main SDK reader | PR SDK reader | main observer | PR observer | PR voters == PR observer |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | precommit | ML-DSA-87 | 1 | 5/6 | ValueError: invalid compact certificate registry | 5 voters | ValueError: invalid compact certificate registry | 5 voters | yes |
+| 2 | precommit | ML-DSA-87 | 1 | 5/6 | ValueError: invalid compact certificate registry | 5 voters | ValueError: invalid compact certificate registry | 5 voters | yes |
+| 3 | precommit | ML-DSA-87 | 1 | 5/6 | ValueError: invalid compact certificate registry | 5 voters | ValueError: invalid compact certificate registry | 5 voters | yes |
+| 4 | precommit | ML-DSA-87 | 2 | 5/6 | ValueError: invalid compact certificate registry | 6 voters | ValueError: invalid compact certificate registry | 6 voters | yes |
+| 5 | precommit | ML-DSA-87 | 2 | 5/6 | ValueError: invalid compact certificate registry | 6 voters | ValueError: invalid compact certificate registry | 6 voters | yes |
+| 6 | precommit | ML-DSA-87 | 2 | 5/6 | ValueError: invalid compact certificate registry | 6 voters | ValueError: invalid compact certificate registry | 6 voters | yes |
+| 7 | precommit | ML-DSA-87 | 2 | 5/6 | ValueError: invalid compact certificate registry | 6 voters | ValueError: invalid compact certificate registry | 6 voters | yes |
+| 8 | precommit | SLH-DSA-SHA2-256s | 3 | 5/6 | ValueError: invalid compact certificate registry | 6 voters | ValueError: invalid compact certificate registry | 6 voters | yes |
+pq_wallet.snapshot main: {"ok": false, "error": "ValueError: invalid compact certificate registry"}
+pq_wallet.snapshot PR:   {"ok": true, "height": 8, "pairs": 0, "assets": 0}
+READERS_RESULT heights=8 pr_ok=8 main_ok=0 pr_errors=0 snapshot_main=error snapshot_pr=ok
+CHECK ok   PR readers: every height read with >= quorum voters, observer agrees, pq_wallet.snapshot ok
+
+RERUN_RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 27 ok, 0 FAIL
+# kept the out dir of this run
+## C. raw URLs pinned to 5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/edge_pr884.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/logs/f2-unpatched-dev05.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/logs/f2-unpatched-dev06.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/mutants_pr884.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/poll_patch.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/readers_pr884.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7/reviews/pr884-profile-votes/review-run.sh
+# raw URLs checked: 10
+
+FRESH CLONE 5cdcb5432d2feec0b17ea7eb731c6e9a6f5d86b7 fails=0
+exit=0
