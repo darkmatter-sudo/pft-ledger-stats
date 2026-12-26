@@ -1,0 +1,79 @@
+# supplytrend fresh clone | 2026-12-26T07:53:04Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ env GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <clone>/repo
+(exit 0)
+$ git checkout -q 9b022a05ca1c6eff7574f1371758200ccd14b10c
+(exit 0)
+$ git log -1 --format=%H\ %P\ %cI
+9b022a05ca1c6eff7574f1371758200ccd14b10c 3fe63c6f31b4ddf2e9e23024dcae744e9df1c9fe 2026-12-26T07:53:00+00:00
+(exit 0)
+$ git rev-parse b838c1da6f3eaf78600fd0e1a5395d87409483df\^\{commit\}
+b838c1da6f3eaf78600fd0e1a5395d87409483df
+(exit 0)
+$ git merge-base --is-ancestor b838c1da6f3eaf78600fd0e1a5395d87409483df 9b022a05ca1c6eff7574f1371758200ccd14b10c
+(exit 0)
+$ sh -c cd\ supplytrend\ \&\&\ sha256sum\ -c\ SHA256SUMS
+.gitignore: OK
+README.md: OK
+analyze_supplytrend.py: OK
+data/fresh-9234234/MANIFEST.json: OK
+data/fresh-9234234/header.json: OK
+data/fresh-9234234/public-header.json: OK
+data/fresh-9234234/state.jsonl.gz: OK
+data/inventory.json: OK
+data/verify.json: OK
+fresh_clone.sh: OK
+inventory_supplytrend.py: OK
+lib_supplytrend.py: OK
+mutants_supplytrend.py: OK
+report/REPORT.md: OK
+report/metrics.json: OK
+report/trend.csv: OK
+report/trend.png: OK
+ruff.toml: OK
+run_supplytrend.sh: OK
+verify_supplytrend.py: OK
+(exit 0)
+$ env TMPDIR=<home>/.cache <py> -B -m pytest -q -p no:cacheprovider tests/test_supplytrend.py
+......................                                                   [100%]
+22 passed in 11.36s
+(exit 0)
+$ ruff check supplytrend tests/test_supplytrend.py
+All checks passed!
+(exit 0)
+$ ruff format --check supplytrend/inventory_supplytrend.py supplytrend/verify_supplytrend.py supplytrend/analyze_supplytrend.py supplytrend/lib_supplytrend.py supplytrend/mutants_supplytrend.py tests/test_supplytrend.py
+6 files already formatted
+(exit 0)
+$ unshare -cn bash <clone>/offline.sh <clone>/repo b838c1da6f3eaf78600fd0e1a5395d87409483df <py> <clone>/rebuild
+link lo
+network: unreachable (curl rc=6)
+RESULT found=21 distinct=21 duplicates=0 conflicts=0 skipped=0
+RESULT snapshots=21 verified=20 excluded=1
+RESULT verified_rows=20 excluded=1
+(exit 0)
+$ cmp supplytrend/data/inventory.json <clone>/rebuild/inventory.json
+(exit 0)
+$ cmp supplytrend/data/verify.json <clone>/rebuild/verify.json
+(exit 0)
+$ cmp supplytrend/report/trend.csv <clone>/rebuild/report/trend.csv
+(exit 0)
+$ cmp supplytrend/report/metrics.json <clone>/rebuild/report/metrics.json
+(exit 0)
+$ cmp supplytrend/report/REPORT.md <clone>/rebuild/report/REPORT.md
+(exit 0)
+$ cmp supplytrend/report/trend.png <clone>/rebuild/report/trend.png
+(exit 0)
+$ sh -c sha256sum\ supplytrend/data/inventory.json\ supplytrend/data/verify.json\ supplytrend/report/\*\ <clone>/rebuild/inventory.json\ <clone>/rebuild/verify.json\ <clone>/rebuild/report/\*
+52459fdc73ef67c0a5dc0876f9598559a5f0559333e7ebac0eedc335845feefa  supplytrend/data/inventory.json
+ad854f29d9beb9327e30eb7b2bdb8e4f2d8e3778984245f32b2ac8360f30c9c0  supplytrend/data/verify.json
+f32392e265a47d1224e0f7ae7a0e5889d68cef73e1b2484171b127f544c61aff  supplytrend/report/REPORT.md
+507f386f3602403c30cd2636148628c43ec3ddc459cb3b5aea8c9e76eeef4479  supplytrend/report/metrics.json
+fab9a2c6d68e5dee85c775d851ce8d6922081fe873b27a70212bdd84bf5bf740  supplytrend/report/trend.csv
+5ae7e4667ba3b85c9d6dc07578e1eddff80e59a49b2bd5c1cc4ec91078c75e5f  supplytrend/report/trend.png
+52459fdc73ef67c0a5dc0876f9598559a5f0559333e7ebac0eedc335845feefa  <clone>/rebuild/inventory.json
+ad854f29d9beb9327e30eb7b2bdb8e4f2d8e3778984245f32b2ac8360f30c9c0  <clone>/rebuild/verify.json
+f32392e265a47d1224e0f7ae7a0e5889d68cef73e1b2484171b127f544c61aff  <clone>/rebuild/report/REPORT.md
+507f386f3602403c30cd2636148628c43ec3ddc459cb3b5aea8c9e76eeef4479  <clone>/rebuild/report/metrics.json
+fab9a2c6d68e5dee85c775d851ce8d6922081fe873b27a70212bdd84bf5bf740  <clone>/rebuild/report/trend.csv
+5ae7e4667ba3b85c9d6dc07578e1eddff80e59a49b2bd5c1cc4ec91078c75e5f  <clone>/rebuild/report/trend.png
+(exit 0)
+2026-12-26T07:54:44Z RESULT fails=0
