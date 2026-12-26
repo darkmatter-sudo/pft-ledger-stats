@@ -1,6 +1,6 @@
-# supplytrend recorded run | 2026-12-26T07:40:16Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+# supplytrend recorded run | 2026-12-26T07:47:46Z | Ubuntu 22.04.5 LTS | Python 3.10.12
 $ git rev-parse HEAD
-db5405f8d1e1e2440d634ec036345c02f8b72e15
+3fe63c6f31b4ddf2e9e23024dcae744e9df1c9fe
 (exit 0)
 $ git rev-parse b838c1da6f3eaf78600fd0e1a5395d87409483df\^\{commit\}
 b838c1da6f3eaf78600fd0e1a5395d87409483df
@@ -242,20 +242,20 @@ $ shellcheck supplytrend/run_supplytrend.sh supplytrend/fresh_clone.sh
 (exit 0)
 $ env TMPDIR=<home>/.cache <py> -B supplytrend/mutants_supplytrend.py
 TESTS tests/test_supplytrend.py
-CONTROL unmutated copy: rc=0 22 passed in 11.44s binary_fixture_copied=True
-CAUGHT S1 supply sum omits escrow: 10 failed, 12 passed in 13.38s | test_analyzer_drops_excluded_and_rebuilds_identically, test_clean_snapshots_verify, test_identical_copy_is_duplicate, test_metrics_known_answer ... (15.9s)
-CAUGHT S2 channel holds Amount, not Amount - Balance: 10 failed, 12 passed in 10.47s | test_analyzer_drops_excluded_and_rebuilds_identically, test_clean_snapshots_verify, test_identical_copy_is_duplicate, test_metrics_known_answer ... (12.4s)
-CAUGHT S3 native amount keeps the sign bit: 6 failed, 16 passed in 10.16s | test_address_and_native_amount_known_answers, test_analyzer_drops_excluded_and_rebuilds_identically, test_binary_fixture_reconciles_and_roots, test_clean_snapshots_verify ... (11.7s)
-CAUGHT M1 reserve not capped at the balance: 1 failed, 21 passed in 11.26s | test_reserve_capped_at_balance (12.6s)
-CAUGHT M2 Gini rank off by one: 1 failed, 21 passed in 15.60s | test_metrics_known_answer (17.3s)
-CAUGHT M3 top-N share from the smallest accounts: 1 failed, 21 passed in 12.75s | test_metrics_known_answer (15.6s)
-CAUGHT M4 band lower edge exclusive: 1 failed, 21 passed in 10.50s | test_metrics_known_answer (12.0s)
-CAUGHT M5 created/deleted accounts swapped: 2 failed, 20 passed in 11.60s | test_analyzer_drops_excluded_and_rebuilds_identically, test_delta_known_answer (13.0s)
-CAUGHT V1 header check ignores disagreeing records: 1 failed, 21 passed in 12.37s | test_one_disagreeing_record_beats_agreeing_ones (13.9s)
-CAUGHT V2 header records compare ledger_hash only: 1 failed, 21 passed in 10.81s | test_tamper_record_total_coins_disagrees (14.5s)
-CAUGHT V3 SHAMap root check always ok: 1 failed, 21 passed in 11.54s | test_tamper_binary_blob_fails_root_only (13.2s)
-CAUGHT I1 conflict check ignores content: 1 failed, 21 passed in 10.87s | test_differing_copy_is_conflict (12.3s)
-CAUGHT A1 analyzer keeps excluded snapshots: 1 failed, 21 passed in 11.16s | test_analyzer_drops_excluded_and_rebuilds_identically (12.6s)
+CONTROL unmutated copy: rc=0 22 passed in 9.84s binary_fixture_copied=True
+CAUGHT S1 supply sum omits escrow: 10 failed, 12 passed in 10.49s | test_analyzer_drops_excluded_and_rebuilds_identically, test_clean_snapshots_verify, test_identical_copy_is_duplicate, test_metrics_known_answer ... (12.0s)
+CAUGHT S2 channel holds Amount, not Amount - Balance: 10 failed, 12 passed in 10.81s | test_analyzer_drops_excluded_and_rebuilds_identically, test_clean_snapshots_verify, test_identical_copy_is_duplicate, test_metrics_known_answer ... (12.2s)
+CAUGHT S3 native amount keeps the sign bit: 6 failed, 16 passed in 19.50s | test_address_and_native_amount_known_answers, test_analyzer_drops_excluded_and_rebuilds_identically, test_binary_fixture_reconciles_and_roots, test_clean_snapshots_verify ... (21.3s)
+CAUGHT M1 reserve not capped at the balance: 1 failed, 21 passed in 13.15s | test_reserve_capped_at_balance (16.1s)
+CAUGHT M2 Gini rank off by one: 1 failed, 21 passed in 11.69s | test_metrics_known_answer (13.1s)
+CAUGHT M3 top-N share from the smallest accounts: 1 failed, 21 passed in 13.93s | test_metrics_known_answer (15.7s)
+CAUGHT M4 band lower edge exclusive: 1 failed, 21 passed in 12.41s | test_metrics_known_answer (15.3s)
+CAUGHT M5 created/deleted accounts swapped: 2 failed, 20 passed in 11.26s | test_analyzer_drops_excluded_and_rebuilds_identically, test_delta_known_answer (13.5s)
+CAUGHT V1 header check ignores disagreeing records: 1 failed, 21 passed in 10.62s | test_one_disagreeing_record_beats_agreeing_ones (12.2s)
+CAUGHT V2 header records compare ledger_hash only: 1 failed, 21 passed in 11.26s | test_tamper_record_total_coins_disagrees (12.9s)
+CAUGHT V3 SHAMap root check always ok: 1 failed, 21 passed in 14.58s | test_tamper_binary_blob_fails_root_only (16.1s)
+CAUGHT I1 conflict check ignores content: 1 failed, 21 passed in 12.99s | test_differing_copy_is_conflict (16.0s)
+CAUGHT A1 analyzer keeps excluded snapshots: 1 failed, 21 passed in 11.37s | test_analyzer_drops_excluded_and_rebuilds_identically (13.3s)
 MUTANTS 13 caught=13 CAUGHT=13
 RESULT: PASS (0 not caught)
 (exit 0)
@@ -269,7 +269,7 @@ a9770ed85d03ebe568a8b2ccf87dcc1141b4e22c81e5793e6d5d49ff4fe410c4  data/fresh-923
 e2a0a0108b99789fbe6abd9ac46a84331ef9bd471c20c04b4c53a11b3ac78c02  data/fresh-9234234/state.jsonl.gz
 52459fdc73ef67c0a5dc0876f9598559a5f0559333e7ebac0eedc335845feefa  data/inventory.json
 ad854f29d9beb9327e30eb7b2bdb8e4f2d8e3778984245f32b2ac8360f30c9c0  data/verify.json
-4078b1ea263b6f5a4462488b8b628c227f6d08bd9205049908af5a11b9062eae  fresh_clone.sh
+fba8fe676d8bd794c5cfd9fee0d73cf2292d8e4660f67173461a4fb4cba8347b  fresh_clone.sh
 1360a901ad689305cba5fd4706abe80ac22e0b3953669e04962763cdd59f80b9  inventory_supplytrend.py
 903140b6ff1a351bfc316272d0b8839d335b216b4a27e02f871c828b30da7861  lib_supplytrend.py
 ca7cda6a2976114c6a9e07a2e3bda0ef58a3f9fb4b4e1157af889676faa31fb1  mutants_supplytrend.py
@@ -281,4 +281,4 @@ fab9a2c6d68e5dee85c775d851ce8d6922081fe873b27a70212bdd84bf5bf740  report/trend.c
 93686d55fd498f2efe7e824b73d6d2c42fe5024ad187b47fee9b97629c207a0a  run_supplytrend.sh
 8714d3b9e446aee125096e181977d365293a28caf5e49c4d6e1d6933c7e84e98  verify_supplytrend.py
 (exit 0)
-2026-12-26T07:44:54Z RESULT fails=0
+2026-12-26T07:52:42Z RESULT fails=0
