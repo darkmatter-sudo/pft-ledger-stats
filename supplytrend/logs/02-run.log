@@ -1,0 +1,284 @@
+# supplytrend recorded run | 2026-12-26T07:40:16Z | Ubuntu 22.04.5 LTS | Python 3.10.12
+$ git rev-parse HEAD
+db5405f8d1e1e2440d634ec036345c02f8b72e15
+(exit 0)
+$ git rev-parse b838c1da6f3eaf78600fd0e1a5395d87409483df\^\{commit\}
+b838c1da6f3eaf78600fd0e1a5395d87409483df
+(exit 0)
+$ git status --short --untracked-files=no
+(exit 0)
+$ <py> -B supplytrend/inventory_supplytrend.py --repo . --pin b838c1da6f3eaf78600fd0e1a5395d87409483df --fresh supplytrend/data/fresh-9234234 --out supplytrend/data/inventory.json
+FOUND json   idx=7570042 rows=4926 blob=d4230808fd83fe4f27b2810ed92f3d14ca47b9e5 path=acctchurn/data/snapshot-7570042.jsonl.gz
+FOUND json   idx=7598607 rows=4944 blob=82cb30d8f3d9195a0468d03e00f6953cf4e83339 path=acctchurn/data/snapshot-7598607.jsonl.gz
+FOUND json   idx=7429722 rows=4850 blob=ebbac0942cb94c1f78c3cfc9ff7e0d76b25767f0 path=data/state/snapshot-7429722.jsonl.gz
+FOUND binary idx=8871608 rows=5681 blob=783a68a11805eef1227b51eb2734a4222c2c20fb path=delres/data/live-1/snapshot/state.jsonl.gz
+FOUND binary idx=8733764 rows=5601 blob=3c981b377e6a7e0833181f1439e60086c8399d5e path=dirgraph/data/live-1/snapshot/state.jsonl.gz
+FOUND json   idx=7874004 rows=5106 blob=21d780e0575b2ec40db568b322a42c88fec83d80 path=dormancy/data/A/snapshot-7874004.jsonl.gz
+FOUND json   idx=7902546 rows=5113 blob=3cedc62758786de2004e25893851e67ee8bb276a path=dormancy/data/B/snapshot-7902546.jsonl.gz
+FOUND json   idx=7741387 rows=5024 blob=6f8457bf09986331a5fb769a61e1ee7700edf3a3 path=growth/data/snapA/snapshot-7741387.jsonl.gz
+FOUND json   idx=7769949 rows=5048 blob=23fa4b05484ff7df105a437799369e5c4b7fffc0 path=growth/data/snapB/snapshot-7769949.jsonl.gz
+FOUND json   idx=7614111 rows=4963 blob=9a01e78c340bb27f6fc7c265d6631ad27bdced24 path=keyposture/data/snapshot-7614111.jsonl.gz
+FOUND json   idx=7643241 rows=4978 blob=e5b49249030dc5214cd27ad2fde45ba8abb4d4cb path=keyposture/data/snapshot-7643241.jsonl.gz
+FOUND json   idx=7599848 rows=4946 blob=7de0e393616b4f551484c73d8eb8fbee203392ed path=nftflow/data/snapshot-7599848.jsonl.gz
+FOUND json   idx=7628391 rows=4977 blob=9d0fa2497000d1d888fc2041f03745061dc099ee path=nftflow/data/snapshot-7628391.jsonl.gz
+FOUND json   idx=7907362 rows=5117 blob=c743ee40b7a5b2ec163f9880b6c9c24d9142855b path=objlife/data/A/snapshot-7907362.jsonl.gz
+FOUND json   idx=7935917 rows=5136 blob=714333ac06e13f76138eddd76140128460047160 path=objlife/data/B/snapshot-7935917.jsonl.gz
+FOUND json   idx=7685509 rows=4995 blob=7abc3876f00eec4a52a87d18c40792142316cf34 path=payflow/data/snapA/snapshot-7685509.jsonl.gz
+FOUND json   idx=7714380 rows=5011 blob=069592823c0e86e52b59eb9903c2ff3146bfb06b path=payflow/data/snapB/snapshot-7714380.jsonl.gz
+FOUND binary idx=8290390 rows=5334 blob=cffa5ef1094b38596aeaf638ee9f12f5fc3cd242 path=statehash/data/A/state.jsonl.gz
+FOUND binary idx=8319190 rows=5351 blob=dd468386417a4c1039f7f112ea78017638c748e8 path=statehash/data/B/state.jsonl.gz
+FOUND binary idx=8733429 rows=5597 blob=2d280c33484544a88bb4f1d43b7224f448cd143e path=tests/fixtures/dirgraph/8733429/state.jsonl.gz
+FOUND binary idx=9234234 rows=5808 blob=None path=supplytrend/data/fresh-9234234/state.jsonl.gz
+RESULT found=21 distinct=21 duplicates=0 conflicts=0 skipped=0
+(exit 0)
+$ <py> -B supplytrend/verify_supplytrend.py --repo . --inventory supplytrend/data/inventory.json --out supplytrend/data/verify.json
+CHECK idx=7429722 decode ok rows=4850 collector_count=4850
+CHECK idx=7429722 supply ok total_coins=99999999969468888 accounts=99999999969468888 escrow=0 paychan=0 diff=0
+CHECK idx=7429722 header ok agree=1 disagree=0
+HEADER_RECORD idx=7429722 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=state/report/report.json
+SNAPSHOT idx=7429722 VERIFIED
+CHECK idx=7570042 decode ok rows=4926 collector_count=4926
+CHECK idx=7570042 supply ok total_coins=99999999968988550 accounts=99999999968988550 escrow=0 paychan=0 diff=0
+CHECK idx=7570042 header ok agree=1 disagree=0
+HEADER_RECORD idx=7570042 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=acctchurn/data/diff.json
+SNAPSHOT idx=7570042 VERIFIED
+CHECK idx=7598607 decode ok rows=4944 collector_count=4944
+CHECK idx=7598607 supply ok total_coins=99999999968890094 accounts=99999999968890094 escrow=0 paychan=0 diff=0
+CHECK idx=7598607 header ok agree=2 disagree=0
+HEADER_RECORD idx=7598607 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=acctchurn/data/diff.json
+HEADER_RECORD idx=7598607 agree fields=ledger_hash,ledger_index path=acctchurn/data/fees-ledgers.csv
+SNAPSHOT idx=7598607 VERIFIED
+CHECK idx=7599848 decode ok rows=4946 collector_count=4946
+CHECK idx=7599848 supply ok total_coins=99999999968885660 accounts=99999999968885660 escrow=0 paychan=0 diff=0
+CHECK idx=7599848 header ok agree=3 disagree=0
+HEADER_RECORD idx=7599848 agree fields=close_time_iso,ledger_hash,ledger_index path=nftflow/data/drill-1/drill/ledgers.csv
+HEADER_RECORD idx=7599848 agree fields=close_time_iso,ledger_hash,ledger_index path=nftflow/data/drill-1/ref/ledgers.csv
+HEADER_RECORD idx=7599848 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=nftflow/data/snapA-state.json
+SNAPSHOT idx=7599848 VERIFIED
+CHECK idx=7614111 decode ok rows=4963 collector_count=4963
+CHECK idx=7614111 supply ok total_coins=99999999968835064 accounts=99999999968835064 escrow=0 paychan=0 diff=0
+CHECK idx=7614111 header ok agree=5 disagree=0
+HEADER_RECORD idx=7614111 agree fields=ledger_hash,ledger_index path=keyposture/data/reconcile.json
+HEADER_RECORD idx=7614111 agree fields=ledger_hash,ledger_index path=keyposture/data/snapA-count.json
+HEADER_RECORD idx=7614111 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=keyposture/data/snapA-state.json
+HEADER_RECORD idx=7614111 agree fields=ledger_hash,ledger_index path=keyposture/data/stats.json
+HEADER_RECORD idx=7614111 agree fields=close_time_iso,ledger_hash,ledger_index path=nftflow/data/tx/ledgers.csv
+SNAPSHOT idx=7614111 VERIFIED
+CHECK idx=7628391 decode ok rows=4977 collector_count=4977
+CHECK idx=7628391 supply ok total_coins=99999999968786208 accounts=99999999968786208 escrow=0 paychan=0 diff=0
+CHECK idx=7628391 header ok agree=3 disagree=0
+HEADER_RECORD idx=7628391 agree fields=close_time_iso,ledger_hash,ledger_index path=keyposture/data/tx/ledgers.csv
+HEADER_RECORD idx=7628391 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=nftflow/data/snapB-state.json
+HEADER_RECORD idx=7628391 agree fields=close_time_iso,ledger_hash,ledger_index path=nftflow/data/tx/ledgers.csv
+SNAPSHOT idx=7628391 VERIFIED
+CHECK idx=7643241 decode ok rows=4978 collector_count=4978
+CHECK idx=7643241 supply ok total_coins=99999999968735464 accounts=99999999968735464 escrow=0 paychan=0 diff=0
+CHECK idx=7643241 header ok agree=6 disagree=0
+HEADER_RECORD idx=7643241 agree fields=ledger_hash,ledger_index path=keyposture/data/reconcile.json
+HEADER_RECORD idx=7643241 agree fields=ledger_hash,ledger_index path=keyposture/data/snapB-count.json
+HEADER_RECORD idx=7643241 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=keyposture/data/snapB-state.json
+HEADER_RECORD idx=7643241 agree fields=ledger_hash,ledger_index path=keyposture/data/stats.json
+HEADER_RECORD idx=7643241 agree fields=close_time_iso,ledger_hash,ledger_index path=keyposture/data/tx/ledgers.csv
+HEADER_RECORD idx=7643241 agree fields=close_time_iso,ledger_hash,ledger_index path=senders/data/tx/ledgers.csv
+SNAPSHOT idx=7643241 VERIFIED
+CHECK idx=7685509 decode ok rows=4995 collector_count=4995
+CHECK idx=7685509 supply ok total_coins=99999999968590182 accounts=99999999968590182 escrow=0 paychan=0 diff=0
+CHECK idx=7685509 header ok agree=4 disagree=0
+HEADER_RECORD idx=7685509 agree fields=ledger_hash,ledger_index path=payflow/data/payflow.json
+HEADER_RECORD idx=7685509 agree fields=ledger_hash,ledger_index,total_coins path=payflow/data/reconcile.json
+HEADER_RECORD idx=7685509 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=payflow/data/snapA/state.json
+HEADER_RECORD idx=7685509 agree fields=close_time_iso,ledger_hash,ledger_index path=senders/data/tx/ledgers.csv
+SNAPSHOT idx=7685509 VERIFIED
+CHECK idx=7714380 decode ok rows=5011 collector_count=5011
+CHECK idx=7714380 supply ok total_coins=99999999968490058 accounts=99999999968490058 escrow=0 paychan=0 diff=0
+CHECK idx=7714380 header ok agree=4 disagree=0
+HEADER_RECORD idx=7714380 agree fields=ledger_hash,ledger_index,total_coins path=payflow/data/reconcile.json
+HEADER_RECORD idx=7714380 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=payflow/data/snapB/state.json
+HEADER_RECORD idx=7714380 agree fields=close_time_iso,ledger_hash,ledger_index path=payflow/data/tx/ledgers.csv
+HEADER_RECORD idx=7714380 agree fields=close_time_iso,ledger_hash,ledger_index path=senders/data/tx/ledgers.csv
+SNAPSHOT idx=7714380 VERIFIED
+CHECK idx=7741387 decode ok rows=5024 collector_count=5024
+CHECK idx=7741387 supply ok total_coins=99999999968396802 accounts=99999999968396802 escrow=0 paychan=0 diff=0
+CHECK idx=7741387 header FAIL agree=0 disagree=0 (no second committed header record at the pin)
+SNAPSHOT idx=7741387 EXCLUDED failed: header
+CHECK idx=7769949 decode ok rows=5048 collector_count=5048
+CHECK idx=7769949 supply ok total_coins=99999999968297312 accounts=99999999968297312 escrow=0 paychan=0 diff=0
+CHECK idx=7769949 header ok agree=3 disagree=0
+HEADER_RECORD idx=7769949 agree fields=ledger_hash,ledger_index path=dormancy/data/anchors.csv
+HEADER_RECORD idx=7769949 agree fields=ledger_hash,ledger_index path=growth/data/statebytes/statebytes-7769949.json
+HEADER_RECORD idx=7769949 agree fields=close_time_iso,ledger_hash,ledger_index path=growth/data/tx/ledgers.csv
+SNAPSHOT idx=7769949 VERIFIED
+CHECK idx=7874004 decode ok rows=5106 collector_count=5106
+CHECK idx=7874004 supply ok total_coins=99999999967938708 accounts=99999999967938708 escrow=0 paychan=0 diff=0
+CHECK idx=7874004 header ok agree=6 disagree=0
+HEADER_RECORD idx=7874004 agree fields=ledger_hash,ledger_index path=dormancy/data/A/crosscheck-A-inrange-seed1.jsonl
+HEADER_RECORD idx=7874004 agree fields=ledger_hash,ledger_index path=dormancy/data/A/crosscheck-A-inrange89-seed1.jsonl
+HEADER_RECORD idx=7874004 agree fields=ledger_hash,ledger_index path=dormancy/data/A/crosscheck-A-random-seed1.jsonl
+HEADER_RECORD idx=7874004 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=dormancy/data/A/state.json
+HEADER_RECORD idx=7874004 agree fields=ledger_hash,ledger_index path=dormancy/data/headers.jsonl
+HEADER_RECORD idx=7874004 agree fields=ledger_hash,ledger_index,total_coins path=dormancy/report/dormancy.json
+SNAPSHOT idx=7874004 VERIFIED
+CHECK idx=7902546 decode ok rows=5113 collector_count=5113
+CHECK idx=7902546 supply ok total_coins=99999999967839710 accounts=99999999967839710 escrow=0 paychan=0 diff=0
+CHECK idx=7902546 header ok agree=5 disagree=0
+HEADER_RECORD idx=7902546 agree fields=ledger_hash,ledger_index path=dormancy/data/B/crosscheck-B-inrange75-seed1.jsonl
+HEADER_RECORD idx=7902546 agree fields=ledger_hash,ledger_index path=dormancy/data/B/crosscheck-B-random-seed1.jsonl
+HEADER_RECORD idx=7902546 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=dormancy/data/B/state.json
+HEADER_RECORD idx=7902546 agree fields=ledger_hash,ledger_index path=dormancy/data/headers.jsonl
+HEADER_RECORD idx=7902546 agree fields=ledger_hash,ledger_index,total_coins path=dormancy/report/dormancy.json
+SNAPSHOT idx=7902546 VERIFIED
+CHECK idx=7907362 decode ok rows=5117 collector_count=5117
+CHECK idx=7907362 supply ok total_coins=99999999967823266 accounts=99999999967823266 escrow=0 paychan=0 diff=0
+CHECK idx=7907362 header ok agree=5 disagree=0
+HEADER_RECORD idx=7907362 agree fields=ledger_hash,ledger_index path=objlife/data/A/crosscheck-A.jsonl
+HEADER_RECORD idx=7907362 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=objlife/data/A/crosscheck-A.jsonl
+HEADER_RECORD idx=7907362 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=objlife/data/A/objlife-7907362.jsonl
+HEADER_RECORD idx=7907362 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=objlife/data/A/state.json
+HEADER_RECORD idx=7907362 agree fields=close_time_iso,ledger_hash,ledger_index path=objlife/data/analysis.json
+SNAPSHOT idx=7907362 VERIFIED
+CHECK idx=7935917 decode ok rows=5136 collector_count=5136
+CHECK idx=7935917 supply ok total_coins=99999999967725994 accounts=99999999967725994 escrow=0 paychan=0 diff=0
+CHECK idx=7935917 header ok agree=6 disagree=0
+HEADER_RECORD idx=7935917 agree fields=ledger_hash,ledger_index path=objlife/data/B/crosscheck-B.jsonl
+HEADER_RECORD idx=7935917 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=objlife/data/B/crosscheck-B.jsonl
+HEADER_RECORD idx=7935917 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=objlife/data/B/objlife-7935917.jsonl
+HEADER_RECORD idx=7935917 agree fields=close_time_iso,ledger_hash,ledger_index,total_coins path=objlife/data/B/state.json
+HEADER_RECORD idx=7935917 agree fields=close_time_iso,ledger_hash,ledger_index path=objlife/data/analysis.json
+HEADER_RECORD idx=7935917 agree fields=close_time_iso,ledger_hash,ledger_index path=objlife/data/tx/ledgers.csv
+SNAPSHOT idx=7935917 VERIFIED
+CHECK idx=8290390 decode ok rows=5334 collector_count=5334 manifest_sha256=match
+CHECK idx=8290390 supply ok total_coins=99999999966501484 accounts=99999999966501484 escrow=0 paychan=0 diff=0
+CHECK idx=8290390 header_hash ok sha512half(LWR||header_hex)=090151EA6A5C75F58998DD3BBDC6DBFE908F15EAED671B541A70F67632987850
+CHECK idx=8290390 header_fields ok seq/total_coins/account_hash in header_hex
+CHECK idx=8290390 shamap_root ok rebuilt=D38E87E4E7A53EF689574E7962540559A490D7E4A3C01E1F0CB79C57F6D608B4 account_hash=D38E87E4E7A53EF689574E7962540559A490D7E4A3C01E1F0CB79C57F6D608B4
+CHECK idx=8290390 header ok agree=4 disagree=0
+HEADER_RECORD idx=8290390 agree fields=ledger_hash,ledger_index path=statehash/data/cap/ledgers.jsonl.gz
+HEADER_RECORD idx=8290390 agree fields=ledger_hash,ledger_index path=statehash/report/structure.json
+HEADER_RECORD idx=8290390 agree fields=ledger_hash,ledger_index path=tests/fixtures/statehash/cap.jsonl.gz
+HEADER_RECORD idx=8290390 agree fields=account_hash,ledger_hash path=public-header.json (public RPC at capture)
+SNAPSHOT idx=8290390 VERIFIED
+CHECK idx=8319190 decode ok rows=5351 collector_count=5351 manifest_sha256=match
+CHECK idx=8319190 supply ok total_coins=99999999966403520 accounts=99999999966403520 escrow=0 paychan=0 diff=0
+CHECK idx=8319190 header_hash ok sha512half(LWR||header_hex)=3E0C84002CAEDA4509B84E73F6B7F55949E9B5D0DDAC0E6950C5C88BBC1CE46B
+CHECK idx=8319190 header_fields ok seq/total_coins/account_hash in header_hex
+CHECK idx=8319190 shamap_root ok rebuilt=6B19F199B08B7307D10CB49ED584226B113CF71E1A4C939EC89BE145F1C87F24 account_hash=6B19F199B08B7307D10CB49ED584226B113CF71E1A4C939EC89BE145F1C87F24
+CHECK idx=8319190 header ok agree=3 disagree=0
+HEADER_RECORD idx=8319190 agree fields=ledger_hash,ledger_index path=statehash/data/cap/ledgers.jsonl.gz
+HEADER_RECORD idx=8319190 agree fields=ledger_hash,ledger_index path=statehash/report/structure.json
+HEADER_RECORD idx=8319190 agree fields=account_hash,ledger_hash path=public-header.json (public RPC at capture)
+SNAPSHOT idx=8319190 VERIFIED
+CHECK idx=8733429 decode ok rows=5597 collector_count=5597 manifest_sha256=match
+CHECK idx=8733429 supply ok total_coins=99999999964992466 accounts=99999999964992466 escrow=0 paychan=0 diff=0
+CHECK idx=8733429 header_hash ok sha512half(LWR||header_hex)=0FB8E49E4CF0D894E2636C0B81E34E72002F91D36D2635BAACFFFE569E68D256
+CHECK idx=8733429 header_fields ok seq/total_coins/account_hash in header_hex
+CHECK idx=8733429 shamap_root ok rebuilt=944C2CD8D2D264BFCDD15850839E54AA468F64BF81E961794D2B7D39ECC839A8 account_hash=944C2CD8D2D264BFCDD15850839E54AA468F64BF81E961794D2B7D39ECC839A8
+CHECK idx=8733429 header ok agree=1 disagree=0
+HEADER_RECORD idx=8733429 agree fields=account_hash,ledger_hash path=public-header.json (public RPC at capture)
+SNAPSHOT idx=8733429 VERIFIED
+CHECK idx=8733764 decode ok rows=5601 collector_count=5601 manifest_sha256=match
+CHECK idx=8733764 supply ok total_coins=99999999964991266 accounts=99999999964991266 escrow=0 paychan=0 diff=0
+CHECK idx=8733764 header_hash ok sha512half(LWR||header_hex)=7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F
+CHECK idx=8733764 header_fields ok seq/total_coins/account_hash in header_hex
+CHECK idx=8733764 shamap_root ok rebuilt=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480 account_hash=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480
+CHECK idx=8733764 header ok agree=3 disagree=0
+HEADER_RECORD idx=8733764 agree fields=ledger_hash,ledger_index path=dirgraph/data/live-1/crosscheck.json
+HEADER_RECORD idx=8733764 agree fields=ledger_hash,ledger_index path=dirgraph/data/live-1/summary.json
+HEADER_RECORD idx=8733764 agree fields=account_hash,ledger_hash path=public-header.json (public RPC at capture)
+SNAPSHOT idx=8733764 VERIFIED
+CHECK idx=8871608 decode ok rows=5681 collector_count=5681 manifest_sha256=match
+CHECK idx=8871608 supply ok total_coins=99999999964567894 accounts=99999999964567894 escrow=0 paychan=0 diff=0
+CHECK idx=8871608 header_hash ok sha512half(LWR||header_hex)=4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3
+CHECK idx=8871608 header_fields ok seq/total_coins/account_hash in header_hex
+CHECK idx=8871608 shamap_root ok rebuilt=8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE account_hash=8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE
+CHECK idx=8871608 header ok agree=2 disagree=0
+HEADER_RECORD idx=8871608 agree fields=close_time_iso,ledger_hash,ledger_index path=delres/data/live-1/summary.json
+HEADER_RECORD idx=8871608 agree fields=account_hash,ledger_hash path=public-header.json (public RPC at capture)
+SNAPSHOT idx=8871608 VERIFIED
+CHECK idx=9234234 decode ok rows=5808 collector_count=5808 manifest_sha256=match
+CHECK idx=9234234 supply ok total_coins=99999999963673876 accounts=99999999963673876 escrow=0 paychan=0 diff=0
+CHECK idx=9234234 header_hash ok sha512half(LWR||header_hex)=2B16CEA9AE18602A17D5646ED176125D5788087E25D01B00638C2B56F0C73697
+CHECK idx=9234234 header_fields ok seq/total_coins/account_hash in header_hex
+CHECK idx=9234234 shamap_root ok rebuilt=5136EA564E97770E3A4E578C920F110ABE80A753B13D8ACA20558CBFF9837D91 account_hash=5136EA564E97770E3A4E578C920F110ABE80A753B13D8ACA20558CBFF9837D91
+CHECK idx=9234234 header ok agree=1 disagree=0
+HEADER_RECORD idx=9234234 agree fields=account_hash,ledger_hash path=public-header.json (public RPC at capture)
+SNAPSHOT idx=9234234 VERIFIED
+RESULT snapshots=21 verified=20 excluded=1
+(exit 0)
+$ <py> -B supplytrend/analyze_supplytrend.py --repo . --inventory supplytrend/data/inventory.json --verify supplytrend/data/verify.json --out supplytrend/report --chart
+ROW idx=7429722 total_coins=99999999969468888 accounts=4331 reserve_locked=44009999768 circulating=99999955959469120 gini=0.999685 top10=0.994839 burned=None
+ROW idx=7570042 total_coins=99999999968988550 accounts=4408 reserve_locked=44773999768 circulating=99999955194988782 gini=0.99969 top10=0.994838 burned=480338
+ROW idx=7598607 total_coins=99999999968890094 accounts=4423 reserve_locked=44929999768 circulating=99999955038890326 gini=0.999692 top10=0.994838 burned=98456
+ROW idx=7599848 total_coins=99999999968885660 accounts=4424 reserve_locked=44941999768 circulating=99999955026885892 gini=0.999692 top10=0.994838 burned=4434
+ROW idx=7614111 total_coins=99999999968835064 accounts=4433 reserve_locked=45045999768 circulating=99999954922835296 gini=0.999692 top10=0.994838 burned=50596
+ROW idx=7628391 total_coins=99999999968786208 accounts=4439 reserve_locked=45121999768 circulating=99999954846786440 gini=0.999693 top10=0.994838 burned=48856
+ROW idx=7643241 total_coins=99999999968735464 accounts=4448 reserve_locked=45195999768 circulating=99999954772735696 gini=0.999693 top10=0.994838 burned=50744
+ROW idx=7685509 total_coins=99999999968590182 accounts=4472 reserve_locked=45419999768 circulating=99999954548590414 gini=0.999695 top10=0.994838 burned=145282
+ROW idx=7714380 total_coins=99999999968490058 accounts=4487 reserve_locked=45571999768 circulating=99999954396490290 gini=0.999696 top10=0.994838 burned=100124
+ROW idx=7769949 total_coins=99999999968297312 accounts=4519 reserve_locked=45899999768 circulating=99999954068297544 gini=0.999698 top10=0.994838 burned=192746
+ROW idx=7874004 total_coins=99999999967938708 accounts=4573 reserve_locked=46443999768 circulating=99999953523938940 gini=0.999702 top10=0.994837 burned=358604
+ROW idx=7902546 total_coins=99999999967839710 accounts=4586 reserve_locked=46561999768 circulating=99999953405839942 gini=0.999702 top10=0.994837 burned=98998
+ROW idx=7907362 total_coins=99999999967823266 accounts=4588 reserve_locked=46585999768 circulating=99999953381823498 gini=0.999702 top10=0.994837 burned=16444
+ROW idx=7935917 total_coins=99999999967725994 accounts=4609 reserve_locked=46789999768 circulating=99999953177726226 gini=0.999704 top10=0.994836 burned=97272
+ROW idx=8290390 total_coins=99999999966501484 accounts=4793 reserve_locked=48645999780 circulating=99999951320501704 gini=0.999715 top10=0.994834 burned=1224510
+ROW idx=8319190 total_coins=99999999966403520 accounts=4809 reserve_locked=48807999780 circulating=99999951158403740 gini=0.999716 top10=0.994834 burned=97964
+ROW idx=8733429 total_coins=99999999964992466 accounts=5065 reserve_locked=51335999780 circulating=99999948628992686 gini=0.99973 top10=0.994833 burned=1411054
+ROW idx=8733764 total_coins=99999999964991266 accounts=5066 reserve_locked=51351999780 circulating=99999948612991486 gini=0.99973 top10=0.994833 burned=1200
+ROW idx=8871608 total_coins=99999999964567894 accounts=5136 reserve_locked=52067999780 circulating=99999947896568114 gini=0.999734 top10=0.994832 burned=423372
+ROW idx=9234234 total_coins=99999999963673876 accounts=5281 reserve_locked=53471999780 circulating=99999946491674096 gini=0.999741 top10=0.994832 burned=894018
+EXCLUDED idx=7741387 failed: header
+RESULT verified_rows=20 excluded=1
+(exit 0)
+$ env TMPDIR=<home>/.cache <py> -B -m pytest -q -p no:cacheprovider tests/test_supplytrend.py
+......................                                                   [100%]
+22 passed in 11.06s
+(exit 0)
+$ ruff check supplytrend tests/test_supplytrend.py
+All checks passed!
+(exit 0)
+$ ruff format --check supplytrend/analyze_supplytrend.py supplytrend/inventory_supplytrend.py supplytrend/lib_supplytrend.py supplytrend/mutants_supplytrend.py supplytrend/verify_supplytrend.py tests/test_supplytrend.py
+6 files already formatted
+(exit 0)
+$ shellcheck supplytrend/run_supplytrend.sh supplytrend/fresh_clone.sh
+(exit 0)
+$ env TMPDIR=<home>/.cache <py> -B supplytrend/mutants_supplytrend.py
+TESTS tests/test_supplytrend.py
+CONTROL unmutated copy: rc=0 22 passed in 11.44s binary_fixture_copied=True
+CAUGHT S1 supply sum omits escrow: 10 failed, 12 passed in 13.38s | test_analyzer_drops_excluded_and_rebuilds_identically, test_clean_snapshots_verify, test_identical_copy_is_duplicate, test_metrics_known_answer ... (15.9s)
+CAUGHT S2 channel holds Amount, not Amount - Balance: 10 failed, 12 passed in 10.47s | test_analyzer_drops_excluded_and_rebuilds_identically, test_clean_snapshots_verify, test_identical_copy_is_duplicate, test_metrics_known_answer ... (12.4s)
+CAUGHT S3 native amount keeps the sign bit: 6 failed, 16 passed in 10.16s | test_address_and_native_amount_known_answers, test_analyzer_drops_excluded_and_rebuilds_identically, test_binary_fixture_reconciles_and_roots, test_clean_snapshots_verify ... (11.7s)
+CAUGHT M1 reserve not capped at the balance: 1 failed, 21 passed in 11.26s | test_reserve_capped_at_balance (12.6s)
+CAUGHT M2 Gini rank off by one: 1 failed, 21 passed in 15.60s | test_metrics_known_answer (17.3s)
+CAUGHT M3 top-N share from the smallest accounts: 1 failed, 21 passed in 12.75s | test_metrics_known_answer (15.6s)
+CAUGHT M4 band lower edge exclusive: 1 failed, 21 passed in 10.50s | test_metrics_known_answer (12.0s)
+CAUGHT M5 created/deleted accounts swapped: 2 failed, 20 passed in 11.60s | test_analyzer_drops_excluded_and_rebuilds_identically, test_delta_known_answer (13.0s)
+CAUGHT V1 header check ignores disagreeing records: 1 failed, 21 passed in 12.37s | test_one_disagreeing_record_beats_agreeing_ones (13.9s)
+CAUGHT V2 header records compare ledger_hash only: 1 failed, 21 passed in 10.81s | test_tamper_record_total_coins_disagrees (14.5s)
+CAUGHT V3 SHAMap root check always ok: 1 failed, 21 passed in 11.54s | test_tamper_binary_blob_fails_root_only (13.2s)
+CAUGHT I1 conflict check ignores content: 1 failed, 21 passed in 10.87s | test_differing_copy_is_conflict (12.3s)
+CAUGHT A1 analyzer keeps excluded snapshots: 1 failed, 21 passed in 11.16s | test_analyzer_drops_excluded_and_rebuilds_identically (12.6s)
+MUTANTS 13 caught=13 CAUGHT=13
+RESULT: PASS (0 not caught)
+(exit 0)
+$ sh -c $'cd "$1" && git ls-files -co --exclude-standard . | grep -v -e "^SHA256SUMS$" -e "^logs/" | LC_ALL=C sort |\n\txargs sha256sum >"$HOME/.cache/supplytrend.sums" && mv "$HOME/.cache/supplytrend.sums" SHA256SUMS && cat SHA256SUMS' _ supplytrend
+070264ac597138c3643f8af67e53ec704addc441c0f8edae394cbaf3a68759fa  .gitignore
+4d0d1a107f2df030e7e1a974c5afb14454d7a374c4ec387f51faae3a57f9c01d  README.md
+7d8988e102e1758ecbe8c1f0d15dc6a7a47bc39c660adc0aedbd9802a08990ea  analyze_supplytrend.py
+325fb81ca02da55102bcd504423ea7aef11737d76aa3998191b0ea29cdd2b4ce  data/fresh-9234234/MANIFEST.json
+398a781bfdf268ea66f20c06cb0039a35d7cd0dce5082da3621363ffa29d3fb7  data/fresh-9234234/header.json
+a9770ed85d03ebe568a8b2ccf87dcc1141b4e22c81e5793e6d5d49ff4fe410c4  data/fresh-9234234/public-header.json
+e2a0a0108b99789fbe6abd9ac46a84331ef9bd471c20c04b4c53a11b3ac78c02  data/fresh-9234234/state.jsonl.gz
+52459fdc73ef67c0a5dc0876f9598559a5f0559333e7ebac0eedc335845feefa  data/inventory.json
+ad854f29d9beb9327e30eb7b2bdb8e4f2d8e3778984245f32b2ac8360f30c9c0  data/verify.json
+4078b1ea263b6f5a4462488b8b628c227f6d08bd9205049908af5a11b9062eae  fresh_clone.sh
+1360a901ad689305cba5fd4706abe80ac22e0b3953669e04962763cdd59f80b9  inventory_supplytrend.py
+903140b6ff1a351bfc316272d0b8839d335b216b4a27e02f871c828b30da7861  lib_supplytrend.py
+ca7cda6a2976114c6a9e07a2e3bda0ef58a3f9fb4b4e1157af889676faa31fb1  mutants_supplytrend.py
+f32392e265a47d1224e0f7ae7a0e5889d68cef73e1b2484171b127f544c61aff  report/REPORT.md
+507f386f3602403c30cd2636148628c43ec3ddc459cb3b5aea8c9e76eeef4479  report/metrics.json
+fab9a2c6d68e5dee85c775d851ce8d6922081fe873b27a70212bdd84bf5bf740  report/trend.csv
+5ae7e4667ba3b85c9d6dc07578e1eddff80e59a49b2bd5c1cc4ec91078c75e5f  report/trend.png
+3d6aa95c0e16dc33390e50c506e55f78dd575e9c05f6dda2215d5f48c9babaf3  ruff.toml
+93686d55fd498f2efe7e824b73d6d2c42fe5024ad187b47fee9b97629c207a0a  run_supplytrend.sh
+8714d3b9e446aee125096e181977d365293a28caf5e49c4d6e1d6933c7e84e98  verify_supplytrend.py
+(exit 0)
+2026-12-26T07:44:54Z RESULT fails=0

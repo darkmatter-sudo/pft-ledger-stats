@@ -1,0 +1,1237 @@
+{
+ "pin": "b838c1da6f3eaf78600fd0e1a5395d87409483df",
+ "snapshots": [
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4850 collector_count=4850",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999969468888 accounts=99999999969468888 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=1 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "state/report/report.json"
+    }
+   ],
+   "ledger_index": 7429722,
+   "path": "data/state/snapshot-7429722.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4926 collector_count=4926",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968988550 accounts=99999999968988550 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=1 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "acctchurn/data/diff.json"
+    }
+   ],
+   "ledger_index": 7570042,
+   "path": "acctchurn/data/snapshot-7570042.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4944 collector_count=4944",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968890094 accounts=99999999968890094 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=2 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "acctchurn/data/diff.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "acctchurn/data/fees-ledgers.csv"
+    }
+   ],
+   "ledger_index": 7598607,
+   "path": "acctchurn/data/snapshot-7598607.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4946 collector_count=4946",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968885660 accounts=99999999968885660 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=3 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "nftflow/data/drill-1/drill/ledgers.csv"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "nftflow/data/drill-1/ref/ledgers.csv"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "nftflow/data/snapA-state.json"
+    }
+   ],
+   "ledger_index": 7599848,
+   "path": "nftflow/data/snapshot-7599848.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4963 collector_count=4963",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968835064 accounts=99999999968835064 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=5 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/reconcile.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/snapA-count.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "keyposture/data/snapA-state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/stats.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "nftflow/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7614111,
+   "path": "keyposture/data/snapshot-7614111.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4977 collector_count=4977",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968786208 accounts=99999999968786208 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=3 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/tx/ledgers.csv"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "nftflow/data/snapB-state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "nftflow/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7628391,
+   "path": "nftflow/data/snapshot-7628391.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4978 collector_count=4978",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968735464 accounts=99999999968735464 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=6 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/reconcile.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/snapB-count.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "keyposture/data/snapB-state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/stats.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "keyposture/data/tx/ledgers.csv"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "senders/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7643241,
+   "path": "keyposture/data/snapshot-7643241.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=4995 collector_count=4995",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968590182 accounts=99999999968590182 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=4 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "payflow/data/payflow.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "payflow/data/reconcile.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "payflow/data/snapA/state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "senders/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7685509,
+   "path": "payflow/data/snapA/snapshot-7685509.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5011 collector_count=5011",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968490058 accounts=99999999968490058 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=4 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "payflow/data/reconcile.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "payflow/data/snapB/state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "payflow/data/tx/ledgers.csv"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "senders/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7714380,
+   "path": "payflow/data/snapB/snapshot-7714380.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5024 collector_count=5024",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968396802 accounts=99999999968396802 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=0 disagree=0 (no second committed header record at the pin)",
+     "ok": false
+    }
+   ],
+   "format": "json",
+   "header_records": [],
+   "ledger_index": 7741387,
+   "path": "growth/data/snapA/snapshot-7741387.jsonl.gz",
+   "reason": "failed: header",
+   "status": "EXCLUDED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5048 collector_count=5048",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999968297312 accounts=99999999968297312 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=3 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/anchors.csv"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "growth/data/statebytes/statebytes-7769949.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "growth/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7769949,
+   "path": "growth/data/snapB/snapshot-7769949.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5106 collector_count=5106",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999967938708 accounts=99999999967938708 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=6 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/A/crosscheck-A-inrange-seed1.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/A/crosscheck-A-inrange89-seed1.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/A/crosscheck-A-random-seed1.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "dormancy/data/A/state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/headers.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "dormancy/report/dormancy.json"
+    }
+   ],
+   "ledger_index": 7874004,
+   "path": "dormancy/data/A/snapshot-7874004.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5113 collector_count=5113",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999967839710 accounts=99999999967839710 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=5 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/B/crosscheck-B-inrange75-seed1.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/B/crosscheck-B-random-seed1.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "dormancy/data/B/state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dormancy/data/headers.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "dormancy/report/dormancy.json"
+    }
+   ],
+   "ledger_index": 7902546,
+   "path": "dormancy/data/B/snapshot-7902546.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5117 collector_count=5117",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999967823266 accounts=99999999967823266 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=5 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "objlife/data/A/crosscheck-A.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "objlife/data/A/crosscheck-A.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "objlife/data/A/objlife-7907362.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "objlife/data/A/state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "objlife/data/analysis.json"
+    }
+   ],
+   "ledger_index": 7907362,
+   "path": "objlife/data/A/snapshot-7907362.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5136 collector_count=5136",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999967725994 accounts=99999999967725994 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=6 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "json",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "objlife/data/B/crosscheck-B.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "objlife/data/B/crosscheck-B.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "objlife/data/B/objlife-7935917.jsonl"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index",
+      "total_coins"
+     ],
+     "path": "objlife/data/B/state.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "objlife/data/analysis.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "objlife/data/tx/ledgers.csv"
+    }
+   ],
+   "ledger_index": 7935917,
+   "path": "objlife/data/B/snapshot-7935917.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5334 collector_count=5334 manifest_sha256=match",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999966501484 accounts=99999999966501484 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header_hash",
+     "detail": "sha512half(LWR||header_hex)=090151EA6A5C75F58998DD3BBDC6DBFE908F15EAED671B541A70F67632987850",
+     "ok": true
+    },
+    {
+     "check": "header_fields",
+     "detail": "seq/total_coins/account_hash in header_hex",
+     "ok": true
+    },
+    {
+     "check": "shamap_root",
+     "detail": "rebuilt=D38E87E4E7A53EF689574E7962540559A490D7E4A3C01E1F0CB79C57F6D608B4 account_hash=D38E87E4E7A53EF689574E7962540559A490D7E4A3C01E1F0CB79C57F6D608B4",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=4 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "binary",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "statehash/data/cap/ledgers.jsonl.gz"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "statehash/report/structure.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "tests/fixtures/statehash/cap.jsonl.gz"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "account_hash",
+      "ledger_hash"
+     ],
+     "path": "public-header.json (public RPC at capture)"
+    }
+   ],
+   "ledger_index": 8290390,
+   "path": "statehash/data/A/state.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5351 collector_count=5351 manifest_sha256=match",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999966403520 accounts=99999999966403520 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header_hash",
+     "detail": "sha512half(LWR||header_hex)=3E0C84002CAEDA4509B84E73F6B7F55949E9B5D0DDAC0E6950C5C88BBC1CE46B",
+     "ok": true
+    },
+    {
+     "check": "header_fields",
+     "detail": "seq/total_coins/account_hash in header_hex",
+     "ok": true
+    },
+    {
+     "check": "shamap_root",
+     "detail": "rebuilt=6B19F199B08B7307D10CB49ED584226B113CF71E1A4C939EC89BE145F1C87F24 account_hash=6B19F199B08B7307D10CB49ED584226B113CF71E1A4C939EC89BE145F1C87F24",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=3 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "binary",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "statehash/data/cap/ledgers.jsonl.gz"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "statehash/report/structure.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "account_hash",
+      "ledger_hash"
+     ],
+     "path": "public-header.json (public RPC at capture)"
+    }
+   ],
+   "ledger_index": 8319190,
+   "path": "statehash/data/B/state.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5597 collector_count=5597 manifest_sha256=match",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999964992466 accounts=99999999964992466 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header_hash",
+     "detail": "sha512half(LWR||header_hex)=0FB8E49E4CF0D894E2636C0B81E34E72002F91D36D2635BAACFFFE569E68D256",
+     "ok": true
+    },
+    {
+     "check": "header_fields",
+     "detail": "seq/total_coins/account_hash in header_hex",
+     "ok": true
+    },
+    {
+     "check": "shamap_root",
+     "detail": "rebuilt=944C2CD8D2D264BFCDD15850839E54AA468F64BF81E961794D2B7D39ECC839A8 account_hash=944C2CD8D2D264BFCDD15850839E54AA468F64BF81E961794D2B7D39ECC839A8",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=1 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "binary",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "account_hash",
+      "ledger_hash"
+     ],
+     "path": "public-header.json (public RPC at capture)"
+    }
+   ],
+   "ledger_index": 8733429,
+   "path": "tests/fixtures/dirgraph/8733429/state.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5601 collector_count=5601 manifest_sha256=match",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999964991266 accounts=99999999964991266 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header_hash",
+     "detail": "sha512half(LWR||header_hex)=7DD6B315DC6A35E926F3052336228CD8A98F1221640889BE490D800A31092B1F",
+     "ok": true
+    },
+    {
+     "check": "header_fields",
+     "detail": "seq/total_coins/account_hash in header_hex",
+     "ok": true
+    },
+    {
+     "check": "shamap_root",
+     "detail": "rebuilt=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480 account_hash=CA11DFF0E40DE820C389EC0BCD069D651535DDE9EACE8C4A1C3F434376E54480",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=3 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "binary",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dirgraph/data/live-1/crosscheck.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "dirgraph/data/live-1/summary.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "account_hash",
+      "ledger_hash"
+     ],
+     "path": "public-header.json (public RPC at capture)"
+    }
+   ],
+   "ledger_index": 8733764,
+   "path": "dirgraph/data/live-1/snapshot/state.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5681 collector_count=5681 manifest_sha256=match",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999964567894 accounts=99999999964567894 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header_hash",
+     "detail": "sha512half(LWR||header_hex)=4A5743A6FD65132AFDABB88F833B2E23AA1CDFB3857D8FB52924C68E694FDED3",
+     "ok": true
+    },
+    {
+     "check": "header_fields",
+     "detail": "seq/total_coins/account_hash in header_hex",
+     "ok": true
+    },
+    {
+     "check": "shamap_root",
+     "detail": "rebuilt=8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE account_hash=8850316313C47A17F35016F15EB223DF7A5DA8E440ABA34A5301AFC6567510FE",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=2 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "binary",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "close_time_iso",
+      "ledger_hash",
+      "ledger_index"
+     ],
+     "path": "delres/data/live-1/summary.json"
+    },
+    {
+     "bad": [],
+     "fields": [
+      "account_hash",
+      "ledger_hash"
+     ],
+     "path": "public-header.json (public RPC at capture)"
+    }
+   ],
+   "ledger_index": 8871608,
+   "path": "delres/data/live-1/snapshot/state.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  },
+  {
+   "checks": [
+    {
+     "check": "decode",
+     "detail": "rows=5808 collector_count=5808 manifest_sha256=match",
+     "ok": true
+    },
+    {
+     "check": "supply",
+     "detail": "total_coins=99999999963673876 accounts=99999999963673876 escrow=0 paychan=0 diff=0",
+     "ok": true
+    },
+    {
+     "check": "header_hash",
+     "detail": "sha512half(LWR||header_hex)=2B16CEA9AE18602A17D5646ED176125D5788087E25D01B00638C2B56F0C73697",
+     "ok": true
+    },
+    {
+     "check": "header_fields",
+     "detail": "seq/total_coins/account_hash in header_hex",
+     "ok": true
+    },
+    {
+     "check": "shamap_root",
+     "detail": "rebuilt=5136EA564E97770E3A4E578C920F110ABE80A753B13D8ACA20558CBFF9837D91 account_hash=5136EA564E97770E3A4E578C920F110ABE80A753B13D8ACA20558CBFF9837D91",
+     "ok": true
+    },
+    {
+     "check": "header",
+     "detail": "agree=1 disagree=0",
+     "ok": true
+    }
+   ],
+   "format": "binary",
+   "header_records": [
+    {
+     "bad": [],
+     "fields": [
+      "account_hash",
+      "ledger_hash"
+     ],
+     "path": "public-header.json (public RPC at capture)"
+    }
+   ],
+   "ledger_index": 9234234,
+   "path": "supplytrend/data/fresh-9234234/state.jsonl.gz",
+   "reason": null,
+   "status": "VERIFIED"
+  }
+ ]
+}
