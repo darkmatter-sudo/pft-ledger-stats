@@ -51,7 +51,7 @@ OFF
 mkdir -p "$T/rebuild"
 x unshare -cn bash "$T/offline.sh" "$T/repo" "$BASE" "$PY" "$T/rebuild"
 for f in data/inventory.json data/verify.json report/trend.csv report/metrics.json report/REPORT.md report/trend.png; do
-	x cmp "supplytrend/$f" "$T/rebuild/${f#*/}"
+	x cmp "supplytrend/$f" "$T/rebuild/${f#data/}" # data/X -> rebuild/X, report/X -> rebuild/report/X
 done
 x sh -c "sha256sum supplytrend/data/inventory.json supplytrend/data/verify.json supplytrend/report/* $T/rebuild/inventory.json $T/rebuild/verify.json $T/rebuild/report/*"
 cd / && rm -rf "$T"
