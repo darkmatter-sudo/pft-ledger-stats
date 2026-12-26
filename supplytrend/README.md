@@ -12,9 +12,26 @@ one-off fresh snapshot ([`logs/01-fresh-snapshot.log`](logs/01-fresh-snapshot.lo
 the own node, 1 `ledger` call to the public RPC). Everything else reads committed files and git blobs
 and is rebuilt byte-identically offline.
 
-## Results
+## Results (recorded run 02, [`logs/02-run.log`](logs/02-run.log), report [`report/REPORT.md`](report/REPORT.md))
 
-Filled in from the recorded run (`logs/02-run.log`).
+- **21 snapshots found** at base pin `b838c1da` (20 committed + 1 fresh), 0 duplicates, 0 conflicts, 0
+  skipped by rule (L32). **20 verified, 1 excluded** (L205): 7741387
+  (`growth/data/snapA/`) has no second committed header record at the pin, so its header cannot be
+  confirmed and it is left out (L102-103). Its supply still reconciles; the rule is applied anyway.
+- **Supply reconciles to the drop in all 21 snapshots** (21 `supply ok ... diff=0` CHECK lines); all
+  6 binary snapshots rebuild their SHAMap root to the header's account_hash (e.g. fresh 9234234,
+  L198, L201). No snapshot holds native PFT in Escrow or PayChannel objects (escrow=0, paychan=0 in
+  every row), so total_coins equals the sum of account balances.
+- Span **2026-10-24 to 2026-12-26** (ledger 7429722 -> 9234234, L208, L227): accounts **4,331 ->
+  5,281** (+950 created, 0 deleted, summed from the delta rows); **5.795012 PFT burned** (sum of the
+  19 delta_burned values = first minus last total_coins); reserve-locked PFT **44,009.999768 ->
+  53,471.999780**, all accounts at the same reserve settings (10 PFT base, 2 PFT per owned object).
+- Concentration barely moves: one account holds **97.0%** of all native PFT in every snapshot, top-10
+  share 0.994839 -> 0.994832, Gini 0.999685 -> 0.999741, HHI 9409.842 at both ends. The new accounts
+  land almost all in the 10-100 PFT band (3,996 -> 4,942 accounts), which is why Gini rises slightly
+  while the top shares stay flat.
+- Cross-tool check: the 7570042 -> 7598607 delta burns **98,456 drops** (L210), the same value
+  acctchurn reconciled from per-transaction fees in that 24 h window (see `burntrend/README.md`).
 
 ## How a snapshot is verified
 
