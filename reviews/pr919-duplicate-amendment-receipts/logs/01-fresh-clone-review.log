@@ -1,0 +1,190 @@
+fresh-clone transcript - 2026-12-29T03:40:25Z
+$ git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats <work>/pls
+$ git -C <work>/pls -c advice.detachedHead=false checkout -q 0568de14cecc811cdaf3e1af61c1f88c87cabf64
+$ git -C <work>/pls log -1 --format='%H %ad %an %s' --date=iso-strict
+0568de14cecc811cdaf3e1af61c1f88c87cabf64 2026-12-29T03:40:10+00:00 darkmatter-sudo pr919 review: duplicate_amendment receipts red/green, guard mutants, edges and replay runner
+$ (cd <work>/pls/reviews/pr919-duplicate-amendment-receipts && sha256sum review-run.sh guards_pr919.py review/*.rs fresh-clone.sh .gitignore)
+dcabe4cf54095bb1707f3764a48f4253f0db58b860d965b0fcca9e13babac91c  review-run.sh
+a88fb12761c9fed9499666c52d0da0736e4a8b513a0bc436eebc97ed8cc3510b  guards_pr919.py
+dcb2e836f95f0e8059a05f4ca152e94d18894f6f1c7e85483c115d40c9156015  review/review_pr919_node.rs
+e74ca34e2809595a2e5f2878e30d11645a999d13551bc753011eada1846c1cb2  review/review_pr919_storage.rs
+cdcdfdd31b4dbe05f31c7c3824703c61b701d88940676110d16b437fa380b483  review/review_pr919_txn.rs
+5100baa5cc288c4ab8d8fb50a637b4c5489de84849b40dd4a1274325c8f46df4  fresh-clone.sh
+862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793  .gitignore
+$ git -C <l1v2> remote get-url origin
+https://github.com/postfiatorg/postfiatl1v2.git
+$ bash <work>/pls/reviews/pr919-duplicate-amendment-receipts/review-run.sh <l1v2> <work>/scratch <work>/out
+pr919 duplicate_amendment receipts review run - 2026-12-29T03:40:44Z
+head 6103f191b233f5a6c81e15bd9bdac1e30ed38638
+source 11f6692d237b515f9ab33e982fa82eb89a00d2a1
+base 92479fca1eb020d0905900b002ed02da64ea7578
+bundle files: review-run.sh=dcabe4cf54095bb1 guards_pr919.py=a88fb12761c9fed9 review/review_pr919_node.rs=dcb2e836f95f0e80 review/review_pr919_storage.rs=e74ca34e2809595a review/review_pr919_txn.rs=cdcdfdd31b4dbe05 
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, image rust:1.95.0-bookworm sha256:6258907abe69
+caches: cargo reused target reused
+
+## 1. pins and diff scope
+ls-remote 2f40e8c5dcdee92c97812c97247b484ba245ad60	refs/heads/main
+ls-remote 6103f191b233f5a6c81e15bd9bdac1e30ed38638	refs/pull/919/head
+CHECK ok   PR #919 head is still 6103f191b233f5a6c81e15bd9bdac1e30ed38638
+api state=closed merged=True head=6103f191b233f5a6c81e15bd9bdac1e30ed38638 base_ref=main author=secondfmaster changed_files=4 additions=315 deletions=3
+CHECK ok   API: PR merged, head 6103f191b233f5a6c81e15bd9bdac1e30ed38638, base main, author secondfmaster, 4 files +315 -3
+api merge_commit_sha=a86c34832ed6346f43a1bee5f519dfedf20d4145
+CHECK ok   API: merge commit is a86c34832ed6346f43a1bee5f519dfedf20d4145
+CHECK ok   parent(merge) = base 92479fca1eb020d0905900b002ed02da64ea7578
+CHECK ok   merged code = reviewed head for the 4 PR files
+CHECK ok   merge-base(head, base) = base 92479fca1eb020d0905900b002ed02da64ea7578
+diff 25	1	crates/node/src/storage_commit.rs
+diff 180	0	crates/node/src/tests/governance_bft_quorum.rs
+diff 39	0	crates/storage/src/lib.rs
+diff 71	2	crates/storage/src/transactional.rs
+CHECK ok   diff base..head is exactly the four PR files
+patch-id base..head 5ce5d6b162ff5666c27975cfecd716f6fc501f3c, source commit 5ce5d6b162ff5666c27975cfecd716f6fc501f3c
+CHECK ok   the merges add nothing to the PR files: base..head has the same patch-id as source commit 11f6692d237b515f9ab33e982fa82eb89a00d2a1
+CHECK ok   Cargo.lock and rust-toolchain.toml identical at base and head
+$ cargo fetch --locked (head, network on)
+CHECK ok   cargo fetch --locked
+
+## 2. head: the PR's verification commands (--locked, offline, no network)
+$ (head) cargo test --locked --offline -p postfiat-storage receipt
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.26s
+  head-storage-receipt: rc=0 passed=8 failed=0 in 43 s
+CHECK ok   head postfiat-storage receipt: exit 0, 0 failed, both new storage tests pass
+$ (head) cargo test --locked --offline -p postfiat-node --lib governance_bft_quorum
+  test result: ok. 28 passed; 0 failed; 1 ignored; 0 measured; 1341 filtered out; finished in 78.19s
+  head-gov: rc=0 passed=28 failed=0 in 363 s
+CHECK ok   head postfiat-node --lib governance_bft_quorum: exit 0, 28 passed, 0 failed (PR text: 28 passed)
+CHECK ok   all 4 new governance_bft tests are among them
+$ (head) cargo test --locked --offline -p postfiat-node --features new-devnet-accounts --lib governance_bft_quorum
+  test result: ok. 31 passed; 0 failed; 1 ignored; 0 measured; 1479 filtered out; finished in 76.48s
+  head-gov-devnet: rc=0 passed=31 failed=0 in 371 s
+CHECK ok   head --features new-devnet-accounts governance_bft_quorum: exit 0, 31 passed, 0 failed (PR text: 31 passed)
+
+## 3. base: the PR's governance test file copied onto main unchanged (required base failure)
+$ (base) cargo test --locked --offline -p postfiat-node --lib governance_bft_quorum
+  test result: FAILED. 27 passed; 1 failed; 1 ignored; 0 measured; 1341 filtered out; finished in 70.34s
+  error: test failed, to rerun pass `-p postfiat-node --lib`
+  base-gov: rc=101 passed=27 failed=1 in 323 s
+  base failing tests:
+    tests::governance_bft_quorum::governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes
+CHECK ok   base + copied test: exit != 0, exactly governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes fails, the other 27 pass
+  base error: thread 'tests::governance_bft_quorum::governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes' (89) panicked at crates/node/src/tests/governance_bft_quorum.rs:647:40:
+CHECK ok   base failure is the file-store read error the PR describes (appended receipt ... conflicts with materialized receipt)
+$ (base) cargo test --locked --offline -p postfiat-storage receipt
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.47s
+  base-storage-receipt: rc=0 passed=6 failed=0 in 51 s
+CHECK ok   base postfiat-storage receipt (main's own tests): exit 0
+
+## 4. guard reverts: each storage guard of PR #919 reverted alone (production code only), PR tests re-run
+G1: revert file store: merge_appended_receipt appends the exact duplicate after an acceptance
+  crates/storage/src/lib.rs: -4 +0 lines
+   .../pr919-rec01/scratch/{head => mut}/crates/storage/src/lib.rs       | 4 ----
+   1 file changed, 4 deletions(-)
+$ (mut) cargo test --locked --offline -p postfiat-storage receipt
+  test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.26s
+  error: test failed, to rerun pass `-p postfiat-storage --lib`
+  G1-storage: rc=101 passed=7 failed=1 in 47 s
+$ (mut) cargo test --locked --offline -p postfiat-node --lib governance_bft_quorum
+  test result: FAILED. 27 passed; 1 failed; 1 ignored; 0 measured; 1341 filtered out; finished in 88.83s
+  error: test failed, to rerun pass `-p postfiat-node --lib`
+  G1-gov: rc=101 passed=27 failed=1 in 336 s
+G1 killing tests: tests::governance_bft_quorum::governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes tests::receipt_append_log_keeps_repeated_amendment_rejections_in_order 
+CHECK ok   G1 reverted -> killed by at least one PR test
+G2: revert transactional store: replay pair allowed + seen_accepted in history and transition
+  crates/storage/src/transactional.rs: -1 +0 lines
+  crates/storage/src/transactional.rs: -2 +1 lines
+  crates/storage/src/transactional.rs: -1 +0 lines
+  crates/storage/src/transactional.rs: -1 +0 lines
+  crates/storage/src/transactional.rs: -2 +1 lines
+   .../scratch/{head => mut}/crates/storage/src/transactional.rs    | 9 ++-------
+   1 file changed, 2 insertions(+), 7 deletions(-)
+$ (mut) cargo test --locked --offline -p postfiat-storage receipt
+  test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.48s
+  error: test failed, to rerun pass `-p postfiat-storage --lib`
+  G2-storage: rc=101 passed=7 failed=1 in 46 s
+$ (mut) cargo test --locked --offline -p postfiat-node --lib governance_bft_quorum
+  test result: ok. 28 passed; 0 failed; 1 ignored; 0 measured; 1341 filtered out; finished in 86.86s
+  G2-gov: rc=0 passed=28 failed=0 in 372 s
+G2 killing tests: transactional::tests::receipt_history_keeps_the_rejection_after_a_committed_amendment 
+CHECK ok   G2 reverted -> killed by at least one PR test
+G3: revert crash recovery: existing_commit_suffix matches the duplicate occurrence per block
+  crates/node/src/storage_commit.rs: -23 +0 lines
+   .../crates/node/src/storage_commit.rs              | 23 ----------------------
+   1 file changed, 23 deletions(-)
+$ (mut) cargo test --locked --offline -p postfiat-storage receipt
+  test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.33s
+  G3-storage: rc=0 passed=8 failed=0 in 47 s
+$ (mut) cargo test --locked --offline -p postfiat-node --lib governance_bft_quorum
+  test result: FAILED. 27 passed; 1 failed; 1 ignored; 0 measured; 1341 filtered out; finished in 80.59s
+  error: test failed, to rerun pass `-p postfiat-node --lib`
+  G3-gov: rc=101 passed=27 failed=1 in 369 s
+G3 killing tests: tests::governance_bft_quorum::governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes 
+CHECK ok   G3 reverted -> killed by at least one PR test
+
+## 5. review-only edges (head + review/*.rs wired in as test modules; the PR's code unchanged)
+$ (rev) cargo test --locked --offline -p postfiat-storage review_pr919 -- --nocapture --test-threads=1
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.00s
+  rev-storage: rc=0 passed=2 failed=0 in 44 s
+EDGE S01 expect=true got=true ok exact governance pair
+EDGE S02 expect=false got=false ok previous fee_burned=1
+EDGE S03 expect=false got=false ok previous fee_charged=1
+EDGE S04 expect=false got=false ok previous message `transfer applied`
+EDGE S05 expect=false got=false ok next fee_charged=1
+EDGE S06 expect=false got=false ok next fee_burned=1
+EDGE S07 expect=false got=false ok next message differs
+EDGE S08 expect=false got=false ok next code `duplicate_amendment ` (trailing space)
+EDGE S09 expect=false got=false ok next tx_id differs
+EDGE S10 expect=false got=false ok next accepted=true with duplicate code
+EDGE S11 expect=false got=false ok previous is a rejected precondition
+EDGE S12 expect=false got=false ok previous is the duplicate itself
+EDGE S13 expect=false got=false ok previous minimum_fee=1
+EDGE S14 expect=true got=true ok merge [acc,dup]+dup -> Ok, 3 rows
+EDGE-INFO S15 merge [acc,dup]+acc -> ok=true rows=2
+EDGE S15 expect=true got=true ok merge [acc,dup]+acc -> Ok as an idempotent no-op (first-match dedupe), still 2 rows
+EDGE S16 expect=true got=true ok merge [rej]+acc -> rejected row replaced in place (1 row)
+EDGE S17 expect=true got=true ok merge [acc(replaced)]+dup -> Ok, [acc,dup]
+EDGE S18 expect=false got=false ok merge [acc]+dup(fee_burned=1) -> Err
+EDGE S19 expect=false got=false ok merge [transfer acc]+dup -> Err
+EDGE S20 expect=true got=true ok merge [dup]+dup (no acceptance) -> Ok idempotent
+EDGE_RESULT storage unexpected=0
+EDGE T01 expect=true got=true ok history [acc,dup] valid
+EDGE T02 expect=true got=true ok history [acc,dup,dup] valid
+EDGE T03 expect=true got=true ok history [pre,acc,dup] valid
+EDGE T04 expect=true got=true ok history [pre,acc,dup,dup] valid
+EDGE T05 expect=false got=false ok history [acc,dup,acc] refused
+EDGE T06 expect=false got=false ok history [pre,acc,dup,acc] refused
+EDGE T07 expect=false got=false ok history [acc,dup(fee_burned=1)] refused
+EDGE T08 expect=false got=false ok history [acc,pre] refused
+EDGE T09 expect=false got=false ok history [acc,dup,pre] refused
+EDGE T10 expect=false got=false ok history [acc,pre,acc] refused (seen_accepted)
+EDGE T11 expect=true got=true ok transition [acc] -> dup allowed
+EDGE T12 expect=true got=true ok transition [acc,dup] -> dup allowed
+EDGE T13 expect=false got=false ok transition [acc,dup] -> acc refused
+EDGE T14 expect=false got=false ok transition [pre,acc,dup] -> acc refused
+EDGE T15 expect=true got=true ok transition [pre] -> acc allowed (pre-existing retry rule)
+EDGE T16 expect=false got=false ok transition [acc] -> dup(fee_burned=1) refused
+EDGE T17 expect=false got=false ok transition [acc,dup] -> pre refused
+EDGE T18 expect=false got=false ok history [acc@1,dup@1] refused (height not increasing)
+EDGE_RESULT transactional unexpected=0
+CHECK ok   storage edges S01-S20 and transactional edges T01-T18: 0 unexpected
+$ (rev) cargo test --locked --offline -p postfiat-node --lib review_pr919 -- --nocapture --test-threads=1
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 12.90s
+  rev-node: rc=0 passed=2 failed=0 in 299 s
+N1 heights other=1 original=2 duplicate=3 tx_id=6da4147325eec7323f8fe08122f7361e1fb481b969c73917fb2cb0c912d4d68ddd57c46aba285e7e82cd2a698e28a341
+N1 control accepted->repeated recovery: Ok("ok")
+N1 seeded: materialized receipts for X = 1 (["accepted"]), blocks carrying X before h3 = 2
+N1 refused->accepted->repeated recovery: Err: conflicting journal receipt 6da4147325eec7323f8fe08122f7361e1fb481b969c73917fb2cb0c912d4d68ddd57c46aba285e7e82cd2a698e28a341
+N2 transactional store active after h1: Ok(1)
+N2 raw replay of the h1 batch refused at apply: storage_duplicate_record: ordered batch `27e4153d21e96c3ad4f6d419df39745afc52a292616627ee34ad766cd9d3fa46447b71ea2ddf599615ee4903f1c235c6` already exists
+N2 h2 receipt: accepted=false code=duplicate_amendment
+N2 read_receipts: ["accepted", "duplicate_amendment"]
+N2 INFO file-store journal replay onto the pre-duplicate transactional copy: Err("cannot bind JSONL checkpoints before publishing the matching chain tip")
+N2 pre-duplicate copy still reads: ["accepted"]
+N2 RESULT ok
+CHECK ok   N1 control: the PR's accepted -> repeated journal recovery succeeds on the file store
+CHECK ok   N1 maintainer point 1 reproduced: refused -> accepted -> repeated recovery fails with 'conflicting journal receipt'
+CHECK ok   N2: the raw old batch is still refused on the transactional store (reason recorded above)
+CHECK ok   N2 maintainer point 2: replay + fresh duplicate + journal replay on a transactional store keep both receipts
+CHECK ok   review node tests exit 0
+
+RESULT fails=0
+review-run.sh exit 0

@@ -1,0 +1,69 @@
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+    Finished `test` profile [unoptimized] target(s) in 42.77s
+     Running unittests src/lib.rs (/target/debug/deps/postfiat_storage-15ec64e14e39cc79)
+
+running 2 tests
+test review_pr919_storage::review_pr919_replay_pair_exactness ... EDGE S01 expect=true got=true ok exact governance pair
+EDGE S02 expect=false got=false ok previous fee_burned=1
+EDGE S03 expect=false got=false ok previous fee_charged=1
+EDGE S04 expect=false got=false ok previous message `transfer applied`
+EDGE S05 expect=false got=false ok next fee_charged=1
+EDGE S06 expect=false got=false ok next fee_burned=1
+EDGE S07 expect=false got=false ok next message differs
+EDGE S08 expect=false got=false ok next code `duplicate_amendment ` (trailing space)
+EDGE S09 expect=false got=false ok next tx_id differs
+EDGE S10 expect=false got=false ok next accepted=true with duplicate code
+EDGE S11 expect=false got=false ok previous is a rejected precondition
+EDGE S12 expect=false got=false ok previous is the duplicate itself
+EDGE S13 expect=false got=false ok previous minimum_fee=1
+EDGE S14 expect=true got=true ok merge [acc,dup]+dup -> Ok, 3 rows
+EDGE-INFO S15 merge [acc,dup]+acc -> ok=true rows=2
+EDGE S15 expect=true got=true ok merge [acc,dup]+acc -> Ok as an idempotent no-op (first-match dedupe), still 2 rows
+EDGE S16 expect=true got=true ok merge [rej]+acc -> rejected row replaced in place (1 row)
+EDGE S17 expect=true got=true ok merge [acc(replaced)]+dup -> Ok, [acc,dup]
+EDGE S18 expect=false got=false ok merge [acc]+dup(fee_burned=1) -> Err
+EDGE S19 expect=false got=false ok merge [transfer acc]+dup -> Err
+EDGE S20 expect=true got=true ok merge [dup]+dup (no acceptance) -> Ok idempotent
+EDGE_RESULT storage unexpected=0
+ok
+test transactional::review_pr919_txn::review_pr919_transactional_receipt_history ... EDGE T01 expect=true got=true ok history [acc,dup] valid
+EDGE T02 expect=true got=true ok history [acc,dup,dup] valid
+EDGE T03 expect=true got=true ok history [pre,acc,dup] valid
+EDGE T04 expect=true got=true ok history [pre,acc,dup,dup] valid
+EDGE T05 expect=false got=false ok history [acc,dup,acc] refused
+EDGE T06 expect=false got=false ok history [pre,acc,dup,acc] refused
+EDGE T07 expect=false got=false ok history [acc,dup(fee_burned=1)] refused
+EDGE T08 expect=false got=false ok history [acc,pre] refused
+EDGE T09 expect=false got=false ok history [acc,dup,pre] refused
+EDGE T10 expect=false got=false ok history [acc,pre,acc] refused (seen_accepted)
+EDGE T11 expect=true got=true ok transition [acc] -> dup allowed
+EDGE T12 expect=true got=true ok transition [acc,dup] -> dup allowed
+EDGE T13 expect=false got=false ok transition [acc,dup] -> acc refused
+EDGE T14 expect=false got=false ok transition [pre,acc,dup] -> acc refused
+EDGE T15 expect=true got=true ok transition [pre] -> acc allowed (pre-existing retry rule)
+EDGE T16 expect=false got=false ok transition [acc] -> dup(fee_burned=1) refused
+EDGE T17 expect=false got=false ok transition [acc,dup] -> pre refused
+EDGE T18 expect=false got=false ok history [acc@1,dup@1] refused (height not increasing)
+EDGE_RESULT transactional unexpected=0
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.00s
+
+     Running unittests src/bin/postfiat-storage-verify.rs (/target/debug/deps/postfiat_storage_verify-32fc3a0aac434e7b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/transactional_crash_fixture.rs (/target/debug/deps/transactional_crash_fixture-6e4dfe21301dee86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transactional_process_crash.rs (/target/debug/deps/transactional_process_crash-89b2bf2305a679b2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

@@ -1,0 +1,29 @@
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+    Finished `test` profile [unoptimized] target(s) in 44.73s
+     Running unittests src/lib.rs (/target/debug/deps/postfiat_storage-15ec64e14e39cc79)
+
+running 8 tests
+test tests::receipt_append_log_keeps_repeated_amendment_rejections_in_order ... FAILED
+test tests::receipt_append_log_allows_rejected_operation_to_reach_terminal_acceptance ... ok
+test tests::receipt_append_log_is_idempotent_and_conflicts_fail_closed ... ok
+test transactional::tests::receipt_history_keeps_the_rejection_after_a_committed_amendment ... ok
+test transactional::tests::atomic_commit_preserves_literal_receipts_and_is_idempotent ... ok
+test transactional::tests::receipts_for_tx_id_equal_the_filtered_full_scan ... ok
+test transactional::tests::rejected_receipt_retry_preserves_both_literal_occurrences ... ok
+test transactional::tests::logical_scan_rejects_forged_receipt_archive_and_state_values ... ok
+
+failures:
+
+---- tests::receipt_append_log_keeps_repeated_amendment_rejections_in_order stdout ----
+
+thread 'tests::receipt_append_log_keeps_repeated_amendment_rejections_in_order' (146) panicked at crates/storage/src/lib.rs:3493:62:
+called `Result::unwrap()` on an `Err` value: Custom { kind: InvalidData, error: "appended receipt `amendment` conflicts with materialized receipt" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::receipt_append_log_keeps_repeated_amendment_rejections_in_order
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p postfiat-storage --lib`

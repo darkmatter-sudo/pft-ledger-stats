@@ -1,0 +1,22 @@
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+    Finished `test` profile [unoptimized] target(s) in 4m 45s
+     Running unittests src/lib.rs (/target/debug/deps/postfiat_node-3d7ebdf30d041275)
+
+running 2 tests
+test tests::governance_bft_quorum::review_pr919_node::review_pr919_n1_file_store_refused_accepted_repeated_recovery ... N1 heights other=1 original=2 duplicate=3 tx_id=6da4147325eec7323f8fe08122f7361e1fb481b969c73917fb2cb0c912d4d68ddd57c46aba285e7e82cd2a698e28a341
+N1 control accepted->repeated recovery: Ok("ok")
+N1 seeded: materialized receipts for X = 1 (["accepted"]), blocks carrying X before h3 = 2
+N1 refused->accepted->repeated recovery: Err: conflicting journal receipt 6da4147325eec7323f8fe08122f7361e1fb481b969c73917fb2cb0c912d4d68ddd57c46aba285e7e82cd2a698e28a341
+ok
+test tests::governance_bft_quorum::review_pr919_node::review_pr919_n2_transactional_store_replay_and_fresh_duplicate ... N2 transactional store active after h1: Ok(1)
+N2 raw replay of the h1 batch refused at apply: storage_duplicate_record: ordered batch `27e4153d21e96c3ad4f6d419df39745afc52a292616627ee34ad766cd9d3fa46447b71ea2ddf599615ee4903f1c235c6` already exists
+N2 h2 receipt: accepted=false code=duplicate_amendment
+N2 read_receipts: ["accepted", "duplicate_amendment"]
+N2 INFO file-store journal replay onto the pre-duplicate transactional copy: Err("cannot bind JSONL checkpoints before publishing the matching chain tip")
+N2 pre-duplicate copy still reads: ["accepted"]
+N2 RESULT ok
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1370 filtered out; finished in 12.90s
+

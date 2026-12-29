@@ -1,0 +1,32 @@
+   Compiling postfiat-storage v0.1.0 (/src/crates/storage)
+    Finished `test` profile [unoptimized] target(s) in 48.18s
+     Running unittests src/lib.rs (/target/debug/deps/postfiat_storage-15ec64e14e39cc79)
+
+running 6 tests
+test tests::receipt_append_log_allows_rejected_operation_to_reach_terminal_acceptance ... ok
+test tests::receipt_append_log_is_idempotent_and_conflicts_fail_closed ... ok
+test transactional::tests::atomic_commit_preserves_literal_receipts_and_is_idempotent ... ok
+test transactional::tests::receipts_for_tx_id_equal_the_filtered_full_scan ... ok
+test transactional::tests::rejected_receipt_retry_preserves_both_literal_occurrences ... ok
+test transactional::tests::logical_scan_rejects_forged_receipt_archive_and_state_values ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.47s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/postfiat-storage-verify.rs (/target/debug/deps/postfiat_storage_verify-32fc3a0aac434e7b)
+     Running unittests src/bin/transactional_crash_fixture.rs (/target/debug/deps/transactional_crash_fixture-6e4dfe21301dee86)
+     Running tests/transactional_process_crash.rs (/target/debug/deps/transactional_process_crash-89b2bf2305a679b2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

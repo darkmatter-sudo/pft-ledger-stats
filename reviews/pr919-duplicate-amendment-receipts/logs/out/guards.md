@@ -1,0 +1,3 @@
+G1 killing tests: tests::governance_bft_quorum::governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes tests::receipt_append_log_keeps_repeated_amendment_rejections_in_order 
+G2 killing tests: transactional::tests::receipt_history_keeps_the_rejection_after_a_committed_amendment 
+G3 killing tests: tests::governance_bft_quorum::governance_bft_replay_and_fresh_duplicate_have_distinct_outcomes 
