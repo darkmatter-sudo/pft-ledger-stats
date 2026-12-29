@@ -1,0 +1,8 @@
+M	.github/workflows/product-security-ci.yml
+M	docs/status/OPEN-SOURCE-PROOF-PUBLIC-INPUT-INVENTORY-20260716.json
+M	programs/pft-lane-export/README.md
+M	programs/pft-lane-export/elf/pft-lane-export-program
+M	programs/pft-lane-export/program-info.json
+M	programs/pft-lane-export/releases.json
+M	tools/nav-reserve-proof/README.md
+A	tools/nav-reserve-proof/qualifications/freshness-and-debt-20260924/guest-Cargo.lock

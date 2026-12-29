@@ -1,0 +1,202 @@
+fresh-clone transcript - 2026-12-29T00:14:31Z
+$ git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats <work>/pls
+$ git -C <work>/pls -c advice.detachedHead=false checkout -q b1b78b9ea8fc9d575b3c40043bb408ac8dcd279e
+$ git -C <work>/pls log -1 --format='%H %ad %an %s' --date=iso-strict
+b1b78b9ea8fc9d575b3c40043bb408ac8dcd279e 2026-12-29T00:14:23+00:00 darkmatter-sudo pr924 review: guest lockfile + lane-export identity evidence script
+$ (cd <work>/pls/reviews/pr924-guest-lockfile && sha256sum review.sh lockcmp.py fresh-clone.sh .gitignore)
+412dd618f9147724bb734e34ac64708aff4fc275565ffc31e8db7f65b75726e6  review.sh
+f1d437bdf1860008bfbeecd056a4bc73a3dd871833db1dbcd828dca1ce963a9f  lockcmp.py
+46a16a80385165c643999845fd80e3ebc6ed4da0d92e43210f94b1f80cf429d7  fresh-clone.sh
+862263fa1f46c20f0d1e4dac5ffcc75abd55c08211b2c3864c5f8764b9d87793  .gitignore
+$ git -C <l1v2> remote get-url origin
+https://github.com/postfiatorg/postfiatl1v2.git
+$ bash <work>/pls/reviews/pr924-guest-lockfile/review.sh <l1v2> <work>/scratch <work>/out
+pr924 guest lockfile review run - 2026-12-29T00:14:53Z
+head 3b4fade6b05e6aa5e3f8afe4d717aa17c7517023
+base 54008568a9aa9d16df99868efcf5c53701b4bb91
+merge-base 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5
+source 16d41b5ddd9a3a19921c8304dd1e658ba1f0a721
+bundle files: review.sh=412dd618f9147724 lockcmp.py=f1d437bdf1860008 
+host: Ubuntu 22.04.5 LTS, cargo 1.95.0 (f2d3ce0bd 2026-03-21), git version 2.34.1, python 3.10.12
+
+## 1. pins and diff scope
+ls-remote 0a6e617ec2e93da02be4d8b6e52a31e42b65c09f	refs/heads/main
+ls-remote 3b4fade6b05e6aa5e3f8afe4d717aa17c7517023	refs/pull/924/head
+CHECK ok   PR #924 head is still 3b4fade6b05e6aa5e3f8afe4d717aa17c7517023
+api pr: {"state":"open","merged":false,"head":"3b4fade6b05e6aa5e3f8afe4d717aa17c7517023","base":"54008568a9aa9d16df99868efcf5c53701b4bb91","mergeable_state":"unstable"}
+CHECK ok   PR base is 54008568a9aa9d16df99868efcf5c53701b4bb91
+CHECK ok   merge-base(base, head) = 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5
+CHECK ok   source commit 16d41b5ddd9a3a19921c8304dd1e658ba1f0a721 exists
+commit 3b4fade6b 2026-12-28T22:59:10+00:00 Record the lane export identity on main 94c646f8d
+commit 011494220 2026-12-28T22:58:10+00:00 ci: rebuild the A666 candidate with a complete lockfile
+M	.github/workflows/product-security-ci.yml
+M	docs/status/OPEN-SOURCE-PROOF-PUBLIC-INPUT-INVENTORY-20260716.json
+M	programs/pft-lane-export/README.md
+M	programs/pft-lane-export/elf/pft-lane-export-program
+M	programs/pft-lane-export/program-info.json
+M	programs/pft-lane-export/releases.json
+M	tools/nav-reserve-proof/README.md
+A	tools/nav-reserve-proof/qualifications/freshness-and-debt-20260924/guest-Cargo.lock
+CHECK ok   PR changes 8 files (three-dot diff)
+CHECK ok   candidate-identity.json source_commit = 16d41b5ddd9a3a19921c8304dd1e658ba1f0a721
+
+## 2. lockfile package sets (source 16d41b5ddd9a3a19921c8304dd1e658ba1f0a721 guest Cargo.lock vs PR tools/nav-reserve-proof/qualifications/freshness-and-debt-20260924/guest-Cargo.lock)
+5052f0a19c08fc8f84b2161e4960c8df2e7ad8d208e493f5f25da95c028ea4e7  <out>/orig.lock
+f5ef33f1334e395f6ef10d82ee8745939a1d68b0e3a5025fd85bc76a631e719a  <out>/repl.lock
+[[package]] blocks: orig 301 repl 319
+lockfile.diff: 201 added lines, 0 removed lines
+packages orig=301 repl=319 common=301
+only_in_repl=18 only_in_orig=0
+  + asn1-rs 0.7.2 checksum=b7f43a50ac4fdca5
+  + asn1-rs-derive 0.6.0 checksum=3109e49b1e4909e9
+  + asn1-rs-impl 0.2.0 checksum=7b18050c2cd6fe86
+  + data-encoding 2.11.1 checksum=4583a4551df46e27
+  + der-parser 10.0.0 checksum=07da5016415d5a3c
+  + displaydoc 0.2.7 checksum=c6232dd377dcc647
+  + minimal-lexical 0.2.1 checksum=68354c5c6bd36d73
+  + nom 7.1.3 checksum=d273983c5a657a70
+  + num-bigint-dig 0.8.6 checksum=e661dda6640fad38
+  + num-iter 0.1.46 checksum=c92800bd69a1eac9
+  + oid-registry 0.8.1 checksum=12f40cff3dde1b60
+  + p384 0.13.1 checksum=fe42f1670a52a47d
+  + pkcs1 0.7.5 checksum=c8ffb9f10fa04787
+  + primeorder 0.13.6 checksum=353e1ca18966c16d
+  + rsa 0.9.10 checksum=b8573f03f5883dca
+  + rusticata-macros 4.1.0 checksum=faf0c4a6ece9950b
+  + synstructure 0.13.2 checksum=728a70f3dbaf5bab
+  + x509-parser 0.18.1 checksum=d43b0f71ce057da0
+common_checksum_diff=0 common_source_diff=0
+closure_of_x509-parser+p384+rsa=90 names; added_packages_outside_closure=0 
+direct_dependents_of_roots=reserve-proof-types
+data-encoding in repl=2.11.1 in orig=-
+CHECK ok   replacement adds exactly 18 packages and removes none
+CHECK ok   the common packages keep version, checksum and source
+CHECK ok   added set names x509-parser
+CHECK ok   added set names p384
+CHECK ok   added set names rsa
+CHECK ok   all 18 added packages lie in the dependency closure of x509-parser, p384, rsa
+CHECK ok   data-encoding is 2.11.1 in the replacement and absent from the source lock
+
+## 3. crates.io publication times (data-encoding)
+crates.io data-encoding 2.11.1: {"num":"2.11.1","created_at":"2026-08-03T10:39:52.996245Z","checksum":"4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"}
+crates.io data-encoding 2.12.0: {"num":"2.12.0","created_at":"2026-12-28T21:35:33.484914Z","checksum":"759826d540d3707afbe81a6bf65c19d99a57c83859d0b79679db04f0513c2a92"}
+CHECK ok   data-encoding 2.12.0 published 2026-12-28T21:35:33Z (PR body: 21:35:33 UTC)
+newest non-yanked data-encoding now: 2.12.0
+source commit date: 2026-10-22T09:58:58+00:00
+
+## 4. cargo +1.95.0 metadata --locked (git-archive of 16d41b5ddd9a3a19921c8304dd1e658ba1f0a721, as the CI step does)
+metadata orig-lock rc=101 first-error: error: cannot update the lock file <scratch>/ws-orig/tools/nav-reserve-proof/programs/reserve-proof-guest/Cargo.lock because --locked was passed to prevent this
+CHECK ok   RED: source commit's own lock fails metadata --locked (rc 101)
+metadata repl-lock rc=0 first-error: -
+CHECK ok   GREEN: PR guest-Cargo.lock passes metadata --locked (rc 0)
+CHECK ok   metadata --locked left the replacement lock byte-identical
+
+## 5. guard mutants (each on a fresh workspace with the replacement lock)
+mutant M1-delete-x509: 16 changed lines (mutant-M1-delete-x509.diff)
+CHECK ok   M1-delete-x509: the mutation was applied
+metadata M1-delete-x509 rc=101 first-error: error: cannot update the lock file <scratch>/ws-M1-delete-x509/tools/nav-reserve-proof/programs/reserve-proof-guest/Cargo.lock because --locked was passed to prevent this
+CHECK ok   M1-delete-x509: rc=101, expected 101 (incomplete lock is stopped)
+mutant M2-de212-stale-checksum: 2 changed lines (mutant-M2-de212-stale-checksum.diff)
+CHECK ok   M2-de212-stale-checksum: the mutation was applied
+metadata M2-de212-stale-checksum rc=101 first-error: error: checksum for `data-encoding v2.12.0` changed between lock files
+CHECK ok   M2-de212-stale-checksum: rc=101, expected 101 (checksum mismatch is stopped)
+mutant M3-de212-real-checksum: 4 changed lines (mutant-M3-de212-real-checksum.diff)
+CHECK ok   M3-de212-real-checksum: the mutation was applied
+metadata M3-de212-real-checksum rc=0 first-error: -
+CHECK ok   M3-de212-real-checksum: rc=0, expected 0 (LIMITATION: metadata --locked checks completeness, not equality with the recorded lock)
+<out>/meta-M1-delete-x509.err:1
+<out>/meta-M2-de212-stale-checksum.err:1
+<out>/meta-M3-de212-real-checksum.err:0
+<out>/meta-orig-lock.err:1
+<out>/meta-repl-lock.err:0
+
+## 6. pft-lane-export identity at the PR head
+elf sha256 head=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e size=5989896 | merge-base=c4101db5b814f54c54d17a8b5875e557f3a540e3372437aeb00ee7707f9bc044 size=5989432
+program-info.json: {"elf_sha256":"76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e","program_vkey":"0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e","source_commit":"94c646f8d5d78326f53bfbe6d4aad1f0712c04f5","cargo_lock_sha256":"6cbe1813523f8b7aef385178106aef19972bd09d88852e4cf003b2a1d502db25"}
+releases.json[-1]: {"id":"pft-lane-export-v1-20261228","source_commit":"94c646f8d5d78326f53bfbe6d4aad1f0712c04f5","elf_sha256":"76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e","program_vkey":"0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e","cargo_lock_sha256":"6cbe1813523f8b7aef385178106aef19972bd09d88852e4cf003b2a1d502db25"}
+inventory entry:   {"program_vkey":"0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e","elf_sha256":"76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e"} (merge-base {"program_vkey":"0x00609aa2b5b6f974acd647727789f35d27070fd7c1c891becdb689a296200ea1","elf_sha256":"c4101db5b814f54c54d17a8b5875e557f3a540e3372437aeb00ee7707f9bc044"})
+CHECK ok   committed ELF sha256 = program-info.json elf_sha256 (76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e)
+CHECK ok   committed ELF sha256 = releases.json latest elf_sha256
+CHECK ok   program-info.json program_vkey = releases.json latest program_vkey (0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e)
+CHECK ok   inventory entry carries the same ELF sha256 and vkey
+CHECK ok   program-info.json and releases.json latest name source_commit 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5
+sha256 programs/pft-lane-export/Cargo.lock at 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5 = 6cbe1813523f8b7aef385178106aef19972bd09d88852e4cf003b2a1d502db25; at old source f9cf859597788044c670261a673d7fa21cb792e0 = 6cbe1813523f8b7aef385178106aef19972bd09d88852e4cf003b2a1d502db25
+CHECK ok   unchanged cargo_lock_sha256 still matches programs/pft-lane-export/Cargo.lock at 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5
+program-info.json fields old (merge-base) -> new (head):
+  elf_sha256: "c4101db5b814f54c54d17a8b5875e557f3a540e3372437aeb00ee7707f9bc044" -> "76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e"
+  program_vkey: "0x00609aa2b5b6f974acd647727789f35d27070fd7c1c891becdb689a296200ea1" -> "0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e"
+  source_commit: "f9cf859597788044c670261a673d7fa21cb792e0" -> "94c646f8d5d78326f53bfbe6d4aad1f0712c04f5"
+  (unchanged: build_command build_count byte_exact_replay cargo_lock_sha256 cargo_toml_sha256 clean_source_trees docker_image elf_path program proof_modes proof_status schema sp1_version)
+releases.json: 31 -> 32 releases; earlier entries unchanged: true; verifier_pins [] -> []
+CHECK ok   releases.json only appends one release; verifier_pins unchanged
+inventory: {"program_vkey":"0x00609aa2b5b6f974acd647727789f35d27070fd7c1c891becdb689a296200ea1","elf_sha256":"c4101db5b814f54c54d17a8b5875e557f3a540e3372437aeb00ee7707f9bc044"} -> {"program_vkey":"0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e","elf_sha256":"76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e"}
+
+## 7. the two cited CI runs (unauthenticated API) + artifacts
+run 52386245662: {"name":"pft-lane-export-identity","event":"push","head_sha":"94c646f8d5d78326f53bfbe6d4aad1f0712c04f5","conclusion":"failure","created_at":"2026-12-28T21:10:10Z"}
+  job build-lane-export-identity failure; failed steps: Compare with the committed identity
+CHECK ok   run 52386245662 built 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5
+CHECK ok   run 52386245662 failed only at 'Compare with the committed identity' (the stale record this PR replaces)
+  artifact 18088414568: {"name":"pft-lane-export-identity","digest":"sha256:bc16f2d6d2a60d4ee9257bb720f0f2739c9235555f8391f4a48f669bf105cba9","expired":false,"run":52386245662}
+CHECK ok   artifact 18088414568 digest and run match releases.json
+run 52400269974: {"name":"pft-lane-export-identity","event":"workflow_dispatch","head_sha":"94c646f8d5d78326f53bfbe6d4aad1f0712c04f5","conclusion":"failure","created_at":"2026-12-28T22:34:58Z"}
+  job build-lane-export-identity failure; failed steps: Compare with the committed identity
+CHECK ok   run 52400269974 built 94c646f8d5d78326f53bfbe6d4aad1f0712c04f5
+CHECK ok   run 52400269974 failed only at 'Compare with the committed identity' (the stale record this PR replaces)
+  artifact 18096220395: {"name":"pft-lane-export-identity","digest":"sha256:06fa9f0b579914af4a9d96316e484705973044c5998d8113bb73f48e13dbff1e","expired":false,"run":52400269974}
+CHECK ok   artifact 18096220395 digest and run match releases.json
+identity log lines (Actions logs need a signed-in gh; read-only):
+769: 2026-12-28T21:19:36.8907735Z pft-lane-export build-a=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e build-b=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e
+1624: 2026-12-28T21:28:40.2309075Z pft-lane-export elf_sha256=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e program_vkey=0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e
+1717: 2026-12-28T21:28:40.3351365Z committed elf_sha256=c4101db5b814f54c54d17a8b5875e557f3a540e3372437aeb00ee7707f9bc044 program_vkey=0x00609aa2b5b6f974acd647727789f35d27070fd7c1c891becdb689a296200ea1
+1718: 2026-12-28T21:28:40.3352271Z rebuilt   elf_sha256=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e program_vkey=0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e
+CHECK ok   run 52386245662 log: rebuilt ELF/vkey = PR head identity
+769: 2026-12-28T22:45:13.5683314Z pft-lane-export build-a=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e build-b=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e
+1624: 2026-12-28T22:57:09.6945971Z pft-lane-export elf_sha256=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e program_vkey=0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e
+1717: 2026-12-28T22:57:09.8218716Z committed elf_sha256=c4101db5b814f54c54d17a8b5875e557f3a540e3372437aeb00ee7707f9bc044 program_vkey=0x00609aa2b5b6f974acd647727789f35d27070fd7c1c891becdb689a296200ea1
+1718: 2026-12-28T22:57:09.8219996Z rebuilt   elf_sha256=76c834f0a635a888355fa190f467a56975c6d882793f9eef48a25150a2dfb90e program_vkey=0x007b5c4fca9340584e035df7c1d95874a66ae0d34d05aa9212581a50de24a33e
+CHECK ok   run 52400269974 log: rebuilt ELF/vkey = PR head identity
+
+## 8. PR head CI (unauthenticated check-runs)
+  build completed success
+  build-lane-export-identity completed success
+  check completed success
+  collection-dependency completed success
+  evm-contracts completed success
+  official-mainnet-fork completed skipped
+  open-reserve-proof-kit completed success
+  public-tree-hygiene completed success
+  python-sdk completed success
+  release-node completed success
+  rust-supply-chain completed success
+  seeded-fuzz-harness completed success
+  test in_progress null
+  test-node-orchard completed success
+  test-node-validator-loop completed success
+  test-pq completed success
+  test-pq-local-chain completed success
+  test-workspace completed success
+  wallet-and-proxy completed success
+CHECK ok   PR head check 'open-reserve-proof-kit' completed success
+CHECK ok   PR head check 'build-lane-export-identity' completed success
+
+## 9. output files
+d276319ae6fa31db9405321e4d196c2d191bb9f2f8fa96aa780c804a29f7ac84  head-checks.txt
+29aba3d0d82ee5a2984cc350d101bbfb13be585ba6829310013ca722f0bba302  identity-fields.txt
+86561e801a0f0f8db82df6b82afe37d19b87a4844edb23b7f8d35e386879a8e7  lockfile.diff
+38c37b6cf65de7f3bb01956e05ca8356a13fcf01739a642a130a0ec5ddbde6ed  meta-M1-delete-x509.err
+98bb9e3f57553c88fee3fb52465dbd4d0122c737e48335440f4ab08539f2b6b6  meta-M2-de212-stale-checksum.err
+eb2cab633ce12e3600c1600eddabdce20cc93ea690a92fd23998b9fc7be1bb9a  meta-M3-de212-real-checksum.err
+434be7817316846074bcf4871215bcb0746629d17d4d4bb8e66f66ed95ce3dd1  meta-orig-lock.err
+7d94efa9fa7810ea74ce64857b0c7fefddb2c162e211743960be1de4c1b8b306  meta-repl-lock.err
+8b3f9f17d577269e84acca3c82f95d3933a7c8cc46c3dc739fb840cb7a364747  mutant-M1-delete-x509.diff
+9494024bc9c558f58d19c5a332fde194772d77a9e26c5bc25c4861e39fa86dc0  mutant-M2-de212-stale-checksum.diff
+3a8820c25d45b65953ff37bf887ec081b2edf6ca64d4ba1c52520c26c2d53393  mutant-M3-de212-real-checksum.diff
+5052f0a19c08fc8f84b2161e4960c8df2e7ad8d208e493f5f25da95c028ea4e7  orig.lock
+e7b5b341a472209dee218741a21b664b53cb3f229d16bccaa33c6e76cb070908  pkgsets.json
+4a868d5a17bf5aea8a062fd255e7ac24c89150ee8319508bd42ec005e404fbfd  pr-files.txt
+f5ef33f1334e395f6ef10d82ee8745939a1d68b0e3a5025fd85bc76a631e719a  repl.lock
+f13804ce40bd4f81d65af94fb125196e9c3100768d87ec3910cf78ff6c0830e5  run-52386245662-identity.txt
+4dd7d3648589661a078e4edf23da53773d42fb0c8bff8e7b3d6f0eb67f00a00b  run-52400269974-identity.txt
+
+RESULT fails=0
+review.sh exit 0

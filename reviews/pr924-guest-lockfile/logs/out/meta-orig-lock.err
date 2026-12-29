@@ -1,0 +1,4 @@
+    Updating git repository `https://github.com/sp1-patches/RustCrypto-hashes`
+    Updating crates.io index
+error: cannot update the lock file <scratch>/ws-orig/tools/nav-reserve-proof/programs/reserve-proof-guest/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.

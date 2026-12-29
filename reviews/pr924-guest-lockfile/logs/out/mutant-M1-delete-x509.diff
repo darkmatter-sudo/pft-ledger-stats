@@ -1,0 +1,26 @@
+--- repl
++++ M1-delete-x509
+@@ -3172,23 +3172,6 @@
+ ]
+ 
+ [[package]]
+-name = "x509-parser"
+-version = "0.18.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d43b0f71ce057da06bc0851b23ee24f3f86190b07203dd8f567d0b706a185202"
+-dependencies = [
+- "asn1-rs",
+- "data-encoding",
+- "der-parser",
+- "lazy_static",
+- "nom",
+- "oid-registry",
+- "rusticata-macros",
+- "thiserror 2.0.19",
+- "time",
+-]
+-
+-[[package]]
+ name = "zerocopy"
+ version = "0.8.55"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
