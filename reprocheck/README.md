@@ -1,6 +1,6 @@
 # reprocheck: can every published report be rebuilt from what is committed?
 
-This repo publishes 30 `REPORT.md` files (one per analyzer folder plus the root report). Each README says
+This repo publishes 38 `REPORT.md` files (one per analyzer folder plus the root report). Each README says
 how its report was made, but nothing checked that the committed data and code still produce the committed
 bytes. `reprocheck/` checks every report, offline:
 
@@ -12,13 +12,16 @@ bytes. `reprocheck/` checks every report, offline:
   (at least 30 characters, not a placeholder) and pin the committed files its numbers come from.
 
 Nothing here touches a node or the network. Stdlib only; the analyzers themselves need the repo `.venv`
-(matplotlib).
+(matplotlib), installed from the exact pins in [`requirements-dev.txt`](../requirements-dev.txt). CI runs the
+full check on every push (`reprocheck` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) and
+fails when any report is open, including a tracked `REPORT.md` without a manifest row.
 
 | file | what it is |
 |---|---|
 | `check_repro.py` | the checker: status per report, TSV + Markdown output, summary counts, exit 1 when open > 0 |
 | `manifest.tsv` | one row per tracked `REPORT.md`: `report folder class cmd output inputs reason` |
-| `tests/test_reprocheck.py` | synthetic git repos: pass, byte drift, missing / untracked / changed input, missing reason, stale and unknown rows, unlisted input, manifest errors, one-byte mutation (only the mutated report is flagged) |
+| `tests/test_reprocheck.py` | synthetic git repos: pass, byte drift, missing / untracked / changed input, missing reason, stale and unknown rows, unlisted input, manifest errors, one-byte mutation (only the mutated report is flagged), relative / bare-name / missing / non-executable `--python` |
+| `mutants.sh` | `bash reprocheck/mutants.sh REV [--base]`: on a throwaway clone of REV, a control plus three mutants: txsig manifest row deleted (-> UNKNOWN, exit 1), one byte of `txmix/report/REPORT.md` changed (-> DRIFT, exit 1), relative `--python` (-> PASS; `--base`: the pre-fix BUILD_FAIL exit 127) and a missing relative `--python` (-> exit 2 with message) |
 | `record.sh` | one recorded run for `logs/reprocheck/` (`--full` adds pytest, the vlatency analyzer-part rebuild, ruff, shellcheck, pft-pubscan) |
 | `fresh-clone.sh` | anonymous HTTPS clone of a commit under `~/.cache` (not `/tmp`, which is noexec on hardened hosts), then `record.sh 03-fresh-clone --full` |
 | `rewardflow-local.sh` | the one rebuild that needs a deliberately uncommitted input (see class B below) |
@@ -26,13 +29,19 @@ Nothing here touches a node or the network. Stdlib only; the analyzers themselve
 ## Usage
 
 ```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt   # from the repo root
 python3 -I reprocheck/check_repro.py --python .venv/bin/python --tsv status.tsv --md status.md
 python3 -I reprocheck/check_repro.py --python .venv/bin/python --only txflow/report/REPORT.md   # one report
 .venv/bin/python -m pytest -q reprocheck/tests
 PUBSCAN=/path/to/pft-pubscan bash reprocheck/record.sh LABEL --full
 ```
 
-`$PY` inside a manifest `cmd` is the `--python` interpreter. A full run takes about 15 minutes; most of
+`$PY` inside a manifest `cmd` is the `--python` interpreter. Every `cmd` runs in a temp dir, so `--python` is
+made absolute first: a path with a `/` is resolved against the directory you start the checker from (a venv
+symlink is kept, not followed), a bare name is looked up on `PATH`. A path that does not exist or is not an
+executable file stops the run with exit 2 and `check_repro: --python X: no such file (...)` /
+`not an executable file (...)`. Before this, a relative `--python` reached `cmd` unchanged and every class-A
+rebuild failed with `BUILD_FAIL exit 127`. A full run takes about 15 minutes; most of
 that is `valsig` (about 10 minutes), `vhsaudit`, `validators` and `txhygiene`.
 
 Statuses: `PASS` (A, byte-identical), `B_OK` (B, reason and pinned inputs present), and the open ones:

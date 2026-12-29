@@ -296,6 +296,7 @@ def test_dest_state_missing_and_preauthorized():
 
 
 def test_report_build_deterministic_and_offline(pub, tmp_path, monkeypatch):
+    pytest.importorskip("matplotlib", reason="chart test: matplotlib not installed (stdlib-only run)")
     out1, out2 = tmp_path / "r1", tmp_path / "r2"
     assert AN.main(["--data", str(pub), "--config", CONFIG, "--out", str(out1)]) == 0
     # no_network() replaces all three; restore every one, or later tests in the same process lose sockets

@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import sys
 import tempfile
@@ -110,7 +111,11 @@ class TestPositiveControl(unittest.TestCase):
         self.assertEqual(dict(self.a["created"]), {"Payment": 5})
 
 
+NO_MPL = "chart test: matplotlib not installed (stdlib-only run)"
+
+
 class TestEndToEnd(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("matplotlib"), NO_MPL)
     def test_report_written(self):
         import csv
         rows, ledgers = synthetic()

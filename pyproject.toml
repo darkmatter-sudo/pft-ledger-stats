@@ -9,3 +9,7 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I"]
+
+[tool.pytest.ini_options]
+# reviews/ holds tests of other repos' PRs (run inside their own checkouts), not of this repo
+testpaths = ["tests", "reprocheck/tests", "exitattr/tests"]

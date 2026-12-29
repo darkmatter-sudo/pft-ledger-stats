@@ -1,0 +1,26 @@
+# Development and CI dependencies, exact pins (Python 3.10, ubuntu-22.04), from `pip freeze` of the venv that
+# rebuilt every class-A REPORT.md byte-identically. The analyzers themselves are stdlib-only; matplotlib is
+# needed only for the charts (and so for the byte-identical rebuild of the reports that embed chart hashes).
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+# direct
+matplotlib==3.10.9
+pytest==9.1.1
+ruff==0.17.1
+# transitive (matplotlib)
+contourpy==1.3.2
+cycler==0.12.1
+fonttools==4.65.0
+kiwisolver==1.5.1
+numpy==2.2.6
+packaging==26.3
+pillow==12.3.0
+pyparsing==3.3.3
+python-dateutil==2.9.0.post0
+six==1.17.0
+# transitive (pytest on Python 3.10)
+exceptiongroup==1.3.1
+iniconfig==2.3.1
+pluggy==1.7.0
+Pygments==2.21.0
+tomli==2.5.0
+typing_extensions==4.16.0

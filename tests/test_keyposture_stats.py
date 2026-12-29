@@ -58,6 +58,7 @@ def test_refuses_failed_negative_and_mismatched(inputs):
 
 
 def test_main_deterministic_json_md_chart(inputs, tmp_path):
+    pytest.importorskip("matplotlib", reason="chart test: matplotlib not installed (stdlib-only run)")
     res, a, b, rf = inputs
     rj = tmp_path / "r.json"
     rj.write_text(json.dumps(res))

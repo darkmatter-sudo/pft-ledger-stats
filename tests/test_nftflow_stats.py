@@ -66,6 +66,7 @@ def test_flag_labels():
 
 
 def test_clean_stats(world, capsys):
+    pytest.importorskip("matplotlib", reason="chart test: matplotlib not installed (stdlib-only run)")
     tmp, sa, sb, tx, rj = world
     assert run(sa, sb, tx, rj, "--json", str(tmp / "s.json"), "--chart", str(tmp / "c.png")) == 0
     s = json.load(open(tmp / "s.json"))

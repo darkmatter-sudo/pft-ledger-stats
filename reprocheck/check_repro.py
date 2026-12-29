@@ -296,12 +296,35 @@ def summary_line(c: dict[str, int]) -> str:
             + (f" ({extra})" if extra else ""))
 
 
+def resolve_python(spec: str, cwd: Path) -> tuple[str, str]:
+    """(absolute interpreter path, "") or ("", error) for --python.
+
+    `cmd` runs with cwd = a temp rebuild dir, so a relative path such as .venv/bin/python must be made
+    absolute against the directory check_repro was started from, or every class-A rebuild fails with exit
+    127. A bare name (python3) is looked up on PATH. Symlinks are kept: a venv's bin/python is a symlink and
+    resolving it would drop the venv's site-packages.
+    """
+    if os.sep in spec or (os.altsep and os.altsep in spec):
+        path = os.path.normpath(os.path.join(cwd, spec))
+        if not os.path.exists(path):
+            return "", f"--python {spec}: no such file ({path})"
+        if not os.path.isfile(path) or not os.access(path, os.X_OK):
+            return "", f"--python {spec}: not an executable file ({path})"
+        return path, ""
+    found = shutil.which(spec)
+    if not found:
+        return "", f"--python {spec}: not found on PATH"
+    return os.path.abspath(found), ""
+
+
 def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--root", type=Path, default=here.parent, help="repo root (default: ..)")
     ap.add_argument("--manifest", type=Path, default=None, help="default: <root>/reprocheck/manifest.tsv")
-    ap.add_argument("--python", default=sys.executable, help="interpreter exported to cmd as $PY")
+    ap.add_argument("--python", default=sys.executable,
+                    help="interpreter exported to cmd as $PY; a relative path is resolved against the "
+                         "current directory, a bare name on PATH")
     ap.add_argument("--no-net", choices=["auto", "require", "off"], default="auto",
                     help="run cmd under `unshare -rn` (auto: when available)")
     ap.add_argument("--work-parent", type=Path, default=None,
@@ -313,13 +336,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--keep", action="store_true", help="keep temp rebuild dirs (debugging)")
     a = ap.parse_args(argv)
     root = a.root.resolve()
+    python, err = resolve_python(a.python, Path.cwd())
+    if err:
+        print(f"check_repro: {err}", file=sys.stderr)
+        return 2
     manifest = a.manifest or root / "reprocheck" / "manifest.tsv"
     if not manifest.is_file():
         print(f"check_repro: manifest not found: {manifest.name}", file=sys.stderr)
         return 2
     parent = a.work_parent or Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
     parent.mkdir(parents=True, exist_ok=True)
-    results, errors = audit(root, manifest, a.python, a.no_net, parent, a.timeout, a.only, a.keep)
+    results, errors = audit(root, manifest, python, a.no_net, parent, a.timeout, a.only, a.keep)
     if errors:
         for e in errors:
             print(f"MANIFEST ERROR {e}")

@@ -1,0 +1,59 @@
+# CI: three jobs on ubuntu-22.04 / Python 3.10.
+#   pytest-full     every test with the pinned dev dependencies (requirements-dev.txt)
+#   pytest-stdlib   every test with pytest only (no matplotlib): chart tests must skip, nothing may fail
+#   reprocheck      offline rebuild of every tracked REPORT.md (reprocheck/check_repro.py); exits 1 when any
+#                   report is open, which includes a tracked REPORT.md without a manifest row (UNKNOWN)
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pytest-full:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip freeze
+      - run: python -m pytest -q -p no:cacheprovider -rs
+  pytest-stdlib:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.10"
+      # pytest and its own dependencies only, at the pinned versions
+      - run: python -m pip install -c requirements-dev.txt pytest
+      - run: python -m pip freeze
+      - name: matplotlib must be absent
+        run: python -c 'import importlib.util, sys; sys.exit(importlib.util.find_spec("matplotlib") is not None)'
+      - run: python -m pytest -q -p no:cacheprovider -rs
+  reprocheck:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.10"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip freeze
+      - name: rebuild every REPORT.md offline (fails on open > 0)
+        run: |
+          mkdir -p status
+          python3 -I reprocheck/check_repro.py --python python --no-net require \
+            --work-parent "$RUNNER_TEMP" --tsv status/status.tsv --md status/status.md
+      - if: always()
+        run: cat status/status.md >> "$GITHUB_STEP_SUMMARY" || true

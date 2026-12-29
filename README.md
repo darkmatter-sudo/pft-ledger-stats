@@ -42,7 +42,10 @@ window to plain CSV/JSONL, so the report can be rebuilt and audited later from c
   port 5005 inside the container. The collector never needs the port exposed: it runs
   `docker exec <container> curl http://127.0.0.1:5005/`.
 - Python 3.10+. `collect.py` and `crosscheck.py` use only the standard library.
-  `analyze.py` needs `matplotlib`.
+  `analyze.py` needs `matplotlib`. Exact development pins (direct and transitive) are in
+  [`requirements-dev.txt`](requirements-dev.txt); CI (`.github/workflows/ci.yml`, ubuntu-22.04 / Python 3.10)
+  runs the full test suite, the suite without matplotlib (chart tests skip) and
+  [`reprocheck/`](reprocheck/README.md), which fails when any `REPORT.md` cannot be rebuilt or has no manifest row.
 
 ## Run it on any node
 
@@ -61,11 +64,11 @@ python3 collect.py --out data --log logs/collect.log
 python3 crosscheck.py --ssh my-sentry --remote-container postfiatd-sentry --out data/crosscheck.csv
 
 # report
-python3 -m venv .venv && .venv/bin/pip install matplotlib pytest ruff
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python analyze.py --data data --out REPORT.md --charts charts --crosscheck data/crosscheck.csv
 
 # tests + lint
-.venv/bin/python -m pytest -q tests && .venv/bin/ruff check .
+.venv/bin/python -m pytest -q && .venv/bin/ruff check .   # testpaths: pyproject.toml
 ```
 
 For a 24h unattended run, wrap `collect.py` in a systemd service with `Restart=on-failure`;

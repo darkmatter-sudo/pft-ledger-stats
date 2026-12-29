@@ -203,3 +203,52 @@ def test_markdown_and_summary(tmp_path, capsys):
     text = md.read_text()
     assert "| `gamma/REPORT.md` | B | B_OK |" in text
     assert text.count("| A | PASS |") == 2
+
+
+def fake_venv(tmp_path: Path) -> Path:
+    """tmp_path/venvx/bin/python: a symlink to this interpreter, like a venv's bin/python."""
+    b = tmp_path / "venvx" / "bin"
+    b.mkdir(parents=True)
+    (b / "python").symlink_to(sys.executable)
+    return b / "python"
+
+
+def test_relative_python_is_resolved_against_cwd(tmp_path, monkeypatch):
+    # regression: a relative --python reached cmd unchanged, and cmd runs in a temp dir -> BUILD_FAIL exit 127
+    root = make_repo(tmp_path)
+    write_manifest(root, [a_row(root, n) for n in ("alpha", "beta", "gamma")])
+    fake_venv(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    rc, st = run(root, "--python", "venvx/bin/python")
+    assert rc == 0
+    assert set(st.values()) == {"PASS"}
+
+
+def test_resolve_python_keeps_venv_symlink(tmp_path):
+    py = fake_venv(tmp_path)
+    got, err = check_repro.resolve_python("venvx/bin/python", tmp_path)
+    assert (got, err) == (str(py), "")  # absolute, symlink not followed (venv site-packages stay visible)
+    got, err = check_repro.resolve_python("./venvx/../venvx/bin/python", tmp_path)
+    assert (got, err) == (str(py), "")
+
+
+def test_resolve_python_bare_name_uses_path(tmp_path, monkeypatch):
+    py = fake_venv(tmp_path)
+    monkeypatch.setenv("PATH", str(py.parent))
+    assert check_repro.resolve_python("python", Path("/")) == (str(py), "")
+    got, err = check_repro.resolve_python("no-such-python-xyz", tmp_path)
+    assert got == "" and err == "--python no-such-python-xyz: not found on PATH"
+
+
+@pytest.mark.parametrize("spec", ["missing/bin/python", "data.txt"])
+def test_bad_python_path_is_a_usage_error(tmp_path, monkeypatch, capsys, spec):
+    root = make_repo(tmp_path)
+    write_manifest(root, [a_row(root, n) for n in ("alpha", "beta", "gamma")])
+    (tmp_path / "data.txt").write_text("not a program\n")
+    monkeypatch.chdir(tmp_path)
+    rc = check_repro.main(["--root", str(root), "--work-parent", str(tmp_path), "--python", f"./{spec}"])
+    err = capsys.readouterr().err
+    assert rc == 2
+    want = "no such file" if spec.startswith("missing") else "not an executable file"
+    assert f"check_repro: --python ./{spec}: {want} ({tmp_path / spec})" in err
+    assert not (tmp_path / "status.tsv").exists()

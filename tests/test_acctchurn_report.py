@@ -2,6 +2,8 @@ import json
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "acctchurn"))
 import diff_churn  # noqa: E402
 import report_churn  # noqa: E402
@@ -53,6 +55,7 @@ def test_balance_section_retries_and_crosscheck_lines(tmp_path):
 
 
 def test_chart_is_written_and_deterministic(tmp_path):
+    pytest.importorskip("matplotlib", reason="chart test: matplotlib not installed (stdlib-only run)")
     d = doc(tmp_path)
     out, f = tmp_path / "REPORT.md", tmp_path / "f.json"
     f.write_text(json.dumps(FUND))
