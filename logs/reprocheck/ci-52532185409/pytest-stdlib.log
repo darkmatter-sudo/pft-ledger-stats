@@ -1,0 +1,313 @@
+﻿2026-12-29T13:36:35.6227886Z Current runner version: '2.338.2'
+2026-12-29T13:36:35.6248960Z ##[group]Runner Image Provisioner
+2026-12-29T13:36:35.6249667Z Hosted Compute Agent
+2026-12-29T13:36:35.6250155Z Version: 20261207.648
+2026-12-29T13:36:35.6250845Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-29T13:36:35.6251462Z Build Date: 2026-12-07T12:11:09Z
+2026-12-29T13:36:35.6252114Z Worker ID: {a85fb3b9-d256-470b-8b6c-4e7bca69d47e}
+2026-12-29T13:36:35.6252711Z Region: eastus2
+2026-12-29T13:36:35.6253179Z Cloud: Azure
+2026-12-29T13:36:35.6253704Z ##[endgroup]
+2026-12-29T13:36:35.6254799Z ##[group]Operating System
+2026-12-29T13:36:35.6255385Z Ubuntu
+2026-12-29T13:36:35.6255858Z 22.04.5
+2026-12-29T13:36:35.6256316Z LTS
+2026-12-29T13:36:35.6257019Z ##[endgroup]
+2026-12-29T13:36:35.6257621Z ##[group]Runner Image
+2026-12-29T13:36:35.6258165Z Image: ubuntu-22.04
+2026-12-29T13:36:35.6258666Z Version: 20261213.390.1
+2026-12-29T13:36:35.6259762Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261213.390/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-29T13:36:35.6261032Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261213.390
+2026-12-29T13:36:35.6261884Z ##[endgroup]
+2026-12-29T13:36:35.6262824Z ##[group]GITHUB_TOKEN Permissions
+2026-12-29T13:36:35.6264824Z Contents: read
+2026-12-29T13:36:35.6265365Z Metadata: read
+2026-12-29T13:36:35.6265856Z ##[endgroup]
+2026-12-29T13:36:35.6268044Z Secret source: Actions
+2026-12-29T13:36:35.6268924Z Cache mode: write
+2026-12-29T13:36:35.6269780Z Prepare workflow directory
+2026-12-29T13:36:35.6547474Z Prepare all required actions
+2026-12-29T13:36:35.6603662Z Getting action download info
+2026-12-29T13:36:35.9561090Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-29T13:36:36.1053501Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-29T13:36:36.4675684Z Complete job name: pytest-stdlib
+2026-12-29T13:36:36.5379394Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-29T13:36:36.5380219Z with:
+2026-12-29T13:36:36.5380577Z   fetch-depth: 0
+2026-12-29T13:36:36.5381006Z   repository: darkmatter-sudo/pft-ledger-stats
+2026-12-29T13:36:36.5384376Z   token: ***
+2026-12-29T13:36:36.5384740Z   ssh-strict: true
+2026-12-29T13:36:36.5385104Z   ssh-user: git
+2026-12-29T13:36:36.5385472Z   persist-credentials: true
+2026-12-29T13:36:36.5385870Z   clean: true
+2026-12-29T13:36:36.5386233Z   sparse-checkout-cone-mode: true
+2026-12-29T13:36:36.5386655Z   fetch-tags: false
+2026-12-29T13:36:36.5387172Z   show-progress: true
+2026-12-29T13:36:36.5387537Z   lfs: false
+2026-12-29T13:36:36.5387881Z   submodules: false
+2026-12-29T13:36:36.5388249Z   set-safe-directory: true
+2026-12-29T13:36:36.5388670Z   allow-unsafe-pr-checkout: false
+2026-12-29T13:36:36.5389237Z ##[endgroup]
+2026-12-29T13:36:36.6282839Z Syncing repository: darkmatter-sudo/pft-ledger-stats
+2026-12-29T13:36:36.6285480Z ##[group]Getting Git version info
+2026-12-29T13:36:36.6286525Z Working directory is '/home/runner/work/pft-ledger-stats/pft-ledger-stats'
+2026-12-29T13:36:36.6323531Z [command]/usr/bin/git version
+2026-12-29T13:36:36.6408481Z git version 2.56.1
+2026-12-29T13:36:36.6428956Z ##[endgroup]
+2026-12-29T13:36:36.6439583Z Temporarily overriding HOME='/home/runner/work/_temp/c3577d4c-44c8-47c2-8348-d8983443496d' before making global git config changes
+2026-12-29T13:36:36.6441658Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T13:36:36.6446436Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/pft-ledger-stats/pft-ledger-stats
+2026-12-29T13:36:36.6491690Z Deleting the contents of '/home/runner/work/pft-ledger-stats/pft-ledger-stats'
+2026-12-29T13:36:36.6494946Z ##[group]Determining repository object format
+2026-12-29T13:36:36.6511933Z ##[endgroup]
+2026-12-29T13:36:36.6513632Z ##[group]Initializing the repository
+2026-12-29T13:36:36.6515628Z [command]/usr/bin/git init /home/runner/work/pft-ledger-stats/pft-ledger-stats
+2026-12-29T13:36:36.6624967Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-29T13:36:36.6626428Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-29T13:36:36.6630796Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-29T13:36:36.6633126Z hint: call:
+2026-12-29T13:36:36.6634984Z hint:
+2026-12-29T13:36:36.6635769Z hint: 	git config --global init.defaultBranch <name>
+2026-12-29T13:36:36.6636894Z hint:
+2026-12-29T13:36:36.6637796Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-29T13:36:36.6640051Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-29T13:36:36.6641210Z hint:
+2026-12-29T13:36:36.6641899Z hint: 	git branch -m <name>
+2026-12-29T13:36:36.6642655Z hint:
+2026-12-29T13:36:36.6643651Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-29T13:36:36.6645336Z Initialized empty Git repository in /home/runner/work/pft-ledger-stats/pft-ledger-stats/.git/
+2026-12-29T13:36:36.6648288Z [command]/usr/bin/git remote add origin https://github.com/darkmatter-sudo/pft-ledger-stats
+2026-12-29T13:36:36.6725519Z ##[endgroup]
+2026-12-29T13:36:36.6728955Z ##[group]Disabling automatic garbage collection
+2026-12-29T13:36:36.6731928Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-29T13:36:36.6775464Z ##[endgroup]
+2026-12-29T13:36:36.6777311Z ##[group]Setting up auth
+2026-12-29T13:36:36.6778153Z Removing SSH command configuration
+2026-12-29T13:36:36.6785097Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T13:36:36.6819780Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T13:36:36.7128554Z Removing HTTP extra header
+2026-12-29T13:36:36.7133270Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T13:36:36.7173036Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T13:36:36.7398145Z Removing includeIf entries pointing to credentials config files
+2026-12-29T13:36:36.7404303Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T13:36:36.7440650Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T13:36:36.7661622Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-29T13:36:36.7700249Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git.path /home/runner/work/_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:36:36.7734639Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:36:36.7768421Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:36:36.7801652Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:36:36.7831781Z ##[endgroup]
+2026-12-29T13:36:36.7836334Z ##[group]Fetching the repository
+2026-12-29T13:36:36.7837919Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-29T13:36:41.3867759Z From https://github.com/darkmatter-sudo/pft-ledger-stats
+2026-12-29T13:36:41.3869084Z  * [new branch]      main       -> origin/main
+2026-12-29T13:36:41.3878068Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-29T13:36:41.3906083Z   origin/main
+2026-12-29T13:36:41.3913575Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-29T13:36:41.3953427Z cc17d73f5f25f67f64103694772d22113a6190ca
+2026-12-29T13:36:41.3961614Z ##[endgroup]
+2026-12-29T13:36:41.3962560Z ##[group]Determining the checkout info
+2026-12-29T13:36:41.3963585Z ##[endgroup]
+2026-12-29T13:36:41.3964198Z [command]/usr/bin/git sparse-checkout disable
+2026-12-29T13:36:41.4006475Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-29T13:36:41.4040476Z ##[group]Checking out the ref
+2026-12-29T13:36:41.4042547Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-29T13:36:42.6258041Z Updating files:  92% (2031/2200)
+2026-12-29T13:36:42.6288954Z Updating files:  93% (2046/2200)
+2026-12-29T13:36:42.6557569Z Updating files:  94% (2068/2200)
+2026-12-29T13:36:42.6572615Z Updating files:  95% (2090/2200)
+2026-12-29T13:36:42.6588933Z Updating files:  96% (2112/2200)
+2026-12-29T13:36:42.6606440Z Updating files:  97% (2134/2200)
+2026-12-29T13:36:42.6622060Z Updating files:  98% (2156/2200)
+2026-12-29T13:36:42.6935518Z Updating files:  99% (2178/2200)
+2026-12-29T13:36:42.6936503Z Updating files: 100% (2200/2200)
+2026-12-29T13:36:42.6937465Z Updating files: 100% (2200/2200), done.
+2026-12-29T13:36:42.6968758Z Switched to a new branch 'main'
+2026-12-29T13:36:42.6971676Z branch 'main' set up to track 'origin/main'.
+2026-12-29T13:36:42.7072652Z ##[endgroup]
+2026-12-29T13:36:42.7117633Z [command]/usr/bin/git log -1 --format=%H
+2026-12-29T13:36:42.7147052Z cc17d73f5f25f67f64103694772d22113a6190ca
+2026-12-29T13:36:42.7407331Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-29T13:36:42.7408135Z with:
+2026-12-29T13:36:42.7408726Z   python-version: 3.10
+2026-12-29T13:36:42.7409313Z   check-latest: false
+2026-12-29T13:36:42.7411996Z   token: ***
+2026-12-29T13:36:42.7412682Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-29T13:36:42.7413434Z   update-environment: true
+2026-12-29T13:36:42.7414045Z   allow-prereleases: false
+2026-12-29T13:36:42.7414638Z   freethreaded: false
+2026-12-29T13:36:42.7415210Z ##[endgroup]
+2026-12-29T13:36:42.8392226Z ##[group]Installed versions
+2026-12-29T13:36:42.8456912Z Version 3.10 was not found in the local cache
+2026-12-29T13:36:43.4825131Z Version 3.10 is available for downloading
+2026-12-29T13:36:43.4825735Z Download from "https://github.com/actions/python-versions/releases/download/3.10.22-36876129702/python-3.10.22-linux-22.04-x64.tar.gz"
+2026-12-29T13:36:43.9677560Z Extract downloaded archive
+2026-12-29T13:36:43.9773620Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/3d6c32b9-9376-49b1-9510-e559ab03e944 -f /home/runner/work/_temp/b3280cbf-37b0-43ed-969e-9eaf9144f3cf
+2026-12-29T13:36:45.1160058Z Execute installation script
+2026-12-29T13:36:45.1252482Z Check if Python hostedtoolcache folder exist...
+2026-12-29T13:36:45.1252994Z Create Python 3.10.22 folder
+2026-12-29T13:36:45.1268220Z Copy Python binaries to hostedtoolcache folder
+2026-12-29T13:36:45.6768062Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-29T13:36:45.6800612Z Upgrading pip...
+2026-12-29T13:36:48.3581293Z Collecting pip
+2026-12-29T13:36:48.4029781Z Downloading pip-26.3.1-py3-none-any.whl (2.0 MB)
+2026-12-29T13:36:48.5244727Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 16.3 MB/s eta 0:00:00
+2026-12-29T13:36:48.5245733Z 
+2026-12-29T13:36:48.5700015Z Installing collected packages: pip
+2026-12-29T13:36:48.5700601Z Attempting uninstall: pip
+2026-12-29T13:36:48.5707488Z Found existing installation: pip 23.0.1
+2026-12-29T13:36:48.7197190Z Uninstalling pip-23.0.1:
+2026-12-29T13:36:48.7254935Z Successfully uninstalled pip-23.0.1
+2026-12-29T13:36:49.5774248Z Successfully installed pip-26.3.1
+2026-12-29T13:36:49.6342491Z Create complete file
+2026-12-29T13:36:49.6380787Z Successfully set up CPython (3.10.22)
+2026-12-29T13:36:49.6381792Z ##[endgroup]
+2026-12-29T13:36:49.6548278Z ##[group]Run python -m pip install -c requirements-dev.txt pytest
+2026-12-29T13:36:49.6548735Z [36;1mpython -m pip install -c requirements-dev.txt pytest[0m
+2026-12-29T13:36:49.7461394Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:49.7461672Z env:
+2026-12-29T13:36:49.7461933Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:49.7462299Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+2026-12-29T13:36:49.7462671Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:49.7462983Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:49.7463314Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:49.7463631Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+2026-12-29T13:36:49.7463893Z ##[endgroup]
+2026-12-29T13:36:50.2125415Z Collecting pytest
+2026-12-29T13:36:50.2543945Z   Downloading pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-29T13:36:50.2734008Z Collecting exceptiongroup>=1 (from pytest)
+2026-12-29T13:36:50.2802871Z   Downloading exceptiongroup-1.3.1-py3-none-any.whl.metadata (6.7 kB)
+2026-12-29T13:36:50.2944658Z Collecting iniconfig>=1.0.1 (from pytest)
+2026-12-29T13:36:50.3013637Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-29T13:36:50.3171527Z Collecting packaging>=22 (from pytest)
+2026-12-29T13:36:50.3240501Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-12-29T13:36:50.3374599Z Collecting pluggy<2,>=1.5 (from pytest)
+2026-12-29T13:36:50.3444189Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-29T13:36:50.3629357Z Collecting pygments>=2.7.2 (from pytest)
+2026-12-29T13:36:50.3696370Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-29T13:36:50.4044029Z Collecting tomli>=1 (from pytest)
+2026-12-29T13:36:50.4131087Z   Downloading tomli-2.5.0-py3-none-any.whl.metadata (10 kB)
+2026-12-29T13:36:50.4304485Z Collecting typing-extensions>=4.6.0 (from exceptiongroup>=1->pytest)
+2026-12-29T13:36:50.4371930Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-29T13:36:50.4487893Z Downloading pytest-9.1.1-py3-none-any.whl (386 kB)
+2026-12-29T13:36:50.4746947Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-29T13:36:50.4836350Z Downloading exceptiongroup-1.3.1-py3-none-any.whl (16 kB)
+2026-12-29T13:36:50.5320594Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-29T13:36:50.5410092Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-12-29T13:36:50.5508334Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-29T13:36:50.5655153Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 94.7 MB/s  0:00:00
+2026-12-29T13:36:50.5728213Z Downloading tomli-2.5.0-py3-none-any.whl (14 kB)
+2026-12-29T13:36:50.5816198Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-29T13:36:50.6612647Z Installing collected packages: typing-extensions, tomli, pygments, pluggy, packaging, iniconfig, exceptiongroup, pytest
+2026-12-29T13:36:51.5292670Z 
+2026-12-29T13:36:51.5308011Z Successfully installed exceptiongroup-1.3.1 iniconfig-2.3.1 packaging-26.3 pluggy-1.7.0 pygments-2.21.0 pytest-9.1.1 tomli-2.5.0 typing-extensions-4.16.0
+2026-12-29T13:36:51.5795613Z ##[group]Run python -m pip freeze
+2026-12-29T13:36:51.5795872Z [36;1mpython -m pip freeze[0m
+2026-12-29T13:36:51.5826938Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:51.5827144Z env:
+2026-12-29T13:36:51.5827362Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.5827778Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+2026-12-29T13:36:51.5828283Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.5828772Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.5829068Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.5829362Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+2026-12-29T13:36:51.5829617Z ##[endgroup]
+2026-12-29T13:36:51.7433210Z exceptiongroup==1.3.1
+2026-12-29T13:36:51.7433559Z iniconfig==2.3.1
+2026-12-29T13:36:51.7433794Z packaging==26.3
+2026-12-29T13:36:51.7434013Z pluggy==1.7.0
+2026-12-29T13:36:51.7434311Z Pygments==2.21.0
+2026-12-29T13:36:51.7434528Z pytest==9.1.1
+2026-12-29T13:36:51.7434727Z tomli==2.5.0
+2026-12-29T13:36:51.7434962Z typing_extensions==4.16.0
+2026-12-29T13:36:51.7753529Z ##[group]Run python -c 'import importlib.util, sys; sys.exit(importlib.util.find_spec("matplotlib") is not None)'
+2026-12-29T13:36:51.7754473Z [36;1mpython -c 'import importlib.util, sys; sys.exit(importlib.util.find_spec("matplotlib") is not None)'[0m
+2026-12-29T13:36:51.7795910Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:51.7796228Z env:
+2026-12-29T13:36:51.7796569Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.7797308Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+2026-12-29T13:36:51.7797875Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.7798356Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.7798845Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.7799330Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+2026-12-29T13:36:51.7799726Z ##[endgroup]
+2026-12-29T13:36:51.8051433Z ##[group]Run python -m pytest -q -p no:cacheprovider -rs
+2026-12-29T13:36:51.8051787Z [36;1mpython -m pytest -q -p no:cacheprovider -rs[0m
+2026-12-29T13:36:51.8079598Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:51.8079803Z env:
+2026-12-29T13:36:51.8080019Z   pythonLocation: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.8080373Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib/pkgconfig
+2026-12-29T13:36:51.8080705Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.8081010Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.8081297Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.10.22/x64
+2026-12-29T13:36:51.8081590Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.10.22/x64/lib
+2026-12-29T13:36:51.8081843Z ##[endgroup]
+2026-12-29T13:36:55.8540771Z ...............................s.........................s.............. [  4%]
+2026-12-29T13:37:22.1848935Z .............................................s.......................... [  8%]
+2026-12-29T13:37:22.6250394Z ..................................................................s..... [ 12%]
+2026-12-29T13:37:22.7424732Z ........................................................................ [ 17%]
+2026-12-29T13:37:32.1487601Z ........................................................................ [ 21%]
+2026-12-29T13:37:32.7313664Z ........................................................................ [ 25%]
+2026-12-29T13:37:33.2701153Z ........................................................................ [ 29%]
+2026-12-29T13:37:33.3975144Z ........................................................................ [ 34%]
+2026-12-29T13:37:33.7028440Z ........................................................................ [ 38%]
+2026-12-29T13:37:34.2936584Z .......................................................s................ [ 42%]
+2026-12-29T13:37:35.5681310Z ........................................................................ [ 47%]
+2026-12-29T13:37:35.6809535Z ..................................s..................................... [ 51%]
+2026-12-29T13:37:35.8033176Z ...............s........................................................ [ 55%]
+2026-12-29T13:37:36.1482381Z ........................................................................ [ 59%]
+2026-12-29T13:37:45.4736005Z .........................................................s.............. [ 64%]
+2026-12-29T13:37:46.0022225Z ........................................................................ [ 68%]
+2026-12-29T13:37:47.8408635Z ........................................................................ [ 72%]
+2026-12-29T13:37:52.3009687Z ........................................................................ [ 76%]
+2026-12-29T13:37:52.3791334Z ........................................................................ [ 81%]
+2026-12-29T13:37:54.9066366Z ..............................s......................................... [ 85%]
+2026-12-29T13:37:55.3159592Z ........................................................................ [ 89%]
+2026-12-29T13:38:01.0276999Z ........................................................................ [ 94%]
+2026-12-29T13:38:06.6978298Z ........................................................................ [ 98%]
+2026-12-29T13:38:08.7420588Z ............................                                             [100%]
+2026-12-29T13:38:08.7421020Z =========================== short test summary info ============================
+2026-12-29T13:38:08.7421456Z SKIPPED [1] tests/test_acctchurn_report.py:58: chart test: matplotlib not installed (stdlib-only run)
+2026-12-29T13:38:08.7421969Z SKIPPED [1] tests/test_acctflags_analyze.py:299: chart test: matplotlib not installed (stdlib-only run)
+2026-12-29T13:38:08.7422490Z SKIPPED [1] tests/test_analyze_dormancy.py:260: could not import 'matplotlib': No module named 'matplotlib'
+2026-12-29T13:38:08.7423581Z SKIPPED [1] tests/test_collect_objlife.py:81: set POSTFIATD_SRC to a postfiatd checkout at the build commit
+2026-12-29T13:38:08.7424289Z SKIPPED [1] tests/test_keyposture_stats.py:61: chart test: matplotlib not installed (stdlib-only run)
+2026-12-29T13:38:08.7424936Z SKIPPED [1] tests/test_nftflow_stats.py:69: chart test: matplotlib not installed (stdlib-only run)
+2026-12-29T13:38:08.7425592Z SKIPPED [1] tests/test_payflow_analyze.py:321: could not import 'matplotlib': No module named 'matplotlib'
+2026-12-29T13:38:08.7426305Z SKIPPED [1] tests/test_senders_report.py:114: could not import 'matplotlib': No module named 'matplotlib'
+2026-12-29T13:38:08.7427157Z SKIPPED [1] tests/test_txmix.py:118: chart test: matplotlib not installed (stdlib-only run)
+2026-12-29T13:38:08.7427631Z 1675 passed, 9 skipped in 76.66s (0:01:16)
+2026-12-29T13:38:08.8323226Z Post job cleanup.
+2026-12-29T13:38:08.9512203Z Post job cleanup.
+2026-12-29T13:38:09.0290406Z [command]/usr/bin/git version
+2026-12-29T13:38:09.0329546Z git version 2.56.1
+2026-12-29T13:38:09.0362162Z Temporarily overriding HOME='/home/runner/work/_temp/f4120b9f-02a4-4f66-a50d-e6ac1262c0b0' before making global git config changes
+2026-12-29T13:38:09.0363143Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T13:38:09.0367488Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/pft-ledger-stats/pft-ledger-stats
+2026-12-29T13:38:09.0404691Z Removing SSH command configuration
+2026-12-29T13:38:09.0410998Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T13:38:09.0447286Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T13:38:09.0715871Z Removing HTTP extra header
+2026-12-29T13:38:09.0721248Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T13:38:09.0764534Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T13:38:09.1011617Z Removing includeIf entries pointing to credentials config files
+2026-12-29T13:38:09.1018100Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T13:38:09.1051338Z includeif.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git.path
+2026-12-29T13:38:09.1052280Z includeif.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git/worktrees/*.path
+2026-12-29T13:38:09.1053054Z includeif.gitdir:/github/workspace/.git.path
+2026-12-29T13:38:09.1053658Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-29T13:38:09.1059661Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git.path
+2026-12-29T13:38:09.1087372Z /home/runner/work/_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:38:09.1095831Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-10bc63f6\-7b0c\-4f83\-8d36\-949c663a1fb0\.config
+2026-12-29T13:38:09.1138694Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git/worktrees/*.path
+2026-12-29T13:38:09.1179165Z /home/runner/work/_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:38:09.1187830Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/pft-ledger-stats/pft-ledger-stats/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-10bc63f6\-7b0c\-4f83\-8d36\-949c663a1fb0\.config
+2026-12-29T13:38:09.1236340Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-29T13:38:09.1252292Z /github/runner_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:38:09.1261577Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-10bc63f6\-7b0c\-4f83\-8d36\-949c663a1fb0\.config
+2026-12-29T13:38:09.1298659Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-29T13:38:09.1326590Z /github/runner_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config
+2026-12-29T13:38:09.1332692Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-10bc63f6\-7b0c\-4f83\-8d36\-949c663a1fb0\.config
+2026-12-29T13:38:09.1371559Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T13:38:09.1616398Z Removing credentials config '/home/runner/work/_temp/git-credentials-10bc63f6-7b0c-4f83-8d36-949c663a1fb0.config'
+2026-12-29T13:38:09.1789254Z Cleaning up orphan processes

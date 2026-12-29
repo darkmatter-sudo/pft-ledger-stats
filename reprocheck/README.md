@@ -91,6 +91,13 @@ Class B rows (every reason is in `manifest.tsv`, column 7):
 | `logs/reprocheck/02-final.log` (+ `-status.tsv/.md`) | final, open=0, plus the same checks and the vlatency analyzer-part rebuild |
 | `logs/reprocheck/03-fresh-clone.log` | `fresh-clone.sh` at the verified commit: clone, checkout, file hashes, full record |
 | `logs/reprocheck/rewardflow-local-rebuild.log` | `rewardflow-local.sh` on the collecting host |
+| `logs/reprocheck/04-base.log` (+ `-status.tsv/.md`) | base f5bdb33 before the 8 new rows: 30 rows, open=8 (UNKNOWN=8) |
+| `logs/reprocheck/05-base-relative-python.log` | `mutants.sh BASE --base`: relative `--python` at base gives BUILD_FAIL exit 127 |
+| `logs/reprocheck/06-fix.log` (+ `-status.tsv/.md`) | fix commit cc17d73: 38 rows, open=0 (33 A byte-identical, 5 B), full pytest, ruff, shellcheck, pft-pubscan |
+| `logs/reprocheck/07-mutants.log` | deleted-row, flipped-byte, relative and missing `--python` mutants at cc17d73 |
+| `logs/reprocheck/08-fresh-clone.log` | `fresh-clone.sh cc17d73 08-fresh-clone` from an anonymous clone |
+| `logs/reprocheck/ci-52532185409/` | raw job logs of the 3-job CI run at cc17d73 |
+| `logs/reprocheck/EVIDENCE.md`, `SHA256SUMS` | step-to-file:line/log:line table; sha256 of the files above |
 
 The first draft of 01 printed the interpreter as `~/<checkout path>`; `record.sh` was fixed to print `$PY`
 and `.` and the baseline was re-recorded before anything was published.

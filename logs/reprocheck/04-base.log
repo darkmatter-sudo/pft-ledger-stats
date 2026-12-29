@@ -1,0 +1,52 @@
+reprocheck run 04-base - 2026-12-29T13:16:28Z
+HEAD f5bdb333640f4047601b25a014c9755ecad74111
+  working tree: 0 changed/untracked path(s)
+PY: python 3.10.12 | matplotlib 3.10.9 | ruff 0.17.1 | shellcheck 0.8.0
+tracked REPORT.md files: 38 | manifest rows: 30
+  dd584697364d45b92717620158ef968b3b6e248139284c3b1d775eb160b0aa1f  reprocheck/check_repro.py
+  76d431dcf06c9fefcc9fb8dcd1ccb3697e7f605f381ed101406b5a0ddc58375c  reprocheck/manifest.tsv
+  14f38a96d24cdb144a89c10979a18b746076f7f77ac0962badf9e154daf22027  reprocheck/record.sh
+
+$ python3 -I reprocheck/check_repro.py --python $PY --no-net require --tsv logs/reprocheck/04-base-status.tsv --md logs/reprocheck/04-base-status.md
+PASS          A  REPORT.md  [3.7s] byte-identical (sha256 + cmp)
+PASS          A  acctchurn/REPORT.md  [1.8s] byte-identical (sha256 + cmp)
+PASS          A  acctflags/REPORT.md  [3.4s] byte-identical (sha256 + cmp)
+UNKNOWN       ?  burntrend/report/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+UNKNOWN       ?  delres/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+UNKNOWN       ?  dirgraph/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+PASS          A  dormancy/report/REPORT.md  [5.2s] byte-identical (sha256 + cmp)
+PASS          A  dunl/report/REPORT.md  [1.1s] byte-identical (sha256 + cmp)
+PASS          A  endpoints/report/REPORT.md  [0.4s] byte-identical (sha256 + cmp)
+UNKNOWN       ?  exitattr/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+PASS          A  govern/report/REPORT.md  [3.5s] byte-identical (sha256 + cmp)
+B_OK          B  growth/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes growth/REPORT.md (analyze_growth.py/charts_growth.py emit growth.json, hourly.csv, sizing.csv and PNGs only); its figures are quoted from growth/data/final/growth.json, which the CMD rebuilds byte-identically (analyze_growth.py --check prints IDENTICAL) and SHA256SUMS pins
+PASS          A  hashverify/REPORT.md  [0.2s] byte-identical (sha256 + cmp)
+PASS          A  issued/report/REPORT.md  [0.1s] byte-identical (sha256 + cmp)
+PASS          A  keyposture/REPORT.md  [1.8s] byte-identical (sha256 + cmp)
+PASS          A  memattr/REPORT.md  [14.9s] byte-identical (sha256 + cmp)
+UNKNOWN       ?  memos/report/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+PASS          A  nftflow/REPORT.md  [0.3s] byte-identical (sha256 + cmp)
+PASS          A  nunl/report/REPORT.md  [7.6s] byte-identical (sha256 + cmp)
+B_OK          B  objlife/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes objlife/REPORT.md (added by hand in d252c53, citing committed files by line); its numbers come from objlife/data/analysis.json and transitions.csv, which the CMD rebuilds byte-identically from the committed A/B/tx data and SHA256SUMS pins
+PASS          A  payflow/REPORT.md  [3.9s] byte-identical (sha256 + cmp)
+B_OK          B  rewardflow/report/REPORT.md  [0.0s] input deliberately not committed: data/rewardflow/data.jsonl (85 lines, sha256 6e419ba823066f1228d9b8386d53dda357cbf4f89ce212af3bc010b27a0c171b) holds full recipient addresses and rewardflow/README.md (Privacy) publishes 6-character prefixes only; logs/reprocheck/rewardflow-local-rebuild.log shows the analyzer rebuilding REPORT.md byte-identically from that local file, and run5-collect.log pins the public-RPC range 7400054-7467925 it came from
+PASS          A  roundtime/REPORT.md  [0.9s] byte-identical (sha256 + cmp)
+PASS          A  senders/REPORT.md  [8.0s] byte-identical (sha256 + cmp)
+PASS          A  skiplist/REPORT.md  [0.1s] byte-identical (sha256 + cmp)
+PASS          A  state/report/REPORT.md  [0.3s] byte-identical (sha256 + cmp)
+PASS          A  statereplay/REPORT.md  [2.3s] byte-identical (sha256 + cmp)
+UNKNOWN       ?  supplytrend/report/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+UNKNOWN       ?  txapi/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+PASS          A  txflow/report/REPORT.md  [4.1s] byte-identical (sha256 + cmp)
+PASS          A  txhygiene/report/REPORT.md  [94.9s] byte-identical (sha256 + cmp)
+PASS          A  txmix/report/REPORT.md  [0.9s] byte-identical (sha256 + cmp)
+UNKNOWN       ?  txsig/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+B_OK          B  valdomain/REPORT.md  [0.0s] hand-written narrative: no script in the repo writes valdomain/REPORT.md (verify_valdomain.py writes only report/results.json, table.md, validators.csv); those three files, which carry its figures, rebuild byte-identically offline with the CMD from the committed valdomain/data/run-01 and are pinned here
+PASS          A  validators/report/REPORT.md  [117.0s] byte-identical (sha256 + cmp)
+PASS          A  valsig/report/REPORT.md  [642.0s] byte-identical (sha256 + cmp)
+PASS          A  vhsaudit/report/REPORT.md  [133.5s] byte-identical (sha256 + cmp)
+B_OK          B  vlatency/report/REPORT.md  [0.0s] assembled at publish time: lines 1-32 are a hand-prepended header (report time, host clock offset at that moment, verbatim collector log and raw excerpt) that no script writes; lines 33-138 are analyze_vlatency.py output and rebuild byte-identically with the CMD from the committed vlatency/data/vl.jsonl.gz (unpacked sha256 dcdad806... = report line 19 and logs/analyze.log line 3), checked in logs/reprocheck/02-final.log
+SUMMARY reports=38 A_pass=25 B_ok=5 open=8 (UNKNOWN=8)
+(exit 1)
+
+RECORD 04-base exit 1

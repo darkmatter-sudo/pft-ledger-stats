@@ -1,0 +1,23 @@
+reprocheck mutants - 2026-12-29T13:55:39Z
+REV f5bdb333640f4047601b25a014c9755ecad74111 (--base)
+mutants.sh sha256 3aeb3ed2703f39f11680d092bc2d5f5c18cad7dae26ccdaf9b35c825926aaa3e (from HEAD cc17d73f5f25f67f64103694772d22113a6190ca)
+PY: python 3.10.12
+check_repro.py at REV sha256 dd584697364d45b92717620158ef968b3b6e248139284c3b1d775eb160b0aa1f
+relative interpreter: venv-rel/bin/python (venv-rel = untracked symlink to the venv of $PY inside the copy)
+
+== M3 relative-python at base
+$ python3 -I reprocheck/check_repro.py --work-parent <tmp> --python venv-rel/bin/python --only txmix/report/REPORT.md
+  UNKNOWN       ?  burntrend/report/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  UNKNOWN       ?  delres/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  UNKNOWN       ?  dirgraph/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  UNKNOWN       ?  exitattr/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  UNKNOWN       ?  memos/report/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  UNKNOWN       ?  supplytrend/report/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  UNKNOWN       ?  txapi/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  BUILD_FAIL    A  txmix/report/REPORT.md  [0.1s] exit 127: bash: line 1: venv-rel/bin/python: No such file or directory
+  UNKNOWN       ?  txsig/REPORT.md  [0.0s] tracked REPORT.md has no manifest row
+  SUMMARY reports=9 A_pass=0 B_ok=0 open=9 (BUILD_FAIL=1 UNKNOWN=8)
+  (exit 1)
+CHECK ok   M3 relative-python at base: exit 1 and /BUILD_FAIL +A +txmix/report/REPORT.md .*exit 127/
+
+2026-12-29T13:56:12Z RESULT fails=0
