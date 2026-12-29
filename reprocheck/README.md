@@ -22,8 +22,8 @@ fails when any report is open, including a tracked `REPORT.md` without a manifes
 | `manifest.tsv` | one row per tracked `REPORT.md`: `report folder class cmd output inputs reason` |
 | `tests/test_reprocheck.py` | synthetic git repos: pass, byte drift, missing / untracked / changed input, missing reason, stale and unknown rows, unlisted input, manifest errors, one-byte mutation (only the mutated report is flagged), relative / bare-name / missing / non-executable `--python` |
 | `mutants.sh` | `bash reprocheck/mutants.sh REV [--base]`: on a throwaway clone of REV, a control plus three mutants: txsig manifest row deleted (-> UNKNOWN, exit 1), one byte of `txmix/report/REPORT.md` changed (-> DRIFT, exit 1), relative `--python` (-> PASS; `--base`: the pre-fix BUILD_FAIL exit 127) and a missing relative `--python` (-> exit 2 with message) |
-| `record.sh` | one recorded run for `logs/reprocheck/` (`--full` adds pytest, the vlatency analyzer-part rebuild, ruff, shellcheck, pft-pubscan) |
-| `fresh-clone.sh` | anonymous HTTPS clone of a commit under `~/.cache` (not `/tmp`, which is noexec on hardened hosts), then `record.sh 03-fresh-clone --full` |
+| `record.sh` | one recorded run for `logs/reprocheck/` (`--full` adds the whole pytest suite, the vlatency analyzer-part rebuild, ruff, shellcheck, pft-pubscan) |
+| `fresh-clone.sh` | anonymous HTTPS clone of a commit under `~/.cache` (not `/tmp`, which is noexec on hardened hosts), then `record.sh LABEL --full` (`fresh-clone.sh SHA [LABEL]`, default `03-fresh-clone`) |
 | `rewardflow-local.sh` | the one rebuild that needs a deliberately uncommitted input (see class B below) |
 
 ## Usage

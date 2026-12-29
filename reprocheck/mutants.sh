@@ -37,7 +37,7 @@ check() { # NAME WANT_RC WANT_REGEX ARGS... : run the checker in $T/w, compare e
   local rc=$?
   printf '%s\n' "$out" | red | sed 's/^/  /'
   echo "  (exit $rc)"
-  if [ "$rc" = "$want_rc" ] && printf '%s\n' "$out" | grep -Eq "$want_re"; then
+  if [ "$rc" = "$want_rc" ] && printf '%s\n' "$out" | grep -E "$want_re" >/dev/null; then  # no -q: an early exit would SIGPIPE printf (pipefail)
     echo "CHECK ok   $name: exit $rc and /$want_re/"
   else
     echo "CHECK FAIL $name: want exit $want_rc and /$want_re/, got exit $rc"; fails=$((fails + 1))

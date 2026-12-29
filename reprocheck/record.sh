@@ -2,7 +2,7 @@
 # record.sh: one recorded reprocheck run for the published logs. Run from anywhere inside the checkout.
 # Usage: bash reprocheck/record.sh LABEL [--full]
 #   LABEL   name printed in the header and the last line (e.g. 01-baseline)
-#   --full  also run pytest (reprocheck/tests), the vlatency analyzer-part rebuild (class B row), ruff check, the
+#   --full  also run pytest (the whole suite: testpaths in pyproject.toml), the vlatency analyzer-part rebuild (class B row), ruff check, the
 #           shell linter on reprocheck/*.sh and pft-pubscan on HEAD
 # Environment:
 #   PY       interpreter with matplotlib for the analyzers (default: .venv/bin/python of this checkout)
@@ -44,9 +44,9 @@ rc=$?
 
 if [ "$full" = 1 ]; then
   bt="$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/reprocheck-pytest-XXXXXX")"
-  echo; echo "\$ \$PY -m pytest -q -p no:cacheprovider --basetemp <tmp> reprocheck/tests"
+  echo; echo "\$ \$PY -m pytest -q -p no:cacheprovider -rs --basetemp <tmp>"
   # the checkout path is replaced before $HOME, or a checkout under $HOME would print as ~/<path>
-  "$PY" -m pytest -q -p no:cacheprovider --basetemp "$bt/t" reprocheck/tests 2>&1 | sed "s#$bt#<tmp>#g; s#$PWD#.#g; s#$HOME#~#g"
+  "$PY" -m pytest -q -p no:cacheprovider -rs --basetemp "$bt/t" 2>&1 | sed "s#$bt#<tmp>#g; s#$PWD#.#g; s#$HOME#~#g"
   prc=${PIPESTATUS[0]}; echo "(exit $prc)"; [ "$prc" = 0 ] || rc=1
   rm -rf "$bt"
   # vlatency (class B): lines 1-32 of its REPORT.md were prepended by hand; the analyzer part must still rebuild
