@@ -20,6 +20,7 @@ IMG=rust:1.95.0-bookworm
 MEM=4500m
 NETF=crates/network/src/cobalt_v2/tests.rs
 RTF=crates/node/src/cobalt_v2_runtime.rs
+PRFILES="crates/network/src/cobalt_v2.rs crates/network/src/cobalt_v2/handshake.rs $NETF $RTF crates/node/tests/cobalt_v2_six_process.rs"
 NET_ITEMS="live_vote_history_remembers_a_full_rotation_and_evicts_the_oldest duplicate_charge_preserves_the_ordinary_coin_point_and_non_coin_penalty later_higher_id_dial_does_not_close_the_confirmed_lower_id_connection pinned_dial_is_unique_by_identity_even_at_a_different_address first_live_check_batch_after_catch_up_is_ordinary_but_repeats_are_penalized anonymous_reverse_dial_cannot_evict_a_confirmed_higher_id_listener closed_socket_is_retired_before_a_ready_dial_is_admitted removal_by_id_cancels_a_dial_and_an_inbound_waiting_for_confirmation pending_address_distinguishes_expected_learned_and_confirmed_ids"
 RT_HELPERS="poll_pair assert_stays_removed"
 RT_ITEMS="signing_a_live_check_again_still_costs_the_duplicate_price removal_by_old_inbound_socket_survives_redial removal_by_id_stops_anonymous_dial_to_configured_listener removal_rejects_a_listener_occupied_by_an_unidentified_or_different_dial removal_by_pending_address_cancels_other_paths_for_a_nonmember removal_on_pruning_the_last_active_view_stops_retries configured_peer_survives_inbound_loss_until_removed_by_either_address configured_addresses_are_unique_and_never_target_self a_different_identity_at_the_listener_delays_the_next_attempt retries_double_until_a_connection_stands_for_a_timeout one_handshake_slot_rotates_across_due_peers periodic_sync_redials_a_lost_member_and_resumes_the_interrupted_request"
@@ -60,14 +61,25 @@ runbin() { # <binary path> <args...>: run a test binary in a capped container (-
     --user "$(id -u):$(id -g)" -v "$dir:/b:ro" -w /tmp "$IMG" "/b/$base" "$@"
 }
 build() { # <workspace> <tag> <cargo args...>: prints the copied binary path on success
-  local ws=$1 tag=$2 t0 rc exe
+  local ws=$1 tag=$2 t0 rc exe f
   shift 2
+  # All workspaces share one target dir and git archive stamps files with the commit time: touch every PR file so
+  # cargo rebuilds postfiat-network and postfiat-node from THIS workspace (checked in the build log below).
+  for f in $PRFILES; do touch "$SCR/$ws/$f"; done
   t0=$(date +%s)
   box 3 "$ws" bash -c "cargo test $* --locked --offline --no-run --message-format=json-render-diagnostics \
     > /out/json/$tag.json 2> /tmp/b.err; rc=\$?; cat /tmp/b.err; exit \$rc" > "$OUT/build-$tag.raw" 2>&1
   rc=$?
   red < "$OUT/build-$tag.raw" > "$OUT/build-$tag.txt" && rm -f "$OUT/build-$tag.raw"
   echo "build $tag: rc=$rc wall=$(( $(date +%s) - t0 ))s compiled=$(grep -cE '^ *(Compiling|Checking) ' "$OUT/build-$tag.txt")" >&2
+  # runs in $(...): record the freshness check in a file that the parent counts at the end
+  for f in postfiat-network $( [ "$2" = postfiat-node ] && echo postfiat-node ); do
+    if grep -qE "^ *Compiling $f " "$OUT/build-$tag.txt"; then
+      echo "CHECK ok   build $tag compiled $f from this workspace" >&2
+    else
+      echo "CHECK FAIL build $tag compiled $f from this workspace" | tee -a "$OUT/stale.txt" >&2
+    fi
+  done
   [ "$rc" -eq 0 ] || return "$rc"
   exe=$(python3 -I -c 'import json,sys
 for l in open(sys.argv[1]):
@@ -137,7 +149,6 @@ for round in 1 2 3 4; do
   python3 -I "$HERE/splice.py" "$OUT/base-net.rs" "$OUT/head-net.rs" "$SCR/basered/$NETF" eof $net_keep > /dev/null || check 1 "splice network round $round"
   # shellcheck disable=SC2086 # item lists are space-separated names
   python3 -I "$HERE/splice.py" "$OUT/base-rt.rs" "$OUT/head-rt.rs" "$SCR/basered/$RTF" mod $rt_keep > /dev/null || check 1 "splice runtime round $round"
-  touch "$SCR/basered/$NETF" "$SCR/basered/$RTF"
   ok=1
   for c in "network-lib postfiat-network $NETF" "node-lib postfiat-node $RTF"; do
     # shellcheck disable=SC2086 # intended word splitting
@@ -197,7 +208,6 @@ s = open(p).read().rstrip()
 assert s.endswith("}")
 open(p, "w").write(s[:-1].rstrip("\n") + "\n" + e + "}\n")' "$SCR/headedge/$RTF" "$HERE/edge/runtime_edge.rs"
 check $? "edge tests appended to head copies"
-touch "$SCR/headedge/$NETF" "$SCR/headedge/$RTF"
 if en=$(build headedge headedge-network-lib -p postfiat-network --lib) && er=$(build headedge headedge-node-lib -p postfiat-node --lib); then
   check 0 "head+edge builds"
   for n in $EDGE_NET $EDGE_RT; do
@@ -209,6 +219,8 @@ else
   check 1 "head+edge builds"; first_errors headedge-network-lib; first_errors headedge-node-lib
 fi
 
+touch "$OUT/stale.txt"; n=$(wc -l < "$OUT/stale.txt")
+[ "$n" -eq 0 ]; check $? "every build recompiled the PR crates from its own workspace ($n stale)"
 echo
 echo "RESULT fails=$fails"
 [ "$fails" -eq 0 ]
