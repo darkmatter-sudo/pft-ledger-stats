@@ -1,0 +1,79 @@
+2026-12-30T07:37:47Z
+$ git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git '<scratch>/stats'
+$ git -C '<scratch>/stats' checkout -q 529eeacaed7fc4e28cc2e35cd03472476f4785ea
+CHECK ok   pft-ledger-stats checked out at 529eeacaed7fc4e28cc2e35cd03472476f4785ea
+$ git -C '<scratch>/stats' log -1 --format='%H %ad %an' --date=iso-strict
+529eeacaed7fc4e28cc2e35cd03472476f4785ea 2026-12-30T07:36:49+00:00 darkmatter-sudo
+$ cd '<scratch>/stats/reviews/pr917' && sha256sum -c SHA256SUMS | tail -n 3
+./tests/fixtures/repo/docs/specs/spec.md: OK
+./tests/fixtures/repo/scripts/tool.sh: OK
+./tests/test_check_spec.py: OK
+CHECK ok   every file in reviews/pr917/SHA256SUMS matches
+$ git init -q '<scratch>/l1v2' && git -C '<scratch>/l1v2' -c credential.helper= fetch -q --depth 1 https://github.com/postfiatorg/postfiatl1v2.git b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 b722f82c7d06a129113a1abfabc52b151c3fbfac
+CHECK ok   postfiatl1v2 b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 fetched
+CHECK ok   postfiatl1v2 b722f82c7d06a129113a1abfabc52b151c3fbfac fetched
+$ cd '<scratch>/stats/reviews/pr917' && python3 -I -m unittest discover -s tests 2>&1 | tail -n 3
+Ran 14 tests in 0.175s
+
+OK
+CHECK ok   fixture tests pass
+$ cd '<scratch>/stats/reviews/pr917' && COLUMNS=400 python3 -I mutants.py > '<scratch>/mutants.txt'
+CHECK ok   mutants.py exit 0
+MUTANT range_exclusive_end: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_range_is_inclusive (test_check_spec.CheckSpecFixture) :: AssertionError: Lists differ: ['COB-1', 'FPAY-1'] != ['COB-1', 'COB-2', 'FPAY-1']
+  test_valid_id_defined_with_line_and_title (test_check_spec.CheckSpecFixture) :: AssertionError: [] is not true : no ID row for 'COB-2' (line 3)
+MUTANT anchor_check_skipped: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_links (test_check_spec.CheckSpecFixture) :: AssertionError: 'OK' != 'NOT FOUND (#no-such-heading)'
+MUTANT anchor_symbol_ignored: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_moved_anchor (test_check_spec.CheckSpecFixture) :: AssertionError: 'OK' != 'ANCHOR MOVED (moved_fn not in L2-L3)'
+MUTANT definition_accepts_mentions: rc=1 failures=1 errors=0 [FAILED (failures=1)] -> KILLED
+  test_undefined_id_mention_is_not_a_definition (test_check_spec.CheckSpecFixture) :: AssertionError: 'DEFINED' != 'UNDEFINED'
+MUTANT path_always_found: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_paths (test_check_spec.CheckSpecFixture) :: AssertionError: 'FOUND' != 'NOT FOUND'
+MUTANT ident_scope_any_dir: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_identifiers (test_check_spec.CheckSpecFixture) :: AssertionError: 'FOUND' != 'NOT FOUND IN crates/'
+MUTANT slug_dedupe_off: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 11 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'cobalt-v2.md#cobalt-rules_1', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_links (test_check_spec.CheckSpecFixture) :: AssertionError: 'NOT FOUND (#cobalt-rules_1)' != 'OK'
+MUTANTS total=7 killed=7 other=0
+CHECK ok   mutant results identical to logs/out/mutants.txt
+$ python3 -I '<scratch>/stats/reviews/pr917/check_spec.py' --repo '<scratch>/l1v2' --rev b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 --spec docs/specs/validator-set-changes-live-v1.md --spec-rev b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 --offline '<scratch>/stats/reviews/pr917/logs/out/fetch-head.json' > '<scratch>/check-head.txt'
+CHECK ok   check_spec.py --offline at head exit 0
+CHECK ok   offline check-head identical to logs/out/check-head.txt (MODE word aside)
+COUNT EXT NOT SEARCHED: 12
+COUNT ID DEFINED: 32
+COUNT IDENT FOUND: 10
+COUNT IDENT NOT FOUND IN crates/: 1
+COUNT LINK OK: 4
+COUNT PATH FOUND: 4
+COUNT TERM NOT SEARCHED: 19
+COUNT URL FAIL: 1
+COUNT URL OK: 7
+COUNT ID topic WEAK/NONE: 4
+FINDINGS 6
+$ python3 -I '<scratch>/stats/reviews/pr917/check_spec.py' --repo '<scratch>/l1v2' --rev b722f82c7d06a129113a1abfabc52b151c3fbfac --spec docs/specs/validator-set-changes-live-v1.md --spec-rev b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 --offline '<scratch>/stats/reviews/pr917/logs/out/fetch-main.json' > '<scratch>/check-main.txt'
+CHECK ok   check_spec.py --offline at main exit 0
+CHECK ok   offline check-main identical to logs/out/check-main.txt (MODE word aside)
+COUNT EXT NOT SEARCHED: 12
+COUNT ID DEFINED: 32
+COUNT IDENT FOUND: 10
+COUNT IDENT NOT FOUND IN crates/: 1
+COUNT LINK OK: 4
+COUNT PATH FOUND: 4
+COUNT TERM NOT SEARCHED: 19
+COUNT URL FAIL: 1
+COUNT URL OK: 7
+COUNT ID topic WEAK/NONE: 4
+FINDINGS 6
+$ python3 -I '<scratch>/stats/reviews/pr917/facts_main.py' --repo '<scratch>/l1v2' --rev b722f82c7d06a129113a1abfabc52b151c3fbfac > '<scratch>/facts-main.txt'
+CHECK ok   facts_main.py at MAIN exit 0
+CHECK ok   facts at MAIN identical to logs/out/facts-main.txt
+PREMISE catch-up peer-tip validator-count gating: FOUND - crates/node/src/rpc_cli.rs:5962 rejects a source whose tip validator_count differs (non-profile chains, or same height on profile chains); the transport tip record carries no validator_count field, so transport-sourced status reuses the local count (crates/node/src/validator_catch_up.rs:515)
+PREMISE topology_file startup-only reading (validator loop / PeerWorkers): FOUND - one read at crates/node/src/validator_loop.rs:2376 inside run_validator_loop feeds PeerWorkers::start at crates/node/src/validator_loop.rs:2501; exception: background certified-send maintenance re-reads the file on each pass while its outbox dir exists (crates/node/src/certified_delivery_quorum.rs:526,535,253,259)
+PREMISE listener allow-list startup-only construction: NOT FOUND - the serve pass re-reads topology_file (crates/node/src/transport_runtime.rs:1342) and rebuilds the per-peer address table from topology.peers at the start of EVERY pass; passes repeat in a loop (crates/node/src/validator_loop.rs:4461) after DEFAULT_NODE_SERVE_CONNECTIONS_PER_PASS connections (validator_loop.rs:145), so it is per-pass, not startup-only
+
+RESULT fails=0
