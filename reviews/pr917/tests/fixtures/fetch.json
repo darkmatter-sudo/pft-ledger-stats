@@ -1,0 +1,72 @@
+{
+ "records": [
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 200,
+   "tries": 1,
+   "url": "https://github.com/o/r/blob/v1/src/a.cc#L2-L3"
+  },
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "line_count": 5,
+   "lines": {
+    "2": "int other_fn();",
+    "3": "}"
+   },
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 200,
+   "tries": 1,
+   "url": "https://raw.githubusercontent.com/o/r/v1/src/a.cc"
+  },
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 200,
+   "tries": 1,
+   "url": "https://github.com/o/r/blob/v1/src/b.cc#L1-L2"
+  },
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "line_count": 5,
+   "lines": {
+    "1": "void B::here_fn()",
+    "2": "{"
+   },
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 200,
+   "tries": 1,
+   "url": "https://raw.githubusercontent.com/o/r/v1/src/b.cc"
+  },
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 200,
+   "tries": 1,
+   "url": "https://github.com/o/r/blob/v1/src/c.cc#L9-L12"
+  },
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "line_count": 5,
+   "lines": {},
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 200,
+   "tries": 1,
+   "url": "https://raw.githubusercontent.com/o/r/v1/src/c.cc"
+  },
+  {
+   "bytes": 0,
+   "fetched_at": "fixture",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "status": 404,
+   "tries": 1,
+   "url": "https://example.org/gone"
+  }
+ ]
+}
