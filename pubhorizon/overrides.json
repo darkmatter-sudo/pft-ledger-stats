@@ -1,0 +1,17 @@
+{
+ "_doc": "Per-folder corrections for map_reports.py. Keys: sources (files scanned instead of the manifest report, relative to the repo root), exclude (ledger or [lo, hi] matches to drop), extra ([lo, hi] spans the regexes miss), note (why, with the source line). Every entry is listed in map.json.",
+ "folders": {
+  "pubhorizon": {
+   "sources": ["pubhorizon/data/horizon.jsonl"],
+   "note": "this folder: its ledger references are the validated_seq/validated_hash pairs of the 24 h samples"
+  },
+  "skiplist": {
+   "extra": [[8460504, 8461036]],
+   "note": "skiplist/REPORT.md L11 'history overlap used for sampling: 8460504-8461036' (no 'ledger' word before the range)"
+  },
+  "txapi": {
+   "extra": [[8901903, 8903902]],
+   "note": "txapi/REPORT.md L9-L10 table rows 'first | 8901903' and 'last | 8903902' (analysed tx range)"
+  }
+ }
+}
