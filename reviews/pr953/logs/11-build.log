@@ -1,0 +1,173 @@
+pr953 build stage - 2026-12-30T18:30:53Z
+head dd1c56d3c533b58a1e552f6aa68966290d2b8519
+base ab7ced27019d93d94cd0468161eee9ad4e2949d5
+bundle: build.sh=a320d80d3d53380b
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, image rust:1.95.0-bookworm sha256:6258907abe69
+build container: --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1, debuginfo 0, --network none
+
+## 1. pins and workspaces
+CHECK ok   both pins present in the clone
+CHECK ok   merge-base(head, GitHub base main) = base
+GitHub base main 0940a2a247c0974f5f42f239fa3ad9ecd13217b2 vs base: docs/handoffs/2026-12-30___dravlic__fastpay_v2_load_check_on_six_machines_cobalt_repair_checked_and_sui_fast_path.md docs/handoffs/index.md 
+CHECK ok   main moved only under docs/ since the merge base
+changed files: crates/consensus_cobalt/src/v2/blocks.rs crates/consensus_cobalt/src/v2/blocks_tests.rs crates/consensus_cobalt/src/v2/coin_tests.rs crates/consensus_cobalt/src/v2/handover.rs crates/consensus_cobalt/src/v2/handover_tests.rs crates/consensus_cobalt/src/v2/mod.rs crates/consensus_cobalt/src/v2/slots.rs crates/consensus_cobalt/src/v2/slots_tests.rs crates/consensus_cobalt/src/v2/start_state.rs crates/consensus_cobalt/src/v2/tests.rs crates/consensus_cobalt/src/v2/wire.rs crates/network/src/cobalt_v2/tests.rs crates/node/src/cobalt_v2_runtime.rs crates/node/tests/cobalt_v2_blocks.rs crates/node/tests/cobalt_v2_catchup.rs crates/node/tests/cobalt_v2_six_process.rs
+CHECK ok   base..head changes exactly the 16 PR files
+   crates/consensus_cobalt/src/v2/blocks.rs         |   40 +-
+   crates/consensus_cobalt/src/v2/blocks_tests.rs   |   68 +-
+   crates/consensus_cobalt/src/v2/coin_tests.rs     |    7 +-
+   crates/consensus_cobalt/src/v2/handover.rs       |  837 +++++++++
+   crates/consensus_cobalt/src/v2/handover_tests.rs | 1746 +++++++++++++++++++
+   crates/consensus_cobalt/src/v2/mod.rs            |    4 +
+   crates/consensus_cobalt/src/v2/slots.rs          |   84 +-
+   crates/consensus_cobalt/src/v2/slots_tests.rs    |  104 +-
+   crates/consensus_cobalt/src/v2/start_state.rs    | 1961 ++++++++++++++++++++++
+   crates/consensus_cobalt/src/v2/tests.rs          |   75 +-
+   crates/consensus_cobalt/src/v2/wire.rs           |  233 ++-
+   crates/network/src/cobalt_v2/tests.rs            |    5 +-
+   crates/node/src/cobalt_v2_runtime.rs             |    7 +-
+   crates/node/tests/cobalt_v2_blocks.rs            |   47 +-
+   crates/node/tests/cobalt_v2_catchup.rs           |    5 +-
+   crates/node/tests/cobalt_v2_six_process.rs       |   23 +-
+   16 files changed, 5125 insertions(+), 121 deletions(-)
+base workspace: ab7ced27019d93d94cd0468161eee9ad4e2949d5 2026-12-30T06:03:15-05:00 feat(cobalt-v2): STEP 7A — blocks, replay, unknown-change abstention and start content (COB-17, COB-18, COB-21) (#949)
+head workspace: dd1c56d3c533b58a1e552f6aa68966290d2b8519 2026-12-30T14:02:18+00:00 cobalt v2: STEP 7B — BLK-3/BLK-6/BLK-8 handover, cobalt.state (0x43), bridge keys, COB-21 & #949 follow-ups
+CHECK ok   Cargo.lock identical at base and head
+  toolchain file | [toolchain]
+  toolchain file | channel = "1.95.0"
+  toolchain file | profile = "minimal"
+  toolchain file | components = ["clippy", "rustfmt"]
+
+## 2. toolchain install + cargo fetch --locked (network, head workspace)
+fetch rc=0 (411 lines)
+    Downloaded zeroize_derive v1.5.0
+    Downloaded zeroize v1.9.2
+    Downloaded aws-lc-sys v0.46.0
+  rustc 1.95.0 (59807616e 2026-04-14)
+  binary: rustc
+  commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+  commit-date: 2026-04-14
+  host: x86_64-unknown-linux-gnu
+  release: 1.95.0
+  LLVM version: 22.1.2
+  cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CHECK ok   offline toolchain present and dependencies fetched (--locked --offline)
+
+## 3. container limits read back from inside a build container
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 nproc=4
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0 (--memory-swap = --memory)
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+
+## 3b. PR's own format and lint checks at head (description: fmt pass, clippy 0 warnings)
+cargo fmt --all -- --check: rc=0 (208 output lines)
+  Warning: can't set `indent_style = Block`, unstable features are only available in nightly channel.
+  Warning: can't set `wrap_comments = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_code_in_doc_comments = true`, unstable features are only available in nightly channel.
+  Warning: can't set `doc_comment_code_block_width = 100`, unstable features are only available in nightly channel.
+  Warning: can't set `comment_width = 80`, unstable features are only available in nightly channel.
+  Warning: can't set `normalize_comments = false`, unstable features are only available in nightly channel.
+  Warning: can't set `normalize_doc_attributes = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_strings = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_macro_matchers = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_macro_bodies = true`, unstable features are only available in nightly channel.
+  Warning: can't set `skip_macro_invocations = MacroSelectors([])`, unstable features are only available in nightly channel.
+  Warning: can't set `hex_literal_case = Preserve`, unstable features are only available in nightly channel.
+  Warning: can't set `empty_item_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `struct_lit_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `fn_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `where_single_line = false`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_indent = Block`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_layout = Mixed`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_granularity = Preserve`, unstable features are only available in nightly channel.
+  Warning: can't set `group_imports = Preserve`, unstable features are only available in nightly channel.
+CHECK ok   head: cargo fmt --all -- --check passes
+cargo clippy (PR's command): rc=0 wall=818s warnings=0 errors=0
+      Checking tempfile v3.27.0
+      Finished `dev` profile [unoptimized] target(s) in 13m 35s
+CHECK ok   head: cargo clippy -p postfiat-consensus-cobalt -p postfiat-network -p postfiat-storage -p postfiat-node --lib --tests -- -D warnings exits 0
+CHECK ok   clippy checked postfiat-consensus-cobalt (touched PR files force a re-check)
+CHECK ok   clippy checked postfiat-network (touched PR files force a re-check)
+CHECK ok   clippy checked postfiat-storage (touched PR files force a re-check)
+CHECK ok   clippy checked postfiat-node (touched PR files force a re-check)
+
+## build head/cobalt-lib: cargo test -p postfiat-consensus-cobalt --lib --locked --offline --no-run
+build head/cobalt-lib: rc=0 wall=205s compiled=55
+CHECK ok   head/cobalt-lib test binary built
+CHECK ok   head/cobalt-lib build compiled postfiat-consensus-cobalt (not served stale)
+CHECK ok   head/cobalt-lib test binary copied
+
+## build head/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build head/network-lib: rc=0 wall=153s compiled=29
+CHECK ok   head/network-lib test binary built
+CHECK ok   head/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   head/network-lib test binary copied
+
+## build head/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build head/node-lib: rc=0 wall=1276s compiled=260
+CHECK ok   head/node-lib test binary built
+CHECK ok   head/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   head/node-lib test binary copied
+
+## build head/blocks: cargo test -p postfiat-node --test cobalt_v2_blocks --locked --offline --no-run
+build head/blocks: rc=0 wall=382s compiled=6
+CHECK ok   head/blocks test binary built
+CHECK ok   head/blocks build compiled postfiat-node (not served stale)
+CHECK ok   head/blocks test binary copied
+
+## build base/cobalt-lib: cargo test -p postfiat-consensus-cobalt --lib --locked --offline --no-run
+build base/cobalt-lib: rc=0 wall=47s compiled=1
+CHECK ok   base/cobalt-lib test binary built
+CHECK ok   base/cobalt-lib build compiled postfiat-consensus-cobalt (not served stale)
+CHECK ok   base/cobalt-lib test binary copied
+
+## build base/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build base/network-lib: rc=0 wall=35s compiled=2
+CHECK ok   base/network-lib test binary built
+CHECK ok   base/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   base/network-lib test binary copied
+
+## build base/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build base/node-lib: rc=0 wall=364s compiled=6
+CHECK ok   base/node-lib test binary built
+CHECK ok   base/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   base/node-lib test binary copied
+
+## build base/blocks: cargo test -p postfiat-node --test cobalt_v2_blocks --locked --offline --no-run
+build base/blocks: rc=0 wall=372s compiled=6
+CHECK ok   base/blocks test binary built
+CHECK ok   base/blocks build compiled postfiat-node (not served stale)
+CHECK ok   base/blocks test binary copied
+
+## 4. test binaries list the expected tests
+  head-cobalt-lib lists 264 tests under 'v2::'
+CHECK ok   head-cobalt-lib is a test binary with tests under 'v2::'
+  base-cobalt-lib lists 256 tests under 'v2::'
+CHECK ok   base-cobalt-lib is a test binary with tests under 'v2::'
+  head-network-lib lists 49 tests under 'cobalt_v2::'
+CHECK ok   head-network-lib is a test binary with tests under 'cobalt_v2::'
+  base-network-lib lists 49 tests under 'cobalt_v2::'
+CHECK ok   base-network-lib is a test binary with tests under 'cobalt_v2::'
+  head-node-lib lists 48 tests under 'cobalt_v2_runtime::'
+CHECK ok   head-node-lib is a test binary with tests under 'cobalt_v2_runtime::'
+  base-node-lib lists 48 tests under 'cobalt_v2_runtime::'
+CHECK ok   base-node-lib is a test binary with tests under 'cobalt_v2_runtime::'
+  head-blocks lists 17 tests under ''
+CHECK ok   head-blocks is a test binary with tests under ''
+  base-blocks lists 17 tests under ''
+CHECK ok   base-blocks is a test binary with tests under ''
+
+## 5. binary hashes
+  99329884009bbb17f6785dfa7331f5d622ce021675ef7be149de40af5be62a6b  ./base-blocks
+  2178b0c15735b93912224df90cca063805b8cadff64b25622076caa27dad4476  ./base-cobalt-lib
+  4fbd024403ea1732acb1c33d9a88b4320bbe46e5f1e7900c54f9e6d895d6bc0c  ./base-network-lib
+  18e6fbf10848bb363df1889f5a66456e1868d3cd75524240a0565c0011ec8487  ./base-node-lib
+  71156c417d21bad454317d59f4ebcc22c2b625a92631f8398627698031780ee0  ./head-blocks
+  b362b737d68aa27cef20f866b5e05802583e0b97224d0a5e797be96f76b3240e  ./head-cobalt-lib
+  02a2ebf02dadeef2b7af056009158fa18c89a9ffe94935fa6e5a537cd8574378  ./head-network-lib
+  5e59a26ea84c4627b4c6a65e0256b46b56ac1131b3e244d7aa631486e696dab7  ./head-node-lib
+CHECK ok   base and head cobalt-lib binaries differ
+CHECK ok   base and head network-lib binaries differ
+CHECK ok   base and head node-lib binaries differ
+CHECK ok   base and head blocks binaries differ
+
+RESULT fails=0

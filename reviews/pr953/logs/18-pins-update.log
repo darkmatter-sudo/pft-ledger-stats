@@ -1,0 +1,11 @@
+pr953 head update - 2026-12-30T19:09:07Z
+$ gh pr view 953 -R postfiatorg/postfiatl1v2 --json headRefOid,state,mergedAt
+{"headRefOid":"156a21108bc45d45e1ffb4f027ca27a2b6351cdf","mergedAt":null,"state":"OPEN"}
+rc=0
+$ git log --format="%H %cI %s" dd1c56d3c533b58a1e552f6aa68966290d2b8519..pr953-latest --first-parent
+156a21108bc45d45e1ffb4f027ca27a2b6351cdf 2026-12-30T18:23:13+00:00 cobalt v2: close PR #953 final 5 points (LoadedCobaltState, original-C rebuild, share pre-filter, finality & post-C checks)
+23b5a005bd6f22a1ae3ca25dd6fddac0d6fc37a7 2026-12-30T17:15:50+00:00 Merge main (PR #950 O(1) stage) into feat/cobalt-v2-step-7b
+5506e458bf72cc0c2ea874dc76c4b20778bde417 2026-12-30T16:49:06+00:00 cobalt v2: address PR #953 review (zero keys, approved-start, height handover, CHECK window, upload invariants)
+rc=0
+$ git diff --stat dd1c56d3c533b58a1e552f6aa68966290d2b8519 pr953-latest -- crates/consensus_cobalt | tail -1
+ 12 files changed, 8088 insertions(+), 1114 deletions(-)

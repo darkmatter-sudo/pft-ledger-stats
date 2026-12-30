@@ -1,0 +1,30 @@
+pr953 newer-head edge stage - 2026-12-30T20:13:37Z
+pinned head dd1c56d3c533b58a1e552f6aa68966290d2b8519; newer head 23b5a005bd6f22a1ae3ca25dd6fddac0d6fc37a7
+bundle: newhead.sh=0bf825191ff39ff5 handover_edge_newhead.rs=4ce66c4cd56e5731
+containers: --network none --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1
+
+## A. newer head + edge module
+  newer head: 23b5a005bd6f22a1ae3ca25dd6fddac0d6fc37a7 Merge main (PR #950 O(1) stage) into feat/cobalt-v2-step-7b
+  commit since pin: 23b5a005bd6f22a1ae3ca25dd6fddac0d6fc37a7 Merge main (PR #950 O(1) stage) into feat/cobalt-v2-step-7b
+  commit since pin: 5506e458bf72cc0c2ea874dc76c4b20778bde417 cobalt v2: address PR #953 review (zero keys, approved-start, height handover, CHECK window, upload invariants)
+CHECK ok   edge module appended to crates/consensus_cobalt/src/v2/handover_tests.rs
+
+## B. build
+  build newhead: rc=0 wall=53s compiled=1
+CHECK ok   build newhead exits 0
+CHECK ok   build newhead compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build newhead test binary copied
+
+## C. every v2:: test at the newer head (PR tests + review_edge)
+  run newhead v2::: rc=0 wall=273s | test result: ok. 280 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 272.33s
+  PR tests passing at newer head+edge: 274; PR tests failing: 0 (PR author's comment 2026-12-30T17:15:53Z: 274/274 v2::)
+CHECK ok   no PR v2:: test fails at the newer head with the edge module appended
+  edge review_edge_e1_four_of_six_precommits_are_not_a_quorum_and_five_are: PASS
+  edge review_edge_e2_a_repeated_signer_is_refused_even_when_it_would_reach_quorum: PASS
+  edge review_edge_e3_strict_base64_accepts_only_canonical_padded_input: PASS
+  edge review_edge_e4_an_all_zero_block_key_is_refused_in_a_committee: PASS
+  edge review_edge_e5_a_repeated_approval_position_does_not_count_twice: PASS
+  edge review_edge_e6_upper_case_hex_in_a_complete_row_is_refused: PASS
+  15e4906b7189e374ac87ee90c2ca6b66a401005d57d1716697954f1b7037ccbe  ./newhead
+
+RESULT fails=0

@@ -1,0 +1,65 @@
+$ git -C pft-ledger-stats rev-parse HEAD
+192dcd5c09cd93bdbdb213a61cb53499057e0e0d
+$ bash reviews/pr953/claims.sh postfiatl1v2
+pr953 claim audit - 2026-12-30T18:40:21Z
+head dd1c56d3c533b58a1e552f6aa68966290d2b8519 base ab7ced27019d93d94cd0468161eee9ad4e2949d5
+claims.tsv sha256 06dfcec7a251e1d437ad30301e7dcf3eaba2f3c7c850e7ac8792769f71c69f37
+CHECK ok   C01 consensus_cobalt/src/v2/handover.rs:294 | FastPayHandover boundary trait
+CHECK ok   C02 consensus_cobalt/src/v2/handover.rs:298 | trait method epoch_and_committee_at
+CHECK ok   C03 consensus_cobalt/src/v2/handover.rs:301 | trait method next_committee
+CHECK ok   C04 consensus_cobalt/src/v2/handover.rs:304 | trait method is_closing_height
+CHECK ok   C05 consensus_cobalt/src/v2/handover.rs:308 | trait method is_handover_height
+CHECK ok   C06 consensus_cobalt/src/v2/handover.rs:22 | CommitteeInfo tag postfiat.fastpay.committee.v2
+CHECK ok   C07 consensus_cobalt/src/v2/handover.rs:220 | CommitteeInfo::with_cobalt_ids
+CHECK ok   C08 consensus_cobalt/src/v2/handover.rs:250 | CommitteeInfo::with_former_ids
+CHECK ok   C09 consensus_cobalt/src/v2/handover.rs:448 | BLK-3 307-byte payload payload_hash (value checked by vectors.py)
+CHECK ok   C10 consensus_cobalt/src/v2/handover.rs:532 | canonical Blk3Header fastpay_block_id (value checked by vectors.py)
+CHECK ok   C11 consensus_cobalt/src/v2/handover.rs:565 | Blk3Vote::signing_bytes with trailing raw scheme tag
+CHECK ok   C12 consensus_cobalt/src/v2/handover.rs:600 | scheme tag appended to signing bytes (appended only when != 0x01)
+CHECK ok   C13 consensus_cobalt/src/v2/handover.rs:606 | Blk3Vote::verify_finality_quorum
+CHECK ok   C14 consensus_cobalt/src/v2/handover.rs:626 | quorum check: epoch
+CHECK ok   C15 consensus_cobalt/src/v2/handover.rs:630 | quorum check: committee root
+CHECK ok   C16 consensus_cobalt/src/v2/handover.rs:636 | quorum check: view
+CHECK ok   C17 consensus_cobalt/src/v2/handover.rs:639 | quorum check: phase
+CHECK ok   C18 consensus_cobalt/src/v2/handover.rs:642 | quorum check: ML-DSA-87 scheme
+CHECK ok   C19 consensus_cobalt/src/v2/handover.rs:648 | quorum check: signer deduplication (mutant M2)
+CHECK ok   C20 consensus_cobalt/src/v2/handover.rs:196 | quorum floor(2n/3)+1 (mutant M1)
+CHECK ok   C21 consensus_cobalt/src/v2/handover.rs:794 | heartbeat_other_transactions_root, SHA3-384 and SHA-384
+CHECK ok   C22 consensus_cobalt/src/v2/handover.rs:801 | JSON-escaped chain_id in heartbeat root
+CHECK ok   C23 consensus_cobalt/src/v2/handover.rs:713 | BLK-8 validate_blk3_blk8_block
+CHECK ok   C24 consensus_cobalt/src/v2/handover.rs:312 | phase_at_height H / H+1 / H+2
+CHECK ok   C25 consensus_cobalt/src/v2/handover.rs:376 | COB-17 (4) SignatureKindRetirements
+CHECK ok   C26 consensus_cobalt/src/v2/handover.rs:358 | COB-21 (5) carry_over_fpay4_quotes
+CHECK ok   C27 consensus_cobalt/src/v2/start_state.rs:26 | BLK-5/6 cobalt_name batch tag
+CHECK ok   C28 consensus_cobalt/src/v2/start_state.rs:27 | BLK-5/6 cobalt_start batch tag
+CHECK ok   C29 consensus_cobalt/src/v2/start_state.rs:35 | GovernanceHashAlgorithm Sha3_384/Sha384
+CHECK ok   C30 consensus_cobalt/src/v2/start_state.rs:22 | StartPart 393,216 B chunks
+CHECK ok   C31 consensus_cobalt/src/v2/start_state.rs:21 | max 171 parts
+CHECK ok   C32 consensus_cobalt/src/v2/start_state.rs:23 | 64 MiB content cap
+CHECK ok   C33 consensus_cobalt/src/v2/start_state.rs:24 | 1,024-block upload expiry
+CHECK ok   C34 consensus_cobalt/src/v2/start_state.rs:188 | COB-21 (2) verify_start_shares
+CHECK ok   C35 consensus_cobalt/src/v2/start_state.rs:154 | COB-21 (7) validate_testnet_start_layout
+CHECK ok   C36 consensus_cobalt/src/v2/start_state.rs:1019 | apply_start_decision
+CHECK ok   C37 consensus_cobalt/src/v2/start_state.rs:20 | cobalt.state tag 67 / 0x43
+CHECK ok   C38 consensus_cobalt/src/v2/start_state.rs:944 | START_CONTENT_TAG digest verification
+CHECK ok   C39 consensus_cobalt/src/v2/start_state.rs:1113 | discard_start_approval
+CHECK ok   C40 consensus_cobalt/src/v2/start_state.rs:1125 | atomic advance_handover
+CHECK ok   C41 consensus_cobalt/src/v2/wire.rs:1281 | StartContent::decode_approved_unchecked
+CHECK ok   C42 consensus_cobalt/src/v2/blocks.rs:38 | pub(super) StartBlock::from_approved
+CHECK ok   C43 consensus_cobalt/src/v2/start_state.rs:761 | encapsulated BlockCInstallation
+CHECK ok   C44 consensus_cobalt/src/v2/wire.rs:29 | BridgeKey 64 bytes (type alias, not a struct)
+CHECK ok   C45 consensus_cobalt/src/v2/wire.rs:31 | BridgeKey non-zero check
+CHECK ok   C46 consensus_cobalt/src/v2/wire.rs:40 | ValidatorKeys
+CHECK ok   C47 consensus_cobalt/src/v2/wire.rs:27 | COB-21 (3) 1,000 member cap
+CHECK ok   C48 consensus_cobalt/src/v2/wire.rs:1022 | explicit total_members > MAX_MEMBERS backstop
+CHECK ok   C49 consensus_cobalt/src/v2/wire.rs:24 | MAX_CHECK_BYTES = 3,674,755 (arithmetic in vectors.py)
+CHECK ok   C50 consensus_cobalt/src/v2/wire.rs:1914 | MAX_CHECK_BYTES enforced pre-sign in encode
+CHECK ok   C51 consensus_cobalt/src/v2/wire.rs:2139 | MAX_CHECK_BYTES enforced pre-parse
+CHECK ok   C52 consensus_cobalt/src/v2/wire.rs:26 | MAX_AMENDMENT_BYTES = 2,863 (arithmetic in vectors.py)
+CHECK ok   C53 consensus_cobalt/src/v2/wire.rs:1724 | CHECK hi - lo <= 8 span
+CHECK ok   C54 consensus_cobalt/src/v2/slots.rs:1129 | evaluate_check skips too_far_ahead(k)
+CHECK ok   C55 git diff base..head -- *Cargo.toml Cargo.lock is empty | zero Cargo.toml / Cargo.lock changes vs merge base
+UNSUPPORTED C56 | pre-push DOUBLE-GO from Kimi and GLM-5.4 (no public artifact; not checkable)
+claims ok=55 unsupported=1
+RESULT fails=0
+rc=0

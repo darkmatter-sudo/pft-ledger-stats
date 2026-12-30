@@ -1,0 +1,86 @@
+pr953 test stage - 2026-12-30T19:33:23Z
+bundle: tests.sh=26b7c12637a5151e
+test container: --memory 4500m --memory-swap 4500m --cpus 3 --network none, timeout 1800s per suite run
+
+## 1. binaries (from build.sh) and container limits
+CHECK ok   binary head-cobalt-lib present
+CHECK ok   binary head-network-lib present
+CHECK ok   binary head-node-lib present
+CHECK ok   binary head-blocks present
+CHECK ok   binary base-cobalt-lib present
+CHECK ok   binary base-network-lib present
+CHECK ok   binary base-node-lib present
+CHECK ok   binary base-blocks present
+  99329884009bbb17f6785dfa7331f5d622ce021675ef7be149de40af5be62a6b  ./base-blocks
+  2178b0c15735b93912224df90cca063805b8cadff64b25622076caa27dad4476  ./base-cobalt-lib
+  4fbd024403ea1732acb1c33d9a88b4320bbe46e5f1e7900c54f9e6d895d6bc0c  ./base-network-lib
+  18e6fbf10848bb363df1889f5a66456e1868d3cd75524240a0565c0011ec8487  ./base-node-lib
+  71156c417d21bad454317d59f4ebcc22c2b625a92631f8398627698031780ee0  ./head-blocks
+  b362b737d68aa27cef20f866b5e05802583e0b97224d0a5e797be96f76b3240e  ./head-cobalt-lib
+  02a2ebf02dadeef2b7af056009158fa18c89a9ffe94935fa6e5a537cd8574378  ./head-network-lib
+  5e59a26ea84c4627b4c6a65e0256b46b56ac1131b3e244d7aa631486e696dab7  ./head-node-lib
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 network=lo 
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+CHECK ok   only the loopback interface (--network none)
+
+## 2. suites at head and base
+head-cobalt-lib lists 264 tests under 'v2::'
+  head-cobalt-lib: rc=0 wall=300s | test result: ok. 264 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 297.81s
+CHECK ok   head-cobalt-lib 'v2::' exits 0
+CHECK ok   head-cobalt-lib: 0 failed
+CHECK ok   head-cobalt-lib: passed (264) = listed tests
+CHECK ok   head-cobalt-lib: passed 264 = PR claim 264
+base-cobalt-lib lists 256 tests under 'v2::'
+  base-cobalt-lib: rc=0 wall=244s | test result: ok. 256 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 243.24s
+CHECK ok   base-cobalt-lib 'v2::' exits 0
+CHECK ok   base-cobalt-lib: 0 failed
+CHECK ok   base-cobalt-lib: passed (256) = listed tests
+  cobalt-lib: 8 tests new at head, 0 base tests absent at head
+    new | v2::handover_tests::blk3_exact_height_11_payload_block_id_and_precommit_vote_vectors
+    new | v2::handover_tests::blk6_naming_parts_restart_expiry_completion_approval_and_block_c_installation
+    new | v2::handover_tests::blk8_three_block_handover_and_cob17_signature_kind_retirement
+    new | v2::handover_tests::cob14_and_cob20_check_bounds_3674755_bytes_and_open_slot_window
+    new | v2::handover_tests::cob21_1000_member_occurrence_cap_across_all_subsets_of_all_coin_keys
+    new | v2::handover_tests::cob21_start_share_verification_enforces_2t_plus_1_and_all_six_on_testnet
+    new | v2::handover_tests::cobalt_state_row_67_matches_exact_sbk1_vector_and_round_trips_both_forms
+    new | v2::handover_tests::governance_sha384_and_heartbeat_json_escaping
+head-network-lib lists 49 tests under 'cobalt_v2::'
+  head-network-lib: rc=0 wall=4s | test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 3.75s
+CHECK ok   head-network-lib 'cobalt_v2::' exits 0
+CHECK ok   head-network-lib: 0 failed
+CHECK ok   head-network-lib: passed (49) = listed tests
+CHECK ok   head-network-lib: passed 49 = PR claim 49
+base-network-lib lists 49 tests under 'cobalt_v2::'
+  base-network-lib: rc=0 wall=5s | test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 3.14s
+CHECK ok   base-network-lib 'cobalt_v2::' exits 0
+CHECK ok   base-network-lib: 0 failed
+CHECK ok   base-network-lib: passed (49) = listed tests
+  network-lib: 0 tests new at head, 0 base tests absent at head
+head-node-lib lists 48 tests under 'cobalt_v2_runtime::'
+  head-node-lib: rc=0 wall=19s | test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 18.25s
+CHECK ok   head-node-lib 'cobalt_v2_runtime::' exits 0
+CHECK ok   head-node-lib: 0 failed
+CHECK ok   head-node-lib: passed (48) = listed tests
+CHECK ok   head-node-lib: passed 48 = PR claim 48
+base-node-lib lists 48 tests under 'cobalt_v2_runtime::'
+  base-node-lib: rc=0 wall=19s | test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 18.41s
+CHECK ok   base-node-lib 'cobalt_v2_runtime::' exits 0
+CHECK ok   base-node-lib: 0 failed
+CHECK ok   base-node-lib: passed (48) = listed tests
+  node-lib: 0 tests new at head, 0 base tests absent at head
+head-blocks lists 17 tests under '<all>'
+  head-blocks: rc=0 wall=35s | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.07s
+CHECK ok   head-blocks '<all>' exits 0
+CHECK ok   head-blocks: 0 failed
+CHECK ok   head-blocks: passed (17) = listed tests
+CHECK ok   head-blocks: passed 17 = PR claim 17
+base-blocks lists 17 tests under '<all>'
+  base-blocks: rc=0 wall=33s | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.41s
+CHECK ok   base-blocks '<all>' exits 0
+CHECK ok   base-blocks: 0 failed
+CHECK ok   base-blocks: passed (17) = listed tests
+  blocks: 0 tests new at head, 0 base tests absent at head
+
+RESULT fails=0

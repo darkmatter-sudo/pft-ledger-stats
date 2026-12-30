@@ -1,0 +1,54 @@
+task_9a8b pins - 2026-12-30T15:39:25Z
+$ git ls-remote origin refs/heads/main refs/pull/951/head refs/pull/953/head
+0940a2a247c0974f5f42f239fa3ad9ecd13217b2	refs/heads/main
+e2be644b5f54728d54534e80ba51e5f27c6d9257	refs/pull/951/head
+dd1c56d3c533b58a1e552f6aa68966290d2b8519	refs/pull/953/head
+$ git merge-base HEAD MAIN
+ab7ced27019d93d94cd0468161eee9ad4e2949d5
+$ git log --format='%H %P %s' -3 dd1c56d3c533b58a1e552f6aa68966290d2b8519
+dd1c56d3c533b58a1e552f6aa68966290d2b8519 ab7ced27019d93d94cd0468161eee9ad4e2949d5 cobalt v2: STEP 7B — BLK-3/BLK-6/BLK-8 handover, cobalt.state (0x43), bridge keys, COB-21 & #949 follow-ups
+ab7ced27019d93d94cd0468161eee9ad4e2949d5 921b5f79f2a6b4b89acb73aa4835e0ac3d39a187 feat(cobalt-v2): STEP 7A — blocks, replay, unknown-change abstention and start content (COB-17, COB-18, COB-21) (#949)
+921b5f79f2a6b4b89acb73aa4835e0ac3d39a187 b4da46a620cb6511a2dbaa021102fcc1ea825009 fix(cobalt-v2): reconnect lost validators and keep standing connections (COB-5, COB-20) (#948)
+$ git rev-list --count MB..HEAD / MB..MAIN
+1
+1
+$ git diff --stat MB HEAD
+ crates/consensus_cobalt/src/v2/blocks.rs         |   40 +-
+ crates/consensus_cobalt/src/v2/blocks_tests.rs   |   68 +-
+ crates/consensus_cobalt/src/v2/coin_tests.rs     |    7 +-
+ crates/consensus_cobalt/src/v2/handover.rs       |  837 +++++++++
+ crates/consensus_cobalt/src/v2/handover_tests.rs | 1746 +++++++++++++++++++
+ crates/consensus_cobalt/src/v2/mod.rs            |    4 +
+ crates/consensus_cobalt/src/v2/slots.rs          |   84 +-
+ crates/consensus_cobalt/src/v2/slots_tests.rs    |  104 +-
+ crates/consensus_cobalt/src/v2/start_state.rs    | 1961 ++++++++++++++++++++++
+ crates/consensus_cobalt/src/v2/tests.rs          |   75 +-
+ crates/consensus_cobalt/src/v2/wire.rs           |  233 ++-
+ crates/network/src/cobalt_v2/tests.rs            |    5 +-
+ crates/node/src/cobalt_v2_runtime.rs             |    7 +-
+ crates/node/tests/cobalt_v2_blocks.rs            |   47 +-
+ crates/node/tests/cobalt_v2_catchup.rs           |    5 +-
+ crates/node/tests/cobalt_v2_six_process.rs       |   23 +-
+ 16 files changed, 5125 insertions(+), 121 deletions(-)
+$ git diff --name-only MB MAIN (main drift since merge base)
+docs/handoffs/2026-12-30___dravlic__fastpay_v2_load_check_on_six_machines_cobalt_repair_checked_and_sui_fast_path.md
+docs/handoffs/index.md
+$ git diff --name-only S~? spec #951 files
+.github/workflows/lean-formal-verification.yml
+docs/specs/block-rules-v1.md
+docs/specs/chain-state-v1.md
+docs/specs/cobalt-v2-history.md
+docs/specs/cobalt-v2.md
+docs/specs/fastpay-v2.md
+docs/specs/formal-proofs-v1.md
+docs/specs/pq-private-payments-v4-pfsh04.md
+formal/lean/PFSH02/lean-check.toml
+formal/lean/cobalt-v2/lean-check.toml
+formal/lean/fastpay-epoch/FastPayEpoch/Blocks.lean
+formal/lean/fastpay-epoch/README.md
+formal/lean/fastpay-epoch/lean-check.toml
+mkdocs.yml
+$ gh pr view 951 state
+OPEN null e2be644b5f54728d54534e80ba51e5f27c6d9257 Specs: bring FastPay, Cobalt and private payments in line, shared block rules (draft)
+$ gh pr view 953 reviews/comments
+OPEN reviews=0 comments=0
