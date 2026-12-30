@@ -102,12 +102,14 @@ killed=$(sed -n 's/^MUTANTS total=\([0-9]*\) killed=\([0-9]*\) .*/\2/p' "$OUT/mu
 step "5. mkdocs build --strict at the PR head (requirements-docs.txt, --require-hashes, $IMG)"
 mkdir -p "$SCR/ws"
 git -C "$REPO" archive $HEAD | tar -x -C "$SCR/ws"
-x "docker run --rm --memory 2g --memory-swap 2g --cpus 2 --user $(id -u):$(id -g) -e HOME=/tmp -v '$SCR/ws:/ws:ro' -w /ws $IMG sh -c 'python -m venv /tmp/v && /tmp/v/bin/pip install -q --disable-pip-version-check --require-hashes -r requirements-docs.txt && /tmp/v/bin/mkdocs --version && /tmp/v/bin/mkdocs build --strict --site-dir /tmp/site && test -s /tmp/site/specs/validator-set-changes-live-v1/index.html && echo PAGE_BUILT specs/validator-set-changes-live-v1/index.html' > '$OUT/mkdocs-head.txt'"
+x "docker run --rm --memory 2g --memory-swap 2g --cpus 2 --user $(id -u):$(id -g) -e HOME=/tmp -v '$SCR/ws:/ws:ro' -w /ws $IMG sh -c 'python -m venv /tmp/v && /tmp/v/bin/pip install -q --disable-pip-version-check --require-hashes -r requirements-docs.txt && /tmp/v/bin/mkdocs --version && /tmp/v/bin/mkdocs build --strict --site-dir /tmp/site && test -s /tmp/site/specs/validator-set-changes-live-v1/index.html && echo PAGE_BUILT specs/validator-set-changes-live-v1/index.html' > '$OUT/mkdocs-head.txt' 2>&1"
 rc=$?
 check $rc "mkdocs build --strict at HEAD exit 0 and the new page is built"
 grep -vE '^INFO +- +Doc file .* which is excluded from the built site\.$' "$OUT/mkdocs-head.txt" | red
 echo "INFO 'excluded from the built site' lines: $(grep -cE 'which is excluded from the built site\.$' "$OUT/mkdocs-head.txt")"
 echo "WARNING lines: $(grep -c '^WARNING' "$OUT/mkdocs-head.txt")"
+echo "mkdocs-head.txt lines: $(wc -l < "$OUT/mkdocs-head.txt")"
+grep -q '^INFO    -  Documentation built in' "$OUT/mkdocs-head.txt"; check $? "mkdocs-head.txt holds the full build log (stdout+stderr)"
 echo "lines naming the new spec: $(grep -c 'validator-set-changes-live-v1' "$OUT/mkdocs-head.txt")"
 grep 'validator-set-changes-live-v1' "$OUT/mkdocs-head.txt"
 
