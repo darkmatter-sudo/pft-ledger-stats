@@ -6,7 +6,10 @@
 #   B. base-red/head-green: a "basered" workspace = base source + the PR's test items (9 network, 14 runtime incl. 2
 #      helpers) spliced in by splice.py. Items that do not compile at base are named COMPILE-RED (first rustc errors
 #      kept) and dropped, the rest are built and each test is run alone on base and on head.
-#   C. review-only edge cases: head + edge/network_edge.rs + edge/runtime_edge.rs, each test run alone.
+#   C. review-only edge cases: head + edge/network_edge.rs + edge/runtime_edge.rs + edge/base_redial.rs, each test
+#      run alone.
+#   D. review-only base-compatible redial test: base + edge/base_redial.rs (uses only base APIs), run on base; its
+#      head result comes from C.
 # Usage: tests.sh <postfiatl1v2 clone> <build.sh scratch dir> <build.sh out dir> <out dir>
 # Every container: --network none --memory 4500m --memory-swap 4500m, CARGO_BUILD_JOBS=1; builds --cpus 3, test runs
 # --cpus 2. No live node, key, wallet or RPC is touched. Prints CHECK lines, ends with "RESULT fails=N".
@@ -25,6 +28,7 @@ NET_ITEMS="live_vote_history_remembers_a_full_rotation_and_evicts_the_oldest dup
 RT_HELPERS="poll_pair assert_stays_removed"
 RT_ITEMS="signing_a_live_check_again_still_costs_the_duplicate_price removal_by_old_inbound_socket_survives_redial removal_by_id_stops_anonymous_dial_to_configured_listener removal_rejects_a_listener_occupied_by_an_unidentified_or_different_dial removal_by_pending_address_cancels_other_paths_for_a_nonmember removal_on_pruning_the_last_active_view_stops_retries configured_peer_survives_inbound_loss_until_removed_by_either_address configured_addresses_are_unique_and_never_target_self a_different_identity_at_the_listener_delays_the_next_attempt retries_double_until_a_connection_stands_for_a_timeout one_handshake_slot_rotates_across_due_peers periodic_sync_redials_a_lost_member_and_resumes_the_interrupted_request"
 EDGE_NET="review_edge_n1_resigned_vote_is_a_repeat_but_a_changed_last_payload_byte_is_new review_edge_n2_history_is_per_connection"
+REDIAL=review_base_redial_lost_dialed_member_comes_back_without_a_new_connect
 EDGE_RT="review_edge_r1_reset_boundary_is_exactly_one_timeout review_edge_r2_second_loss_without_a_connection_does_not_push_the_retry_back review_edge_r3_mismatch_delay_stays_capped_until_a_connection_stands"
 
 [ $# -eq 4 ] || { echo "usage: $0 <postfiatl1v2 clone> <build scratch> <build out> <out dir>" >&2; exit 2; }
@@ -32,7 +36,7 @@ for tool in git docker python3 sha256sum awk sed grep touch tar timeout; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
 HERE=$(cd "$(dirname "$0")" && pwd)
-for f in splice.py edge/network_edge.rs edge/runtime_edge.rs; do
+for f in splice.py edge/network_edge.rs edge/runtime_edge.rs edge/base_redial.rs; do
   [ -f "$HERE/$f" ] || { echo "missing bundle file: $f" >&2; exit 2; }
 done
 REPO=$(cd "$1" && pwd) && SCR=$(cd "$2" && pwd) && BOUT=$(cd "$3" && pwd) || exit 2
@@ -98,6 +102,13 @@ error_lines() { # <tag> <file>: line numbers of the primary location of each ren
 first_errors() { # <tag>: first 6 rendered error headlines with their location lines
   grep -A1 -E '^error(\[E[0-9]+\])?:' "$OUT/build-$1.txt" | grep -vE '^--$' | head -12 | sed 's/^/    /'
 }
+append_mod() { # <runtime file> <rust items file>: insert the items before the closing brace of the tests module
+  python3 -I -c 'import sys
+p, e = sys.argv[1], open(sys.argv[2]).read()
+s = open(p).read().rstrip()
+assert s.endswith("}")
+open(p, "w").write(s[:-1].rstrip("\n") + "\n" + e + "}\n")' "$1" "$2"
+}
 run_one() { # <binary> <test path>: prints "PASS" or "FAIL <reason>"
   local o rc
   o=$(runbin "$1" --exact "$2" --test-threads 1 2>&1); rc=$?
@@ -109,7 +120,7 @@ run_one() { # <binary> <test path>: prints "PASS" or "FAIL <reason>"
 echo "pr948 test stage - $(date -u +%FT%TZ)"
 echo "head $HEAD"
 echo "base $BASE"
-echo "bundle: tests.sh=$(sha256sum "$0" | cut -c1-16) splice.py=$(sha256sum "$HERE/splice.py" | cut -c1-16) network_edge.rs=$(sha256sum "$HERE/edge/network_edge.rs" | cut -c1-16) runtime_edge.rs=$(sha256sum "$HERE/edge/runtime_edge.rs" | cut -c1-16)"
+echo "bundle: tests.sh=$(sha256sum "$0" | cut -c1-16) splice.py=$(sha256sum "$HERE/splice.py" | cut -c1-16) network_edge.rs=$(sha256sum "$HERE/edge/network_edge.rs" | cut -c1-16) runtime_edge.rs=$(sha256sum "$HERE/edge/runtime_edge.rs" | cut -c1-16) base_redial.rs=$(sha256sum "$HERE/edge/base_redial.rs" | cut -c1-16)"
 echo "head binaries: $(cd "$BOUT/bin" && sha256sum head-network-lib head-node-lib | awk '{printf "%s=%s ", $2, substr($1,1,16)}')"
 echo "test containers: --network none --memory $MEM --memory-swap $MEM --cpus 2; builds --cpus 3 CARGO_BUILD_JOBS=1"
 runbin "$BOUT/bin/head-network-lib" --help >/dev/null 2>&1
@@ -205,12 +216,9 @@ mkdir -p "$SCR/headedge" && git -C "$REPO" archive "$HEAD" | tar -x -C "$SCR/hea
 mkdir -p "$SCR/headedge/.git/refs/heads" && echo "$HEAD" > "$SCR/headedge/.git/HEAD"
 touch -d "@$(git -C "$REPO" log -1 --format=%ct "$HEAD")" "$SCR/headedge/.git/HEAD"
 cat "$HERE/edge/network_edge.rs" >> "$SCR/headedge/$NETF"
-python3 -I -c 'import sys
-p, e = sys.argv[1], open(sys.argv[2]).read()
-s = open(p).read().rstrip()
-assert s.endswith("}")
-open(p, "w").write(s[:-1].rstrip("\n") + "\n" + e + "}\n")' "$SCR/headedge/$RTF" "$HERE/edge/runtime_edge.rs"
+append_mod "$SCR/headedge/$RTF" "$HERE/edge/runtime_edge.rs" && append_mod "$SCR/headedge/$RTF" "$HERE/edge/base_redial.rs"
 check $? "edge tests appended to head copies"
+head_redial="not run"
 if en=$(build headedge headedge-network-lib -p postfiat-network --lib) && er=$(build headedge headedge-node-lib -p postfiat-node --lib); then
   check 0 "head+edge builds"
   for n in $EDGE_NET $EDGE_RT; do
@@ -218,8 +226,29 @@ if en=$(build headedge headedge-network-lib -p postfiat-network --lib) && er=$(b
     echo "  edge $n: $r"
     [ "$r" = PASS ] && check 0 "edge $n ran (PASS)" || echo "  EDGE-FINDING $n (recorded as a finding, not a harness failure)"
   done
+  head_redial=$(run_one "$er" "cobalt_v2_runtime::tests::$REDIAL")
+  echo "  head $REDIAL: $head_redial"
+  [ "$head_redial" = PASS ]; check $? "head green: $REDIAL"
 else
   check 1 "head+edge builds"; first_errors headedge-network-lib; first_errors headedge-node-lib
+fi
+
+step "D. review-only base-compatible redial test (base + edge/base_redial.rs; not part of the PR)"
+mkdir -p "$SCR/baseredial" && git -C "$REPO" archive "$BASE" | tar -x -C "$SCR/baseredial"
+mkdir -p "$SCR/baseredial/.git/refs/heads" && echo "$BASE" > "$SCR/baseredial/.git/HEAD"
+touch -d "@$(git -C "$REPO" log -1 --format=%ct "$BASE")" "$SCR/baseredial/.git/HEAD"
+append_mod "$SCR/baseredial/$RTF" "$HERE/edge/base_redial.rs"
+check $? "redial test appended to the base copy"
+if br=$(build baseredial baseredial-node-lib -p postfiat-node --lib); then
+  check 0 "base+redial test builds (base APIs only)"
+  base_redial=$(run_one "$br" "cobalt_v2_runtime::tests::$REDIAL")
+  case "$base_redial" in PASS) v=GREEN-AT-BASE ;; "FAIL not-found") v=HARNESS ;; *) v=ASSERT-RED ;; esac
+  printf '%-14s %-10s %-10s %s\n' result base head test
+  printf '%-14s %-10s %-10s %s\n' "$v" "${base_redial%% *}" "${head_redial%% *}" "cobalt_v2_runtime::tests::$REDIAL"
+  case "$base_redial" in FAIL*) echo "    base: ${base_redial#FAIL }" ;; esac
+  [ "$v" != HARNESS ]; check $? "base run found the redial test"
+else
+  check 1 "base+redial test builds (base APIs only)"; first_errors baseredial-node-lib
 fi
 
 touch "$OUT/stale.txt"; n=$(wc -l < "$OUT/stale.txt")
