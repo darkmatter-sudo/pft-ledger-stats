@@ -17,7 +17,7 @@ and `server_info` to your own node. They submit nothing and change nothing on an
 | `probe_edges.py` | for each distinct public floor F: `ledger` F-1 / F / F+1, the first transaction-bearing ledger at or above F (fetched with transactions), and a seeded random sample of the advertised range for gaps; an `lgrNotFound` at or above F is re-asked up to `--reask` (default 2) times, every answer kept as its own row |
 | `map_reports.py` | finds the ledger references in every committed report (documented regexes + `overrides.json`), classifies each folder, and hash-spot-checks up to 3 ledgers per recheckable folder; `--offline` re-derives everything from the stored spot-check file |
 | `summarize_horizon.py` | deterministic per-endpoint summary of the window (floors, floor changes, segments, tips, close rate, retries, own vs public tip and hash agreement) |
-| `mutants.sh` | four named mutants, each must be killed by a named unit test; the unmutated copy must pass |
+| `mutants.sh` | five named mutants (M1-M5), each must be killed by a named unit test; the unmutated copy must pass |
 | `reproduce.sh` | offline: unit tests, then rebuilds `report/horizon-summary.*` and `report/map.*` and compares them byte-for-byte with the committed files |
 
 ## Reading the classification
