@@ -57,7 +57,7 @@ Review-only tests (`edge/`) are not part of the PR and were never pushed upstrea
 | S3 killing test or surviving line per mutant | table below |
 | S3 >= 3 review-only edge tests (6) | `edge/handover_edge.rs` L93, L109, L123, L144, L164, L212 / `14-mutants.log` L6-22 (E1-E3, E5, E6 PASS; E4 EDGE-FINDING L19-20); all 264 PR tests still pass with the module L15; newer head `15-newhead.log` L19-27 (all six PASS) |
 | S4 every PR-description claim -> head file:line | `claims.tsv`, `17-claims.log` (55 ok, 1 unsupported) |
-| S4 COMMENT review with AI disclosure | see "COMMENT review" below |
+| S4 COMMENT review with AI disclosure | [pullrequestreview-6566125309](https://github.com/postfiatorg/postfiatl1v2/pull/953#pullrequestreview-6566125309) (COMMENTED on dd1c56d3) |
 | S5 raw logs, results, tests, vector script | `logs/`, `edge/`, `vectors.py` |
 | S5 SHA256SUMS | `SHA256SUMS` |
 | S5 fresh anonymous-clone transcript | `logs/19-fresh-clone.log`, committed in the commit after the one it checks (a transcript cannot be inside the commit it verifies) |
@@ -107,4 +107,6 @@ the header of each script); `vectors.py` and `claims.sh` run in seconds.
 
 ## COMMENT review
 
-Posted on PR #953 after this bundle was committed; its permalink is added to this section in the next commit.
+[pullrequestreview-6566125309](https://github.com/postfiatorg/postfiatl1v2/pull/953#pullrequestreview-6566125309):
+COMMENTED on `dd1c56d3`, posted 2026-12-30 after the merge, citing bundle commit `e8025a787682c4ee55f7452a220f8ebd50f8ec4d`;
+it discloses preparation by an AI coding agent operated by darkmatter-sudo. `fresh-clone.sh <commit> 6566125309` checks it.
