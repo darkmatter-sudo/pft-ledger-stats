@@ -120,6 +120,9 @@ assertion failures with no errors (log L383-L405).
 | S3 fixtures: valid and undefined IDs, broken links, moved anchors | `tests/fixtures/repo/docs/specs/spec.md` L3-L17, `tests/fixtures/fetch.json`; tests `test_valid_id_defined_with_line_and_title`, `test_undefined_id_mention_is_not_a_definition`, `test_links`, `test_moved_anchor` |
 | S3 at least three named killed mutants | `mutants.py` `MUTANTS`; log L384-L405 (7 killed) |
 | S4 checker, .gitignore, README, fetch records, redacted logs, head/main outputs, docs/test/mutant logs | this folder; `logs/out/` |
+| S4 SHA256SUMS | `SHA256SUMS` (every file in this folder except itself and the fresh-clone transcript) |
+| S4 fresh anonymous-clone offline rerun | `fresh-clone.sh`; transcript `logs/03-fresh-clone.log` (committed on top of the pinned commit, log only) |
+| S5 one AI-disclosed COMMENT review with pinned-SHA file:line findings | https://github.com/postfiatorg/postfiatl1v2/pull/917#pullrequestreview-6556958687 (state COMMENTED, commit `b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2`, 2026-12-30T07:36:28Z); body as posted `logs/02-review-posted.md`, API record `logs/out/review-6556958687.json` |
 
 ## History
 
