@@ -73,3 +73,57 @@ reviews/pr917/fresh-clone.sh <pft-ledger-stats commit> /tmp/pr917-fresh  # offli
 
 Requirements: Python 3.10+, git, curl, Docker with the local image `python:3.12-slim` (for
 `mkdocs build --strict`, run as in the PR's `docs-build` workflow with `--require-hashes`).
+
+## Results (recorded run `logs/01-review-run.log`, RESULT fails=0, 21 CHECK ok)
+
+Checker output: `logs/out/check-head.txt`, `logs/out/check-main.txt` (rows as JSON in
+`rows-*.json`, fetch records `fetch-*.json`). Both runs: 32 `ID` DEFINED (the range
+`COB-1`–`COB-21` = 21 rows plus 11 single citations), 0 UNDEFINED; 4 `PATH` FOUND; 10 `IDENT`
+rows FOUND (5 distinct identifiers), 1 NOT FOUND IN crates/; 4 relative `LINK` OK; 7 `URL` OK,
+1 FAIL; `FINDINGS 6` (log L129-L136, L235-L242). HEAD and MAIN differ only in `ID` definition
+line numbers, because main edited `cobalt-v2.md` and `fastpay-v2.md` after the PR base (e.g.
+`COB-21` L321 → L333, `FPAY-24` L263 → L282; log L247-L296).
+
+| # | Spec line (head) | Finding | Evidence |
+| --- | --- | --- | --- |
+| 1 | L50, L97, ref L134 | `[comet-pex]` → `cometbft/cometbft` `v0.38.17/p2p/pex/reactor.go` returns HTTP 404; the file at that tag is `p2p/pex/pex_reactor.go` | log L123, L229 |
+| 2 | L81-L82 | `COB-11` (Amendments) and `FPAY-24` (Ready) are cited for "committees commit only to cryptographic identities and public keys"; neither defines what a committee commits to. The definition that does is `fastpay-v2.md` Appendix A, "Committee" row (main L505, head L465): chain, epoch, member IDs (FPAY-33, COB-21) and block public keys, digest of the settings, no endpoint | log L91, L93 (`topic=WEAK`); `git show b722f82c:docs/specs/fastpay-v2.md \| sed -n 505p` |
+| 3 | L64 | `FPAY-24` (Ready words) cited for per-block verification with `C(H)`; the per-block committee rule is `FPAY-27` (Handover) and `COB-17` step 5, already cited. L34's use of `FPAY-24` (pending successor committee) fits on reading | log L68, L85 |
+| 4 | L88 | `SIGHUP` reload: no `SIGHUP` in `crates/` at head or main (only `scripts/release-replay-check:82`); option 1 needs a new signal path | log L98, L204 |
+| 5 | L58-L60 | "No tip-count gate" premise **found**: `validate_rpc_catch_up_domain` rejects a source whose tip `validator_count` differs (`rpc_cli.rs:5962`, non-profile chains, or the same height on profile chains), called at `rpc_cli.rs:5275`, `5417`, `5613`. The transport catch-up tip record has no `validator_count` (`validator_catch_up.rs:101-109`) and its `status` answer starts from the local template (`:515`, built at `:1322`), so this gate effectively applies to RPC-sourced catch-up | log L316, L326-L328, L330-L341, L342 |
+| 6 | L17, L31-L35 | `topology_file` startup-only premise **found** for the validator loop: one read (`validator_loop.rs:2376`) feeds `PeerWorkers::start` (`:2501`). Exception: background certified-send maintenance passes the path (`:2458`) and re-reads the file each pass while its outbox exists (`certified_delivery_quorum.rs:526` → `:535` → `:253`, `:259`), so a hot reload must keep both consumers consistent | log L344-L359 |
+| 7 | L31-L33 | Listener allow-list startup-only premise **not found**: each serve pass re-reads `topology_file` (`transport_runtime.rs:1342`) and rebuilds the per-peer address table from `topology.peers` (`:1392-1394`, "once per pass"); passes repeat on the same listener (`validator_loop.rs:4461`, `:4467`) after `DEFAULT_NODE_SERVE_CONNECTIONS_PER_PASS` = 100,000 connections (`:145`). It is per pass, not startup-only; a reload could use that boundary | log L361-L371 |
+
+Not findings: every path, `PeerWorkers`, `profile_link_key` (`transport_protocol.rs:84`),
+`active_validator_count`, `verify_blocks`, all 4 relative links, the 3 rippled line anchors
+(symbols `onValidatorListMessage`, `acquire` found in range; `Manifest.cpp` has no symbol to check),
+Sui, Issue #925 and the PR link.
+
+**mkdocs and CI.** `mkdocs build --strict` at head: exit 0, page
+`specs/validator-set-changes-live-v1/index.html` built, 0 WARNING lines (log L409, L684-L690;
+full build log `logs/out/mkdocs-head.txt`). CI at head (log L693-L713): `build` (docs-build)
+success; `test` failure (job 162148964627, Rust test
+`concurrent_unrelated_issuers_never_receive_each_others_receipt`); the same `test` job is success at
+base (L732) and main (L761), and the PR changes only two markdown files and `mkdocs.yml`
+(log L23-L26), so that failure is not caused by this diff.
+
+**Tests and mutants.** 14 fixture tests OK (log L378-L381); 7/7 named mutants killed, each by
+assertion failures with no errors (log L383-L405).
+
+## Clause table
+
+| Card clause | Evidence |
+| --- | --- |
+| S1 checker at pinned head and main: paths, identifiers, COB/FPAY definitions and topic matches, relative links, fetched external anchors, file:line or NOT FOUND and HTTP results | `check_spec.py`; log L32-L137 (head), L138-L243 (main), L245-L246 (offline replay identical) |
+| S2 main quoted with file:line: tip validator-count gating / topology_file startup-only / listener allow-list startup-only | `facts_main.py`; log L298-L373 (three `PREMISE` lines L342, L359, L371; same at head L373) |
+| S3 mkdocs --strict at head and its CI check-runs | log L407-L690, L692-L768; `logs/out/mkdocs-head.txt`, `logs/out/checks-*.json` |
+| S3 fixtures: valid and undefined IDs, broken links, moved anchors | `tests/fixtures/repo/docs/specs/spec.md` L3-L17, `tests/fixtures/fetch.json`; tests `test_valid_id_defined_with_line_and_title`, `test_undefined_id_mention_is_not_a_definition`, `test_links`, `test_moved_anchor` |
+| S3 at least three named killed mutants | `mutants.py` `MUTANTS`; log L384-L405 (7 killed) |
+| S4 checker, .gitignore, README, fetch records, redacted logs, head/main outputs, docs/test/mutant logs | this folder; `logs/out/` |
+
+## History
+
+- Recorded run 01 (not published) passed every CHECK, but its mkdocs step wrote only stdout to
+  `mkdocs-head.txt`, so the printed WARNING count read an almost empty file. Fixed in
+  `review-run.sh` (stderr captured, plus a CHECK that the file holds the full build log) and
+  re-recorded as `logs/01-review-run.log`.

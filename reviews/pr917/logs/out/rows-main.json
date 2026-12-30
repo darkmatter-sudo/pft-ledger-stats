@@ -1,0 +1,773 @@
+[
+ {
+  "kind": "LINK",
+  "resolved": "docs/specs/cobalt-v2.md",
+  "result": "OK",
+  "spec_line": 10,
+  "token": "cobalt-v2.md"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Trust view",
+  "token": "COB-1",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:51"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Sound numbers",
+  "token": "COB-2",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:53"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Support",
+  "token": "COB-3",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:61"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Which view counts",
+  "token": "COB-4",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:88"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Sending",
+  "token": "COB-5",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:106"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Runs",
+  "token": "COB-6",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:115"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Democratic reliable broadcast",
+  "token": "COB-7",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:126"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Binary agreement",
+  "token": "COB-8",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:138"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "The coin",
+  "token": "COB-9",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:157"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Agreement on a value",
+  "token": "COB-10",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:183"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Amendments",
+  "token": "COB-11",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:212"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Slots",
+  "token": "COB-12",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:234"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Support",
+  "token": "COB-13",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:236"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "The time stamp",
+  "token": "COB-14",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:248"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Ratifying",
+  "token": "COB-15",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:261"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Knowing that nothing is missing",
+  "token": "COB-16",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:279"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Into the blocks",
+  "token": "COB-17",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:283"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "A program that does not know the change",
+  "token": "COB-18",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:298"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Catching up",
+  "token": "COB-19",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:300"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Floods",
+  "token": "COB-20",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:311"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [],
+  "spec_line": 11,
+  "title": "Start",
+  "token": "COB-21",
+  "topic": "RANGE",
+  "where": "docs/specs/cobalt-v2.md:333"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "changes",
+   "committee",
+   "epoch",
+   "governance",
+   "handover"
+  ],
+  "spec_line": 11,
+  "title": "Fixed within an epoch",
+  "token": "FPAY-23",
+  "topic": "MATCH",
+  "where": "docs/specs/fastpay-v2.md:278"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "changes",
+   "cobalt",
+   "committee",
+   "epoch",
+   "governance",
+   "handover"
+  ],
+  "spec_line": 11,
+  "title": "Ready",
+  "token": "FPAY-24",
+  "topic": "MATCH",
+  "where": "docs/specs/fastpay-v2.md:282"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "belong",
+   "committee",
+   "epoch",
+   "handover"
+  ],
+  "spec_line": 11,
+  "title": "Handover",
+  "token": "FPAY-27",
+  "topic": "MATCH",
+  "where": "docs/specs/fastpay-v2.md:305"
+ },
+ {
+  "kind": "LINK",
+  "resolved": "docs/specs/fastpay-v2.md",
+  "result": "OK",
+  "spec_line": 11,
+  "token": "fastpay-v2.md"
+ },
+ {
+  "files": 39,
+  "first": "crates/node/src/atomic_swap_rpc_server.rs:380",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 17,
+  "token": "topology_file"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 20,
+  "token": "C(H)"
+ },
+ {
+  "files": 6,
+  "first": "crates/node/src/validator_loop.rs:1730",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 31,
+  "token": "PeerWorkers"
+ },
+ {
+  "kind": "PATH",
+  "result": "FOUND",
+  "spec_line": 32,
+  "token": "crates/node/src/validator_loop.rs"
+ },
+ {
+  "kind": "PATH",
+  "result": "FOUND",
+  "spec_line": 33,
+  "token": "crates/node/src/transport_runtime.rs"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 33,
+  "token": "C(H)"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "committee",
+   "handover"
+  ],
+  "spec_line": 34,
+  "title": "Ready",
+  "token": "FPAY-24",
+  "topic": "WEAK",
+  "where": "docs/specs/fastpay-v2.md:282"
+ },
+ {
+  "files": 39,
+  "first": "crates/node/src/atomic_swap_rpc_server.rs:380",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 35,
+  "token": "topology_file"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 40,
+  "token": "H"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 40,
+  "token": "C(H)"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 41,
+  "token": "H - 1"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 41,
+  "token": "H"
+ },
+ {
+  "kind": "LINK",
+  "resolved": "docs/specs/consensus-v2.md",
+  "result": "OK",
+  "spec_line": 42,
+  "token": "consensus-v2.md"
+ },
+ {
+  "kind": "LINK",
+  "resolved": "docs/architecture/finality.md",
+  "result": "OK",
+  "spec_line": 42,
+  "token": "../architecture/finality.md"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 48,
+  "token": "PeerImp::onValidatorListMessage"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 48,
+  "token": "OverlayImpl"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 50,
+  "token": "persistent_peers"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 50,
+  "token": "pex"
+ },
+ {
+  "files": 29,
+  "first": "crates/execution/src/pq_proof_quota.rs:19",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 59,
+  "token": "active_validator_count"
+ },
+ {
+  "kind": "PATH",
+  "result": "FOUND",
+  "spec_line": 61,
+  "token": "crates/node/src/validator_catch_up.rs"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 63,
+  "token": "C(H)"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "block",
+   "committee",
+   "height",
+   "order",
+   "validator"
+  ],
+  "spec_line": 63,
+  "title": "Into the blocks",
+  "token": "COB-17",
+  "topic": "MATCH",
+  "where": "docs/specs/cobalt-v2.md:283"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "block",
+   "height",
+   "matching",
+   "order",
+   "strictly",
+   "validator"
+  ],
+  "spec_line": 64,
+  "title": "Catching up",
+  "token": "COB-19",
+  "topic": "MATCH",
+  "where": "docs/specs/cobalt-v2.md:300"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "block",
+   "committee"
+  ],
+  "spec_line": 64,
+  "title": "Ready",
+  "token": "FPAY-24",
+  "topic": "WEAK",
+  "where": "docs/specs/fastpay-v2.md:282"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "block",
+   "certificates",
+   "committee"
+  ],
+  "spec_line": 64,
+  "title": "Handover",
+  "token": "FPAY-27",
+  "topic": "MATCH",
+  "where": "docs/specs/fastpay-v2.md:305"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 67,
+  "token": "C(H)"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 69,
+  "token": "InboundLedgersImp::acquire"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 76,
+  "token": "host:port"
+ },
+ {
+  "files": 39,
+  "first": "crates/node/src/atomic_swap_rpc_server.rs:380",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 77,
+  "token": "topology_file"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "committee"
+  ],
+  "spec_line": 81,
+  "title": "Amendments",
+  "token": "COB-11",
+  "topic": "WEAK",
+  "where": "docs/specs/cobalt-v2.md:212"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "committee",
+   "committees",
+   "consensus",
+   "public"
+  ],
+  "spec_line": 81,
+  "title": "Start",
+  "token": "COB-21",
+  "topic": "MATCH",
+  "where": "docs/specs/cobalt-v2.md:333"
+ },
+ {
+  "kind": "ID",
+  "result": "DEFINED",
+  "shared": [
+   "committee"
+  ],
+  "spec_line": 82,
+  "title": "Ready",
+  "token": "FPAY-24",
+  "topic": "WEAK",
+  "where": "docs/specs/fastpay-v2.md:282"
+ },
+ {
+  "files": 2,
+  "first": "crates/node/src/transport_protocol.rs:84",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 84,
+  "token": "profile_link_key"
+ },
+ {
+  "kind": "PATH",
+  "result": "FOUND",
+  "spec_line": 84,
+  "token": "crates/node/src/transport_protocol.rs"
+ },
+ {
+  "files": 39,
+  "first": "crates/node/src/atomic_swap_rpc_server.rs:380",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 87,
+  "token": "topology_file"
+ },
+ {
+  "files": 39,
+  "first": "crates/node/src/atomic_swap_rpc_server.rs:380",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 87,
+  "token": "topology_file"
+ },
+ {
+  "first": "scripts/release-replay-check:82",
+  "kind": "IDENT",
+  "result": "NOT FOUND IN crates/",
+  "spec_line": 88,
+  "token": "SIGHUP"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 89,
+  "token": "[ips_fixed]"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 89,
+  "token": "OverlayImpl"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 90,
+  "token": "persistent_peers"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 92,
+  "token": "C(H)"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 93,
+  "token": "host:port"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 95,
+  "token": "Manifest.cpp"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 96,
+  "token": "sui_system.move"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 96,
+  "token": "net_address"
+ },
+ {
+  "kind": "EXT",
+  "result": "NOT SEARCHED",
+  "spec_line": 97,
+  "token": "p2p/pex/reactor.go"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 99,
+  "token": "@goodalexander"
+ },
+ {
+  "files": 39,
+  "first": "crates/node/src/atomic_swap_rpc_server.rs:380",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 100,
+  "token": "topology_file"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 113,
+  "token": "admit"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 113,
+  "token": "H + 1"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 114,
+  "token": "remove"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 115,
+  "token": "rotate_key"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 115,
+  "token": "H"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 115,
+  "token": "H + 1"
+ },
+ {
+  "files": 54,
+  "first": "crates/node/src/batch_snapshot.rs:2000",
+  "kind": "IDENT",
+  "result": "FOUND",
+  "spec_line": 125,
+  "token": "verify_blocks"
+ },
+ {
+  "kind": "TERM",
+  "result": "NOT SEARCHED",
+  "spec_line": 126,
+  "token": "C(H)"
+ },
+ {
+  "kind": "URL",
+  "result": "OK",
+  "spec_line": 96,
+  "status": 200,
+  "token": "https://github.com/MystenLabs/sui/blob/mainnet-v1.49.2/crates/sui-framework/packages/sui-system/sources/sui_system.move",
+  "url": "https://github.com/MystenLabs/sui/blob/mainnet-v1.49.2/crates/sui-framework/packages/sui-system/sources/sui_system.move"
+ },
+ {
+  "kind": "URL",
+  "lines": "L358-L716",
+  "raw": "https://raw.githubusercontent.com/XRPLF/rippled/3.5.0/src/libxrpl/server/Manifest.cpp",
+  "raw_status": 200,
+  "result": "OK",
+  "spec_line": 95,
+  "status": 200,
+  "symbol": null,
+  "token": "https://github.com/XRPLF/rippled/blob/3.5.0/src/libxrpl/server/Manifest.cpp#L358-L716",
+  "url": "https://github.com/XRPLF/rippled/blob/3.5.0/src/libxrpl/server/Manifest.cpp#L358-L716"
+ },
+ {
+  "kind": "URL",
+  "lines": "L72-L122",
+  "raw": "https://raw.githubusercontent.com/XRPLF/rippled/3.5.0/src/xrpld/app/ledger/detail/InboundLedgers.cpp",
+  "raw_status": 200,
+  "result": "OK",
+  "spec_line": 69,
+  "status": 200,
+  "symbol": "acquire",
+  "token": "https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/app/ledger/detail/InboundLedgers.cpp#L72-L122",
+  "url": "https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/app/ledger/detail/InboundLedgers.cpp#L72-L122"
+ },
+ {
+  "kind": "URL",
+  "result": "OK",
+  "spec_line": 48,
+  "status": 200,
+  "token": "https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/OverlayImpl.cpp",
+  "url": "https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/OverlayImpl.cpp"
+ },
+ {
+  "kind": "URL",
+  "lines": "L2918-L2968",
+  "raw": "https://raw.githubusercontent.com/XRPLF/rippled/3.5.0/src/xrpld/overlay/detail/PeerImp.cpp",
+  "raw_status": 200,
+  "result": "OK",
+  "spec_line": 48,
+  "status": 200,
+  "symbol": "onValidatorListMessage",
+  "token": "https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/PeerImp.cpp#L2918-L2968",
+  "url": "https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/PeerImp.cpp#L2918-L2968"
+ },
+ {
+  "kind": "URL",
+  "result": "FAIL",
+  "spec_line": 50,
+  "status": 404,
+  "token": "https://github.com/cometbft/cometbft/blob/v0.38.17/p2p/pex/reactor.go",
+  "url": "https://github.com/cometbft/cometbft/blob/v0.38.17/p2p/pex/reactor.go"
+ },
+ {
+  "kind": "URL",
+  "result": "OK",
+  "spec_line": 3,
+  "status": 200,
+  "token": "https://github.com/postfiatorg/postfiatl1v2/issues/925",
+  "url": "https://github.com/postfiatorg/postfiatl1v2/issues/925"
+ },
+ {
+  "kind": "URL",
+  "result": "OK",
+  "spec_line": 4,
+  "status": 200,
+  "token": "https://github.com/postfiatorg/postfiatl1v2/pull/917",
+  "url": "https://github.com/postfiatorg/postfiatl1v2/pull/917"
+ }
+]

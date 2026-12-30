@@ -1,0 +1,71 @@
+REV b722f82c7d06a129113a1abfabc52b151c3fbfac
+FACT 1a crates/node/src/rpc_cli.rs:5949-5970 validate_rpc_catch_up_domain
+  crates/node/src/rpc_cli.rs:5949: fn validate_rpc_catch_up_domain(
+  crates/node/src/rpc_cli.rs:5950:     local: &StatusReport,
+  crates/node/src/rpc_cli.rs:5951:     source: &StatusReport,
+  crates/node/src/rpc_cli.rs:5952:     profile: bool,
+  crates/node/src/rpc_cli.rs:5953: ) -> Result<(), String> {
+  crates/node/src/rpc_cli.rs:5954:     if local.chain_id != source.chain_id
+  crates/node/src/rpc_cli.rs:5955:         || local.genesis_hash != source.genesis_hash
+  crates/node/src/rpc_cli.rs:5956:         || local.protocol_version != source.protocol_version
+  crates/node/src/rpc_cli.rs:5957:     {
+  crates/node/src/rpc_cli.rs:5958:         return Err("rpc catch-up source chain domain does not match local validator".to_string());
+  crates/node/src/rpc_cli.rs:5959:     }
+  crates/node/src/rpc_cli.rs:5960:     // On a profile chain, only certified blocks can advance the local roster.
+  crates/node/src/rpc_cli.rs:5961:     // Counts describe the tip and are comparable only at the same height.
+  crates/node/src/rpc_cli.rs:5962:     if local.validator_count != source.validator_count
+  crates/node/src/rpc_cli.rs:5963:         && (local.block_height == source.block_height || !profile)
+  crates/node/src/rpc_cli.rs:5964:     {
+  crates/node/src/rpc_cli.rs:5965:         return Err(
+  crates/node/src/rpc_cli.rs:5966:             "rpc catch-up source validator count does not match local validator".to_string(),
+  crates/node/src/rpc_cli.rs:5967:         );
+  crates/node/src/rpc_cli.rs:5968:     }
+  crates/node/src/rpc_cli.rs:5969:     Ok(())
+  crates/node/src/rpc_cli.rs:5970: }
+FACT 1a callers (non-test) crates/node/src/rpc_cli.rs: 5275,5417,5613
+  crates/node/src/rpc_cli.rs:5275:     validate_rpc_catch_up_domain(&local_before, &source_status, profile)?;
+  crates/node/src/rpc_cli.rs:5417:     validate_rpc_catch_up_domain(&local_before, &source_status, profile)?;
+  crates/node/src/rpc_cli.rs:5613:         validate_rpc_catch_up_domain(&local_after, &source_status, profile)?;
+FACT 1b crates/node/src/validator_catch_up.rs:101-109 TransportCatchUpTip (transport tip record)
+  crates/node/src/validator_catch_up.rs:101: struct TransportCatchUpTip {
+  crates/node/src/validator_catch_up.rs:102:     node_id: String,
+  crates/node/src/validator_catch_up.rs:103:     chain_id: String,
+  crates/node/src/validator_catch_up.rs:104:     genesis_hash: String,
+  crates/node/src/validator_catch_up.rs:105:     protocol_version: u32,
+  crates/node/src/validator_catch_up.rs:106:     block_height: u64,
+  crates/node/src/validator_catch_up.rs:107:     block_tip_hash: String,
+  crates/node/src/validator_catch_up.rs:108:     state_root: String,
+  crates/node/src/validator_catch_up.rs:109: }
+FACT 1b crates/node/src/validator_catch_up.rs: transport 'status' answer starts from the local template
+  crates/node/src/validator_catch_up.rs:515:             let mut status = source.local_template.clone();
+  crates/node/src/validator_catch_up.rs:1322:     let local_template = status(NodeOptions {
+PREMISE catch-up peer-tip validator-count gating: FOUND - crates/node/src/rpc_cli.rs:5962 rejects a source whose tip validator_count differs (non-profile chains, or same height on profile chains); the transport tip record carries no validator_count field, so transport-sourced status reuses the local count (crates/node/src/validator_catch_up.rs:515)
+FACT 2 crates/node/src/validator_loop.rs: read_topology_file in non-test code at 2376; run_validator_loop spans 2370-2627
+  crates/node/src/validator_loop.rs:2376:     let topology = read_topology_file(&config.topology_file)?;
+  crates/node/src/validator_loop.rs:2393:     let peers = active_transport_targets(
+  crates/node/src/validator_loop.rs:2501:         let workers = PeerWorkers::start(
+FACT 2 crates/node/src/validator_loop.rs: background certified-send maintenance passes the PATH, not the parsed topology
+  crates/node/src/validator_loop.rs:2454:                     let more = read_tip_height(&config.data_dir)
+  crates/node/src/validator_loop.rs:2455:                         .and_then(|height| {
+  crates/node/src/validator_loop.rs:2456:                             drain_certified_send_pass(
+  crates/node/src/validator_loop.rs:2457:                                 &config.data_dir,
+  crates/node/src/validator_loop.rs:2458:                                 &config.topology_file,
+  crates/node/src/validator_loop.rs:2459:                                 height,
+FACT 2 crates/node/src/certified_delivery_quorum.rs: drain_certified_send_pass 526-581 -> read_certified_send_obligations 247-332 -> read_topology_file (skipped when the outbox dir is absent); all non-test reads: 259,607
+  crates/node/src/certified_delivery_quorum.rs:526: pub(super) fn drain_certified_send_pass(
+  crates/node/src/certified_delivery_quorum.rs:535:     let obligations = read_certified_send_obligations(data_dir, topology_file)?;
+  crates/node/src/certified_delivery_quorum.rs:253:     if !outbox_dir.exists() {
+  crates/node/src/certified_delivery_quorum.rs:259:     let current_topology = read_topology_file(&topology_file.to_path_buf()).ok();
+PREMISE topology_file startup-only reading (validator loop / PeerWorkers): FOUND - one read at crates/node/src/validator_loop.rs:2376 inside run_validator_loop feeds PeerWorkers::start at crates/node/src/validator_loop.rs:2501; exception: background certified-send maintenance re-reads the file on each pass while its outbox dir exists (crates/node/src/certified_delivery_quorum.rs:526,535,253,259)
+FACT 3 crates/node/src/transport_runtime.rs:1322-1730 transport_validator_serve_inner (one serve pass)
+  crates/node/src/transport_runtime.rs:1342:     let topology = read_topology_file(&topology_file)?;
+  crates/node/src/transport_runtime.rs:1392:     let mut validators_by_address = BTreeMap::new();
+  crates/node/src/transport_runtime.rs:1393:     for peer in &topology.peers {
+  crates/node/src/transport_runtime.rs:1394:         // Resolve the configured endpoint once per pass. A host which has no
+FACT 3 crates/node/src/validator_loop.rs: serve passes repeat on the same listener
+  crates/node/src/validator_loop.rs:143: /// Connections one `transport-validator-serve` pass accepts before the node
+  crates/node/src/validator_loop.rs:144: /// command starts the next pass on the same listener.
+  crates/node/src/validator_loop.rs:145: const DEFAULT_NODE_SERVE_CONNECTIONS_PER_PASS: usize = 100_000;
+  crates/node/src/validator_loop.rs:4461:         let serve_result = loop {
+  crates/node/src/validator_loop.rs:4467:             let result = run_serve_pass(catch_up_on_start, shutdown);
+PREMISE listener allow-list startup-only construction: NOT FOUND - the serve pass re-reads topology_file (crates/node/src/transport_runtime.rs:1342) and rebuilds the per-peer address table from topology.peers at the start of EVERY pass; passes repeat in a loop (crates/node/src/validator_loop.rs:4461) after DEFAULT_NODE_SERVE_CONNECTIONS_PER_PASS connections (validator_loop.rs:145), so it is per-pass, not startup-only

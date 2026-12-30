@@ -1,0 +1,788 @@
+
+## 0. environment and pins
+2026-12-30T07:31:07Z
+$ uname -sm; python3 --version; git --version; docker --version
+Linux x86_64
+Python 3.10.12
+git version 2.34.1
+Docker version 29.1.3, build 29.1.3-0ubuntu3~22.04.2
+$ docker image inspect python:3.12-slim --format '{{.Id}}'
+sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+$ sha256sum '<bundle>/check_spec.py' '<bundle>/facts_main.py' '<bundle>/mutants.py' '<bundle>/tests/test_check_spec.py' '<bundle>/review-run.sh'
+30f6668f0f19988ce899122ae2b7ab20a4c0ea26723d7866cb30761a8a37b476  <bundle>/check_spec.py
+925199b7b8bf809b124f1203d151b871204fc01801d67afd4baf8d6c708a808f  <bundle>/facts_main.py
+8188adb2133b5c9899ae961af0d2221d9ae86d51da4cd848faa28b52e33c08d5  <bundle>/mutants.py
+d82868202bb0b1b415acdb42d2f4b099efaee563d9b8974dc0b5bcd10d911f19  <bundle>/tests/test_check_spec.py
+e0af80f072304dc0841a3c579a4d97026ded90c8f3325e712d0d8585b7838295  <bundle>/review-run.sh
+$ git -C '<l1v2>' fetch -q origin b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 92479fca1eb020d0905900b002ed02da64ea7578 b722f82c7d06a129113a1abfabc52b151c3fbfac
+CHECK ok   commit b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 present
+CHECK ok   commit 92479fca1eb020d0905900b002ed02da64ea7578 present
+CHECK ok   commit b722f82c7d06a129113a1abfabc52b151c3fbfac present
+CHECK ok   merge-base(HEAD, MAIN) = BASE 92479fca1eb020d0905900b002ed02da64ea7578
+$ git -C '<l1v2>' diff --stat 92479fca1eb020d0905900b002ed02da64ea7578 b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2
+ docs/specs/consensus-v2.md                  |   3 +
+ docs/specs/validator-set-changes-live-v1.md | 134 ++++++++++++++++++++++++++++
+ mkdocs.yml                                  |   2 +
+ 3 files changed, 139 insertions(+)
+$ curl -fsS 'https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/917' -o '<out>/pr.json'
+$ python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["state"], d["head"]["sha"], d["base"]["sha"], "merged_at="+str(d["merged_at"]), "draft="+str(d["draft"]), d["updated_at"])' '<out>/pr.json'
+open b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 92479fca1eb020d0905900b002ed02da64ea7578 merged_at=None draft=False 2026-12-29T00:39:43Z
+CHECK ok   PR #917 head on GitHub is still b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2
+
+## 1. citation checker at the PR head (spec and tree at HEAD; external links fetched)
+$ python3 -I -u '<bundle>/check_spec.py' --repo '<l1v2>' --rev b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 --spec docs/specs/validator-set-changes-live-v1.md --record '<out>/fetch-head.json' --json '<out>/rows-head.json' > '<out>/check-head.txt'
+CHECK ok   check_spec.py at HEAD exit 0
+REV b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 SPEC docs/specs/validator-set-changes-live-v1.md@b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 MODE record
+LINK  spec:L10   cobalt-v2.md -> OK
+ID    spec:L11   COB-1 -> DEFINED docs/specs/cobalt-v2.md:51 "Trust view" topic=RANGE shared=-
+ID    spec:L11   COB-2 -> DEFINED docs/specs/cobalt-v2.md:53 "Sound numbers" topic=RANGE shared=-
+ID    spec:L11   COB-3 -> DEFINED docs/specs/cobalt-v2.md:61 "Support" topic=RANGE shared=-
+ID    spec:L11   COB-4 -> DEFINED docs/specs/cobalt-v2.md:88 "Which view counts" topic=RANGE shared=-
+ID    spec:L11   COB-5 -> DEFINED docs/specs/cobalt-v2.md:106 "Sending" topic=RANGE shared=-
+ID    spec:L11   COB-6 -> DEFINED docs/specs/cobalt-v2.md:115 "Runs" topic=RANGE shared=-
+ID    spec:L11   COB-7 -> DEFINED docs/specs/cobalt-v2.md:126 "Democratic reliable broadcast" topic=RANGE shared=-
+ID    spec:L11   COB-8 -> DEFINED docs/specs/cobalt-v2.md:138 "Binary agreement" topic=RANGE shared=-
+ID    spec:L11   COB-9 -> DEFINED docs/specs/cobalt-v2.md:157 "The coin" topic=RANGE shared=-
+ID    spec:L11   COB-10 -> DEFINED docs/specs/cobalt-v2.md:183 "Agreement on a value" topic=RANGE shared=-
+ID    spec:L11   COB-11 -> DEFINED docs/specs/cobalt-v2.md:212 "Amendments" topic=RANGE shared=-
+ID    spec:L11   COB-12 -> DEFINED docs/specs/cobalt-v2.md:224 "Slots" topic=RANGE shared=-
+ID    spec:L11   COB-13 -> DEFINED docs/specs/cobalt-v2.md:226 "Support" topic=RANGE shared=-
+ID    spec:L11   COB-14 -> DEFINED docs/specs/cobalt-v2.md:238 "The time stamp" topic=RANGE shared=-
+ID    spec:L11   COB-15 -> DEFINED docs/specs/cobalt-v2.md:251 "Ratifying" topic=RANGE shared=-
+ID    spec:L11   COB-16 -> DEFINED docs/specs/cobalt-v2.md:269 "Knowing that nothing is missing" topic=RANGE shared=-
+ID    spec:L11   COB-17 -> DEFINED docs/specs/cobalt-v2.md:273 "Into the blocks" topic=RANGE shared=-
+ID    spec:L11   COB-18 -> DEFINED docs/specs/cobalt-v2.md:288 "A program that does not know the change" topic=RANGE shared=-
+ID    spec:L11   COB-19 -> DEFINED docs/specs/cobalt-v2.md:290 "Catching up" topic=RANGE shared=-
+ID    spec:L11   COB-20 -> DEFINED docs/specs/cobalt-v2.md:301 "Floods" topic=RANGE shared=-
+ID    spec:L11   COB-21 -> DEFINED docs/specs/cobalt-v2.md:321 "Start" topic=RANGE shared=-
+ID    spec:L11   FPAY-23 -> DEFINED docs/specs/fastpay-v2.md:259 "Fixed within an epoch" topic=MATCH shared=changes,committee,epoch,governance,handover
+ID    spec:L11   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=MATCH shared=changes,committee,epoch,governance,handover
+ID    spec:L11   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:286 "Handover" topic=MATCH shared=belong,committee,epoch,handover
+LINK  spec:L11   fastpay-v2.md -> OK
+IDENT spec:L17   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L20   C(H) -> NOT SEARCHED
+IDENT spec:L31   PeerWorkers -> FOUND crates/node/src/validator_loop.rs:1730 (6 files in crates/)
+PATH  spec:L32   crates/node/src/validator_loop.rs -> FOUND
+PATH  spec:L33   crates/node/src/transport_runtime.rs -> FOUND
+TERM  spec:L33   C(H) -> NOT SEARCHED
+ID    spec:L34   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=WEAK shared=committee,handover
+IDENT spec:L35   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L40   H -> NOT SEARCHED
+TERM  spec:L40   C(H) -> NOT SEARCHED
+TERM  spec:L41   H - 1 -> NOT SEARCHED
+TERM  spec:L41   H -> NOT SEARCHED
+LINK  spec:L42   consensus-v2.md -> OK
+LINK  spec:L42   ../architecture/finality.md -> OK
+EXT   spec:L48   PeerImp::onValidatorListMessage -> NOT SEARCHED
+EXT   spec:L48   OverlayImpl -> NOT SEARCHED
+EXT   spec:L50   persistent_peers -> NOT SEARCHED
+EXT   spec:L50   pex -> NOT SEARCHED
+IDENT spec:L59   active_validator_count -> FOUND crates/execution/src/pq_proof_quota.rs:19 (29 files in crates/)
+PATH  spec:L61   crates/node/src/validator_catch_up.rs -> FOUND
+TERM  spec:L63   C(H) -> NOT SEARCHED
+ID    spec:L63   COB-17 -> DEFINED docs/specs/cobalt-v2.md:273 "Into the blocks" topic=MATCH shared=block,committee,height,order,validator
+ID    spec:L64   COB-19 -> DEFINED docs/specs/cobalt-v2.md:290 "Catching up" topic=MATCH shared=block,height,validator
+ID    spec:L64   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=WEAK shared=block,committee
+ID    spec:L64   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:286 "Handover" topic=MATCH shared=block,certificates,committee
+TERM  spec:L67   C(H) -> NOT SEARCHED
+EXT   spec:L69   InboundLedgersImp::acquire -> NOT SEARCHED
+TERM  spec:L76   host:port -> NOT SEARCHED
+IDENT spec:L77   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+ID    spec:L81   COB-11 -> DEFINED docs/specs/cobalt-v2.md:212 "Amendments" topic=WEAK shared=committee
+ID    spec:L81   COB-21 -> DEFINED docs/specs/cobalt-v2.md:321 "Start" topic=MATCH shared=committee,committees,consensus,public
+ID    spec:L82   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=WEAK shared=committee
+IDENT spec:L84   profile_link_key -> FOUND crates/node/src/transport_protocol.rs:84 (2 files in crates/)
+PATH  spec:L84   crates/node/src/transport_protocol.rs -> FOUND
+IDENT spec:L87   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+IDENT spec:L87   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+IDENT spec:L88   SIGHUP -> NOT FOUND IN crates/ (only scripts/release-replay-check:82)
+EXT   spec:L89   [ips_fixed] -> NOT SEARCHED
+EXT   spec:L89   OverlayImpl -> NOT SEARCHED
+EXT   spec:L90   persistent_peers -> NOT SEARCHED
+TERM  spec:L92   C(H) -> NOT SEARCHED
+TERM  spec:L93   host:port -> NOT SEARCHED
+EXT   spec:L95   Manifest.cpp -> NOT SEARCHED
+EXT   spec:L96   sui_system.move -> NOT SEARCHED
+EXT   spec:L96   net_address -> NOT SEARCHED
+EXT   spec:L97   p2p/pex/reactor.go -> NOT SEARCHED
+TERM  spec:L99   @goodalexander -> NOT SEARCHED
+IDENT spec:L100  topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L113  admit -> NOT SEARCHED
+TERM  spec:L113  H + 1 -> NOT SEARCHED
+TERM  spec:L114  remove -> NOT SEARCHED
+TERM  spec:L115  rotate_key -> NOT SEARCHED
+TERM  spec:L115  H -> NOT SEARCHED
+TERM  spec:L115  H + 1 -> NOT SEARCHED
+IDENT spec:L125  verify_blocks -> FOUND crates/node/src/batch_snapshot.rs:2000 (54 files in crates/)
+TERM  spec:L126  C(H) -> NOT SEARCHED
+URL   spec:L96   https://github.com/MystenLabs/sui/blob/mainnet-v1.49.2/crates/sui-framework/packages/sui-system/sources/sui_system.move http=200 -> OK
+URL   spec:L95   https://github.com/XRPLF/rippled/blob/3.5.0/src/libxrpl/server/Manifest.cpp#L358-L716 http=200 raw_http=200 L358-L716 symbol=- -> OK
+URL   spec:L69   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/app/ledger/detail/InboundLedgers.cpp#L72-L122 http=200 raw_http=200 L72-L122 symbol=acquire -> OK
+URL   spec:L48   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/OverlayImpl.cpp http=200 -> OK
+URL   spec:L48   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/PeerImp.cpp#L2918-L2968 http=200 raw_http=200 L2918-L2968 symbol=onValidatorListMessage -> OK
+URL   spec:L50   https://github.com/cometbft/cometbft/blob/v0.38.17/p2p/pex/reactor.go http=404 -> FAIL
+URL   spec:L3    https://github.com/postfiatorg/postfiatl1v2/issues/925 http=200 -> OK
+URL   spec:L4    https://github.com/postfiatorg/postfiatl1v2/pull/917 http=200 -> OK
+COUNT EXT NOT SEARCHED: 12
+COUNT ID DEFINED: 32
+COUNT IDENT FOUND: 10
+COUNT IDENT NOT FOUND IN crates/: 1
+COUNT LINK OK: 4
+COUNT PATH FOUND: 4
+COUNT TERM NOT SEARCHED: 19
+COUNT URL FAIL: 1
+COUNT URL OK: 7
+COUNT ID topic WEAK/NONE: 4
+FINDINGS 6
+
+## 2. citation checker at main (spec read from HEAD, every path/identifier/ID/link resolved in MAIN)
+$ python3 -I -u '<bundle>/check_spec.py' --repo '<l1v2>' --rev b722f82c7d06a129113a1abfabc52b151c3fbfac --spec docs/specs/validator-set-changes-live-v1.md --spec-rev b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 --record '<out>/fetch-main.json' --json '<out>/rows-main.json' > '<out>/check-main.txt'
+CHECK ok   check_spec.py at MAIN exit 0
+REV b722f82c7d06a129113a1abfabc52b151c3fbfac SPEC docs/specs/validator-set-changes-live-v1.md@b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 MODE record
+LINK  spec:L10   cobalt-v2.md -> OK
+ID    spec:L11   COB-1 -> DEFINED docs/specs/cobalt-v2.md:51 "Trust view" topic=RANGE shared=-
+ID    spec:L11   COB-2 -> DEFINED docs/specs/cobalt-v2.md:53 "Sound numbers" topic=RANGE shared=-
+ID    spec:L11   COB-3 -> DEFINED docs/specs/cobalt-v2.md:61 "Support" topic=RANGE shared=-
+ID    spec:L11   COB-4 -> DEFINED docs/specs/cobalt-v2.md:88 "Which view counts" topic=RANGE shared=-
+ID    spec:L11   COB-5 -> DEFINED docs/specs/cobalt-v2.md:106 "Sending" topic=RANGE shared=-
+ID    spec:L11   COB-6 -> DEFINED docs/specs/cobalt-v2.md:115 "Runs" topic=RANGE shared=-
+ID    spec:L11   COB-7 -> DEFINED docs/specs/cobalt-v2.md:126 "Democratic reliable broadcast" topic=RANGE shared=-
+ID    spec:L11   COB-8 -> DEFINED docs/specs/cobalt-v2.md:138 "Binary agreement" topic=RANGE shared=-
+ID    spec:L11   COB-9 -> DEFINED docs/specs/cobalt-v2.md:157 "The coin" topic=RANGE shared=-
+ID    spec:L11   COB-10 -> DEFINED docs/specs/cobalt-v2.md:183 "Agreement on a value" topic=RANGE shared=-
+ID    spec:L11   COB-11 -> DEFINED docs/specs/cobalt-v2.md:212 "Amendments" topic=RANGE shared=-
+ID    spec:L11   COB-12 -> DEFINED docs/specs/cobalt-v2.md:234 "Slots" topic=RANGE shared=-
+ID    spec:L11   COB-13 -> DEFINED docs/specs/cobalt-v2.md:236 "Support" topic=RANGE shared=-
+ID    spec:L11   COB-14 -> DEFINED docs/specs/cobalt-v2.md:248 "The time stamp" topic=RANGE shared=-
+ID    spec:L11   COB-15 -> DEFINED docs/specs/cobalt-v2.md:261 "Ratifying" topic=RANGE shared=-
+ID    spec:L11   COB-16 -> DEFINED docs/specs/cobalt-v2.md:279 "Knowing that nothing is missing" topic=RANGE shared=-
+ID    spec:L11   COB-17 -> DEFINED docs/specs/cobalt-v2.md:283 "Into the blocks" topic=RANGE shared=-
+ID    spec:L11   COB-18 -> DEFINED docs/specs/cobalt-v2.md:298 "A program that does not know the change" topic=RANGE shared=-
+ID    spec:L11   COB-19 -> DEFINED docs/specs/cobalt-v2.md:300 "Catching up" topic=RANGE shared=-
+ID    spec:L11   COB-20 -> DEFINED docs/specs/cobalt-v2.md:311 "Floods" topic=RANGE shared=-
+ID    spec:L11   COB-21 -> DEFINED docs/specs/cobalt-v2.md:333 "Start" topic=RANGE shared=-
+ID    spec:L11   FPAY-23 -> DEFINED docs/specs/fastpay-v2.md:278 "Fixed within an epoch" topic=MATCH shared=changes,committee,epoch,governance,handover
+ID    spec:L11   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=MATCH shared=changes,cobalt,committee,epoch,governance,handover
+ID    spec:L11   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:305 "Handover" topic=MATCH shared=belong,committee,epoch,handover
+LINK  spec:L11   fastpay-v2.md -> OK
+IDENT spec:L17   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L20   C(H) -> NOT SEARCHED
+IDENT spec:L31   PeerWorkers -> FOUND crates/node/src/validator_loop.rs:1730 (6 files in crates/)
+PATH  spec:L32   crates/node/src/validator_loop.rs -> FOUND
+PATH  spec:L33   crates/node/src/transport_runtime.rs -> FOUND
+TERM  spec:L33   C(H) -> NOT SEARCHED
+ID    spec:L34   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=committee,handover
+IDENT spec:L35   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L40   H -> NOT SEARCHED
+TERM  spec:L40   C(H) -> NOT SEARCHED
+TERM  spec:L41   H - 1 -> NOT SEARCHED
+TERM  spec:L41   H -> NOT SEARCHED
+LINK  spec:L42   consensus-v2.md -> OK
+LINK  spec:L42   ../architecture/finality.md -> OK
+EXT   spec:L48   PeerImp::onValidatorListMessage -> NOT SEARCHED
+EXT   spec:L48   OverlayImpl -> NOT SEARCHED
+EXT   spec:L50   persistent_peers -> NOT SEARCHED
+EXT   spec:L50   pex -> NOT SEARCHED
+IDENT spec:L59   active_validator_count -> FOUND crates/execution/src/pq_proof_quota.rs:19 (29 files in crates/)
+PATH  spec:L61   crates/node/src/validator_catch_up.rs -> FOUND
+TERM  spec:L63   C(H) -> NOT SEARCHED
+ID    spec:L63   COB-17 -> DEFINED docs/specs/cobalt-v2.md:283 "Into the blocks" topic=MATCH shared=block,committee,height,order,validator
+ID    spec:L64   COB-19 -> DEFINED docs/specs/cobalt-v2.md:300 "Catching up" topic=MATCH shared=block,height,matching,order,strictly,validator
+ID    spec:L64   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=block,committee
+ID    spec:L64   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:305 "Handover" topic=MATCH shared=block,certificates,committee
+TERM  spec:L67   C(H) -> NOT SEARCHED
+EXT   spec:L69   InboundLedgersImp::acquire -> NOT SEARCHED
+TERM  spec:L76   host:port -> NOT SEARCHED
+IDENT spec:L77   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+ID    spec:L81   COB-11 -> DEFINED docs/specs/cobalt-v2.md:212 "Amendments" topic=WEAK shared=committee
+ID    spec:L81   COB-21 -> DEFINED docs/specs/cobalt-v2.md:333 "Start" topic=MATCH shared=committee,committees,consensus,public
+ID    spec:L82   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=committee
+IDENT spec:L84   profile_link_key -> FOUND crates/node/src/transport_protocol.rs:84 (2 files in crates/)
+PATH  spec:L84   crates/node/src/transport_protocol.rs -> FOUND
+IDENT spec:L87   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+IDENT spec:L87   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+IDENT spec:L88   SIGHUP -> NOT FOUND IN crates/ (only scripts/release-replay-check:82)
+EXT   spec:L89   [ips_fixed] -> NOT SEARCHED
+EXT   spec:L89   OverlayImpl -> NOT SEARCHED
+EXT   spec:L90   persistent_peers -> NOT SEARCHED
+TERM  spec:L92   C(H) -> NOT SEARCHED
+TERM  spec:L93   host:port -> NOT SEARCHED
+EXT   spec:L95   Manifest.cpp -> NOT SEARCHED
+EXT   spec:L96   sui_system.move -> NOT SEARCHED
+EXT   spec:L96   net_address -> NOT SEARCHED
+EXT   spec:L97   p2p/pex/reactor.go -> NOT SEARCHED
+TERM  spec:L99   @goodalexander -> NOT SEARCHED
+IDENT spec:L100  topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L113  admit -> NOT SEARCHED
+TERM  spec:L113  H + 1 -> NOT SEARCHED
+TERM  spec:L114  remove -> NOT SEARCHED
+TERM  spec:L115  rotate_key -> NOT SEARCHED
+TERM  spec:L115  H -> NOT SEARCHED
+TERM  spec:L115  H + 1 -> NOT SEARCHED
+IDENT spec:L125  verify_blocks -> FOUND crates/node/src/batch_snapshot.rs:2000 (54 files in crates/)
+TERM  spec:L126  C(H) -> NOT SEARCHED
+URL   spec:L96   https://github.com/MystenLabs/sui/blob/mainnet-v1.49.2/crates/sui-framework/packages/sui-system/sources/sui_system.move http=200 -> OK
+URL   spec:L95   https://github.com/XRPLF/rippled/blob/3.5.0/src/libxrpl/server/Manifest.cpp#L358-L716 http=200 raw_http=200 L358-L716 symbol=- -> OK
+URL   spec:L69   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/app/ledger/detail/InboundLedgers.cpp#L72-L122 http=200 raw_http=200 L72-L122 symbol=acquire -> OK
+URL   spec:L48   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/OverlayImpl.cpp http=200 -> OK
+URL   spec:L48   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/PeerImp.cpp#L2918-L2968 http=200 raw_http=200 L2918-L2968 symbol=onValidatorListMessage -> OK
+URL   spec:L50   https://github.com/cometbft/cometbft/blob/v0.38.17/p2p/pex/reactor.go http=404 -> FAIL
+URL   spec:L3    https://github.com/postfiatorg/postfiatl1v2/issues/925 http=200 -> OK
+URL   spec:L4    https://github.com/postfiatorg/postfiatl1v2/pull/917 http=200 -> OK
+COUNT EXT NOT SEARCHED: 12
+COUNT ID DEFINED: 32
+COUNT IDENT FOUND: 10
+COUNT IDENT NOT FOUND IN crates/: 1
+COUNT LINK OK: 4
+COUNT PATH FOUND: 4
+COUNT TERM NOT SEARCHED: 19
+COUNT URL FAIL: 1
+COUNT URL OK: 7
+COUNT ID topic WEAK/NONE: 4
+FINDINGS 6
+
+## 2b. offline replay of both fetch records reproduces both outputs (only the MODE word differs)
+CHECK ok   offline replay of fetch-head.json == check-head.txt
+CHECK ok   offline replay of fetch-main.json == check-main.txt
+$ diff <(sed 1d '<out>/check-head.txt') <(sed 1d '<out>/check-main.txt')
+13,25c13,25
+< ID    spec:L11   COB-12 -> DEFINED docs/specs/cobalt-v2.md:224 "Slots" topic=RANGE shared=-
+< ID    spec:L11   COB-13 -> DEFINED docs/specs/cobalt-v2.md:226 "Support" topic=RANGE shared=-
+< ID    spec:L11   COB-14 -> DEFINED docs/specs/cobalt-v2.md:238 "The time stamp" topic=RANGE shared=-
+< ID    spec:L11   COB-15 -> DEFINED docs/specs/cobalt-v2.md:251 "Ratifying" topic=RANGE shared=-
+< ID    spec:L11   COB-16 -> DEFINED docs/specs/cobalt-v2.md:269 "Knowing that nothing is missing" topic=RANGE shared=-
+< ID    spec:L11   COB-17 -> DEFINED docs/specs/cobalt-v2.md:273 "Into the blocks" topic=RANGE shared=-
+< ID    spec:L11   COB-18 -> DEFINED docs/specs/cobalt-v2.md:288 "A program that does not know the change" topic=RANGE shared=-
+< ID    spec:L11   COB-19 -> DEFINED docs/specs/cobalt-v2.md:290 "Catching up" topic=RANGE shared=-
+< ID    spec:L11   COB-20 -> DEFINED docs/specs/cobalt-v2.md:301 "Floods" topic=RANGE shared=-
+< ID    spec:L11   COB-21 -> DEFINED docs/specs/cobalt-v2.md:321 "Start" topic=RANGE shared=-
+< ID    spec:L11   FPAY-23 -> DEFINED docs/specs/fastpay-v2.md:259 "Fixed within an epoch" topic=MATCH shared=changes,committee,epoch,governance,handover
+< ID    spec:L11   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=MATCH shared=changes,committee,epoch,governance,handover
+< ID    spec:L11   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:286 "Handover" topic=MATCH shared=belong,committee,epoch,handover
+---
+> ID    spec:L11   COB-12 -> DEFINED docs/specs/cobalt-v2.md:234 "Slots" topic=RANGE shared=-
+> ID    spec:L11   COB-13 -> DEFINED docs/specs/cobalt-v2.md:236 "Support" topic=RANGE shared=-
+> ID    spec:L11   COB-14 -> DEFINED docs/specs/cobalt-v2.md:248 "The time stamp" topic=RANGE shared=-
+> ID    spec:L11   COB-15 -> DEFINED docs/specs/cobalt-v2.md:261 "Ratifying" topic=RANGE shared=-
+> ID    spec:L11   COB-16 -> DEFINED docs/specs/cobalt-v2.md:279 "Knowing that nothing is missing" topic=RANGE shared=-
+> ID    spec:L11   COB-17 -> DEFINED docs/specs/cobalt-v2.md:283 "Into the blocks" topic=RANGE shared=-
+> ID    spec:L11   COB-18 -> DEFINED docs/specs/cobalt-v2.md:298 "A program that does not know the change" topic=RANGE shared=-
+> ID    spec:L11   COB-19 -> DEFINED docs/specs/cobalt-v2.md:300 "Catching up" topic=RANGE shared=-
+> ID    spec:L11   COB-20 -> DEFINED docs/specs/cobalt-v2.md:311 "Floods" topic=RANGE shared=-
+> ID    spec:L11   COB-21 -> DEFINED docs/specs/cobalt-v2.md:333 "Start" topic=RANGE shared=-
+> ID    spec:L11   FPAY-23 -> DEFINED docs/specs/fastpay-v2.md:278 "Fixed within an epoch" topic=MATCH shared=changes,committee,epoch,governance,handover
+> ID    spec:L11   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=MATCH shared=changes,cobalt,committee,epoch,governance,handover
+> ID    spec:L11   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:305 "Handover" topic=MATCH shared=belong,committee,epoch,handover
+33c33
+< ID    spec:L34   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=WEAK shared=committee,handover
+---
+> ID    spec:L34   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=committee,handover
+48,51c48,51
+< ID    spec:L63   COB-17 -> DEFINED docs/specs/cobalt-v2.md:273 "Into the blocks" topic=MATCH shared=block,committee,height,order,validator
+< ID    spec:L64   COB-19 -> DEFINED docs/specs/cobalt-v2.md:290 "Catching up" topic=MATCH shared=block,height,validator
+< ID    spec:L64   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=WEAK shared=block,committee
+< ID    spec:L64   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:286 "Handover" topic=MATCH shared=block,certificates,committee
+---
+> ID    spec:L63   COB-17 -> DEFINED docs/specs/cobalt-v2.md:283 "Into the blocks" topic=MATCH shared=block,committee,height,order,validator
+> ID    spec:L64   COB-19 -> DEFINED docs/specs/cobalt-v2.md:300 "Catching up" topic=MATCH shared=block,height,matching,order,strictly,validator
+> ID    spec:L64   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=block,committee
+> ID    spec:L64   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:305 "Handover" topic=MATCH shared=block,certificates,committee
+57,58c57,58
+< ID    spec:L81   COB-21 -> DEFINED docs/specs/cobalt-v2.md:321 "Start" topic=MATCH shared=committee,committees,consensus,public
+< ID    spec:L82   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:263 "Ready" topic=WEAK shared=committee
+---
+> ID    spec:L81   COB-21 -> DEFINED docs/specs/cobalt-v2.md:333 "Start" topic=MATCH shared=committee,committees,consensus,public
+> ID    spec:L82   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=committee
+(diff rc above: 1 = HEAD and MAIN differ in the lines shown)
+
+## 3. code premises quoted from main
+$ python3 -I -u '<bundle>/facts_main.py' --repo '<l1v2>' --rev b722f82c7d06a129113a1abfabc52b151c3fbfac > '<out>/facts-main.txt'
+CHECK ok   facts_main.py at MAIN exit 0
+REV b722f82c7d06a129113a1abfabc52b151c3fbfac
+FACT 1a crates/node/src/rpc_cli.rs:5949-5970 validate_rpc_catch_up_domain
+  crates/node/src/rpc_cli.rs:5949: fn validate_rpc_catch_up_domain(
+  crates/node/src/rpc_cli.rs:5950:     local: &StatusReport,
+  crates/node/src/rpc_cli.rs:5951:     source: &StatusReport,
+  crates/node/src/rpc_cli.rs:5952:     profile: bool,
+  crates/node/src/rpc_cli.rs:5953: ) -> Result<(), String> {
+  crates/node/src/rpc_cli.rs:5954:     if local.chain_id != source.chain_id
+  crates/node/src/rpc_cli.rs:5955:         || local.genesis_hash != source.genesis_hash
+  crates/node/src/rpc_cli.rs:5956:         || local.protocol_version != source.protocol_version
+  crates/node/src/rpc_cli.rs:5957:     {
+  crates/node/src/rpc_cli.rs:5958:         return Err("rpc catch-up source chain domain does not match local validator".to_string());
+  crates/node/src/rpc_cli.rs:5959:     }
+  crates/node/src/rpc_cli.rs:5960:     // On a profile chain, only certified blocks can advance the local roster.
+  crates/node/src/rpc_cli.rs:5961:     // Counts describe the tip and are comparable only at the same height.
+  crates/node/src/rpc_cli.rs:5962:     if local.validator_count != source.validator_count
+  crates/node/src/rpc_cli.rs:5963:         && (local.block_height == source.block_height || !profile)
+  crates/node/src/rpc_cli.rs:5964:     {
+  crates/node/src/rpc_cli.rs:5965:         return Err(
+  crates/node/src/rpc_cli.rs:5966:             "rpc catch-up source validator count does not match local validator".to_string(),
+  crates/node/src/rpc_cli.rs:5967:         );
+  crates/node/src/rpc_cli.rs:5968:     }
+  crates/node/src/rpc_cli.rs:5969:     Ok(())
+  crates/node/src/rpc_cli.rs:5970: }
+FACT 1a callers (non-test) crates/node/src/rpc_cli.rs: 5275,5417,5613
+  crates/node/src/rpc_cli.rs:5275:     validate_rpc_catch_up_domain(&local_before, &source_status, profile)?;
+  crates/node/src/rpc_cli.rs:5417:     validate_rpc_catch_up_domain(&local_before, &source_status, profile)?;
+  crates/node/src/rpc_cli.rs:5613:         validate_rpc_catch_up_domain(&local_after, &source_status, profile)?;
+FACT 1b crates/node/src/validator_catch_up.rs:101-109 TransportCatchUpTip (transport tip record)
+  crates/node/src/validator_catch_up.rs:101: struct TransportCatchUpTip {
+  crates/node/src/validator_catch_up.rs:102:     node_id: String,
+  crates/node/src/validator_catch_up.rs:103:     chain_id: String,
+  crates/node/src/validator_catch_up.rs:104:     genesis_hash: String,
+  crates/node/src/validator_catch_up.rs:105:     protocol_version: u32,
+  crates/node/src/validator_catch_up.rs:106:     block_height: u64,
+  crates/node/src/validator_catch_up.rs:107:     block_tip_hash: String,
+  crates/node/src/validator_catch_up.rs:108:     state_root: String,
+  crates/node/src/validator_catch_up.rs:109: }
+FACT 1b crates/node/src/validator_catch_up.rs: transport 'status' answer starts from the local template
+  crates/node/src/validator_catch_up.rs:515:             let mut status = source.local_template.clone();
+  crates/node/src/validator_catch_up.rs:1322:     let local_template = status(NodeOptions {
+PREMISE catch-up peer-tip validator-count gating: FOUND - crates/node/src/rpc_cli.rs:5962 rejects a source whose tip validator_count differs (non-profile chains, or same height on profile chains); the transport tip record carries no validator_count field, so transport-sourced status reuses the local count (crates/node/src/validator_catch_up.rs:515)
+FACT 2 crates/node/src/validator_loop.rs: read_topology_file in non-test code at 2376; run_validator_loop spans 2370-2627
+  crates/node/src/validator_loop.rs:2376:     let topology = read_topology_file(&config.topology_file)?;
+  crates/node/src/validator_loop.rs:2393:     let peers = active_transport_targets(
+  crates/node/src/validator_loop.rs:2501:         let workers = PeerWorkers::start(
+FACT 2 crates/node/src/validator_loop.rs: background certified-send maintenance passes the PATH, not the parsed topology
+  crates/node/src/validator_loop.rs:2454:                     let more = read_tip_height(&config.data_dir)
+  crates/node/src/validator_loop.rs:2455:                         .and_then(|height| {
+  crates/node/src/validator_loop.rs:2456:                             drain_certified_send_pass(
+  crates/node/src/validator_loop.rs:2457:                                 &config.data_dir,
+  crates/node/src/validator_loop.rs:2458:                                 &config.topology_file,
+  crates/node/src/validator_loop.rs:2459:                                 height,
+FACT 2 crates/node/src/certified_delivery_quorum.rs: drain_certified_send_pass 526-581 -> read_certified_send_obligations 247-332 -> read_topology_file (skipped when the outbox dir is absent); all non-test reads: 259,607
+  crates/node/src/certified_delivery_quorum.rs:526: pub(super) fn drain_certified_send_pass(
+  crates/node/src/certified_delivery_quorum.rs:535:     let obligations = read_certified_send_obligations(data_dir, topology_file)?;
+  crates/node/src/certified_delivery_quorum.rs:253:     if !outbox_dir.exists() {
+  crates/node/src/certified_delivery_quorum.rs:259:     let current_topology = read_topology_file(&topology_file.to_path_buf()).ok();
+PREMISE topology_file startup-only reading (validator loop / PeerWorkers): FOUND - one read at crates/node/src/validator_loop.rs:2376 inside run_validator_loop feeds PeerWorkers::start at crates/node/src/validator_loop.rs:2501; exception: background certified-send maintenance re-reads the file on each pass while its outbox dir exists (crates/node/src/certified_delivery_quorum.rs:526,535,253,259)
+FACT 3 crates/node/src/transport_runtime.rs:1322-1730 transport_validator_serve_inner (one serve pass)
+  crates/node/src/transport_runtime.rs:1342:     let topology = read_topology_file(&topology_file)?;
+  crates/node/src/transport_runtime.rs:1392:     let mut validators_by_address = BTreeMap::new();
+  crates/node/src/transport_runtime.rs:1393:     for peer in &topology.peers {
+  crates/node/src/transport_runtime.rs:1394:         // Resolve the configured endpoint once per pass. A host which has no
+FACT 3 crates/node/src/validator_loop.rs: serve passes repeat on the same listener
+  crates/node/src/validator_loop.rs:143: /// Connections one `transport-validator-serve` pass accepts before the node
+  crates/node/src/validator_loop.rs:144: /// command starts the next pass on the same listener.
+  crates/node/src/validator_loop.rs:145: const DEFAULT_NODE_SERVE_CONNECTIONS_PER_PASS: usize = 100_000;
+  crates/node/src/validator_loop.rs:4461:         let serve_result = loop {
+  crates/node/src/validator_loop.rs:4467:             let result = run_serve_pass(catch_up_on_start, shutdown);
+PREMISE listener allow-list startup-only construction: NOT FOUND - the serve pass re-reads topology_file (crates/node/src/transport_runtime.rs:1342) and rebuilds the per-peer address table from topology.peers at the start of EVERY pass; passes repeat in a loop (crates/node/src/validator_loop.rs:4461) after DEFAULT_NODE_SERVE_CONNECTIONS_PER_PASS connections (validator_loop.rs:145), so it is per-pass, not startup-only
+CHECK ok   three PREMISE lines classified at MAIN
+CHECK ok   same three PREMISE classifications at HEAD (docs-only PR)
+
+## 4. checker fixture tests and named mutants
+$ cd '<bundle>' && python3 -I -m unittest discover -s tests 2>&1 | tail -n 4
+----------------------------------------------------------------------
+Ran 14 tests in 0.414s
+
+OK
+CHECK ok   fixture tests pass on the unmodified checker
+$ cd '<bundle>' && COLUMNS=400 python3 -I -u mutants.py > '<out>/mutants.txt'
+CHECK ok   mutants.py exit 0 (every mutant killed)
+MUTANT range_exclusive_end: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_range_is_inclusive (test_check_spec.CheckSpecFixture) :: AssertionError: Lists differ: ['COB-1', 'FPAY-1'] != ['COB-1', 'COB-2', 'FPAY-1']
+  test_valid_id_defined_with_line_and_title (test_check_spec.CheckSpecFixture) :: AssertionError: [] is not true : no ID row for 'COB-2' (line 3)
+MUTANT anchor_check_skipped: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_links (test_check_spec.CheckSpecFixture) :: AssertionError: 'OK' != 'NOT FOUND (#no-such-heading)'
+MUTANT anchor_symbol_ignored: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_moved_anchor (test_check_spec.CheckSpecFixture) :: AssertionError: 'OK' != 'ANCHOR MOVED (moved_fn not in L2-L3)'
+MUTANT definition_accepts_mentions: rc=1 failures=1 errors=0 [FAILED (failures=1)] -> KILLED
+  test_undefined_id_mention_is_not_a_definition (test_check_spec.CheckSpecFixture) :: AssertionError: 'DEFINED' != 'UNDEFINED'
+MUTANT path_always_found: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_paths (test_check_spec.CheckSpecFixture) :: AssertionError: 'FOUND' != 'NOT FOUND'
+MUTANT ident_scope_any_dir: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_identifiers (test_check_spec.CheckSpecFixture) :: AssertionError: 'FOUND' != 'NOT FOUND IN crates/'
+MUTANT slug_dedupe_off: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 11 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'cobalt-v2.md#cobalt-rules_1', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_links (test_check_spec.CheckSpecFixture) :: AssertionError: 'NOT FOUND (#cobalt-rules_1)' != 'OK'
+MUTANTS total=7 killed=7 other=0
+CHECK ok   at least three named mutants killed (killed=7)
+
+## 5. mkdocs build --strict at the PR head (requirements-docs.txt, --require-hashes, python:3.12-slim)
+$ docker run --rm --memory 2g --memory-swap 2g --cpus 2 --user 1001:1001 -e HOME=/tmp -v '<scratch>/ws:/ws:ro' -w /ws python:3.12-slim sh -c 'python -m venv /tmp/v && /tmp/v/bin/pip install -q --disable-pip-version-check --require-hashes -r requirements-docs.txt && /tmp/v/bin/mkdocs --version && /tmp/v/bin/mkdocs build --strict --site-dir /tmp/site && test -s /tmp/site/specs/validator-set-changes-live-v1/index.html && echo PAGE_BUILT specs/validator-set-changes-live-v1/index.html' > '<out>/mkdocs-head.txt' 2>&1
+CHECK ok   mkdocs build --strict at HEAD exit 0 and the new page is built
+mkdocs, version 1.6.1 from /tmp/v/lib/python3.12/site-packages/mkdocs (Python 3.12)
+
+ │  ⚠  Warning from the Material for MkDocs team
+ │
+ │  MkDocs 2.0, the underlying framework of Material for MkDocs,
+ │  will introduce backward-incompatible changes, including:
+ │
+ │  × All plugins will stop working – the plugin system has been removed
+ │  × All theme overrides will break – the theming system has been rewritten
+ │  × No migration path exists – existing projects cannot be upgraded
+ │  × Closed contribution model – community members can't report bugs
+ │  × Currently unlicensed – unsuitable for production use
+ │
+ │  Our full analysis:
+ │
+ │  https://squidfunk.github.io/mkdocs-material/blog/2026/02/18/mkdocs-2.0/
+
+INFO    -  Cleaning site directory
+INFO    -  Building documentation to directory: /tmp/site
+INFO    -  The following pages exist in the docs directory, but are not included in the "nav" configuration:
+  - BRIDGE-PROTOCOL-V2-SECURITY.md
+  - orchard-secret-zeroization-followups.md
+  - pfusdc-issuance-paths-inventory.md
+  - release-qualification.md
+  - vault-bridge-deposit-evidence-spec.md
+  - business/private-exchange-models.md
+  - business/whitepaper.md
+  - evidence/ARCHIVE-MANIFEST-20260716.md
+  - evidence/RAW-EVIDENCE-POLICY.md
+  - evidence/post-wave-c-benchmark-baseline-20261214.md
+  - evidence/pq-testnet-1-r10-replay-rehearsal-20261214.md
+  - evidence/wave-c-batch-1.md
+  - governance/ai-governance-validity-review.md
+  - governance/cobalt-activate-or-retire-research-spec.md
+  - governance/cobalt-live-deployment-research-spec.md
+  - governance/cobalt-research-spec.md
+  - governance/deterministic-governance-agent-plan.md
+  - governance/institution-reputation-packets-h200-results-20260903.md
+  - governance/institution-reputation-packets-h200-results-20260904.md
+  - governance/reputation-scoring-h200-results-20260901.md
+  - governance/reputation-scoring-h200-run-plan.md
+  - governance/tasknode-unl-amendment-v2-20260907.md
+  - handoffs/2026-08-25___dravlic__cobalt_post_activation_review.md
+  - handoffs/2026-08-25___postfiatchad__cobalt_governance_activation.md
+  - handoffs/2026-08-26___dravlic__evidence_review_and_next_specs.md
+  - handoffs/2026-08-26___postfiatchad__cobalt_adversarial_verification.md
+  - handoffs/2026-08-26___postfiatchad__storage_scaling_implementation.md
+  - handoffs/2026-08-27___dravlic__storage_candidate_review.md
+  - handoffs/2026-08-27___postfiatchad__storage_verifier_and_campaign_reset.md
+  - handoffs/2026-08-27___postfiatchad__transactional_storage_candidate.md
+  - handoffs/2026-08-28___dravlic__storage_g4_time_budget_decision.md
+  - handoffs/2026-08-28___postfiatchad__corrected_g4_campaign_failure.md
+  - handoffs/2026-08-28___postfiatchad__storage_g4_qualification_checkpoint.md
+  - handoffs/2026-08-28___postfiatchad__storage_g4_structural_vote_path_failure.md
+  - handoffs/2026-08-28___postfiatchad__storage_g4_timeout_and_persistent_remediation.md
+  - handoffs/2026-08-28___postfiatchad__storage_g4_v4_preflight.md
+  - handoffs/2026-08-28___postfiatchad__vote_lock_index_fix.md
+  - handoffs/2026-08-29___postfiatchad__batched_index_g4_residual_failure.md
+  - handoffs/2026-08-29___postfiatchad__certified_send_bounding_plan_ready.md
+  - handoffs/2026-08-29___postfiatchad__certified_send_eager_index_remediation_complete.md
+  - handoffs/2026-08-29___postfiatchad__certified_send_tombstone_bounding_complete.md
+  - handoffs/2026-08-29___postfiatchad__final_g4_qualification_failure.md
+  - handoffs/2026-08-29___postfiatchad__g4_measurement_environment_decision.md
+  - handoffs/2026-08-29___postfiatchad__remediated_g4_qualification_failure.md
+  - handoffs/2026-08-29___postfiatchad__vote_lock_marker_and_batched_index_fixes.md
+  - handoffs/2026-08-30___postfiatchad__devnet_storage_canary_rollback.md
+  - handoffs/2026-08-30___postfiatchad__devnet_storage_rollout_stopped_at_g6.md
+  - handoffs/2026-08-30___postfiatchad__g4_first_pass.md
+  - handoffs/2026-08-31___dravlic__bug_fixes_and_pending_decisions.md
+  - handoffs/2026-08-31___postfiatchad__devnet_registry_fix_deploy.md
+  - handoffs/2026-08-31___postfiatchad__storage_gate_passed_rollout_pending.md
+  - handoffs/2026-09-01___dravlic__h200_reputation_v2_published_v3_in_flight.md
+  - handoffs/2026-09-02___dravlic__identity_replay_paused_for_arc_grant.md
+  - handoffs/2026-09-03___dravlic__agent_direction_decided_z3_planned.md
+  - handoffs/2026-09-03___dravlic__identity_packet_replay_complete.md
+  - handoffs/2026-09-04___dravlic__identity_only_profiles_replay.md
+  - handoffs/2026-09-04___dravlic__tasknode_unl_mvp_built_and_hardened.md
+  - handoffs/2026-09-06___codex__rpc_status_cache_fix.md
+  - handoffs/2026-09-07___codex__navcoin_cobalt_machine_handoff.md
+  - handoffs/2026-09-07___codex__safety_closeout.md
+  - handoffs/2026-09-07___dravlic__ci_repair_unl_hardening_stakehub_review.md
+  - handoffs/2026-09-07___dravlic__pr38_merged_arc_deck_unl_proposal.md
+  - handoffs/2026-09-08___codex__whitepaper_candidate_04_promotion.md
+  - handoffs/2026-09-08___codex__whitepaper_to_dravlic.md
+  - handoffs/2026-09-08___dravlic__safety_landed_v2_milestone_complete.md
+  - handoffs/2026-09-09___codex__whitepaper_and_consensus_to_dravlic.md
+  - handoffs/2026-09-09___dravlic__signing_fix_qualification_hold.md
+  - handoffs/2026-09-10___dravlic__qa_campaign_burn_one_done_burn_two_running.md
+  - handoffs/2026-09-11___dravlic__ci_green_fleet_check_and_burn_three.md
+  - handoffs/2026-09-14___dravlic__fleet_restart_record_and_burn_three_closed.md
+  - handoffs/2026-09-15___dravlic__burn_four_closed_and_rpc_health_probe.md
+  - handoffs/2026-09-16___codex__combined_release_check_kickoff_and_private_funding.md
+  - handoffs/2026-09-16___dravlic__flaky_tests_p3_sweep_candidate_review_and_burn_five.md
+  - handoffs/2026-09-17___dravlic__arc_test_wallet_and_z3_offline_gates.md
+  - handoffs/2026-09-18___dravlic__combined_release_merged_repaired_and_qualified.md
+  - handoffs/2026-09-21___dravlic__deploy_prepared_and_navcoin_audit.md
+  - handoffs/2026-09-22___codex__overnight_release_and_navcoin_preparation.md
+  - handoffs/2026-09-22___dravlic__key_custody_next_release_qualified_and_cycle_inputs.md
+  - handoffs/2026-09-23___dravlic__stakehub_money_path_repaired_deploy_candidate_and_restart_cause.md
+  - handoffs/2026-09-24___dravlic__wallet_reviewed_and_merged_reserve_proof_gaps_and_demo_runbook.md
+  - handoffs/2026-09-25___dravlic__merged_fastpay_and_combined_lines_qualified_and_deployed.md
+  - handoffs/2026-09-25___postfiatchad__chain_stuck_at_1037_after_fastpay.md
+  - handoffs/2026-09-25___postfiatchad__fastpay_down_stale_committee.md
+  - handoffs/2026-09-25___postfiatchad__r4_view_recovery_chain_unstuck.md
+  - handoffs/2026-09-25_fastpay_restored.md
+  - handoffs/2026-09-28___dravlic__fastpay_stall_fixed_live_and_main_line_caught_up.md
+  - handoffs/2026-09-29___dravlic__near_intents_research_wallet_flows_reviewed_and_live_funds_readiness.md
+  - handoffs/2026-09-30___dravlic__fastpay_resume_repaired_wallet_caps_and_log_checks.md
+  - handoffs/2026-10-01___dravlic__fleet_recorded_relay_default_wb11_repaired_and_demo_readiness.md
+  - handoffs/2026-10-01___nazgul__navcoin_create_and_swap_build_phase0_and_bmnrc_opening.md
+  - handoffs/2026-10-02___dravlic__bmnrc_protocol_check_inventory_rows_closed_and_decisions_taken.md
+  - handoffs/2026-10-05___dravlic__release_after_the_conference_prepared_on_main.md
+  - handoffs/2026-10-06___dravlic__release_candidate_cut_and_locally_qualified.md
+  - handoffs/2026-10-07___dravlic__conference_day_one_release_day_prepared.md
+  - handoffs/2026-10-08___dravlic__conference_day_two_friday_ready.md
+  - handoffs/2026-10-09___dravlic__signer_rotation_release_deployed.md
+  - handoffs/2026-10-12___dravlic__signer_groups_half_switched_and_size_cap_fixed.md
+  - handoffs/2026-10-13___dravlic__contributor_pull_requests_reviewed_and_relays_as_services.md
+  - handoffs/2026-10-14___dravlic__contributor_pull_requests_cleared_release_tomorrow.md
+  - handoffs/2026-10-15___dravlic__fastlane_cap_release_deployed_and_bridge_committee_activated.md
+  - handoffs/2026-10-16___dravlic__committee_migration_command_and_relays_persistent.md
+  - handoffs/2026-10-19___dravlic__storage_regression_campaign_on_the_running_code.md
+  - handoffs/2026-10-20___dravlic__answers_acted_on_and_store_handle_fix_qualified.md
+  - handoffs/2026-10-20___nazgul__founder_lane_resync_and_answers_to_open_asks.md
+  - handoffs/2026-10-21___dravlic__store_handle_release_deployed_and_swap_service_on_epoch_2.md
+  - handoffs/2026-10-22___dravlic__reserve_proof_conditions_done_and_both_replays_in.md
+  - handoffs/2026-10-22___nazgul__chain_p0_fixes_for_the_coinbase_review.md
+  - handoffs/2026-10-22___nazgul__coinbase_listing_package_and_docs_front_door.md
+  - handoffs/2026-10-23___codex__chain_pr_merge_handoff.md
+  - handoffs/2026-10-23___dravlic__exchange_readiness_release_live_and_storage_offline_qualified.md
+  - handoffs/2026-10-26___dravlic__pft_erc20_on_base_path_set_and_next_release_candidates_landed.md
+  - handoffs/2026-10-27___dravlic__index_v3_release_live_and_token_deploy_procedure_hardened.md
+  - handoffs/2026-10-28___dravlic__base_sepolia_token_live_lock_contract_merged_and_exchange_page_corrected.md
+  - handoffs/2026-10-29___dravlic__wallet_app_private_path_built_end_to_end_and_permit_tool_added.md
+  - handoffs/2026-10-29___goodalexander__tasknode_wallet_findings_for_the_l1.md
+  - handoffs/2026-10-30___dravlic__vote_records_release_live_and_genesis_external_lane_merged.md
+  - handoffs/2026-11-02___dravlic__audit_branch_checked_and_rollout_runbook_written.md
+  - handoffs/2026-11-03___dravlic__security_release_candidate_qualified_on_real_data_and_token_release_path_merged.md
+  - handoffs/2026-11-04___dravlic__security_candidate_rebuilt_with_every_repair_and_token_amendments_merged.md
+  - handoffs/2026-11-05___dravlic__base_checkpoint_source_merged_and_phase_2_of_the_bridge_complete.md
+  - handoffs/2026-11-06___dravlic__first_real_base_sepolia_lock_released_and_bridge_phase_2_complete.md
+  - handoffs/2026-11-09___dravlic__quote_and_history_bugs_fixed_exchange_page_updated_and_wallet_reads_merged.md
+  - handoffs/2026-11-10___dravlic__lane_export_header_root_merged_and_first_local_round_trip_of_pft_back_to_base.md
+  - handoffs/2026-11-11___dravlic__successor_deployment_rehearsed_on_a_fork_and_export_program_and_relay_merged.md
+  - handoffs/2026-11-12___dravlic__overnight_release_recorded_and_fence_status_watcher_and_delivery_fix_merged.md
+  - handoffs/2026-11-13___dravlic__b23_line_joined_with_main_and_deposit_route_checked.md
+  - handoffs/2026-11-17___claude__navcoin_b24_live_and_solana_route_to_dravlic.md
+  - handoffs/2026-11-17___dravlic__navcoin_checklist_first_pass_wallet_round_trip_and_one_code_line.md
+  - handoffs/2026-11-18___dravlic__instant_usdc_in_and_out_built_explorer_checked_and_speed_fix_reviewed.md
+  - handoffs/2026-11-19___dravlic__solana_build_reviewed_freeze_fix_rehearsed_and_pilot_fixes.md
+  - handoffs/2026-11-20___dravlic__next_release_replays_genesis_and_solana_reviews.md
+  - handoffs/2026-11-23___claude__b24_schwab_reading_restored_and_reader_moved_into_l1.md
+  - handoffs/2026-11-23___dravlic__weekend_builds_checked_solana_withdrawals_and_main_checks.md
+  - handoffs/2026-11-24___dravlic__second_withdrawal_release_prepared_and_main_checks_green.md
+  - handoffs/2026-11-25___dravlic__docs_updated_exit_release_on_main_and_first_paper_drafted.md
+  - handoffs/2026-11-26___dravlic__merged_changes_read_repairs_open_and_proving_window_checked.md
+  - handoffs/2026-11-27___antigravity__pfsh03_merged_big_milestone_specs_and_wave1_to_dravlic.md
+  - handoffs/2026-11-27___dravlic__big_milestone_pull_requests_reviewed_mains_long_test_repaired_and_status_pages_on_pq_r3.md
+  - handoffs/2026-11-28___antigravity__fastpay_r8_zero_redb_hot_path_and_docs.md
+  - handoffs/2026-11-30___dravlic__outside_follower_path_read_servers_and_import_fix.md
+  - handoffs/2026-12-01___dravlic__overnight_changes_reviewed_repairs_and_a_test_chain_on_three_continents.md
+  - handoffs/2026-12-02___dravlic__one_validator_off_on_six_machines_and_the_overnight_changes_checked.md
+  - handoffs/2026-12-03___dravlic__sixteen_validators_stop_on_separate_machines_the_compact_vote_and_the_read_summary.md
+  - handoffs/2026-12-04___claude__orchard_fixes_in_force_on_the_live_chain_and_validators_on_train_a_r10.md
+  - handoffs/2026-12-04___dravlic__the_slowdown_measured_35_validators_without_a_stop_and_the_compact_vote_merged.md
+  - handoffs/2026-12-07___dravlic__the_compact_vote_wiring_read_twice_and_one_question_on_the_validator_count.md
+  - handoffs/2026-12-08___dravlic__six_validators_on_six_machines_the_bridge_proofs_merged_and_a_recovery_filing_for_25_validators.md
+  - handoffs/2026-12-09___dravlic__validator_links_kept_open_on_six_machines_and_the_fastpay_and_link_repairs_merged.md
+  - handoffs/2026-12-09___postfiatchad__navcoins_b24_bmnrc_lean4_gates_zoz_and_devnet_tasknode.md
+  - handoffs/2026-12-10___antigravity__code_p0_sweep_prod_soak_r7_wan_rollout_and_mvr_triage.md
+  - handoffs/2026-12-10___dravlic__round_time_measured_on_6_and_25_machines_and_the_checks_on_main_sorted.md
+  - handoffs/2026-12-11___dravlic__validator_3_started_677_merged_r9_install_note_604_cut_to_its_core.md
+  - handoffs/2026-12-12___antigravity__overnight_hardening_speedup_conformance_sprint.md
+  - handoffs/2026-12-14___antigravity__three_day_l1_hardening_superstructure_4pillar_and_0700_cet_overnight_plan.md
+  - handoffs/2026-12-14___dravlic__r10_roll_answer_crash_test_port_repair_and_wallet_check.md
+  - handoffs/2026-12-15___antigravity__r10_rollout_solbridge_r11_tih_multimodel_and_0730_cet_overnight_plan.md
+  - handoffs/2026-12-15___dravlic__r11_checked_on_six_gates_for_25_fee_and_cobalt_review_and_live_round_times.md
+  - handoffs/2026-12-16___antigravity__fee_schedule_v1_calibrated_merged_tasknode_cutover_and_r12_launch_review.md
+  - handoffs/2026-12-16___dravlic__fee_review_runbook_corrections_25_validator_tests_and_live_payment_times.md
+  - handoffs/2026-12-17___dravlic__payment_times_on_the_fresh_network_25_validators_and_review_of_speed_and_fee_changes.md
+  - handoffs/2026-12-18___dravlic__cause_test_on_25_machines_fastpay_step_repairs_and_fastpay_on_25.md
+  - handoffs/2026-12-18___goodalexander__payment_performance_step_1_state_and_pick_up_points.md
+  - handoffs/2026-12-21___dravlic__launch_checklist_review_points_five_pull_requests_and_session_copies_on_25.md
+  - handoffs/2026-12-21___goodalexander__weekend_r15_solana_bridge_nav_coins_and_overnight_wip.md
+  - handoffs/2026-12-22___dravlic__review_of_the_approval_drafts_payment_speed_on_25_and_the_week_runner.md
+  - handoffs/2026-12-23___dravlic__changed_review_tests_checked_main_check_repaired_and_six_new_scripts_for_the_long_test.md
+  - handoffs/2026-12-28___dravlic__reviews_of_fourteen_outside_pull_requests_and_fastpay_start_block_repairs.md
+  - handoffs/2026-12-28___goodalexander__release_17_1_live_payment_speed_floor_and_the_overnight_test.md
+  - navcoins/primary-market-accounting.md
+  - plans/HANDOFF-navcoin-metamask-roundtrip.md
+  - plans/STAKEHUB-DECOUPLING-AND-OPEN-RESERVE-PROOF-INFRASTRUCTURE-PLAN-20260801.md
+  - plans/combined-devnet-release-20260915.md
+  - plans/pft-flare-deterministic-index-demo-execution-spec.md
+  - plans/active/MILESTONE-navcoin-metamask-roundtrip.md
+  - plans/active/batched-index-g4-campaign-plan.md
+  - plans/active/certified-send-eager-index-remediation-spec.md
+  - plans/active/certified-send-tombstone-bounding-plan.md
+  - plans/active/cobalt-authority-v1.md
+  - plans/active/corrected-g4-campaign-plan.md
+  - plans/active/deferred-maintenance-g4-campaign-plan.md
+  - plans/active/devnet-storage-rollout-plan.md
+  - plans/active/devnet-storage-single-writer-deployment-plan.md
+  - plans/active/fastpay-committee-local-authority-repair-20260925.md
+  - plans/active/final-g4-qualification-campaign-plan.md
+  - plans/active/fsync-lean-g4-campaign-plan.md
+  - plans/active/g4-regression-deployed-release-20261019.md
+  - plans/active/hygiene-corrected-g4-campaign-plan.md
+  - plans/active/l1v2-public-testnet-path-milestone.md
+  - plans/active/model-floor-g4-campaign-plan.md
+  - plans/active/next-validator-release-plan-20261005.md
+  - plans/active/next-validator-release-plan-20261101.md
+  - plans/active/next-validator-release-plan-20261108.md
+  - plans/active/next-validator-release-plan-20261115.md
+  - plans/active/pft-erc20-base-listing-milestone.md
+  - plans/active/remediated-g4-qualification-campaign-plan.md
+  - plans/active/shielded-hyperliquid-cover-implementation-20260905.md
+  - plans/active/shielded-lighter-funding-implementation-20260905.md
+  - plans/active/stall-tolerant-g4-campaign-plan.md
+  - plans/active/sweep-cap-g4-campaign-plan.md
+  - plans/active/user-proven-shielded-actions-milestone.md
+  - plans/active/vote-lock-index-fix-plan.md
+  - plans/active/z2-advisory-flag-execution-plan-20261022.md
+  - plans/active/z3-navcoin-roundtrip-plan.md
+  - plans/completed/OPEN-SOURCE-CAPABILITY-RESTORATION-PLAN-20260716.md
+  - plans/completed/P0-COMPLETE-REMEDIATION-PLAN-20260716.md
+  - plans/completed/cobalt-activate-or-retire-milestone.md
+  - plans/completed/cobalt-adversarial-verification-milestone.md
+  - plans/completed/cobalt-governance-milestone.md
+  - plans/completed/cobalt-live-deployment-and-liveness-milestone.md
+  - plans/completed/fastpay-committee-local-authority-repair-20260925.md
+  - plans/completed/release-blocker-repairs-20260916.md
+  - plans/completed/storage-scaling-milestone.md
+  - plans/completed/tasknode-unl-amendment-v2-milestone.md
+  - plans/completed/tasknode-unl-mvp-plan.md
+  - policies/ws10-issuer-freeze-and-reserve-concentration-policy.md
+  - postmortems/devnet-registry-continuation-wedge-2026-08-31.md
+  - postmortems/devnet-storage-g6-rehearsal-stop-2026-08-30.md
+  - postmortems/devnet-storage-live-canary-rollback-2026-08-30.md
+  - postmortems/pfusdc-tier4-clock-critical-execution-2026-07-18.md
+  - postmortems/wan-devnet-fleet-degradation-2026-06-25.md
+  - quantum/private-payments.md
+  - reports/A666-EGRESS-LANE-REDEPLOY-CLOSEOUT-20260810.md
+  - reports/A666-STAKEHUB-PNL-REPORT-20260805.md
+  - runbooks/A666-ROUND-TRIP-DEFINITION.md
+  - runbooks/NAVCOIN-GENERIC-EXPORT-RETURN-RELAY-20260801.md
+  - runbooks/OPERATOR.md
+  - runbooks/a666-mainnet-primary-market-deployment.md
+  - runbooks/asset-orchard-sound-circuits-v1-activation.md
+  - runbooks/controlled-testnet-operator-launch.md
+  - runbooks/controlled-write-edge-policy.md
+  - runbooks/fastpay-committee-recovery.md
+  - runbooks/navcoin-market-ops-cold-start.md
+  - runbooks/orchard-ingress-binding-v1-activation.md
+  - runbooks/pfusdc-backing-headroom.md
+  - runbooks/pfusdc-tier4-prover-public-build.md
+  - runbooks/private-nav-otc-shielded-swap-wan-devnet.md
+  - runbooks/replicated-state-v2-activation.md
+  - runbooks/sdk-wallet-flow.md
+  - runbooks/validator-doctor.md
+  - runbooks/validator-emergency-key-rotation.md
+  - runbooks/validator-history-retention.md
+  - runbooks/wan-devnet-full-live-end-to-end-run.md
+  - runbooks/wan-devnet-structural-fix.md
+  - runbooks/z3-cycle-dry-run.md
+  - security/mint-settlement-verifier.md
+  - security/nav-infrastructure-repository-map.md
+  - security/peel-binius-shielded-pq-payments.md
+  - status/A666-PFUSDC-PRIVATE-SWAP-CURRENT-STATE-20260730.md
+  - status/demo-readiness-20261001.md
+INFO    -  Doc file 'handoffs/2026-09-07___codex__navcoin_cobalt_machine_handoff.md' contains an unrecognized relative link '../../deployments/a666-source-route-20260907/', it was left as is.
+INFO    -  Doc file 'plans/combined-devnet-release-20260915.md' contains an unrecognized relative link '../../scripts/postfiat-safe-rollout', it was left as is.
+INFO    -  Doc file 'quantum/private-payments.md' contains an unrecognized relative link '../evidence/pq-private-payments-m7/', it was left as is.
+INFO    -  Doc file 'runbooks/OPERATOR.md' contains an unrecognized relative link 'policy-examples/', it was left as is.
+INFO    -  Documentation built in 32.87 seconds
+PAGE_BUILT specs/validator-set-changes-live-v1/index.html
+INFO 'excluded from the built site' lines: 387
+WARNING lines: 0
+mkdocs-head.txt lines: 662
+CHECK ok   mkdocs-head.txt holds the full build log (stdout+stderr)
+lines naming the new spec: 1
+PAGE_BUILT specs/validator-set-changes-live-v1/index.html
+
+## 6. CI check-runs (unauthenticated GitHub API) at HEAD, BASE and MAIN
+CHECK ok   check-runs fetched for b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2
+b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 total 19
+  build success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698185/job/162148822464
+  build-lane-export-identity success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698144/job/162148822499
+  check success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964407
+  collection-dependency success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964276
+  evm-contracts success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148822801
+  official-mainnet-fork skipped https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148824463
+  open-reserve-proof-kit success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148822508
+  public-tree-hygiene success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148822822
+  python-sdk success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148822825
+  release-node success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964406
+  rust-supply-chain success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148822772
+  seeded-fuzz-harness success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964528
+  test failure https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964627
+  test-node-orchard success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148963924
+  test-node-validator-loop success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964575
+  test-pq success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148965115
+  test-pq-local-chain success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964544
+  test-workspace success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964330
+  wallet-and-proxy success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698107/job/162148822852
+CHECK ok   check-runs fetched for 92479fca1eb020d0905900b002ed02da64ea7578
+92479fca1eb020d0905900b002ed02da64ea7578 total 23
+  Classify Lean verification scope success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605750/job/162145095191
+  Lean modeled-source drift report (Gate 12) success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605750/job/162145277839
+  Lean models build and are axiom-clean success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605750/job/162145277922
+  PFSH02 Mathlib proofs build and are axiom-clean (Gate 9) success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605750/job/162145277971
+  build success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605738/job/162145094635
+  build-lane-export-identity success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605723/job/162145095077
+  check success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145094953
+  collection-dependency success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145094926
+  evm-contracts success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095266
+  official-mainnet-fork success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095660
+  open-reserve-proof-kit success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095542
+  public-tree-hygiene success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095567
+  python-sdk success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095553
+  release-node success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145094907
+  rust-supply-chain success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095740
+  seeded-fuzz-harness success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145094923
+  test success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145094511
+  test-node-orchard success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145095134
+  test-node-validator-loop success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145095018
+  test-pq success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145095003
+  test-pq-local-chain success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145095040
+  test-workspace success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145095196
+  wallet-and-proxy success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605717/job/162145095663
+CHECK ok   check-runs fetched for b722f82c7d06a129113a1abfabc52b151c3fbfac
+b722f82c7d06a129113a1abfabc52b151c3fbfac total 27
+  Classify Lean verification scope success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52693012786/job/163074051176
+  Classify Lean verification scope success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431277/job/162987036138
+  Lean modeled-source drift report (Gate 12) success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52693012786/job/163074200826
+  Lean modeled-source drift report (Gate 12) success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431277/job/162987154357
+  Lean models build and are axiom-clean success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52693012786/job/163074200760
+  Lean models build and are axiom-clean success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431277/job/162987154346
+  PFSH02 Mathlib proofs build and are axiom-clean (Gate 9) success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52693012786/job/163074200756
+  PFSH02 Mathlib proofs build and are axiom-clean (Gate 9) success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431277/job/162987154362
+  build success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431272/job/162987035718
+  build-lane-export-identity failure https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431265/job/162987036076
+  check success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037186
+  collection-dependency success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037127
+  evm-contracts success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987036823
+  official-mainnet-fork success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987037180
+  open-reserve-proof-kit success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987036434
+  public-tree-hygiene success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987036495
+  python-sdk success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987036264
+  release-node success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037320
+  rust-supply-chain success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987036328
+  seeded-fuzz-harness success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037289
+  test success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987036853
+  test-node-orchard success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037288
+  test-node-validator-loop success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037169
+  test-pq success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037210
+  test-pq-local-chain success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037254
+  test-workspace success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987037262
+  wallet-and-proxy success https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431303/job/162987036024
+CHECK ok   docs-build 'build' check-run is success at HEAD
+
+## 7. output hashes
+4bb5d3d56501e08d7cee7b0ad3747ef963e566d066a4b0c2b3addc64ec8124f4  check-head-offline.txt
+9683a4268244316dcc1c6d32af77ef7e1f4174dbe7f79b58afd99673d4dbe7f0  check-head.txt
+59420c28d89bede2117271a2ae71c74ab79d7106941a9fe88b40e69dca97f206  check-main-offline.txt
+79cdfc394f91c93cb7cabb15e415ad473fc79a6aed63aecc8d048698a8c43073  check-main.txt
+d2a899be7f0a743a3842fc94fb16753eaaabfd936ee174fcbe45a14f69b7d9f5  checks-92479fca1eb020d0905900b002ed02da64ea7578.json
+2f4cc4c2fa970c54fdd20c04d518c65627508d96b859b11fa7aa35285f32dc08  checks-b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2.json
+55f4206a9389ed1863bd899077a3b8a20efd67bfd1f7529092ae522726188878  checks-b722f82c7d06a129113a1abfabc52b151c3fbfac.json
+a7a4fbdb44531739458b3ff8355b02fa73c7094b03604248acf2df0c8fd96a52  facts-head.txt
+f18816e04d241d2ec331c6b7bfb9d8d96802d13d83d5db5f42483cd3fd5e642d  facts-main.txt
+2aa992995b8a564c639b3760de1965c1b7979950a479d8374db76e0bee15ae99  fetch-head.json
+143c7c4432547e2ac2b8950683cfcf15f6b0117a32614fba08dd90f0d6b410b8  fetch-main.json
+443a386da7d9fb5b5d304e5d4788c9f46c77958f2b7b9c913cbfc3af5cb7cebc  mkdocs-head.txt
+5d6de9fb3ef986701f0d235c4e9714e6873b43cabcc6ca626e95680ec8ccb589  mutants.txt
+048897c9156476db16f3431faac2d027bb656c6fe2d6e3694c61b9322d0ba83d  pr.json
+c874cf503eebf91779d5944be2e526a5df8ad2d6349c3a58926df396d6962e32  rows-head.json
+609762611f1f16839b9fecbf49911035af8e36d88e9c7d980186cd99fd63f327  rows-main.json
+
+RESULT fails=0

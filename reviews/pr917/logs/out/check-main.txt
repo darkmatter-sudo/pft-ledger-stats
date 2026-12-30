@@ -1,0 +1,102 @@
+REV b722f82c7d06a129113a1abfabc52b151c3fbfac SPEC docs/specs/validator-set-changes-live-v1.md@b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2 MODE record
+LINK  spec:L10   cobalt-v2.md -> OK
+ID    spec:L11   COB-1 -> DEFINED docs/specs/cobalt-v2.md:51 "Trust view" topic=RANGE shared=-
+ID    spec:L11   COB-2 -> DEFINED docs/specs/cobalt-v2.md:53 "Sound numbers" topic=RANGE shared=-
+ID    spec:L11   COB-3 -> DEFINED docs/specs/cobalt-v2.md:61 "Support" topic=RANGE shared=-
+ID    spec:L11   COB-4 -> DEFINED docs/specs/cobalt-v2.md:88 "Which view counts" topic=RANGE shared=-
+ID    spec:L11   COB-5 -> DEFINED docs/specs/cobalt-v2.md:106 "Sending" topic=RANGE shared=-
+ID    spec:L11   COB-6 -> DEFINED docs/specs/cobalt-v2.md:115 "Runs" topic=RANGE shared=-
+ID    spec:L11   COB-7 -> DEFINED docs/specs/cobalt-v2.md:126 "Democratic reliable broadcast" topic=RANGE shared=-
+ID    spec:L11   COB-8 -> DEFINED docs/specs/cobalt-v2.md:138 "Binary agreement" topic=RANGE shared=-
+ID    spec:L11   COB-9 -> DEFINED docs/specs/cobalt-v2.md:157 "The coin" topic=RANGE shared=-
+ID    spec:L11   COB-10 -> DEFINED docs/specs/cobalt-v2.md:183 "Agreement on a value" topic=RANGE shared=-
+ID    spec:L11   COB-11 -> DEFINED docs/specs/cobalt-v2.md:212 "Amendments" topic=RANGE shared=-
+ID    spec:L11   COB-12 -> DEFINED docs/specs/cobalt-v2.md:234 "Slots" topic=RANGE shared=-
+ID    spec:L11   COB-13 -> DEFINED docs/specs/cobalt-v2.md:236 "Support" topic=RANGE shared=-
+ID    spec:L11   COB-14 -> DEFINED docs/specs/cobalt-v2.md:248 "The time stamp" topic=RANGE shared=-
+ID    spec:L11   COB-15 -> DEFINED docs/specs/cobalt-v2.md:261 "Ratifying" topic=RANGE shared=-
+ID    spec:L11   COB-16 -> DEFINED docs/specs/cobalt-v2.md:279 "Knowing that nothing is missing" topic=RANGE shared=-
+ID    spec:L11   COB-17 -> DEFINED docs/specs/cobalt-v2.md:283 "Into the blocks" topic=RANGE shared=-
+ID    spec:L11   COB-18 -> DEFINED docs/specs/cobalt-v2.md:298 "A program that does not know the change" topic=RANGE shared=-
+ID    spec:L11   COB-19 -> DEFINED docs/specs/cobalt-v2.md:300 "Catching up" topic=RANGE shared=-
+ID    spec:L11   COB-20 -> DEFINED docs/specs/cobalt-v2.md:311 "Floods" topic=RANGE shared=-
+ID    spec:L11   COB-21 -> DEFINED docs/specs/cobalt-v2.md:333 "Start" topic=RANGE shared=-
+ID    spec:L11   FPAY-23 -> DEFINED docs/specs/fastpay-v2.md:278 "Fixed within an epoch" topic=MATCH shared=changes,committee,epoch,governance,handover
+ID    spec:L11   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=MATCH shared=changes,cobalt,committee,epoch,governance,handover
+ID    spec:L11   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:305 "Handover" topic=MATCH shared=belong,committee,epoch,handover
+LINK  spec:L11   fastpay-v2.md -> OK
+IDENT spec:L17   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L20   C(H) -> NOT SEARCHED
+IDENT spec:L31   PeerWorkers -> FOUND crates/node/src/validator_loop.rs:1730 (6 files in crates/)
+PATH  spec:L32   crates/node/src/validator_loop.rs -> FOUND
+PATH  spec:L33   crates/node/src/transport_runtime.rs -> FOUND
+TERM  spec:L33   C(H) -> NOT SEARCHED
+ID    spec:L34   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=committee,handover
+IDENT spec:L35   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L40   H -> NOT SEARCHED
+TERM  spec:L40   C(H) -> NOT SEARCHED
+TERM  spec:L41   H - 1 -> NOT SEARCHED
+TERM  spec:L41   H -> NOT SEARCHED
+LINK  spec:L42   consensus-v2.md -> OK
+LINK  spec:L42   ../architecture/finality.md -> OK
+EXT   spec:L48   PeerImp::onValidatorListMessage -> NOT SEARCHED
+EXT   spec:L48   OverlayImpl -> NOT SEARCHED
+EXT   spec:L50   persistent_peers -> NOT SEARCHED
+EXT   spec:L50   pex -> NOT SEARCHED
+IDENT spec:L59   active_validator_count -> FOUND crates/execution/src/pq_proof_quota.rs:19 (29 files in crates/)
+PATH  spec:L61   crates/node/src/validator_catch_up.rs -> FOUND
+TERM  spec:L63   C(H) -> NOT SEARCHED
+ID    spec:L63   COB-17 -> DEFINED docs/specs/cobalt-v2.md:283 "Into the blocks" topic=MATCH shared=block,committee,height,order,validator
+ID    spec:L64   COB-19 -> DEFINED docs/specs/cobalt-v2.md:300 "Catching up" topic=MATCH shared=block,height,matching,order,strictly,validator
+ID    spec:L64   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=block,committee
+ID    spec:L64   FPAY-27 -> DEFINED docs/specs/fastpay-v2.md:305 "Handover" topic=MATCH shared=block,certificates,committee
+TERM  spec:L67   C(H) -> NOT SEARCHED
+EXT   spec:L69   InboundLedgersImp::acquire -> NOT SEARCHED
+TERM  spec:L76   host:port -> NOT SEARCHED
+IDENT spec:L77   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+ID    spec:L81   COB-11 -> DEFINED docs/specs/cobalt-v2.md:212 "Amendments" topic=WEAK shared=committee
+ID    spec:L81   COB-21 -> DEFINED docs/specs/cobalt-v2.md:333 "Start" topic=MATCH shared=committee,committees,consensus,public
+ID    spec:L82   FPAY-24 -> DEFINED docs/specs/fastpay-v2.md:282 "Ready" topic=WEAK shared=committee
+IDENT spec:L84   profile_link_key -> FOUND crates/node/src/transport_protocol.rs:84 (2 files in crates/)
+PATH  spec:L84   crates/node/src/transport_protocol.rs -> FOUND
+IDENT spec:L87   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+IDENT spec:L87   topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+IDENT spec:L88   SIGHUP -> NOT FOUND IN crates/ (only scripts/release-replay-check:82)
+EXT   spec:L89   [ips_fixed] -> NOT SEARCHED
+EXT   spec:L89   OverlayImpl -> NOT SEARCHED
+EXT   spec:L90   persistent_peers -> NOT SEARCHED
+TERM  spec:L92   C(H) -> NOT SEARCHED
+TERM  spec:L93   host:port -> NOT SEARCHED
+EXT   spec:L95   Manifest.cpp -> NOT SEARCHED
+EXT   spec:L96   sui_system.move -> NOT SEARCHED
+EXT   spec:L96   net_address -> NOT SEARCHED
+EXT   spec:L97   p2p/pex/reactor.go -> NOT SEARCHED
+TERM  spec:L99   @goodalexander -> NOT SEARCHED
+IDENT spec:L100  topology_file -> FOUND crates/node/src/atomic_swap_rpc_server.rs:380 (39 files in crates/)
+TERM  spec:L113  admit -> NOT SEARCHED
+TERM  spec:L113  H + 1 -> NOT SEARCHED
+TERM  spec:L114  remove -> NOT SEARCHED
+TERM  spec:L115  rotate_key -> NOT SEARCHED
+TERM  spec:L115  H -> NOT SEARCHED
+TERM  spec:L115  H + 1 -> NOT SEARCHED
+IDENT spec:L125  verify_blocks -> FOUND crates/node/src/batch_snapshot.rs:2000 (54 files in crates/)
+TERM  spec:L126  C(H) -> NOT SEARCHED
+URL   spec:L96   https://github.com/MystenLabs/sui/blob/mainnet-v1.49.2/crates/sui-framework/packages/sui-system/sources/sui_system.move http=200 -> OK
+URL   spec:L95   https://github.com/XRPLF/rippled/blob/3.5.0/src/libxrpl/server/Manifest.cpp#L358-L716 http=200 raw_http=200 L358-L716 symbol=- -> OK
+URL   spec:L69   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/app/ledger/detail/InboundLedgers.cpp#L72-L122 http=200 raw_http=200 L72-L122 symbol=acquire -> OK
+URL   spec:L48   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/OverlayImpl.cpp http=200 -> OK
+URL   spec:L48   https://github.com/XRPLF/rippled/blob/3.5.0/src/xrpld/overlay/detail/PeerImp.cpp#L2918-L2968 http=200 raw_http=200 L2918-L2968 symbol=onValidatorListMessage -> OK
+URL   spec:L50   https://github.com/cometbft/cometbft/blob/v0.38.17/p2p/pex/reactor.go http=404 -> FAIL
+URL   spec:L3    https://github.com/postfiatorg/postfiatl1v2/issues/925 http=200 -> OK
+URL   spec:L4    https://github.com/postfiatorg/postfiatl1v2/pull/917 http=200 -> OK
+COUNT EXT NOT SEARCHED: 12
+COUNT ID DEFINED: 32
+COUNT IDENT FOUND: 10
+COUNT IDENT NOT FOUND IN crates/: 1
+COUNT LINK OK: 4
+COUNT PATH FOUND: 4
+COUNT TERM NOT SEARCHED: 19
+COUNT URL FAIL: 1
+COUNT URL OK: 7
+COUNT ID topic WEAK/NONE: 4
+FINDINGS 6

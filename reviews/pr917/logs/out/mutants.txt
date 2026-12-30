@@ -1,0 +1,21 @@
+MUTANT range_exclusive_end: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_range_is_inclusive (test_check_spec.CheckSpecFixture) :: AssertionError: Lists differ: ['COB-1', 'FPAY-1'] != ['COB-1', 'COB-2', 'FPAY-1']
+  test_valid_id_defined_with_line_and_title (test_check_spec.CheckSpecFixture) :: AssertionError: [] is not true : no ID row for 'COB-2' (line 3)
+MUTANT anchor_check_skipped: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_links (test_check_spec.CheckSpecFixture) :: AssertionError: 'OK' != 'NOT FOUND (#no-such-heading)'
+MUTANT anchor_symbol_ignored: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_moved_anchor (test_check_spec.CheckSpecFixture) :: AssertionError: 'OK' != 'ANCHOR MOVED (moved_fn not in L2-L3)'
+MUTANT definition_accepts_mentions: rc=1 failures=1 errors=0 [FAILED (failures=1)] -> KILLED
+  test_undefined_id_mention_is_not_a_definition (test_check_spec.CheckSpecFixture) :: AssertionError: 'DEFINED' != 'UNDEFINED'
+MUTANT path_always_found: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_paths (test_check_spec.CheckSpecFixture) :: AssertionError: 'FOUND' != 'NOT FOUND'
+MUTANT ident_scope_any_dir: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 9 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'cobalt-v2.md#no-such-heading', 'missing.md', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_identifiers (test_check_spec.CheckSpecFixture) :: AssertionError: 'FOUND' != 'NOT FOUND IN crates/'
+MUTANT slug_dedupe_off: rc=1 failures=2 errors=0 [FAILED (failures=2)] -> KILLED
+  test_findings_count (test_check_spec.CheckSpecFixture) :: AssertionError: 11 != 10 : ['FPAY-1', 'COB-99', 'ghost_fn', 'crates/node/src/gone.rs', 'only_script_fn', 'cobalt-v2.md#no-such-heading', 'missing.md', 'cobalt-v2.md#cobalt-rules_1', 'https://example.org/gone', 'https://github.com/o/r/blob/v1/src/a.cc#L2-L3', 'https://github.com/o/r/blob/v1/src/c.cc#L9-L12']
+  test_links (test_check_spec.CheckSpecFixture) :: AssertionError: 'NOT FOUND (#cobalt-rules_1)' != 'OK'
+MUTANTS total=7 killed=7 other=0
