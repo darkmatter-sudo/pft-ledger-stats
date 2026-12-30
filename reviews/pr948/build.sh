@@ -100,15 +100,15 @@ box none head bash -c 'echo "memory.max=$(cat /sys/fs/cgroup/memory.max) memory.
 grep -q 'memory.max=4718592000 ' "$OUT/limits.txt"; check $? "memory.max = 4718592000 (4500m)"
 grep -q 'cpu.max=300000 100000' "$OUT/limits.txt"; check $? "cpu.max = 300000 100000 (3 cpus)"
 
-build() { # <pin> <name> <crate to see recompiled> <cargo args...>
-  local pin=$1 name=$2 crate=$3 t0 rc exe f
-  shift 3
+build() { # <pin> <name> <crate to see recompiled> <test executable stem> <cargo args...>
+  local pin=$1 name=$2 crate=$3 stem=$4 t0 rc exe f
+  shift 4
   step "build $pin/$name: cargo test $* --locked --offline --no-run"
   for f in $PRFILES; do [ -f "$SCR/$pin/$f" ] && touch "$SCR/$pin/$f"; done
   t0=$(date +%s)
   box none "$pin" bash -c "cargo test $* --locked --offline --no-run \
     --message-format=json-render-diagnostics > /tmp/b.json 2> /tmp/b.err; rc=\$?; cat /tmp/b.err; \
-    grep -o '\"executable\":\"[^\"]*\"' /tmp/b.json | tail -1; exit \$rc" > "$OUT/build-$pin-$name.raw" 2>&1
+    grep -o '\"executable\":\"[^\"]*/deps/$stem-[0-9a-f]*\"' /tmp/b.json | tail -1; exit \$rc" > "$OUT/build-$pin-$name.raw" 2>&1
   rc=$?
   red < "$OUT/build-$pin-$name.raw" > "$OUT/build-$pin-$name.txt" && rm -f "$OUT/build-$pin-$name.raw"
   echo "build $pin/$name: rc=$rc wall=$(( $(date +%s) - t0 ))s compiled=$(grep -cE '^ *(Compiling|Checking) ' "$OUT/build-$pin-$name.txt")"
@@ -122,13 +122,27 @@ build() { # <pin> <name> <crate to see recompiled> <cargo args...>
     check 1 "$pin/$name test executable found ($exe)"
   fi
 }
-build head network-lib postfiat-network -p postfiat-network --lib
-build head node-lib postfiat-node -p postfiat-node --lib
-build head six-process postfiat-node -p postfiat-node --test cobalt_v2_six_process
-build base network-lib postfiat-network -p postfiat-network --lib
-build base node-lib postfiat-node -p postfiat-node --lib
+# The stem picks the test executable among every artifact of the build (an integration-test build also links the
+# crate's bins, e.g. fastswap_wallet_payload); the copied binary's --list is checked below.
+build head network-lib postfiat-network postfiat_network -p postfiat-network --lib
+build head node-lib postfiat-node postfiat_node -p postfiat-node --lib
+build head six-process postfiat-node cobalt_v2_six_process -p postfiat-node --test cobalt_v2_six_process
+build base network-lib postfiat-network postfiat_network -p postfiat-network --lib
+build base node-lib postfiat-node postfiat_node -p postfiat-node --lib
 
-step "4. binary hashes"
+step "4. test binaries list the expected tests"
+lists() { # <binary> <filter>: number of tests the binary lists under <filter>
+  docker run --rm --network none --user "$(id -u):$(id -g)" -v "$OUT/bin:/b:ro" "$IMG" "/b/$1" --list "$2" 2>/dev/null \
+    | grep -c ': test$'
+}
+for b in head-network-lib:cobalt_v2::tests:: base-network-lib:cobalt_v2::tests:: head-node-lib:cobalt_v2_runtime::tests:: \
+  base-node-lib:cobalt_v2_runtime::tests:: head-six-process:; do
+  n=$(lists "${b%%:*}" "${b#*:}")
+  echo "  ${b%%:*} lists $n tests under '${b#*:}'"
+  [ "$n" -gt 0 ]; check $? "${b%%:*} is a test binary with tests under '${b#*:}'"
+done
+
+step "5. binary hashes"
 (cd "$OUT/bin" && sha256sum ./*) | sed 's/^/  /'
 for n in network-lib node-lib; do
   cmp -s "$OUT/bin/base-$n" "$OUT/bin/head-$n"; [ $? -eq 1 ]; check $? "base and head $n binaries differ"
