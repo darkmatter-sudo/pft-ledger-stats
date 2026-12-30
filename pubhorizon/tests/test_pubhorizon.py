@@ -3,6 +3,8 @@
 Run: python3 -I -m unittest discover -s pubhorizon/tests -v   (pytest collects the same TestCase classes)
 """
 
+import contextlib
+import io
 import json
 import random
 import sys
@@ -16,6 +18,7 @@ import collect_horizon as C  # noqa: E402
 import lib_horizon as L  # noqa: E402
 import map_reports as M  # noqa: E402
 import probe_edges as P  # noqa: E402
+import summarize_horizon as S  # noqa: E402
 
 H1 = "A" * 64
 H2 = "B" * 64
@@ -371,6 +374,72 @@ class TestBuildOffline(TmpCase):
         rpc = stub_ledger_rpc([(1000100, 1000200)])
         doc, _ = run_map(root, False, rpc=lambda u, m, p: calls.append(p["ledger_index"]) or rpc(u, m, p))
         assert calls == [1000155]
+
+
+# --- window summary ------------------------------------------------------------------------------------
+
+
+def srow(slot, pub, own, kind="sample"):
+    """A collector row; pub/own = (floor, tip, segments, seq, hash) or None for a failed query."""
+
+    def side(v):
+        if v is None:
+            return {"ok": False, "retries": 4, "errors": ["timeout: slow"] * 5, "info": None}
+        f, t, segs, seq, h = v
+        info = {"floor": f, "tip": t, "segments": segs, "validated_seq": seq, "validated_hash": h}
+        info.update(build_version="1.0.9", server_state="full")
+        return {"ok": True, "retries": 0, "errors": [], "info": info}
+
+    due = f"2026-12-30T{1 + slot // 6:02d}:{slot % 6}0:00Z"
+    if kind == "missed":
+        return {"slot": slot, "due": due, "kind": "missed"}
+    return {"slot": slot, "due": due, "kind": "sample", "public": side(pub), "own": side(own)}
+
+
+class TestSummary(TmpCase):
+    def test_floors_changes_failures_and_missed_slots(self):
+        rows = [
+            srow(0, (100, 200, [[100, 200]], 200, H1), (150, 200, [[150, 200]], 200, H1)),
+            srow(1, None, (150, 210, [[150, 210]], 210, H2)),
+            srow(2, kind="missed", pub=None, own=None),
+            srow(3, (120, 230, [[120, 150], [160, 230]], 230, H1), (170, 231, [[170, 231]], 231, H2)),
+            srow(4, (100, 240, [[100, 240]], 240, H1), (180, 240, [[180, 240]], 240, H2)),
+        ]
+        s = S.summarize(list(reversed(rows)))  # input order does not matter
+        pub = s["public"]
+        self.assertEqual((s["rows"], s["samples"], s["missed_slots"]), (5, 4, [2]))
+        self.assertTrue(s["slots_contiguous_from_0"])
+        self.assertEqual((pub["samples_ok"], pub["samples_failed"], pub["retries"]), (3, 1, 4))
+        self.assertEqual(pub["failed_attempts_by_error"], {"timeout": 5})
+        self.assertEqual([(f["floor"], f["samples"]) for f in pub["floors"]], [(100, 2), (120, 1)])
+        self.assertEqual(pub["floor_changes"], 2)  # 100 -> 120 -> 100
+        self.assertEqual((pub["max_segments"], pub["multi_segment_slots"]), (2, [3]))
+        self.assertEqual((pub["tip_min"], pub["tip_max"], pub["history_depth_min"]), (200, 240, 101))
+        self.assertEqual(pub["ledgers_per_minute"], 1.0)  # 40 ledgers over slots 0..4 = 40 minutes
+        c = s["compare"]
+        self.assertEqual(c["slots_both_ok"], 3)
+        self.assertEqual(c["tip_diff_own_minus_public"], {0: 2, 1: 1})
+        self.assertEqual((c["same_validated_seq_slots"], c["same_seq_hash_agree"]), (2, 1))
+        self.assertEqual(c["same_seq_hash_disagree_slots"], [4])
+
+    def test_output_is_deterministic(self):
+        rows = [srow(i, (100, 200 + i, [[100, 200 + i]], 200 + i, H1), None) for i in range(3)]
+        h = self.tmp_path / "h.jsonl"
+        h.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        outs = []
+        for n in (1, 2):
+            with contextlib.redirect_stdout(io.StringIO()) as printed:
+                S.main(["--horizon", str(h), "--out", str(self.tmp_path / f"o{n}")])
+            self.assertIn("rows=3 samples=3 missed=0 public_ok=3", printed.getvalue())
+            outs.append([(self.tmp_path / f"o{n}" / x).read_bytes() for x in S.OUTPUTS])
+        self.assertEqual(outs[0], outs[1])
+        self.assertIn(b"| samples failed | 0 | 3 |", outs[0][1])
+
+    def test_torn_or_bad_line_is_an_error(self):
+        h = self.tmp_path / "h.jsonl"
+        h.write_text('{"slot": 0}\n{"slo')
+        with self.assertRaisesRegex(SystemExit, "h.jsonl:2: not JSON"):
+            S.load(str(h))
 
 
 if __name__ == "__main__":
