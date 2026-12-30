@@ -106,6 +106,8 @@ success; `test` failure (job 162148964627, Rust test
 `concurrent_unrelated_issuers_never_receive_each_others_receipt`); the same `test` job is success at
 base (L732) and main (L761), and the PR changes only two markdown files and `mkdocs.yml`
 (log L23-L26), so that failure is not caused by this diff.
+Per-test lines for that job at head (`... FAILED`), base and main (`... ok`), with the check-run
+status/conclusion lines and the diff's Rust file count (0): `ci-test-lines.sh`, recorded in `logs/04-ci-test-lines.log`.
 
 **Tests and mutants.** 14 fixture tests OK (log L378-L381); 7/7 named mutants killed, each by
 assertion failures with no errors (log L383-L405).

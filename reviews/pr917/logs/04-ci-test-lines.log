@@ -1,0 +1,78 @@
+# reviews/pr917 ci-test-lines.sh recorded run
+# date 2026-12-30T08:40:34Z  repo commit 316bbfe325c8012115e9aeb08724965ae28e23dc
+# sha256 ci-test-lines.sh 33a165f990b8003ce8f2c67fc1204da622cdac7ff92ad7c2239fd8ee9ddeca50
+$ GH_TOKEN=<redacted> bash reviews/pr917/ci-test-lines.sh <l1v2> <scratch>
+## 1. PR diff file list (git diff --name-only BASE HEAD)
+  docs/specs/consensus-v2.md
+  docs/specs/validator-set-changes-live-v1.md
+  mkdocs.yml
+files=3 rust_files=0
+CHECK ok   PR diff BASE..HEAD changes 0 Rust files
+CHECK ok   crates/, Cargo.toml, Cargo.lock identical at BASE and HEAD
+
+## 2. head b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2
+check-run record logs/out/checks-b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2.json (line-numbered):
+  122:       "id": 162148964627,
+  123:       "name": "test",
+  125:       "head_sha": "b2ecdc7eea459f160d63d2613bf5a8c2c7fbc6c2",
+  128:       "html_url": "https://github.com/postfiatorg/postfiatl1v2/actions/runs/52418698459/job/162148964627",
+  130:       "status": "completed",
+  131:       "conclusion": "failure",
+CHECK ok   head job test (162148964627) status/conclusion = completed/failure (expected completed/failure)
+CHECK ok   head job log https://api.github.com/repos/postfiatorg/postfiatl1v2/actions/jobs/162148964627/logs HTTP 200
+job log sha256 ae1127b8fc5355cef1e7e45964801d3f98dd57abfa850b3855d728d614cf042f lines 3546
+job log lines naming concurrent_unrelated_issuers_never_receive_each_others_receipt (line-numbered):
+  3119:2026-12-29T01:50:36.5932063Z test concurrent_unrelated_issuers_never_receive_each_others_receipt ... FAILED
+  3127:2026-12-29T01:51:28.6026660Z ---- concurrent_unrelated_issuers_never_receive_each_others_receipt stdout ----
+  3129:2026-12-29T01:51:28.6027950Z thread 'concurrent_unrelated_issuers_never_receive_each_others_receipt' (26471) panicked at crates/node/tests/local_chain/mod.rs:631:5:
+  3139:2026-12-29T01:51:28.6034392Z     concurrent_unrelated_issuers_never_receive_each_others_receipt
+job log 'test result:' line for the test binary holding concurrent_unrelated_issuers_never_receive_each_others_receipt:
+  3141:2026-12-29T01:51:28.6035056Z test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 52.03s
+CHECK ok   head 'concurrent_unrelated_issuers_never_receive_each_others_receipt ... FAILED' (expected FAILED)
+failure block (line-numbered):
+  3127: 2026-12-29T01:51:28.6026660Z ---- concurrent_unrelated_issuers_never_receive_each_others_receipt stdout ----
+  3128: 2026-12-29T01:51:28.6027016Z 
+  3129: 2026-12-29T01:51:28.6027950Z thread 'concurrent_unrelated_issuers_never_receive_each_others_receipt' (26471) panicked at crates/node/tests/local_chain/mod.rs:631:5:
+  3130: 2026-12-29T01:51:28.6029782Z postfiat-node ["init-consensus-v2", "--data-dir", "/tmp/pf-nft-finality-26470-1798509036576964928/seed", "--chain-id", "postfiat-nft-finality-rpc", "--node-id", "validator-0", "--validators", "4", "--activation-
+  3131: 2026-12-29T01:51:28.6031175Z thread 'main' (26478) panicked at crates/storage/src/lib.rs:222:37:
+  3132: 2026-12-29T01:51:28.6031991Z failed to load storage integrity key: integrity key `/tmp/pf-nft-finality-26470-1798509036576964928/seed/.integrity.key` is 0 bytes; expected 48
+  3133: 2026-12-29T01:51:28.6033031Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+## 3. base 92479fca1eb020d0905900b002ed02da64ea7578
+check-run record logs/out/checks-92479fca1eb020d0905900b002ed02da64ea7578.json (line-numbered):
+  2579:       "id": 162145094511,
+  2580:       "name": "test",
+  2582:       "head_sha": "92479fca1eb020d0905900b002ed02da64ea7578",
+  2585:       "html_url": "https://github.com/postfiatorg/postfiatl1v2/actions/runs/52417605745/job/162145094511",
+  2587:       "status": "completed",
+  2588:       "conclusion": "success",
+CHECK ok   base job test (162145094511) status/conclusion = completed/success (expected completed/success)
+CHECK ok   base job log https://api.github.com/repos/postfiatorg/postfiatl1v2/actions/jobs/162145094511/logs HTTP 200
+job log sha256 763cf928a7907a832981c2488c4ec4451845cd9ba19690845546fa8590e5d73b lines 3686
+job log lines naming concurrent_unrelated_issuers_never_receive_each_others_receipt (line-numbered):
+  3106:2026-12-29T01:40:52.3766695Z test concurrent_unrelated_issuers_never_receive_each_others_receipt has been running for over 60 seconds
+  3111:2026-12-29T01:40:56.0639094Z test concurrent_unrelated_issuers_never_receive_each_others_receipt ... ok
+job log 'test result:' line for the test binary holding concurrent_unrelated_issuers_never_receive_each_others_receipt:
+  3114:2026-12-29T01:40:58.4521445Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 66.08s
+CHECK ok   base 'concurrent_unrelated_issuers_never_receive_each_others_receipt ... ok' (expected ok)
+
+## 4. main b722f82c7d06a129113a1abfabc52b151c3fbfac
+check-run record logs/out/checks-b722f82c7d06a129113a1abfabc52b151c3fbfac.json (line-numbered):
+  1994:       "id": 162987036853,
+  1995:       "name": "test",
+  1997:       "head_sha": "b722f82c7d06a129113a1abfabc52b151c3fbfac",
+  2000:       "html_url": "https://github.com/postfiatorg/postfiatl1v2/actions/runs/52666431295/job/162987036853",
+  2002:       "status": "completed",
+  2003:       "conclusion": "success",
+CHECK ok   main job test (162987036853) status/conclusion = completed/success (expected completed/success)
+CHECK ok   main job log https://api.github.com/repos/postfiatorg/postfiatl1v2/actions/jobs/162987036853/logs HTTP 200
+job log sha256 6c02ed29148e36c938347223f8d51b58664f525b1074c497abb26570823ab3c0 lines 3758
+job log lines naming concurrent_unrelated_issuers_never_receive_each_others_receipt (line-numbered):
+  3189:2026-12-30T04:08:03.5834743Z test concurrent_unrelated_issuers_never_receive_each_others_receipt has been running for over 60 seconds
+  3192:2026-12-30T04:08:07.4218252Z test concurrent_unrelated_issuers_never_receive_each_others_receipt ... ok
+job log 'test result:' line for the test binary holding concurrent_unrelated_issuers_never_receive_each_others_receipt:
+  3195:2026-12-30T04:08:09.6371025Z test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 66.06s
+CHECK ok   main 'concurrent_unrelated_issuers_never_receive_each_others_receipt ... ok' (expected ok)
+
+RESULT fails=0
+# exit 0
