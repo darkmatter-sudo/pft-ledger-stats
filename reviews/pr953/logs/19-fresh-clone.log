@@ -1,0 +1,162 @@
+$ bash fresh-clone.sh d64623a6b73313b4fc06bb346c343895d7db8b3a 6566125309   (fresh-clone.sh fetched anonymously from the pinned raw URL)
+pr953 fresh clone - 2026-12-30T20:41:59Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ d64623a6b73313b4fc06bb346c343895d7db8b3a
+## A. anonymous clone of the review repo, checksums, recorded results
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/pls && git -C <tmp>/pls checkout -q d64623a6b73313b4fc06bb346c343895d7db8b3a
+CHECK ok   HEAD = d64623a6b73313b4fc06bb346c343895d7db8b3a
+$ (cd reviews/pr953 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+build.sh: OK
+claims.sh: OK
+claims.tsv: OK
+edge/handover_edge.rs: OK
+edge/handover_edge_newhead.rs: OK
+fresh-clone.sh: OK
+logs/01-pins.log: OK
+logs/11-build.log: OK
+logs/12-tests.log: OK
+logs/13-vectors.log: OK
+logs/14-mutants.log: OK
+logs/15-newhead.log: OK
+logs/17-claims.log: OK
+logs/18-pins-update.log: OK
+mutants.sh: OK
+mutate.py: OK
+newhead.sh: OK
+tests.sh: OK
+vectors.py: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+CHECK ok   logs/11-build.log ends RESULT fails=0
+CHECK ok   logs/12-tests.log ends RESULT fails=0
+CHECK ok   logs/14-mutants.log ends RESULT fails=0
+CHECK ok   logs/15-newhead.log ends RESULT fails=0
+CHECK ok   logs/17-claims.log ends RESULT fails=0
+CHECK ok   logs/13-vectors.log ends RESULT vectors fails=0
+$ suite counts from logs/12-tests.log 'test result:' lines (PR claims 264/49/48/17 at head)
+  head-cobalt-lib passed=264
+CHECK ok   head-cobalt-lib passed = 264
+  base-cobalt-lib passed=256
+CHECK ok   base-cobalt-lib passed = 256
+  head-network-lib passed=49
+CHECK ok   head-network-lib passed = 49
+  base-network-lib passed=49
+CHECK ok   base-network-lib passed = 49
+  head-node-lib passed=48
+CHECK ok   head-node-lib passed = 48
+  base-node-lib passed=48
+CHECK ok   base-node-lib passed = 48
+  head-blocks passed=17
+CHECK ok   head-blocks passed = 17
+  base-blocks passed=17
+CHECK ok   base-blocks passed = 17
+$ mutant outcomes from logs/14-mutants.log
+  M1: killed by 0 PR test(s) and 1 review-only edge test(s)
+  SURVIVES-PR-SUITE M1 at crates/consensus_cobalt/src/v2/handover.rs:196
+  M2: killed by 0 PR test(s) and 1 review-only edge test(s)
+  SURVIVES-PR-SUITE M2 at crates/consensus_cobalt/src/v2/handover.rs:648
+  M3: killed by 0 PR test(s) and 1 review-only edge test(s)
+  SURVIVES-PR-SUITE M3 at crates/consensus_cobalt/src/v2/start_state.rs:510
+  M4: killed by 0 PR test(s) and 1 review-only edge test(s)
+  SURVIVES-PR-SUITE M4 at crates/consensus_cobalt/src/v2/start_state.rs:597
+  M5: killed by 0 PR test(s) and 0 review-only edge test(s)
+  SURVIVES-PR-SUITE M5 at crates/consensus_cobalt/src/v2/start_state.rs:1443
+  SURVIVES-ALL M5 at crates/consensus_cobalt/src/v2/start_state.rs:1443
+CHECK ok   exactly one mutant survives every test (M5)
+CHECK ok   M1-M4 each killed by a review-only edge test
+## B. anonymous postfiatl1v2 clone: pins, diff, squash merge, mutated head lines, claim audit
+$ git clone -q --filter=blob:none https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1 && git fetch -q origin pull/953/head:pr953 pull/951/head:pr951
+CHECK ok   commit dd1c56d3c533b58a1e552f6aa68966290d2b8519 present
+CHECK ok   commit ab7ced27019d93d94cd0468161eee9ad4e2949d5 present
+CHECK ok   commit 0940a2a247c0974f5f42f239fa3ad9ecd13217b2 present
+CHECK ok   commit e2be644b5f54728d54534e80ba51e5f27c6d9257 present
+CHECK ok   commit 23b5a005bd6f22a1ae3ca25dd6fddac0d6fc37a7 present
+CHECK ok   commit 156a21108bc45d45e1ffb4f027ca27a2b6351cdf present
+CHECK ok   commit acb8932a90c9736eb0ddf322a4538c7ee5c22747 present
+CHECK ok   merge-base(head, main at start) = base
+CHECK ok   reviewed head is an ancestor of the final PR head
+CHECK ok   pull/953/head = final head 156a21108bc45d45e1ffb4f027ca27a2b6351cdf
+CHECK ok   spec pin e2be644b5f54728d54534e80ba51e5f27c6d9257 is on pull/951/head
+CHECK ok   squash merge is on origin/main
+$ git diff --shortstat ab7ced27019d93d94cd0468161eee9ad4e2949d5 dd1c56d3c533b58a1e552f6aa68966290d2b8519
+ 16 files changed, 5125 insertions(+), 121 deletions(-)
+CHECK ok   base..head = 16 files, +5125 -121
+CHECK ok   the PR files are identical at the final head and at the squash merge
+ crates/consensus_cobalt/src/v2/handover.rs:196 (2 * self.members.len()) / 3 + 1
+CHECK ok   head crates/consensus_cobalt/src/v2/handover.rs:196 contains '(2 * self.members.len()) / 3 + 1'
+ crates/consensus_cobalt/src/v2/handover.rs:648 if !seen.insert(vote.validator_id) {
+CHECK ok   head crates/consensus_cobalt/src/v2/handover.rs:648 contains 'if !seen.insert(vote.validator_id) {'
+ crates/consensus_cobalt/src/v2/start_state.rs:510 if prev_pos.is_some_and(|p| sig.position <= p) {
+CHECK ok   head crates/consensus_cobalt/src/v2/start_state.rs:510 contains 'if prev_pos.is_some_and(|p| sig.position <= p) {'
+ crates/consensus_cobalt/src/v2/start_state.rs:597 if !is_last || q[3] != b'=' || (b & 0x0f) != 0 {
+CHECK ok   head crates/consensus_cobalt/src/v2/start_state.rs:597 contains 'if !is_last || q[3] != b'=' || (b & 0x0f) != 0 {'
+ crates/consensus_cobalt/src/v2/start_state.rs:1443 if state.to_sbk1_rows() != *rows {
+CHECK ok   head crates/consensus_cobalt/src/v2/start_state.rs:1443 contains 'if state.to_sbk1_rows() != *rows {'
+ crates/consensus_cobalt/src/v2/start_state.rs:1631 if ascii.len() != N * 2 || !ascii.iter().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+CHECK ok   head crates/consensus_cobalt/src/v2/start_state.rs:1631 contains 'matches!(b, b'0'..=b'9' | b'a'..=b'f')'
+ crates/consensus_cobalt/src/v2/start_state.rs:1659 if canon.as_bytes() != raw {
+CHECK ok   head crates/consensus_cobalt/src/v2/start_state.rs:1659 contains 'if canon.as_bytes() != raw {'
+$ bash reviews/pr953/claims.sh <tmp>/l1
+UNSUPPORTED C56 | pre-push DOUBLE-GO from Kimi and GLM-5.4 (no public artifact; not checkable)
+RESULT fails=0
+  claims ok: 55
+CHECK ok   claims.sh against the anonymous clone exits 0 (55 ok, 1 unsupported)
+CHECK ok   claim lines match the recorded logs/17-claims.log
+## C. vectors.py re-run from the clone (stdlib only)
+$ python3 -I reviews/pr953/vectors.py
+CHECK ok   empty CHECK bytes, 64B chain ID: got 4795
+CHECK ok   max CHECK bytes 4,795 + 56 x 65,535: got 3674755
+RESULT vectors fails=0
+CHECK ok   vectors.py exits 0 with 0 FAIL
+CHECK ok   vector CHECK lines match the recorded logs/13-vectors.log
+## D. raw URLs pinned to d64623a6b73313b4fc06bb346c343895d7db8b3a (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/.gitignore
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/build.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/claims.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/claims.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/edge/handover_edge.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/edge/handover_edge_newhead.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/01-pins.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/11-build.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/12-tests.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/13-vectors.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/14-mutants.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/15-newhead.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/17-claims.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/logs/18-pins-update.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/mutants.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/mutate.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/newhead.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/tests.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/d64623a6b73313b4fc06bb346c343895d7db8b3a/reviews/pr953/vectors.py
+# raw URLs checked: 22
+## E. PR #953 review 6566125309 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/953#pullrequestreview-6566125309
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/953/reviews/6566125309
+review state=COMMENTED user=darkmatter-sudo commit_id=dd1c56d3c533b58a1e552f6aa68966290d2b8519 submitted_at=2026-12-30T20:41:44Z
+review body L1: Independent review of this PR at head `dd1c56d3` (merge base `ab7ced27`, spec #951 at `e2be644b`), focused on quorum signatures and strict decoding of untrusted consensus input. This review was prepared by an AI coding agent operated by darkmatter-sudo. It is posted after the merge as a record; nothing here blocks anything.
+review body L2: 
+review body L3: Evidence bundle (raw logs, scripts, review-only tests, SHA256SUMS, clause table): https://github.com/darkmatter-sudo/pft-ledger-stats/tree/e8025a787682c4ee55f7452a220f8ebd50f8ec4d/reviews/pr953
+review body L4: 
+review body L5: All runs were in memory- and CPU-capped Docker containers with `--network none`, `CARGO_BUILD_JOBS=1`.
+review body L6: 
+review body L7: **Confirmed**
+review body L8: - `cargo fmt --all -- --check` and clippy `-D warnings` clean at head.
+review body L9: - The four claimed suites match the description: 264 / 49 / 48 / 17 passed at head (256 / 49 / 48 / 17 at the merge base, 8 new cobalt tests, 0 removed).
+review body L10: - Spec vectors re-derived from the #951 text with an independent stdlib script (heartbeat batch id, archive payload hash, block id, Cobalt ID, 1161-byte precommit vote) and both size-limit calculations (amendment 2,863; CHECK 4,795 / 3,674,755): all match.
+review body L11: - 55 of 56 implementation claims in the description map to head file:line. The Kimi/GLM "DOUBLE-GO" line has no public artifact, so I could not check it.
+review body L12: 
+review body L13: **Mutants (one safety check changed at a time, then reverted)**
+review body L14: - M1 quorum `floor(2n/3)+1` -> `floor(2n/3)` (`handover.rs:196`), M2 duplicate signer not refused (`handover.rs:648`), M3 repeated start-approval position (`start_state.rs:510`), M4 Base64 non-zero trailing bits (`start_state.rs:597`): each one passes the whole PR suite and is caught only by a review-only edge test (E1 4-of-6 is not a quorum, E2 repeated signer, E5 repeated approval position, E3 `QR==` refused). Tests like these in the repo would pin those boundaries. This overlaps your 18:41Z point about untested filters.
+review body L15: - M5 (SBK1 set-level round-trip check removed, `start_state.rs:1443`) survives every test. The row parsers already enforce lower-case fixed-width hex and canonical JSON hex (`:1631`, `:1659`), so the check looks like defence in depth. I did not prove it equivalent.
+review body L16: 
+review body L17: **Edge finding:** at `dd1c56d3` a committee member with an all-zero block key was accepted (E4). This is the same as review point 1. With 5506e458, E4 passes at `23b5a005` (all 274 PR `v2::` tests plus the six edge tests pass there). I did not build the final head `156a2110`.
+review body L18: 
+review body L19: **Spec note for #951:** for the block-id / mempool / archive tags the text says "tag followed by header", but only `tag || 00 || body` reproduces the `d43f476e` vector. One explicit sentence in the spec would remove the ambiguity.
+CHECK ok   PR #953 review is COMMENTED by darkmatter-sudo
+CHECK ok   review body discloses the AI coding agent
+
+FRESH CLONE d64623a6b73313b4fc06bb346c343895d7db8b3a fails=0
