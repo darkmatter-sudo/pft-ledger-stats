@@ -1,0 +1,49 @@
+# cpus=2 run 1 start 2026-12-30T13:06:50Z load 3.57 4.51 4.81
+# cgroup memory.max=4718592000 memory.swap.max=0 cpu.max=200000 100000
+
+running 7 tests
+test catch_up_deadlines_only_advance_on_a_new_applied_slot ... ok
+test cobalt_v2_child_worker ... ok
+test liar_tcp_flood_disconnects_liar_without_holding_up_honest_processes ... Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+ok
+test six_process_quorum_combines_different_shares_and_recovers_coin_commits ... Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Cobalt warning: missing local holder share for coin key 89380275bbc8e5dcea7dc4dd7e0550ff2ac480905396eda55062650f8d251c96eb480673937cc6d9d6a44aaa56ca66dc122915c824a0857e2ee414a3dccb23ae691ae54329781315a0c75df1c04d6d7a50a030fc866f09d516020ef82324afae. COB-21 (2) counts a holder missing its share as faulty.
+Never restore an older Cobalt store or backup under the same validator ID.
+ok
+test six_process_threshold_coins_survive_liar_dealer_loss_restarts_and_removal ... Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Cobalt warning: missing local holder share for coin key a190be857d602284393305bfe0a29e29a6982ed3f04ccaabafb7e59cdc7eda85c22bc3e8690355c7a0fb7590ae40f1b009303f04d568e289a35102b6df883d5ed620355c0eb5d02236718cdaf99fba6e19ef5cee2996268eb9a53ae1ee09bce3. COB-21 (2) counts a holder missing its share as faulty.
+Never restore an older Cobalt store or backup under the same validator ID.
+ok
+test six_processes_kill_between_every_disk_write_and_send_never_contradicts ... Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+ok
+test six_processes_stagger_views_survive_external_kills_and_bootstrap_a_seventh ... Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+Never restore an older Cobalt store or backup under the same validator ID.
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 173.59s
+
+# exit 0
+# wall 174s

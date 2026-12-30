@@ -1,0 +1,98 @@
+pr948 build stage - 2026-12-30T11:55:37Z
+head 23a9c76efaefd4336d278494edcaf428932c8f29
+base a961448956be9e422aa243d193bc9ca163aeee83
+bundle: build.sh=617f2840a9ce9f07
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, image rust:1.95.0-bookworm sha256:6258907abe69
+build container: --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1, debuginfo 0, --network none
+
+## 1. pins and workspaces
+CHECK ok   both pins present in the clone
+CHECK ok   merge-base(head, base) = base
+changed files: crates/network/src/cobalt_v2.rs crates/network/src/cobalt_v2/handshake.rs crates/network/src/cobalt_v2/tests.rs crates/node/src/cobalt_v2_runtime.rs crates/node/tests/cobalt_v2_six_process.rs
+CHECK ok   base..head changes exactly the 5 PR files
+   crates/network/src/cobalt_v2.rs            | 166 ++++++--
+   crates/network/src/cobalt_v2/handshake.rs  |   4 +-
+   crates/network/src/cobalt_v2/tests.rs      | 214 +++++++++-
+   crates/node/src/cobalt_v2_runtime.rs       | 645 ++++++++++++++++++++++++++++-
+   crates/node/tests/cobalt_v2_six_process.rs |  53 ++-
+   5 files changed, 1031 insertions(+), 51 deletions(-)
+base workspace: a961448956be9e422aa243d193bc9ca163aeee83 2026-12-30T01:46:11-05:00 feat(cobalt-v2): STEP 6 — BLS12-381 threshold common coin (COB-9) (#944)
+head workspace: 23a9c76efaefd4336d278494edcaf428932c8f29 2026-12-30T07:41:42+00:00 Iterate the dialled members directly in the rotation test
+CHECK ok   Cargo.lock identical at base and head
+  toolchain file | [toolchain]
+  toolchain file | channel = "1.95.0"
+  toolchain file | profile = "minimal"
+  toolchain file | components = ["clippy", "rustfmt"]
+
+## 2. toolchain install + cargo fetch --locked (network, head workspace)
+fetch rc=0 (411 lines)
+    Downloaded proc-macro2 v1.0.107
+    Downloaded cpufeatures v0.3.1
+    Downloaded aws-lc-sys v0.46.0
+  rustc 1.95.0 (59807616e 2026-04-14)
+  binary: rustc
+  commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+  commit-date: 2026-04-14
+  host: x86_64-unknown-linux-gnu
+  release: 1.95.0
+  LLVM version: 22.1.2
+  cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CHECK ok   offline toolchain present and dependencies fetched (--locked --offline)
+
+## 3. container limits read back from inside a build container
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 nproc=4
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+
+## build head/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build head/network-lib: rc=0 wall=380s compiled=91
+CHECK ok   head/network-lib test binary built
+CHECK ok   head/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   head/network-lib test binary copied
+
+## build head/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build head/node-lib: rc=0 wall=1723s compiled=285
+CHECK ok   head/node-lib test binary built
+CHECK ok   head/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   head/node-lib test binary copied
+
+## build head/six-process: cargo test -p postfiat-node --test cobalt_v2_six_process --locked --offline --no-run
+build head/six-process: rc=0 wall=363s compiled=2
+CHECK ok   head/six-process test binary built
+CHECK ok   head/six-process build compiled postfiat-node (not served stale)
+CHECK ok   head/six-process test binary copied
+
+## build base/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build base/network-lib: rc=0 wall=9s compiled=1
+CHECK ok   base/network-lib test binary built
+CHECK ok   base/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   base/network-lib test binary copied
+
+## build base/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build base/node-lib: rc=0 wall=367s compiled=2
+CHECK ok   base/node-lib test binary built
+CHECK ok   base/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   base/node-lib test binary copied
+
+## 4. test binaries list the expected tests
+  head-network-lib lists 49 tests under 'cobalt_v2::tests::'
+CHECK ok   head-network-lib is a test binary with tests under 'cobalt_v2::tests::'
+  base-network-lib lists 41 tests under 'cobalt_v2::tests::'
+CHECK ok   base-network-lib is a test binary with tests under 'cobalt_v2::tests::'
+  head-node-lib lists 48 tests under 'cobalt_v2_runtime::tests::'
+CHECK ok   head-node-lib is a test binary with tests under 'cobalt_v2_runtime::tests::'
+  base-node-lib lists 36 tests under 'cobalt_v2_runtime::tests::'
+CHECK ok   base-node-lib is a test binary with tests under 'cobalt_v2_runtime::tests::'
+  head-six-process lists 7 tests under ''
+CHECK ok   head-six-process is a test binary with tests under ''
+
+## 5. binary hashes
+  7d076d3faaf584ef05ad619283f21a4d58104d96992794706dff6d570b74e4b2  ./base-network-lib
+  9f228ea2b0c54f89c0157a80598ae62c714045756dc73f8d03a77805e5f3ce2c  ./base-node-lib
+  0515e2aa8a4084587a2924f79257fae70352504493ddf0313242f559368d3203  ./head-network-lib
+  40d02bd72a209647c6815f23695775958b63e43605c41245ca04f90fcd993e5e  ./head-node-lib
+  4500d5e0526a3469c2fd1cef390877909339a65f0957eb34de13a1b8bf337f89  ./head-six-process
+CHECK ok   base and head network-lib binaries differ
+CHECK ok   base and head node-lib binaries differ
+
+RESULT fails=0

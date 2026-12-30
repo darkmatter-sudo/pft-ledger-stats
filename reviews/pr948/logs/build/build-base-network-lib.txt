@@ -1,0 +1,3 @@
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+    Finished `test` profile [unoptimized] target(s) in 8.21s
+"executable":"/target/debug/deps/postfiat_network-faf383f60c7a81ac"

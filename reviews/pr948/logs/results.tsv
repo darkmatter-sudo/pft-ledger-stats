@@ -1,0 +1,21 @@
+cpus	run	exit	wall_s	passed	failed	result	failed_tests	first_failure_line
+2	1	0	174	7	0	PASS		
+4	1	0	139	7	0	PASS		
+2	2	0	166	7	0	PASS		
+4	2	0	174	7	0	PASS		
+2	3	0	216	7	0	PASS		
+4	3	0	138	7	0	PASS		
+2	4	0	214	7	0	PASS		
+4	4	0	132	7	0	PASS		
+2	5	0	226	7	0	PASS		
+4	5	0	136	7	0	PASS		
+2	6	0	190	7	0	PASS		
+4	6	0	129	7	0	PASS		
+2	7	0	154	7	0	PASS		
+4	7	0	128	7	0	PASS		
+2	8	0	217	7	0	PASS		
+4	8	0	146	7	0	PASS		
+2	9	0	171	7	0	PASS		
+4	9	0	193	7	0	PASS		
+2	10	0	254	7	0	PASS		
+4	10	0	155	7	0	PASS		

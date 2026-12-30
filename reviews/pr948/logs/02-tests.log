@@ -1,0 +1,185 @@
+pr948 test stage - 2026-12-30T12:44:32Z
+head 23a9c76efaefd4336d278494edcaf428932c8f29
+base a961448956be9e422aa243d193bc9ca163aeee83
+bundle: tests.sh=949a9f17278cfc60 splice.py=4c5cbcd88939c9c0 network_edge.rs=e6b5a1743851c5f0 runtime_edge.rs=c828a62cf45ca96e base_redial.rs=5099000c1cf62efb
+head binaries: head-network-lib=0515e2aa8a408458 head-node-lib=40d02bd72a209647 
+test containers: --network none --memory 4500m --memory-swap 4500m --cpus 2; builds --cpus 3 CARGO_BUILD_JOBS=1
+test container cgroup readback: memory.max memory.swap.max cpu.max = 4718592000 0 200000 100000 
+
+## A. head suites (claimed 49 transport + 48 runtime)
+head network-lib cobalt_v2::tests:: listed: 49
+CHECK ok   head cobalt_v2::tests:: has 49 tests (PR claim)
+head network-lib suite: rc=0 wall=7s
+  test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 5.24s
+CHECK ok   head cobalt_v2::tests:: suite: 49 passed, 0 failed
+head node-lib cobalt_v2_runtime::tests:: listed: 48
+CHECK ok   head cobalt_v2_runtime::tests:: has 48 tests (PR claim)
+head node-lib suite: rc=0 wall=29s
+  test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 28.44s
+CHECK ok   head cobalt_v2_runtime::tests:: suite: 48 passed, 0 failed
+
+## B. base-red/head-green
+introducing commit per item (git log -S 'fn NAME' base..head, oldest first):
+  live_vote_history_remembers_a_full_rotation_and_evicts_the_oldest <- ed0611bf2 Charge repeated live votes across signatures and remember 4096 payloads per connection
+  duplicate_charge_preserves_the_ordinary_coin_point_and_non_coin_penalty <- (test exists at base; its body changed in base..head)
+  later_higher_id_dial_does_not_close_the_confirmed_lower_id_connection <- 5dc207b49 Keep the confirmed lower-ID Cobalt connection across a late reverse dial
+  pinned_dial_is_unique_by_identity_even_at_a_different_address <- 5dc207b49 Keep the confirmed lower-ID Cobalt connection across a late reverse dial
+  first_live_check_batch_after_catch_up_is_ordinary_but_repeats_are_penalized <- 0e9ab1927 Charge duplicate votes only for repeated live sends on the same connection
+  anonymous_reverse_dial_cannot_evict_a_confirmed_higher_id_listener <- a6cab01d9 Retire ended sockets before handshake arbitration and preserve standing connections
+  closed_socket_is_retired_before_a_ready_dial_is_admitted <- a6cab01d9 Retire ended sockets before handshake arbitration and preserve standing connections
+  removal_by_id_cancels_a_dial_and_an_inbound_waiting_for_confirmation <- 610c73317 Track pinned listeners independently of inbound sockets and cancel removed peers by ID
+  pending_address_distinguishes_expected_learned_and_confirmed_ids <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  poll_pair <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  assert_stays_removed <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  signing_a_live_check_again_still_costs_the_duplicate_price <- ed0611bf2 Charge repeated live votes across signatures and remember 4096 payloads per connection
+  removal_by_old_inbound_socket_survives_redial <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  removal_by_id_stops_anonymous_dial_to_configured_listener <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  removal_rejects_a_listener_occupied_by_an_unidentified_or_different_dial <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  removal_by_pending_address_cancels_other_paths_for_a_nonmember <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  removal_on_pruning_the_last_active_view_stops_retries <- da632dfa1 Cancel Cobalt peer paths on removal and start the retry delay at socket loss
+  configured_peer_survives_inbound_loss_until_removed_by_either_address <- 610c73317 Track pinned listeners independently of inbound sockets and cancel removed peers by ID
+  configured_addresses_are_unique_and_never_target_self <- 610c73317 Track pinned listeners independently of inbound sockets and cancel removed peers by ID
+  a_different_identity_at_the_listener_delays_the_next_attempt <- 9aec3c0f9 Back off failed Cobalt dials and rotate through eligible listeners
+  retries_double_until_a_connection_stands_for_a_timeout <- 9aec3c0f9 Back off failed Cobalt dials and rotate through eligible listeners
+  one_handshake_slot_rotates_across_due_peers <- 9aec3c0f9 Back off failed Cobalt dials and rotate through eligible listeners
+  periodic_sync_redials_a_lost_member_and_resumes_the_interrupted_request <- 2e36a4292 Redial missing pinned Cobalt peers and resume interrupted requests
+build basered-network-lib-r1: rc=101 wall=8s compiled=1
+CHECK ok   build basered-network-lib-r1 compiled postfiat-network from this workspace
+round 1 network-lib: compile errors (rendered headlines: 12; primary lines in crates/network/src/cobalt_v2/tests.rs: 2187,2330,2344,2359,2365,2373,2375,2378,2380,2384,2384)
+    error[E0599]: no method named `repeated_live_vote` found for mutable reference `&mut Peer` in the current scope
+        --> crates/network/src/cobalt_v2/tests.rs:2187:14
+    error[E0599]: no method named `disconnect_id` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope
+        --> crates/network/src/cobalt_v2/tests.rs:2330:7
+    error[E0599]: no method named `disconnect_id` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope
+        --> crates/network/src/cobalt_v2/tests.rs:2344:7
+    error[E0599]: no method named `connection_id` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope
+        --> crates/network/src/cobalt_v2/tests.rs:2359:22
+    error[E0599]: no method named `connection_id` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope
+        --> crates/network/src/cobalt_v2/tests.rs:2365:22
+    error[E0616]: field `remote_id` of struct `Handshake` is private
+        --> crates/network/src/cobalt_v2/tests.rs:2373:30
+CHECK ok   round 1 network-lib: every compile error lies inside a spliced test item
+  COMPILE-RED at base: live_vote_history_remembers_a_full_rotation_and_evicts_the_oldest (round 1)
+  COMPILE-RED at base: removal_by_id_cancels_a_dial_and_an_inbound_waiting_for_confirmation (round 1)
+  COMPILE-RED at base: pending_address_distinguishes_expected_learned_and_confirmed_ids (round 1)
+build basered-network-lib-r2: rc=0 wall=11s compiled=1
+CHECK ok   build basered-network-lib-r2 compiled postfiat-network from this workspace
+build basered-node-lib-r2: rc=101 wall=157s compiled=2
+CHECK ok   build basered-node-lib-r2 compiled postfiat-network from this workspace
+CHECK ok   build basered-node-lib-r2 compiled postfiat-node from this workspace
+round 2 node-lib: compile errors (rendered headlines: 32; primary lines in crates/node/src/cobalt_v2_runtime.rs: 4123,4193,4410,4422,4443,4444,4449,4452,4454,4482,4122,4217,4242,4267,4329,4332,4357,4364,4373,4390,4393,4410,4412,4415,4416,4480,4481,4486,4487,4490,4532)
+    error[E0425]: cannot find value `REDIAL_INTERVAL` in this scope
+        --> crates/node/src/cobalt_v2_runtime.rs:4123:38
+    error[E0425]: cannot find value `REDIAL_INTERVAL` in this scope
+        --> crates/node/src/cobalt_v2_runtime.rs:4193:35
+    error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+        --> crates/node/src/cobalt_v2_runtime.rs:4410:53
+    error[E0422]: cannot find struct, variant or union type `ConfiguredPeer` in this scope
+        --> crates/node/src/cobalt_v2_runtime.rs:4422:24
+    error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+        --> crates/node/src/cobalt_v2_runtime.rs:4443:32
+    error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+        --> crates/node/src/cobalt_v2_runtime.rs:4444:33
+CHECK ok   round 2 node-lib: every compile error lies inside a spliced test item
+  COMPILE-RED at base: assert_stays_removed (round 2)
+  COMPILE-RED at base: removal_by_old_inbound_socket_survives_redial (round 2)
+  COMPILE-RED at base: removal_by_id_stops_anonymous_dial_to_configured_listener (round 2)
+  COMPILE-RED at base: removal_rejects_a_listener_occupied_by_an_unidentified_or_different_dial (round 2)
+  COMPILE-RED at base: removal_by_pending_address_cancels_other_paths_for_a_nonmember (round 2)
+  COMPILE-RED at base: removal_on_pruning_the_last_active_view_stops_retries (round 2)
+  COMPILE-RED at base: configured_peer_survives_inbound_loss_until_removed_by_either_address (round 2)
+  COMPILE-RED at base: configured_addresses_are_unique_and_never_target_self (round 2)
+  COMPILE-RED at base: a_different_identity_at_the_listener_delays_the_next_attempt (round 2)
+  COMPILE-RED at base: retries_double_until_a_connection_stands_for_a_timeout (round 2)
+  COMPILE-RED at base: one_handshake_slot_rotates_across_due_peers (round 2)
+  COMPILE-RED at base: periodic_sync_redials_a_lost_member_and_resumes_the_interrupted_request (round 2)
+build basered-network-lib-r3: rc=0 wall=8s compiled=1
+CHECK ok   build basered-network-lib-r3 compiled postfiat-network from this workspace
+build basered-node-lib-r3: rc=0 wall=304s compiled=2
+CHECK ok   build basered-node-lib-r3 compiled postfiat-network from this workspace
+CHECK ok   build basered-node-lib-r3 compiled postfiat-node from this workspace
+CHECK ok   basered workspace builds after dropping compile-red items
+result         base       head       test
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2::tests::live_vote_history_remembers_a_full_rotation_and_evicts_the_oldest
+CHECK ok   head green: live_vote_history_remembers_a_full_rotation_and_evicts_the_oldest
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::duplicate_charge_preserves_the_ordinary_coin_point_and_non_coin_penalty
+    base: rc=101 thread 'cobalt_v2::tests::duplicate_charge_preserves_the_ordinary_coin_point_and_non_coin_penalty' (6) panicked at crates/network/src/cobalt_v2/tests.rs:405:9: assertion `left == right` failed 
+CHECK ok   head green: duplicate_charge_preserves_the_ordinary_coin_point_and_non_coin_penalty
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::later_higher_id_dial_does_not_close_the_confirmed_lower_id_connection
+    base: rc=101 thread 'cobalt_v2::tests::later_higher_id_dial_does_not_close_the_confirmed_lower_id_connection' (7) panicked at crates/network/src/cobalt_v2/tests.rs:2193:5: assertion `left == right` failed 
+CHECK ok   head green: later_higher_id_dial_does_not_close_the_confirmed_lower_id_connection
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::pinned_dial_is_unique_by_identity_even_at_a_different_address
+    base: rc=101 thread 'cobalt_v2::tests::pinned_dial_is_unique_by_identity_even_at_a_different_address' (7) panicked at crates/network/src/cobalt_v2/tests.rs:2210:46: called `Result::unwrap_err()` on an `Ok` value: 127.0.0.1:35477 
+CHECK ok   head green: pinned_dial_is_unique_by_identity_even_at_a_different_address
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::first_live_check_batch_after_catch_up_is_ordinary_but_repeats_are_penalized
+    base: rc=101 thread 'cobalt_v2::tests::first_live_check_batch_after_catch_up_is_ordinary_but_repeats_are_penalized' (7) panicked at crates/network/src/cobalt_v2/tests.rs:2247:9: assertion `left == right` failed 
+CHECK ok   head green: first_live_check_batch_after_catch_up_is_ordinary_but_repeats_are_penalized
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::anonymous_reverse_dial_cannot_evict_a_confirmed_higher_id_listener
+    base: rc=101 thread 'cobalt_v2::tests::anonymous_reverse_dial_cannot_evict_a_confirmed_higher_id_listener' (7) panicked at crates/network/src/cobalt_v2/tests.rs:2274:5: assertion `left == right` failed 
+CHECK ok   head green: anonymous_reverse_dial_cannot_evict_a_confirmed_higher_id_listener
+GREEN-AT-BASE  PASS       PASS       cobalt_v2::tests::closed_socket_is_retired_before_a_ready_dial_is_admitted
+CHECK ok   head green: closed_socket_is_retired_before_a_ready_dial_is_admitted
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2::tests::removal_by_id_cancels_a_dial_and_an_inbound_waiting_for_confirmation
+CHECK ok   head green: removal_by_id_cancels_a_dial_and_an_inbound_waiting_for_confirmation
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2::tests::pending_address_distinguishes_expected_learned_and_confirmed_ids
+CHECK ok   head green: pending_address_distinguishes_expected_learned_and_confirmed_ids
+ASSERT-RED     FAIL       PASS       cobalt_v2_runtime::tests::signing_a_live_check_again_still_costs_the_duplicate_price
+    base: rc=101 thread 'cobalt_v2_runtime::tests::signing_a_live_check_again_still_costs_the_duplicate_price' (7) panicked at crates/node/src/cobalt_v2_runtime.rs:4154:9: assertion `left == right` failed 
+CHECK ok   head green: signing_a_live_check_again_still_costs_the_duplicate_price
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::removal_by_old_inbound_socket_survives_redial
+CHECK ok   head green: removal_by_old_inbound_socket_survives_redial
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::removal_by_id_stops_anonymous_dial_to_configured_listener
+CHECK ok   head green: removal_by_id_stops_anonymous_dial_to_configured_listener
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::removal_rejects_a_listener_occupied_by_an_unidentified_or_different_dial
+CHECK ok   head green: removal_rejects_a_listener_occupied_by_an_unidentified_or_different_dial
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::removal_by_pending_address_cancels_other_paths_for_a_nonmember
+CHECK ok   head green: removal_by_pending_address_cancels_other_paths_for_a_nonmember
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::removal_on_pruning_the_last_active_view_stops_retries
+CHECK ok   head green: removal_on_pruning_the_last_active_view_stops_retries
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::configured_peer_survives_inbound_loss_until_removed_by_either_address
+CHECK ok   head green: configured_peer_survives_inbound_loss_until_removed_by_either_address
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::configured_addresses_are_unique_and_never_target_self
+CHECK ok   head green: configured_addresses_are_unique_and_never_target_self
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::a_different_identity_at_the_listener_delays_the_next_attempt
+CHECK ok   head green: a_different_identity_at_the_listener_delays_the_next_attempt
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::retries_double_until_a_connection_stands_for_a_timeout
+CHECK ok   head green: retries_double_until_a_connection_stands_for_a_timeout
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::one_handshake_slot_rotates_across_due_peers
+CHECK ok   head green: one_handshake_slot_rotates_across_due_peers
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::periodic_sync_redials_a_lost_member_and_resumes_the_interrupted_request
+CHECK ok   head green: periodic_sync_redials_a_lost_member_and_resumes_the_interrupted_request
+
+## C. review-only edge cases (head + edge/*.rs; not part of the PR)
+CHECK ok   edge tests appended to head copies
+build headedge-network-lib: rc=0 wall=11s compiled=1
+CHECK ok   build headedge-network-lib compiled postfiat-network from this workspace
+build headedge-node-lib: rc=0 wall=300s compiled=2
+CHECK ok   build headedge-node-lib compiled postfiat-network from this workspace
+CHECK ok   build headedge-node-lib compiled postfiat-node from this workspace
+CHECK ok   head+edge builds
+  edge review_edge_n1_resigned_vote_is_a_repeat_but_a_changed_last_payload_byte_is_new: PASS
+CHECK ok   edge review_edge_n1_resigned_vote_is_a_repeat_but_a_changed_last_payload_byte_is_new ran (PASS)
+  edge review_edge_n2_history_is_per_connection: PASS
+CHECK ok   edge review_edge_n2_history_is_per_connection ran (PASS)
+  edge review_edge_r1_reset_boundary_is_exactly_one_timeout: PASS
+CHECK ok   edge review_edge_r1_reset_boundary_is_exactly_one_timeout ran (PASS)
+  edge review_edge_r2_second_loss_without_a_connection_does_not_push_the_retry_back: PASS
+CHECK ok   edge review_edge_r2_second_loss_without_a_connection_does_not_push_the_retry_back ran (PASS)
+  edge review_edge_r3_mismatch_delay_stays_capped_until_a_connection_stands: PASS
+CHECK ok   edge review_edge_r3_mismatch_delay_stays_capped_until_a_connection_stands ran (PASS)
+  head review_base_redial_lost_dialed_member_comes_back_without_a_new_connect: PASS
+CHECK ok   head green: review_base_redial_lost_dialed_member_comes_back_without_a_new_connect
+
+## D. review-only base-compatible redial test (base + edge/base_redial.rs; not part of the PR)
+CHECK ok   redial test appended to the base copy
+build baseredial-node-lib: rc=0 wall=382s compiled=2
+CHECK ok   build baseredial-node-lib compiled postfiat-network from this workspace
+CHECK ok   build baseredial-node-lib compiled postfiat-node from this workspace
+CHECK ok   base+redial test builds (base APIs only)
+result         base       head       test
+ASSERT-RED     FAIL       PASS       cobalt_v2_runtime::tests::review_base_redial_lost_dialed_member_comes_back_without_a_new_connect
+    base: rc=101 thread 'cobalt_v2_runtime::tests::review_base_redial_lost_dialed_member_comes_back_without_a_new_connect' (6) panicked at crates/node/src/cobalt_v2_runtime.rs:4147:13: REVIEW: dialer did not redial the lost member within 8 s 
+CHECK ok   base run found the redial test
+CHECK ok   every build recompiled the PR crates from its own workspace (0 stale)
+
+RESULT fails=0

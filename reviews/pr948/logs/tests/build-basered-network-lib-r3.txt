@@ -1,0 +1,2 @@
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+    Finished `test` profile [unoptimized] target(s) in 6.82s

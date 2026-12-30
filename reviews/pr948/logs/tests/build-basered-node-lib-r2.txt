@@ -1,0 +1,240 @@
+   Compiling postfiat-node v0.1.0 (/src/crates/node)
+   Compiling postfiat-network v0.1.0 (/src/crates/network)
+error[E0425]: cannot find value `REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4123:38
+     |
+4123 |         let until = Instant::now() + REDIAL_INTERVAL + Duration::from_millis(100);
+     |                                      ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4193:35
+     |
+4193 |         assert!(lost.elapsed() >= REDIAL_INTERVAL);
+     |                                   ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4410:53
+     |
+4410 |             left.configured_peers[&id(&b)].delay == MAX_REDIAL_INTERVAL
+     |                                                     ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `ConfiguredPeer` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4422:24
+     |
+4422 |         let mut peer = ConfiguredPeer {
+     |                        ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4443:32
+     |
+4443 |         assert_eq!(peer.delay, MAX_REDIAL_INTERVAL);
+     |                                ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4444:33
+     |
+4444 |         assert!(!peer.due(now + MAX_REDIAL_INTERVAL - Duration::from_secs(1)));
+     |                                 ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4449:32
+     |
+4449 |         assert!(peer.due(now + REDIAL_INTERVAL));
+     |                                ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `SOCKET_HISTORY` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4452:19
+     |
+4452 |             now + SOCKET_HISTORY - timeout - Duration::from_secs(1)
+     |                   ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `SOCKET_HISTORY` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4454:44
+     |
+4454 |         assert!(!peer.matches(first, now + SOCKET_HISTORY - timeout));
+     |                                            ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `MAX_REDIAL_INTERVAL` in this scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4482:36
+     |
+4482 |             target.last_attempt -= MAX_REDIAL_INTERVAL;
+     |                                    ^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0609]: no field `configured_peers` on type `&mut cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4122:22
+     |
+4122 |         assert!(left.configured_peers.is_empty());
+     |                      ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0599]: no method named `disconnect_id` found for struct `cobalt_v2_runtime::CobaltV2Node<'a>` in the current scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4217:14
+     |
+ 326 | pub struct CobaltV2Node<'a> {
+     | --------------------------- method `disconnect_id` not found for this struct
+...
+4217 |         left.disconnect_id(id(&b));
+     |              ^^^^^^^^^^^^^
+     |
+help: there is a method `disconnect` with a similar name
+     |
+4217 -         left.disconnect_id(id(&b));
+4217 +         left.disconnect(id(&b));
+     |
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4242:26
+     |
+4242 |             assert!(left.configured_peers.is_empty());
+     |                          ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4267:22
+     |
+4267 |         assert!(left.configured_peers.is_empty());
+     |                      ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4329:22
+     |
+4329 |         assert!(left.configured_peers.contains_key(&id(&b)));
+     |                      ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0599]: no method named `is_member` found for struct `postfiat_network::cobalt_v2::CobaltV2Transport<'a>` in the current scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4332:33
+     |
+4332 |         assert!(!left.transport.is_member(id(&b).0));
+     |                                 ^^^^^^^^^ method not found in `postfiat_network::cobalt_v2::CobaltV2Transport<'_>`
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4357:26
+     |
+4357 |             assert!(left.configured_peers.contains_key(&id(&b)));
+     |                          ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4364:30
+     |
+4364 |                 assert!(left.configured_peers.contains_key(&id(&b)));
+     |                              ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4373:26
+     |
+4373 |             assert!(left.configured_peers.is_empty());
+     |                          ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4390:22
+     |
+4390 |         assert!(left.configured_peers.is_empty());
+     |                      ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4393:25
+     |
+4393 |         assert_eq!(left.configured_peers.len(), 1);
+     |                         ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4410:18
+     |
+4410 |             left.configured_peers[&id(&b)].delay == MAX_REDIAL_INTERVAL
+     |                  ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4412:27
+     |
+4412 |         let target = left.configured_peers.get_mut(&id(&b)).unwrap();
+     |                           ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0599]: no method named `redial_missing` found for struct `cobalt_v2_runtime::CobaltV2Node<'a>` in the current scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4415:14
+     |
+ 326 | pub struct CobaltV2Node<'a> {
+     | --------------------------- method `redial_missing` not found for this struct
+...
+4415 |         left.redial_missing();
+     |              ^^^^^^^^^^^^^^ method not found in `cobalt_v2_runtime::CobaltV2Node<'_>`
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4416:25
+     |
+4416 |         assert_eq!(left.configured_peers[&id(&b)].last_attempt, previous);
+     |                         ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `last_dialed` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4480:29
+     |
+4480 |             assert_eq!(node.last_dialed, Some(current));
+     |                             ^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4481:31
+     |
+4481 |             let target = node.configured_peers.get_mut(&current).unwrap();
+     |                               ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0599]: no method named `redial_missing` found for struct `cobalt_v2_runtime::CobaltV2Node<'a>` in the current scope
+    --> crates/node/src/cobalt_v2_runtime.rs:4486:22
+     |
+ 326 | pub struct CobaltV2Node<'a> {
+     | --------------------------- method `redial_missing` not found for this struct
+...
+4486 |                 node.redial_missing();
+     |                      ^^^^^^^^^^^^^^ method not found in `cobalt_v2_runtime::CobaltV2Node<'_>`
+
+error[E0609]: no field `last_dialed` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4487:22
+     |
+4487 |                 node.last_dialed != Some(current)
+     |                      ^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `last_dialed` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4490:25
+     |
+4490 |         assert_eq!(node.last_dialed, Some(ids[0]));
+     |                         ^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+error[E0609]: no field `configured_peers` on type `cobalt_v2_runtime::CobaltV2Node<'_>`
+    --> crates/node/src/cobalt_v2_runtime.rs:4532:22
+     |
+4532 |         assert!(left.configured_peers.is_empty());
+     |                      ^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `engine`, `store`, `transport`, `peers`, `signer` ... and 20 others
+
+Some errors have detailed explanations: E0422, E0425, E0599, E0609.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `postfiat-node` (lib test) due to 31 previous errors

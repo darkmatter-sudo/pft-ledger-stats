@@ -1,0 +1,66 @@
+pr948 run stage - 2026-12-30T13:06:48Z
+bundle: run.sh=1fbb157adacbb71e
+host: 4 cpus, 7.8 GiB, load 3.57 4.51 4.81, image rust:1.95.0-bookworm sha256:6258907abe69
+  4500d5e0526a3469c2fd1cef390877909339a65f0957eb34de13a1b8bf337f89  head-six-process
+tests in the file (7):
+  catch_up_deadlines_only_advance_on_a_new_applied_slot
+  cobalt_v2_child_worker
+  liar_tcp_flood_disconnects_liar_without_holding_up_honest_processes
+  six_process_quorum_combines_different_shares_and_recovers_coin_commits
+  six_process_threshold_coins_survive_liar_dealer_loss_restarts_and_removal
+  six_processes_kill_between_every_disk_write_and_send_never_contradicts
+  six_processes_stagger_views_survive_external_kills_and_bootstrap_a_seventh
+CHECK ok   test list read from the binary
+each run: head-six-process --test-threads 1 (all 7 tests); --cpus 2 x 10 and --cpus 4 x 10 interleaved; --memory 4500m --memory-swap 4500m, --network none, timeout 1800s
+RUN cpus=2 1 exit=0 wall=174s passed=7 failed=0 PASS (runs/cpus2-1.txt)
+  # cgroup memory.max=4718592000 memory.swap.max=0 cpu.max=200000 100000
+CHECK ok   cpus=2 run 1 produced a test result line
+RUN cpus=4 1 exit=0 wall=139s passed=7 failed=0 PASS (runs/cpus4-1.txt)
+  # cgroup memory.max=4718592000 memory.swap.max=0 cpu.max=400000 100000
+CHECK ok   cpus=4 run 1 produced a test result line
+RUN cpus=2 2 exit=0 wall=166s passed=7 failed=0 PASS (runs/cpus2-2.txt)
+CHECK ok   cpus=2 run 2 produced a test result line
+RUN cpus=4 2 exit=0 wall=174s passed=7 failed=0 PASS (runs/cpus4-2.txt)
+CHECK ok   cpus=4 run 2 produced a test result line
+RUN cpus=2 3 exit=0 wall=216s passed=7 failed=0 PASS (runs/cpus2-3.txt)
+CHECK ok   cpus=2 run 3 produced a test result line
+RUN cpus=4 3 exit=0 wall=138s passed=7 failed=0 PASS (runs/cpus4-3.txt)
+CHECK ok   cpus=4 run 3 produced a test result line
+RUN cpus=2 4 exit=0 wall=214s passed=7 failed=0 PASS (runs/cpus2-4.txt)
+CHECK ok   cpus=2 run 4 produced a test result line
+RUN cpus=4 4 exit=0 wall=132s passed=7 failed=0 PASS (runs/cpus4-4.txt)
+CHECK ok   cpus=4 run 4 produced a test result line
+RUN cpus=2 5 exit=0 wall=226s passed=7 failed=0 PASS (runs/cpus2-5.txt)
+CHECK ok   cpus=2 run 5 produced a test result line
+RUN cpus=4 5 exit=0 wall=136s passed=7 failed=0 PASS (runs/cpus4-5.txt)
+CHECK ok   cpus=4 run 5 produced a test result line
+RUN cpus=2 6 exit=0 wall=190s passed=7 failed=0 PASS (runs/cpus2-6.txt)
+CHECK ok   cpus=2 run 6 produced a test result line
+RUN cpus=4 6 exit=0 wall=129s passed=7 failed=0 PASS (runs/cpus4-6.txt)
+CHECK ok   cpus=4 run 6 produced a test result line
+RUN cpus=2 7 exit=0 wall=154s passed=7 failed=0 PASS (runs/cpus2-7.txt)
+CHECK ok   cpus=2 run 7 produced a test result line
+RUN cpus=4 7 exit=0 wall=128s passed=7 failed=0 PASS (runs/cpus4-7.txt)
+CHECK ok   cpus=4 run 7 produced a test result line
+RUN cpus=2 8 exit=0 wall=217s passed=7 failed=0 PASS (runs/cpus2-8.txt)
+CHECK ok   cpus=2 run 8 produced a test result line
+RUN cpus=4 8 exit=0 wall=146s passed=7 failed=0 PASS (runs/cpus4-8.txt)
+CHECK ok   cpus=4 run 8 produced a test result line
+RUN cpus=2 9 exit=0 wall=171s passed=7 failed=0 PASS (runs/cpus2-9.txt)
+CHECK ok   cpus=2 run 9 produced a test result line
+RUN cpus=4 9 exit=0 wall=193s passed=7 failed=0 PASS (runs/cpus4-9.txt)
+CHECK ok   cpus=4 run 9 produced a test result line
+RUN cpus=2 10 exit=0 wall=254s passed=7 failed=0 PASS (runs/cpus2-10.txt)
+CHECK ok   cpus=2 run 10 produced a test result line
+RUN cpus=4 10 exit=0 wall=155s passed=7 failed=0 PASS (runs/cpus4-10.txt)
+CHECK ok   cpus=4 run 10 produced a test result line
+CHECK ok   cpus=2 container cgroup readback (4500m, swap 0, 2 cpus)
+CHECK ok   cpus=4 container cgroup readback (4500m, swap 0, 4 cpus)
+
+## counts (cpus runs pass fail harness median_wall_s)
+  cpus=2   runs=10 pass=10 fail=0 harness=0 median_wall=202
+  cpus=4   runs=10 pass=10 fail=0 harness=0 median_wall=138.5
+per-test failures across all runs:
+load at end 6.12 7.07 6.73
+
+2026-12-30T14:04:22Z RESULT fails=0
