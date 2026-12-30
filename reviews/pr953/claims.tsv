@@ -1,0 +1,57 @@
+# id	kind	file	pattern	claim (PR #953 description at head dd1c56d3)
+C01	grep	crates/consensus_cobalt/src/v2/handover.rs	pub trait FastPayHandover {	FastPayHandover boundary trait
+C02	grep	crates/consensus_cobalt/src/v2/handover.rs	fn epoch_and_committee_at(	trait method epoch_and_committee_at
+C03	grep	crates/consensus_cobalt/src/v2/handover.rs	fn next_committee(	trait method next_committee
+C04	grep	crates/consensus_cobalt/src/v2/handover.rs	fn is_closing_height(	trait method is_closing_height
+C05	grep	crates/consensus_cobalt/src/v2/handover.rs	fn is_handover_height(	trait method is_handover_height
+C06	grep	crates/consensus_cobalt/src/v2/handover.rs	"postfiat.fastpay.committee.v2"	CommitteeInfo tag postfiat.fastpay.committee.v2
+C07	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn with_cobalt_ids(	CommitteeInfo::with_cobalt_ids
+C08	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn with_former_ids(	CommitteeInfo::with_former_ids
+C09	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn payload_hash(	BLK-3 307-byte payload payload_hash (value checked by vectors.py)
+C10	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn fastpay_block_id(	canonical Blk3Header fastpay_block_id (value checked by vectors.py)
+C11	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn signing_bytes(	Blk3Vote::signing_bytes with trailing raw scheme tag
+C12	grep	crates/consensus_cobalt/src/v2/handover.rs	if scheme_tag != 0x01 {	scheme tag appended to signing bytes (appended only when != 0x01)
+C13	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn verify_finality_quorum(	Blk3Vote::verify_finality_quorum
+C14	grep	crates/consensus_cobalt/src/v2/handover.rs	if header.domain.committee_epoch != expected_epoch {	quorum check: epoch
+C15	grep	crates/consensus_cobalt/src/v2/handover.rs	if header.domain.committee_root != expected_root {	quorum check: committee root
+C16	grep	crates/consensus_cobalt/src/v2/handover.rs	if vote.view != view {	quorum check: view
+C17	grep	crates/consensus_cobalt/src/v2/handover.rs	if vote.phase != Blk3VotePhase::Precommit {	quorum check: phase
+C18	grep	crates/consensus_cobalt/src/v2/handover.rs	if vote.scheme_tag != ML_DSA_87_SCHEME_TAG {	quorum check: ML-DSA-87 scheme
+C19	grep	crates/consensus_cobalt/src/v2/handover.rs	if !seen.insert(vote.validator_id) {	quorum check: signer deduplication (mutant M2)
+C20	grep	crates/consensus_cobalt/src/v2/handover.rs	(2 * self.members.len()) / 3 + 1	quorum floor(2n/3)+1 (mutant M1)
+C21	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn heartbeat_other_transactions_root(	heartbeat_other_transactions_root, SHA3-384 and SHA-384
+C22	grep	crates/consensus_cobalt/src/v2/handover.rs	escape_json_str(chain.chain_id(), &mut chain_id_json);	JSON-escaped chain_id in heartbeat root
+C23	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn validate_blk3_blk8_block(	BLK-8 validate_blk3_blk8_block
+C24	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn phase_at_height(	phase_at_height H / H+1 / H+2
+C25	grep	crates/consensus_cobalt/src/v2/handover.rs	pub struct SignatureKindRetirements {	COB-17 (4) SignatureKindRetirements
+C26	grep	crates/consensus_cobalt/src/v2/handover.rs	pub fn carry_over_fpay4_quotes(	COB-21 (5) carry_over_fpay4_quotes
+C27	grep	crates/consensus_cobalt/src/v2/start_state.rs	"postfiat.cobalt.name.batch.v2"	BLK-5/6 cobalt_name batch tag
+C28	grep	crates/consensus_cobalt/src/v2/start_state.rs	"postfiat.cobalt.start.batch.v2"	BLK-5/6 cobalt_start batch tag
+C29	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub enum GovernanceHashAlgorithm {	GovernanceHashAlgorithm Sha3_384/Sha384
+C30	grep	crates/consensus_cobalt/src/v2/start_state.rs	START_PART_CHUNK_BYTES: usize = 393_216;	StartPart 393,216 B chunks
+C31	grep	crates/consensus_cobalt/src/v2/start_state.rs	MAX_START_PARTS: u16 = 171;	max 171 parts
+C32	grep	crates/consensus_cobalt/src/v2/start_state.rs	MAX_START_CONTENT_BYTES: usize = 64 * 1024 * 1024;	64 MiB content cap
+C33	grep	crates/consensus_cobalt/src/v2/start_state.rs	START_UPLOAD_EXPIRY_BLOCKS: u64 = 1_024;	1,024-block upload expiry
+C34	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub fn verify_start_shares(	COB-21 (2) verify_start_shares
+C35	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub fn validate_testnet_start_layout(	COB-21 (7) validate_testnet_start_layout
+C36	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub fn apply_start_decision(	apply_start_decision
+C37	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub const COBALT_STATE_TAG: u8 = 0x43;	cobalt.state tag 67 / 0x43
+C38	grep	crates/consensus_cobalt/src/v2/start_state.rs	tagged_sha3_384(START_CONTENT_TAG,	START_CONTENT_TAG digest verification
+C39	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub fn discard_start_approval(	discard_start_approval
+C40	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub fn advance_handover(	atomic advance_handover
+C41	grep	crates/consensus_cobalt/src/v2/wire.rs	pub(super) fn decode_approved_unchecked(	StartContent::decode_approved_unchecked
+C42	grep	crates/consensus_cobalt/src/v2/blocks.rs	pub(super) fn from_approved(	pub(super) StartBlock::from_approved
+C43	grep	crates/consensus_cobalt/src/v2/start_state.rs	pub struct BlockCInstallation {	encapsulated BlockCInstallation
+C44	grep	crates/consensus_cobalt/src/v2/wire.rs	pub type BridgeKey = [u8; SLH_DSA_256S_PUBLIC_KEY_BYTES];	BridgeKey 64 bytes (type alias, not a struct)
+C45	grep	crates/consensus_cobalt/src/v2/wire.rs	pub fn validate_bridge_key(	BridgeKey non-zero check
+C46	grep	crates/consensus_cobalt/src/v2/wire.rs	pub struct ValidatorKeys {	ValidatorKeys
+C47	grep	crates/consensus_cobalt/src/v2/wire.rs	const MAX_MEMBERS: usize = 1_000;	COB-21 (3) 1,000 member cap
+C48	grep	crates/consensus_cobalt/src/v2/wire.rs	if total_members > MAX_MEMBERS {	explicit total_members > MAX_MEMBERS backstop
+C49	grep	crates/consensus_cobalt/src/v2/wire.rs	pub const MAX_CHECK_BYTES: usize = 4_795 + 56 * (u16::MAX as usize);	MAX_CHECK_BYTES = 3,674,755 (arithmetic in vectors.py)
+C50	grep	crates/consensus_cobalt/src/v2/wire.rs	signed_len > MAX_CHECK_BYTES	MAX_CHECK_BYTES enforced pre-sign in encode
+C51	grep	crates/consensus_cobalt/src/v2/wire.rs	if bytes.len() > MAX_CHECK_BYTES {	MAX_CHECK_BYTES enforced pre-parse
+C52	grep	crates/consensus_cobalt/src/v2/wire.rs	pub const MAX_AMENDMENT_BYTES: usize = 2_863;	MAX_AMENDMENT_BYTES = 2,863 (arithmetic in vectors.py)
+C53	grep	crates/consensus_cobalt/src/v2/wire.rs	if hi - lo > super::slots::MAX_FUTURE_SLOTS {	CHECK hi - lo <= 8 span
+C54	grep	crates/consensus_cobalt/src/v2/slots.rs	if self.too_far_ahead(k)	evaluate_check skips too_far_ahead(k)
+C55	nodiff	-	*Cargo.toml Cargo.lock	zero Cargo.toml / Cargo.lock changes vs merge base
+C56	unsupported	-	-	pre-push DOUBLE-GO from Kimi and GLM-5.4 (no public artifact; not checkable)
