@@ -2,13 +2,15 @@
 """Copy named items (tests and helper fns) from the PR head version of a Rust file into the base version.
 
 Usage: splice.py <base file> <head file> <out file> <mode: eof|mod> NAME [NAME ...]
-       splice.py which <file> <line,line,...> NAME [NAME ...]   (print the NAMEs whose fn span holds a line)
+       splice.py which <file> <line,line,...> NAME [NAME ...]   (print the NAMEs whose fn span holds a line,
+         then UNMAPPED:<line> for each line outside every NAME)
   eof  insert new items at the end of the file (a test module file such as cobalt_v2/tests.rs)
   mod  insert new items before the final closing brace (an inline `mod tests { ... }` at the end of the file)
 An item that already exists at base under the same name is replaced by the head version; others are inserted.
 Attributes (#[test], #[tokio::test], ...) and line comments directly above the fn are carried with it.
 Prints one line per name: REPLACED / ADDED. Exits 2 when a name is missing at head.
 """
+
 import re
 import sys
 
@@ -67,17 +69,22 @@ def item_span(s, name):
 def which(path, lines, names):
     s = open(path).read()
     hit = set()
+    covered = set()
     for name in names:
         span = item_span(s, name)
         if span is None:
             continue
         first = s.count("\n", 0, span[0]) + 1
         last = s.count("\n", 0, span[1]) + 1
-        if any(first <= n <= last for n in lines):
+        inside = {n for n in lines if first <= n <= last}
+        if inside:
             hit.add(name)
+            covered |= inside
     for name in names:
         if name in hit:
             print(name)
+    for n in sorted(set(lines) - covered):
+        print(f"UNMAPPED:{n}")
     return 0
 
 
@@ -96,10 +103,10 @@ def main():
         if hs is None:
             print(f"MISSING-AT-HEAD {name}")
             return 2
-        text = head[hs[0]:hs[1]]
+        text = head[hs[0] : hs[1]]
         bs = item_span(base, name)
         if bs is not None:
-            base = base[:bs[0]] + text + base[bs[1]:]
+            base = base[: bs[0]] + text + base[bs[1] :]
             print(f"REPLACED {name}")
         else:
             added.append(text)

@@ -166,8 +166,11 @@ for round in 1 2 3 4; do
     items=$net_keep; [ "$1" = node-lib ] && items=$rt_keep
     # shellcheck disable=SC2086
     hit=$(python3 -I "$HERE/splice.py" which "$SCR/basered/$3" "$lines" $items)
-    [ -n "$hit" ]; check $? "round $round $1: every compile error maps to a spliced test item"
-    [ -n "$hit" ] || break 2
+    unmapped=$(grep '^UNMAPPED:' <<<"$hit" | tr '\n' ' ')
+    hit=$(grep -v '^UNMAPPED:' <<<"$hit")
+    [ -n "$lines" ] && [ -n "$hit" ] && [ -z "$unmapped" ]
+    check $? "round $round $1: every compile error lies inside a spliced test item${unmapped:+ ($unmapped)}"
+    if [ -z "$hit" ] || [ -n "$unmapped" ]; then break 2; fi
     for h in $hit; do
       echo "  COMPILE-RED at base: $h (round $round)"
       compile_red="$compile_red $h"
