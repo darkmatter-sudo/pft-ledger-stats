@@ -11,6 +11,10 @@ Read-only. For each distinct floor F found in the collector's JSONL (--horizon),
          requested index is reported.
 Requests go to --public one at a time, --pause seconds apart, with the retry/backoff of
 lib_horizon.rpc (every failed attempt is stored). Output: one JSONL row per request in --out.
+Re-ask: an lgrNotFound for a ledger at or above the probe's floor (F, F+1, scan, gap; never F-1) is asked
+again up to --reask times, --reask-pause seconds apart, stopping at the first other answer. Every answer is
+kept as its own row ("reask": 0 for the first ask, 1.. for repeats), so a transient in-range miss stays
+visible next to the answer that followed it.
 
   python3 -u probe_edges.py --horizon data/horizon.jsonl --out data/probes.jsonl --seed 20261230
 """
@@ -57,13 +61,22 @@ def header_row(led, want):
 
 
 class Prober:
-    def __init__(self, url, out, pause, sleep=time.sleep, rpc=L.rpc):
+    def __init__(self, url, out, pause, sleep=time.sleep, rpc=L.rpc, reask=0, reask_pause=5.0):
         self.url, self.out, self.pause, self.sleep, self.rpc = url, out, pause, sleep, rpc
+        self.reask, self.reask_pause = reask, reask_pause
         self.requests = 0
 
     def get(self, kind, floor, ledger, transactions=False):
+        row = self.ask(kind, floor, ledger, transactions, 0)
+        n = 0
+        while row["status"] == "lgrNotFound" and ledger >= floor and n < self.reask:
+            n += 1
+            row = self.ask(kind, floor, ledger, transactions, n, self.reask_pause)
+        return row
+
+    def ask(self, kind, floor, ledger, transactions, reask, pause=None):
         if self.requests:
-            self.sleep(self.pause)
+            self.sleep(self.pause if pause is None else pause)
         self.requests += 1
         params = {"ledger_index": ledger, "transactions": transactions, "expand": False}
         result, attempts, errors = self.rpc(self.url, "ledger", params)
@@ -77,6 +90,7 @@ class Prober:
             "status": status,
             "attempts": attempts,
             "errors": errors,
+            "reask": reask,
         }
         if led is not None:
             row.update(header_row(led, ledger))
@@ -85,7 +99,7 @@ class Prober:
         extra = f" hash={row.get('ledger_hash')} txs={row.get('tx_count')}" if led is not None else ""
         log(
             f"{kind:6s} floor={floor} ledger={ledger} tx={int(transactions)} -> {status} "
-            f"attempts={attempts}{extra}"
+            f"attempts={attempts}{extra}" + (f" reask={reask}" if reask else "")
         )
         return row
 
@@ -136,6 +150,8 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=20261230)
     p.add_argument("--scan", type=int, default=20, help="max headers scanned for a tx-bearing ledger")
     p.add_argument("--pause", type=float, default=1.0)
+    p.add_argument("--reask", type=int, default=2, help="repeats of an in-range lgrNotFound (0 = off)")
+    p.add_argument("--reask-pause", type=float, default=5.0)
     args = p.parse_args(argv)
 
     if args.horizon:
@@ -146,9 +162,12 @@ def main(argv=None):
         last = (min(args.floor), args.tip)
     if not floors or last is None:
         p.error("no floor/range: give --horizon with good samples, or --floor and --tip")
-    log(f"floors={floors} gap_range={list(last)} gaps={args.gaps} seed={args.seed} public={args.public}")
+    log(
+        f"floors={floors} gap_range={list(last)} gaps={args.gaps} seed={args.seed} reask={args.reask} "
+        f"public={args.public}"
+    )
     with open(args.out, "a", encoding="utf-8") as out:
-        prober = Prober(args.public, out, args.pause)
+        prober = Prober(args.public, out, args.pause, reask=args.reask, reask_pause=args.reask_pause)
         run(prober, floors, last, args.gaps, args.seed, args.scan)
     log(f"done: {prober.requests} requests")
     return 0

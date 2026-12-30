@@ -196,6 +196,39 @@ class TestProbes(TmpCase):
         row = json.loads((self.tmp_path / "p.jsonl").read_text())
         assert row["status"] == "lgrNotFound" and "ledger_hash" not in row
 
+    def test_in_range_lgrnotfound_is_reasked_and_every_answer_kept(self):
+        answers = {100: ["lgrNotFound", "present"], 99: ["lgrNotFound"], 150: ["lgrNotFound"] * 5}
+        calls = []
+
+        def rpc(url, method, params):
+            n = params["ledger_index"]
+            calls.append(n)
+            seq = answers[n]
+            status = seq.pop(0) if len(seq) > 1 else seq[0]
+            if status != "present":
+                return {"status": "error", "error": status}, 1, []
+            return {"ledger": {"ledger_index": str(n), "ledger_hash": f"{n:064X}"}}, 1, []
+
+        pauses = []
+        out = (self.tmp_path / "p.jsonl").open("w")
+        pr = P.Prober("http://stub", out, 1.0, sleep=pauses.append, rpc=rpc, reask=2, reask_pause=5.0)
+        assert pr.get("edge", 100, 99)["status"] == "lgrNotFound"
+        assert pr.get("edge", 100, 100)["status"] == "present"
+        assert pr.get("gap", 100, 150)["status"] == "lgrNotFound"
+        out.close()
+        rows = [json.loads(x) for x in (self.tmp_path / "p.jsonl").read_text().splitlines()]
+        got = [(r["ledger"], r["reask"], r["status"]) for r in rows]
+        assert got == [
+            (99, 0, "lgrNotFound"),
+            (100, 0, "lgrNotFound"),
+            (100, 1, "present"),
+            (150, 0, "lgrNotFound"),
+            (150, 1, "lgrNotFound"),
+            (150, 2, "lgrNotFound"),
+        ]
+        assert calls == [99, 100, 100, 150, 150, 150] and pr.requests == 6
+        assert pauses == [1.0, 5.0, 1.0, 5.0, 5.0]
+
     def test_gap_sample_is_seeded(self):
         a = sorted(random.Random(7).randint(1, 10**6) for _ in range(5))
         b = sorted(random.Random(7).randint(1, 10**6) for _ in range(5))

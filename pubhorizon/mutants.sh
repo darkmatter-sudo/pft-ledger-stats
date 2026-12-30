@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mutants.sh: prove the pubhorizon unit tests catch four plausible bugs. Each mutant is one exact text substitution
+# mutants.sh: prove the pubhorizon unit tests catch five plausible bugs. Each mutant is one exact text substitution
 # in a throwaway copy of pubhorizon/ (never in this checkout); the named test must FAIL on the mutant, and the whole
 # suite must pass on the unmutated copy (control).
 # Usage: bash pubhorizon/mutants.sh            (from any directory of the repo; stdlib python3 only, no network)
@@ -7,6 +7,7 @@
 #   M2 first-segment-only   lib_horizon.floor_tip(): tip = max(hi)  ->  segs[0][1]      (2nd segment ignored)
 #   M3 error-as-present     probe_edges.outcome(): an RPC error (lgrNotFound) -> "present"
 #   M4 match-swapped        map_reports.verdict(): MATCH and MISMATCH exchanged
+#   M5 reask-below-floor    probe_edges.Prober.get(): ledger >= floor -> ledger >= floor - 1  (F-1 re-asked)
 # Each case prints the substitution count (must be exactly 1), the test command, every FAIL/ERROR line with its
 # untruncated reason, and CHECK ok/FAIL. Ends with "RESULT fails=N"; exit 0 only if N=0.
 set -uo pipefail
@@ -84,6 +85,10 @@ case_ "M4 match-swapped" map_reports.py \
   'return "MATCH" if public_hash and public_hash.upper() == next(iter(committed)) else "MISMATCH"' \
   'return "MISMATCH" if public_hash and public_hash.upper() == next(iter(committed)) else "MATCH"' \
   test_verdict
+case_ "M5 reask-below-floor" probe_edges.py \
+  'while row["status"] == "lgrNotFound" and ledger >= floor and n < self.reask:' \
+  'while row["status"] == "lgrNotFound" and ledger >= floor - 1 and n < self.reask:' \
+  test_in_range_lgrnotfound_is_reasked_and_every_answer_kept
 
 echo; echo "$(date -u +%FT%TZ) RESULT fails=$fails"
 [ "$fails" -eq 0 ]

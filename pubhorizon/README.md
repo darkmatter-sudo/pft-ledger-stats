@@ -14,7 +14,7 @@ and `server_info` to your own node. They submit nothing and change nothing on an
 | script | role |
 |---|---|
 | `collect_horizon.py` | 24 h window: one public `server_info` every 10 min (fixed slots, retry/backoff 2/4/8/16 s, every failed attempt kept) plus one parallel `server_info` to your own node; JSONL with parsed segments, floor, tip, build, state |
-| `probe_edges.py` | for each distinct public floor F: `ledger` F-1 / F / F+1, the first transaction-bearing ledger at or above F (fetched with transactions), and a seeded random sample of the advertised range for gaps |
+| `probe_edges.py` | for each distinct public floor F: `ledger` F-1 / F / F+1, the first transaction-bearing ledger at or above F (fetched with transactions), and a seeded random sample of the advertised range for gaps; an `lgrNotFound` at or above F is re-asked up to `--reask` (default 2) times, every answer kept as its own row |
 | `map_reports.py` | finds the ledger references in every committed report (documented regexes + `overrides.json`), classifies each folder, and hash-spot-checks up to 3 ledgers per recheckable folder; `--offline` re-derives everything from the stored spot-check file |
 | `summarize_horizon.py` | deterministic per-endpoint summary of the window (floors, floor changes, segments, tips, close rate, retries, own vs public tip and hash agreement) |
 | `mutants.sh` | four named mutants, each must be killed by a named unit test; the unmutated copy must pass |
