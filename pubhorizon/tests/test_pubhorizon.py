@@ -1,0 +1,362 @@
+"""Offline tests for pubhorizon/ (no network: every RPC answer is a stub)."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import collect_horizon as C  # noqa: E402
+import lib_horizon as L  # noqa: E402
+import map_reports as M  # noqa: E402
+import probe_edges as P  # noqa: E402
+
+H1 = "A" * 64
+H2 = "B" * 64
+
+
+# --- complete_ledgers parsing and the held() boundary -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text, segs",
+    [
+        ("9250054-9341352", [(9250054, 9341352)]),
+        ("20-30,5-9,12", [(5, 9), (12, 12), (20, 30)]),
+        (" 7 ", [(7, 7)]),
+        ("", []),
+        (None, []),
+        ("empty", []),
+    ],
+)
+def test_parse_segments(text, segs):
+    assert L.parse_segments(text) == segs
+
+
+@pytest.mark.parametrize("bad", ["5-", "9-5", "1,,2", "a-b", "-3"])
+def test_parse_segments_rejects_malformed(bad):
+    with pytest.raises(ValueError):
+        L.parse_segments(bad)
+
+
+def test_floor_tip_uses_lowest_and_highest_segment():
+    assert L.floor_tip(L.parse_segments("20-30,5-9")) == (5, 30)
+    assert L.floor_tip([]) == (None, None)
+
+
+def test_held_bounds_are_inclusive_and_gaps_are_not_held():
+    segs = L.parse_segments("100-200,300-400")
+    assert L.held(100, segs) and L.held(200, segs) and L.held(300, segs) and L.held(400, segs)
+    assert not L.held(99, segs)  # floor - 1
+    assert not L.held(250, segs)  # inside the gap between segments
+    assert not L.held(401, segs)  # tip + 1
+
+
+def test_inside_needs_the_whole_range_in_one_segment():
+    segs = L.parse_segments("100-200,300-400")
+    assert M.inside(100, 200, segs)
+    assert not M.inside(99, 150, segs)
+    assert not M.inside(150, 350, segs)  # spans the gap
+    assert not M.inside(350, 401, segs)
+
+
+# --- rpc retry/backoff ---------------------------------------------------------------------------------
+
+
+class FakeResp:
+    def __init__(self, doc):
+        self.body = json.dumps(doc).encode()
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_rpc_retries_transient_and_returns_definite_errors(monkeypatch):
+    answers = [
+        {"result": {"status": "error", "error": "tooBusy"}},
+        {"result": {"status": "error", "error": "lgrNotFound"}},
+    ]
+    monkeypatch.setattr(L.urllib.request, "urlopen", lambda req, timeout: FakeResp(answers.pop(0)))
+    slept = []
+    result, attempts, errors = L.rpc("http://stub", "ledger", {}, sleep=slept.append)
+    assert result == {"status": "error", "error": "lgrNotFound"}
+    assert attempts == 2 and errors == ["rpc tooBusy"] and slept == [2.0]
+
+
+def test_rpc_gives_up_after_retries(monkeypatch):
+    def boom(req, timeout):
+        raise TimeoutError("slow")
+
+    monkeypatch.setattr(L.urllib.request, "urlopen", boom)
+    slept = []
+    result, attempts, errors = L.rpc("http://stub", "ledger", {}, retries=3, sleep=slept.append)
+    assert result is None and attempts == 3 and len(errors) == 3 and slept == [2.0, 4.0]
+
+
+# --- collector: summary and torn-tail resume ----------------------------------------------------------
+
+
+def test_summarize_whitelists_and_parses():
+    res = {
+        "info": {
+            "complete_ledgers": "10-20,30-40",
+            "build_version": "1.0.9",
+            "server_state": "full",
+            "peers": 9,
+            "pubkey_node": "n9secret",
+            "validated_ledger": {"seq": 40, "hash": H1},
+        }
+    }
+    s = C.summarize(res)
+    assert "pubkey_node" not in s
+    assert s["segments"] == [[10, 20], [30, 40]] and (s["floor"], s["tip"]) == (10, 40)
+    assert C.summarize({"status": "error", "error": "noNetwork"}) == {"rpc_error": "noNetwork"}
+    assert "parse_error" in C.summarize({"info": {"complete_ledgers": "9-5"}})
+    assert C.summarize(None) is None
+
+
+def test_load_done_cuts_a_torn_tail(tmp_path):
+    p = tmp_path / "h.jsonl"
+    p.write_bytes(b'{"slot": 0}\n{"slot": 1}\n{"slo')
+    done, torn = C.load_done(str(p))
+    assert done == {0, 1} and torn == 5
+    assert p.read_bytes() == b'{"slot": 0}\n{"slot": 1}\n'
+    assert C.load_done(str(tmp_path / "missing.jsonl")) == (set(), 0)
+
+
+# --- edge probes ---------------------------------------------------------------------------------------
+
+
+def stub_ledger_rpc(segs, txhash=lambda n: H2 if n % 3 == 0 else "0" * 64):
+    """`ledger` answers for a server holding `segs`: header for held ledgers, lgrNotFound otherwise."""
+
+    def rpc(url, method, params):
+        n = params["ledger_index"]
+        if not L.held(n, segs):
+            return {"status": "error", "error": "lgrNotFound"}, 1, []
+        led = {"ledger_index": str(n), "ledger_hash": f"{n:064X}", "transaction_hash": txhash(n)}
+        if params.get("transactions"):
+            led["transactions"] = ["T1", "T2"]
+        return {"ledger": led}, 1, []
+
+    return rpc
+
+
+def test_probe_edges_floor_minus_one_missing_floor_present(tmp_path):
+    segs = [(100, 200)]
+    out = (tmp_path / "p.jsonl").open("w")
+    pr = P.Prober("http://stub", out, 0, sleep=lambda s: None, rpc=stub_ledger_rpc(segs))
+    P.run(pr, [100], (100, 200), gaps=5, seed=1, scan=10)
+    out.close()
+    rows = [json.loads(x) for x in (tmp_path / "p.jsonl").read_text().splitlines()]
+    edge = {r["ledger"]: r["status"] for r in rows if r["kind"] == "edge"}
+    assert edge == {99: "lgrNotFound", 100: "present", 101: "present"}
+    txnear = [r for r in rows if r["kind"] == "txnear"]
+    assert len(txnear) == 1 and txnear[0]["ledger"] == 102 and txnear[0]["tx_count"] == 2
+    gaps = [r for r in rows if r["kind"] == "gap"]
+    assert len(gaps) == 5 and all(r["status"] == "present" and r["index_matches"] for r in gaps)
+
+
+def test_probe_gap_sample_reports_a_hole(tmp_path):
+    out = (tmp_path / "p.jsonl").open("w")
+    pr = P.Prober("http://stub", out, 0, sleep=lambda s: None, rpc=stub_ledger_rpc([(100, 149), (151, 200)]))
+    pr.get("gap", 100, 150)
+    out.close()
+    row = json.loads((tmp_path / "p.jsonl").read_text())
+    assert row["status"] == "lgrNotFound" and "ledger_hash" not in row
+
+
+def test_gap_sample_is_seeded():
+    import random
+
+    a = sorted(random.Random(7).randint(1, 10**6) for _ in range(5))
+    b = sorted(random.Random(7).randint(1, 10**6) for _ in range(5))
+    assert a == b
+
+
+def test_floors_and_range_skips_failed_samples(tmp_path):
+    p = tmp_path / "h.jsonl"
+    rows = [
+        {"slot": 0, "public": {"ok": True, "info": {"floor": 10, "tip": 50}}},
+        {"slot": 1, "public": {"ok": False, "info": None}},
+        {"slot": 2, "public": {"ok": True, "info": {"floor": 12, "tip": 60}}},
+    ]
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    assert P.floors_and_range(str(p)) == ([10, 12], (12, 60))
+
+
+# --- report mapping: regexes ---------------------------------------------------------------------------
+
+
+def refs(text):
+    small = []
+    got = [(k, lo, hi) for k, lo, hi, _ in M.extract_refs(text, small)]
+    return got, small
+
+
+def test_regex_counted_range_single_json():
+    assert refs("ledgers 7137 (8463377..8470513)")[0] == [("COUNTED", 8463377, 8470513)]
+    assert refs("Ledgers observed: **28561** (7390454–7419014)")[0] == [("COUNTED", 7390454, 7419014)]
+    assert refs("ledgers 8300055-8375832")[0] == [("RANGE", 8300055, 8375832)]
+    assert refs("ledgers 8,375,832 to 8,300,055")[0] == [("RANGE", 8300055, 8375832)]
+    assert refs("ledger **8733764**")[0] == [("SINGLE", 8733764, 8733764)]
+    assert refs("last_ledger=7474933")[0] == [("SINGLE", 7474933, 7474933)]
+    assert refs('{"validated_seq": 9341764}')[0] == [("JSON", 9341764, 9341764)]
+
+
+def test_regex_dates_and_counts_are_not_ledgers():
+    got, small = refs("ledger 7570042 (2026-10-21) and ledgers | 23078 and ledgers, 2026-12")
+    assert got == [("SINGLE", 7570042, 7570042)]
+    assert len(small) == 2
+
+
+def test_regex_ledger_word_inside_identifier_is_not_matched():
+    assert refs("subledger 8000000")[0] == []
+
+
+def test_bare_numbers_lists_only_unconsumed_in_range():
+    text = "ledger 8000001 and 8000002 and 12345678 and 9999999"
+    consumed = []
+    M.extract_refs(text, [], consumed)
+    assert M.bare_numbers(text, consumed, tip=9000000) == [8000002]
+
+
+# --- report mapping: classes, spots, verdicts, offline -------------------------------------------------
+
+
+def test_classify_four_classes_at_the_floor():
+    segs = [(100, 200)]
+    assert M.classify([], segs) == ("NO_LEDGER_REFS", 0, 0)
+    assert M.classify([(100, 100), (200, 200)], segs) == ("PUBLIC_RECHECKABLE", 2, 0)
+    assert M.classify([(99, 99), (150, 150)], segs) == ("PARTIAL", 1, 1)
+    assert M.classify([(99, 99), (201, 201)], segs) == ("COMMITTED_DATA_ONLY", 0, 2)
+
+
+def test_pick_spots_lowest_middle_highest():
+    assert M.pick_spots([5, 1, 3], 3) == [1, 3, 5]
+    assert M.pick_spots(list(range(10)), 3) == [0, 5, 9]
+    assert M.pick_spots(list(range(10)), 2) == [0, 9]
+    assert M.pick_spots([], 3) == []
+
+
+def test_verdict():
+    assert M.verdict({H1}, "present", H1.lower()) == "MATCH"
+    assert M.verdict({H1}, "present", H2) == "MISMATCH"
+    assert M.verdict({H1, H2}, "present", H1) == "AMBIGUOUS_COMMITTED"
+    assert M.verdict({H1}, "lgrNotFound", None) == "lgrNotFound"
+
+
+def test_hash_pairs_needs_seq_and_hex_hash():
+    out = {}
+    M.hash_pairs(
+        [
+            {"ledger_index": "101", "ledger_hash": H1},
+            {"seq": 102, "hash": "short"},
+            {"x": {"seq": 103, "hash": H2}},
+        ],
+        out,
+    )
+    assert out == {101: {H1}, 103: {H2}}
+
+
+def make_repo(tmp_path, committed_hash):
+    (tmp_path / "reprocheck").mkdir()
+    (tmp_path / "reprocheck" / "manifest.tsv").write_text(
+        "report\tfolder\nold/REPORT.md\told\nnew/REPORT.md\tnew\nnone/REPORT.md\tnone\n"
+    )
+    for f, body in {
+        "old": "ledgers 50-60 analysed: ledger 1000050",
+        "new": "ledgers 1000150-1000160",
+        "none": "endpoint study, no ledger index",
+    }.items():
+        (tmp_path / f).mkdir()
+        (tmp_path / f / "REPORT.md").write_text(body)
+    data = tmp_path / "pubhorizon" / "data"
+    data.mkdir(parents=True)
+    sample = {
+        "slot": 0,
+        "kind": "sample",
+        "due": "2026-12-30T01:20:00Z",
+        "public": {
+            "ok": True,
+            "info": {
+                "segments": [[1000100, 1000200]],
+                "validated_seq": 1000155,
+                "validated_hash": committed_hash,
+            },
+        },
+    }
+    (data / "horizon.jsonl").write_text(json.dumps(sample) + "\n")
+    ov = {"folders": {"pubhorizon": {"sources": ["pubhorizon/data/horizon.jsonl"]}}}
+    (tmp_path / "overrides.json").write_text(json.dumps(ov))
+    return tmp_path
+
+
+def no_network(*a):
+    raise AssertionError("the offline path touched the network")
+
+
+def run_map(root, offline, rpc=no_network):
+    argv = [
+        "--root", str(root), "--overrides", str(root / "overrides.json"),
+        "--horizon", str(root / "pubhorizon/data/horizon.jsonl"),
+        "--spot-file", str(root / "spot.jsonl"), "--out", str(root / "out"),
+        "--public", "http://stub", "--pause", "0",
+    ]  # fmt: skip
+    args = M.parser().parse_args(argv + (["--offline"] if offline else []))
+    return M.build(args, rpc=rpc, sleep=lambda s: None)
+
+
+def store(root, spots):
+    rows = [json.dumps({k: v for k, v in s.items() if k != "verdict"}) + "\n" for s in spots]
+    (root / "spot.jsonl").write_text("".join(rows))
+
+
+STUB_HASH = f"{1000155:064X}"  # what stub_ledger_rpc returns for the horizon sample's validated_seq
+
+
+def test_build_online_then_offline_rederives_identically(tmp_path):
+    root = make_repo(tmp_path, STUB_HASH)
+    doc, spots = run_map(root, False, rpc=stub_ledger_rpc([(1000100, 1000200)]))
+    cls = {f["folder"]: f["class"] for f in doc["folders"]}
+    assert cls == {
+        "old": "COMMITTED_DATA_ONLY",
+        "new": "PUBLIC_RECHECKABLE",
+        "none": "NO_LEDGER_REFS",
+        "pubhorizon": "PUBLIC_RECHECKABLE",
+    }
+    assert [(s["folder"], s["ledger"], s["verdict"]) for s in spots] == [("pubhorizon", 1000155, "MATCH")]
+    store(root, spots)
+    doc2, spots2 = run_map(root, True)
+    assert doc2 == doc and [s["verdict"] for s in spots2] == ["MATCH"]
+
+
+def test_offline_detects_changed_committed_hash(tmp_path):
+    root = make_repo(tmp_path, STUB_HASH)
+    _, spots = run_map(root, False, rpc=stub_ledger_rpc([(1000100, 1000200)]))
+    store(root, spots)
+    h = root / "pubhorizon/data/horizon.jsonl"
+    h.write_text(h.read_text().replace(STUB_HASH, H2))
+    with pytest.raises(SystemExit, match="committed hash changed"):
+        run_map(root, True)
+
+
+def test_mismatching_public_hash_is_reported(tmp_path):
+    root = make_repo(tmp_path, H1)
+    _, spots = run_map(root, False, rpc=stub_ledger_rpc([(1000100, 1000200)]))
+    assert [s["verdict"] for s in spots] == ["MISMATCH"]
+
+
+def test_spot_outside_horizon_is_never_fetched(tmp_path):
+    root = make_repo(tmp_path, STUB_HASH)
+    calls = []
+    rpc = stub_ledger_rpc([(1000100, 1000200)])
+    doc, _ = run_map(root, False, rpc=lambda u, m, p: calls.append(p["ledger_index"]) or rpc(u, m, p))
+    assert calls == [1000155]

@@ -358,7 +358,7 @@ def markdown(doc):
     return "\n".join(lines) + "\n"
 
 
-def main(argv=None):
+def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     here = os.path.dirname(os.path.abspath(__file__))
     p.add_argument("--root", default=os.path.dirname(here), help="repository root")
@@ -371,7 +371,11 @@ def main(argv=None):
     p.add_argument("--spot", type=int, default=3, help="max hash spot-checks per folder")
     p.add_argument("--pause", type=float, default=1.0)
     p.add_argument("--offline", action="store_true", help="no network; re-derive from --spot-file")
-    args = p.parse_args(argv)
+    return p
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
     doc, spot_rows = build(args)
     os.makedirs(args.out, exist_ok=True)
     if not args.offline:
