@@ -76,17 +76,12 @@ for l in open(sys.argv[1]):
     if m.get("reason") == "compiler-artifact" and m.get("executable") and m["target"]["kind"] == ["lib"]: print(m["executable"])' "$OUT/json/$tag.json" | tail -1)
   [ -n "$exe" ] && cp "$SCR$exe" "$OUT/bin/$tag" && echo "$OUT/bin/$tag"
 }
-error_lines() { # <tag> <file>: line numbers of primary spans of rustc errors in <file>
-  python3 -I -c 'import json,sys
-seen = []
-for l in open(sys.argv[1]):
-    try: m = json.loads(l)
-    except ValueError: continue
-    msg = m.get("message") if m.get("reason") == "compiler-message" else None
-    if not msg or msg.get("level") != "error": continue
-    for s in msg["spans"]:
-        if s["is_primary"] and s["file_name"] == sys.argv[2]: seen.append(str(s["line_start"]))
-print(",".join(seen))' "$OUT/json/$1.json" "$2"
+error_lines() { # <tag> <file>: line numbers of the primary location of each rendered rustc error in <file>
+  # cargo's json-render-diagnostics renders diagnostics to stderr (no compiler-message in the JSON stream), so read
+  # the rendered text: the first "--> file:line:col" after an "error" headline is that error's primary span.
+  awk -v f="$2" '/^(error|warning)(\[E[0-9]+\])?:/ {e = ($1 ~ /^error/); want = 1; next}
+    want && $1 == "-->" {want = 0; if (e) {n = split($2, a, ":"); if (a[1] == f) printf "%s%s", (c++ ? "," : ""), a[2]}}
+    END {print ""}' "$OUT/build-$1.txt"
 }
 first_errors() { # <tag>: first 6 rendered error headlines with their location lines
   grep -A1 -E '^error(\[E[0-9]+\])?:' "$OUT/build-$1.txt" | grep -vE '^--$' | head -12 | sed 's/^/    /'
@@ -133,7 +128,8 @@ git -C "$REPO" show "$BASE:$NETF" > "$OUT/base-net.rs" && git -C "$REPO" show "$
 git -C "$REPO" show "$BASE:$RTF" > "$OUT/base-rt.rs" && git -C "$REPO" show "$HEAD:$RTF" > "$OUT/head-rt.rs"
 echo "introducing commit per item (git log -S 'fn NAME' base..head, oldest first):"
 for n in $NET_ITEMS $RT_HELPERS $RT_ITEMS; do
-  echo "  $n <- $(git -C "$REPO" log --reverse --format='%h %s' -S"fn $n(" "$BASE..$HEAD" | head -1)"
+  c=$(git -C "$REPO" log --reverse --format='%h %s' -S"fn $n(" "$BASE..$HEAD" | head -1)
+  echo "  $n <- ${c:-(test exists at base; its body changed in base..head)}"
 done
 net_keep=$NET_ITEMS; rt_keep="$RT_HELPERS $RT_ITEMS"; compile_red=""; bin_network_lib=""; bin_node_lib=""
 for round in 1 2 3 4; do
