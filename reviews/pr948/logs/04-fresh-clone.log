@@ -1,0 +1,245 @@
+pr948 fresh clone - 2026-12-30T14:12:53Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3
+## A. anonymous clone of the review repo, checksums, run table
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/pls && git -C <tmp>/pls checkout -q 1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3
+CHECK ok   HEAD = 1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3
+$ (cd reviews/pr948 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+build.sh: OK
+edge/base_redial.rs: OK
+edge/network_edge.rs: OK
+edge/runtime_edge.rs: OK
+fresh-clone.sh: OK
+logs/01-build.log: OK
+logs/02-tests.log: OK
+logs/03-run.log: OK
+logs/build/build-base-network-lib.txt: OK
+logs/build/build-base-node-lib.txt: OK
+logs/build/build-head-network-lib.txt: OK
+logs/build/build-head-node-lib.txt: OK
+logs/build/build-head-six-process.txt: OK
+logs/build/fetch.txt: OK
+logs/build/limits.txt: OK
+logs/results.tsv: OK
+logs/runs/cpus2-1.txt: OK
+logs/runs/cpus2-10.txt: OK
+logs/runs/cpus2-2.txt: OK
+logs/runs/cpus2-3.txt: OK
+logs/runs/cpus2-4.txt: OK
+logs/runs/cpus2-5.txt: OK
+logs/runs/cpus2-6.txt: OK
+logs/runs/cpus2-7.txt: OK
+logs/runs/cpus2-8.txt: OK
+logs/runs/cpus2-9.txt: OK
+logs/runs/cpus4-1.txt: OK
+logs/runs/cpus4-10.txt: OK
+logs/runs/cpus4-2.txt: OK
+logs/runs/cpus4-3.txt: OK
+logs/runs/cpus4-4.txt: OK
+logs/runs/cpus4-5.txt: OK
+logs/runs/cpus4-6.txt: OK
+logs/runs/cpus4-7.txt: OK
+logs/runs/cpus4-8.txt: OK
+logs/runs/cpus4-9.txt: OK
+logs/tests.txt: OK
+logs/tests/build-basered-network-lib-r1.txt: OK
+logs/tests/build-basered-network-lib-r2.txt: OK
+logs/tests/build-basered-network-lib-r3.txt: OK
+logs/tests/build-basered-node-lib-r2.txt: OK
+logs/tests/build-basered-node-lib-r3.txt: OK
+logs/tests/build-baseredial-node-lib.txt: OK
+logs/tests/build-headedge-network-lib.txt: OK
+logs/tests/build-headedge-node-lib.txt: OK
+run.sh: OK
+splice.py: OK
+tests.sh: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+$ per CPU limit: runs, passes, failures (from logs/runs/cpus*-*.txt test result lines)
+  cpus=2 runs=10 pass=10 fail=0
+CHECK ok   cpus=2 has >= 10 run transcripts
+  cpus=4 runs=10 pass=10 fail=0
+CHECK ok   cpus=4 has >= 10 run transcripts
+CHECK ok   results.tsv has one row per run transcript
+## B. anonymous postfiatl1v2 clone: pins, diff, squash merge, cited head lines
+$ git clone -q --filter=blob:none https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1 && git fetch -q origin pull/948/head:pr948
+CHECK ok   commit a961448956be9e422aa243d193bc9ca163aeee83 present
+CHECK ok   commit 23a9c76efaefd4336d278494edcaf428932c8f29 present
+CHECK ok   commit b4da46a620cb6511a2dbaa021102fcc1ea825009 present
+CHECK ok   commit 921b5f79f2a6b4b89acb73aa4835e0ac3d39a187 present
+CHECK ok   pull/948/head = 23a9c76efaefd4336d278494edcaf428932c8f29
+CHECK ok   merge-base(head, base) = base
+CHECK ok   squash merge parent = card main
+CHECK ok   squash merge is on origin/main
+$ git diff --numstat a961448956be9e422aa243d193bc9ca163aeee83 23a9c76efaefd4336d278494edcaf428932c8f29
+142	24	crates/network/src/cobalt_v2.rs
+2	2	crates/network/src/cobalt_v2/handshake.rs
+213	1	crates/network/src/cobalt_v2/tests.rs
+629	16	crates/node/src/cobalt_v2_runtime.rs
+45	8	crates/node/tests/cobalt_v2_six_process.rs
+CHECK ok   base..head = the five PR files, +1031 -51
+$ git diff --stat 23a9c76efaefd4336d278494edcaf428932c8f29 921b5f79f2a6b4b89acb73aa4835e0ac3d39a187 -- <the five PR files>
+CHECK ok   the five PR files are identical at head and at the squash merge
+  sha256 crates/network/src/cobalt_v2.rs at head 1f4755ee3562ded363ae176ec9522fc63b961cd5e212f4f9a627d42b7383588d
+  sha256 crates/network/src/cobalt_v2/handshake.rs at head f9822fe99f11468530065749b52c9dcd55ca517362f14f944fde80c15b420c4b
+  sha256 crates/network/src/cobalt_v2/tests.rs at head 80dedeaa1870512054a7431a4a86d0b61a1d26bf34a9f49f950444bd445052f7
+  sha256 crates/node/src/cobalt_v2_runtime.rs at head 9f5862b6cf2524c6fc3189f598791a335f88b2ddc45793101484989c0db94690
+  sha256 crates/node/tests/cobalt_v2_six_process.rs at head eff6012c44bb19acf343b194c2ed9cc0dfce5700696f223296bbdebfa699d450
+ crates/node/src/cobalt_v2_runtime.rs:326 struct ConfiguredPeer {
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:326 contains 'struct ConfiguredPeer {'
+ crates/node/src/cobalt_v2_runtime.rs:335 const REDIAL_INTERVAL: Duration = Duration::from_secs(2);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:335 contains 'const REDIAL_INTERVAL: Duration = Duration::from_secs(2);'
+ crates/node/src/cobalt_v2_runtime.rs:336 const MAX_REDIAL_INTERVAL: Duration = Duration::from_secs(60);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:336 contains 'const MAX_REDIAL_INTERVAL: Duration = Duration::from_secs(60);'
+ crates/node/src/cobalt_v2_runtime.rs:337 const SOCKET_HISTORY: Duration = Duration::from_secs(60);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:337 contains 'const SOCKET_HISTORY: Duration = Duration::from_secs(60);'
+ crates/node/src/cobalt_v2_runtime.rs:342 self.delay = (self.delay * 2).clamp(REDIAL_INTERVAL, MAX_REDIAL_INTERVAL);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:342 contains 'self.delay = (self.delay * 2).clamp(REDIAL_INTERVAL, MAX_REDIAL_INTERVAL);'
+ crates/node/src/cobalt_v2_runtime.rs:349 self.last_attempt = now;
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:349 contains 'self.last_attempt = now;'
+ crates/node/src/cobalt_v2_runtime.rs:350 self.delay = if now.duration_since(since) >= timeout {
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:350 contains 'self.delay = if now.duration_since(since) >= timeout {'
+ crates/node/src/cobalt_v2_runtime.rs:351 REDIAL_INTERVAL
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:351 contains 'REDIAL_INTERVAL'
+ crates/node/src/cobalt_v2_runtime.rs:353 self.delay.max(REDIAL_INTERVAL)
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:353 contains 'self.delay.max(REDIAL_INTERVAL)'
+ crates/node/src/cobalt_v2_runtime.rs:361 self.connection.is_none() && now.duration_since(self.last_attempt) >= self.delay
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:361 contains 'self.connection.is_none() && now.duration_since(self.last_attempt) >= self.delay'
+ crates/node/src/cobalt_v2_runtime.rs:786 self.configured_peers.retain(|id, target| {
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:786 contains 'self.configured_peers.retain(|id, target| {'
+ crates/node/src/cobalt_v2_runtime.rs:790 self.transport.disconnect(target.listener);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:790 contains 'self.transport.disconnect(target.listener);'
+ crates/node/src/cobalt_v2_runtime.rs:791 self.transport.disconnect_id(id.0);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:791 contains 'self.transport.disconnect_id(id.0);'
+ crates/node/src/cobalt_v2_runtime.rs:838 .find_map(|(&id, p)| p.matches(addr, now).then_some(id))
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:838 contains '.find_map(|(&id, p)| p.matches(addr, now).then_some(id))'
+ crates/node/src/cobalt_v2_runtime.rs:848 if let Some(target) = self.configured_peers.remove(&id) {
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:848 contains 'if let Some(target) = self.configured_peers.remove(&id) {'
+ crates/node/src/cobalt_v2_runtime.rs:877 if !self.transport.is_member(id.0) {
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:877 contains 'if !self.transport.is_member(id.0) {'
+ crates/node/src/cobalt_v2_runtime.rs:895 Err(e) if e.kind() == io::ErrorKind::WouldBlock => false,
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:895 contains 'Err(e) if e.kind() == io::ErrorKind::WouldBlock => false,'
+ crates/node/src/cobalt_v2_runtime.rs:928 for (addr, id) in self.transport.take_identity_mismatches() {
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:928 contains 'for (addr, id) in self.transport.take_identity_mismatches() {'
+ crates/node/src/cobalt_v2_runtime.rs:932 peer.delay = MAX_REDIAL_INTERVAL;
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:932 contains 'peer.delay = MAX_REDIAL_INTERVAL;'
+ crates/node/src/cobalt_v2_runtime.rs:945 let split = due.partition_point(|&id| id <= last);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:945 contains 'let split = due.partition_point(|&id| id <= last);'
+ crates/node/src/cobalt_v2_runtime.rs:951 Err(e) if e.kind() == io::ErrorKind::WouldBlock => continue,
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:951 contains 'Err(e) if e.kind() == io::ErrorKind::WouldBlock => continue,'
+ crates/node/src/cobalt_v2_runtime.rs:968 target.lost(now, self.peer_timeout);
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:968 contains 'target.lost(now, self.peer_timeout);'
+ crates/node/src/cobalt_v2_runtime.rs:1225 self.sync(&new)?;
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:1225 contains 'self.sync(&new)?;'
+ crates/node/src/cobalt_v2_runtime.rs:1226 self.redial_missing();
+CHECK ok   head crates/node/src/cobalt_v2_runtime.rs:1226 contains 'self.redial_missing();'
+ crates/network/src/cobalt_v2.rs:31 const RECENT_LIVE_VOTES: usize = 4096;
+CHECK ok   head crates/network/src/cobalt_v2.rs:31 contains 'const RECENT_LIVE_VOTES: usize = 4096;'
+ crates/network/src/cobalt_v2.rs:299 live_votes: VecDeque<VoteDigest>,
+CHECK ok   head crates/network/src/cobalt_v2.rs:299 contains 'live_votes: VecDeque<VoteDigest>,'
+ crates/network/src/cobalt_v2.rs:318 .saturating_sub(postfiat_crypto_provider::ML_DSA_87_SIGNATURE_BYTES);
+CHECK ok   head crates/network/src/cobalt_v2.rs:318 contains '.saturating_sub(postfiat_crypto_provider::ML_DSA_87_SIGNATURE_BYTES);'
+ crates/network/src/cobalt_v2.rs:320 let short: VoteDigest = digest[..16].try_into().unwrap();
+CHECK ok   head crates/network/src/cobalt_v2.rs:320 contains 'let short: VoteDigest = digest[..16].try_into().unwrap();'
+ crates/network/src/cobalt_v2.rs:324 if self.live_votes.len() == RECENT_LIVE_VOTES {
+CHECK ok   head crates/network/src/cobalt_v2.rs:324 contains 'if self.live_votes.len() == RECENT_LIVE_VOTES {'
+ crates/network/src/cobalt_v2.rs:596 if expected.is_some() && self.connection_id(addr) == expected {
+CHECK ok   head crates/network/src/cobalt_v2.rs:596 contains 'if expected.is_some() && self.connection_id(addr) == expected {'
+ crates/network/src/cobalt_v2.rs:599 ErrorKind::AddrInUse
+CHECK ok   head crates/network/src/cobalt_v2.rs:599 contains 'ErrorKind::AddrInUse'
+ crates/network/src/cobalt_v2.rs:615 if self.dials.len() + self.pending.values().filter(|p| p.client).count()
+CHECK ok   head crates/network/src/cobalt_v2.rs:615 contains 'if self.dials.len() + self.pending.values().filter(|p| p.client).count()'
+ crates/network/src/cobalt_v2.rs:653 .retain(|_, h| h.expected != Some(id) && h.remote_id != Some(id));
+CHECK ok   head crates/network/src/cobalt_v2.rs:653 contains '.retain(|_, h| h.expected != Some(id) && h.remote_id != Some(id));'
+ crates/network/src/cobalt_v2.rs:722 self.identity_mismatches.clear();
+CHECK ok   head crates/network/src/cobalt_v2.rs:722 contains 'self.identity_mismatches.clear();'
+ crates/network/src/cobalt_v2.rs:749 if e.kind() == ErrorKind::PermissionDenied {
+CHECK ok   head crates/network/src/cobalt_v2.rs:749 contains 'if e.kind() == ErrorKind::PermissionDenied {'
+ crates/network/src/cobalt_v2.rs:751 self.identity_mismatches.push((addr, expected));
+CHECK ok   head crates/network/src/cobalt_v2.rs:751 contains 'self.identity_mismatches.push((addr, expected));'
+ crates/network/src/cobalt_v2.rs:781 if h.client {
+CHECK ok   head crates/network/src/cobalt_v2.rs:781 contains 'if h.client {'
+ crates/network/src/cobalt_v2.rs:958 PeerCharge::Duplicate if !received.repeated_live => PeerCharge::Requested,
+CHECK ok   head crates/network/src/cobalt_v2.rs:958 contains 'PeerCharge::Duplicate if !received.repeated_live => PeerCharge::Requested,'
+ crates/network/src/cobalt_v2.rs:1128 repeated_live: live_vote && p.repeated_live_vote(&frame),
+CHECK ok   head crates/network/src/cobalt_v2.rs:1128 contains 'repeated_live: live_vote && p.repeated_live_vote(&frame),'
+ crates/network/src/cobalt_v2.rs:1159 self.authenticate(now);
+CHECK ok   head crates/network/src/cobalt_v2.rs:1159 contains 'self.authenticate(now);'
+ crates/network/src/cobalt_v2/handshake.rs:87 pub(super) expected: Option<ValidatorId>,
+CHECK ok   head crates/network/src/cobalt_v2/handshake.rs:87 contains 'pub(super) expected: Option<ValidatorId>,'
+ crates/network/src/cobalt_v2/handshake.rs:91 pub(super) remote_id: Option<ValidatorId>,
+CHECK ok   head crates/network/src/cobalt_v2/handshake.rs:91 contains 'pub(super) remote_id: Option<ValidatorId>,'
+## C. raw URLs pinned to 1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/.gitignore
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/build.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/edge/base_redial.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/edge/network_edge.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/edge/runtime_edge.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/01-build.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/02-tests.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/03-run.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/build-base-network-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/build-base-node-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/build-head-network-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/build-head-node-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/build-head-six-process.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/fetch.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/build/limits.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/results.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-1.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-10.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-2.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-3.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-4.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-5.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-6.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-7.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-8.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus2-9.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-1.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-10.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-2.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-3.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-4.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-5.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-6.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-7.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-8.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/runs/cpus4-9.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-basered-network-lib-r1.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-basered-network-lib-r2.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-basered-network-lib-r3.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-basered-node-lib-r2.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-basered-node-lib-r3.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-baseredial-node-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-headedge-network-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/logs/tests/build-headedge-node-lib.txt
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/run.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/splice.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/tests.sh
+# raw URLs checked: 51
+## D. PR #948 review 6561418989 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/948#pullrequestreview-6561418989
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/948/reviews/6561418989
+review state=COMMENTED user=darkmatter-sudo commit_id=23a9c76efaefd4336d278494edcaf428932c8f29 submitted_at=2026-12-30T14:11:53Z
+review body L1: Independent Linux review of head `23a9c76e` against base `a9614489` (prepared by an AI coding agent operated by @darkmatter-sudo; every result below comes from recorded runs in capped containers, `--network none`, no live node). Thanks for the thorough test set; the repairs hold up.
+review body L2: 
+review body L3: **Results** (bundle with scripts, raw logs and checksums: https://github.com/darkmatter-sudo/pft-ledger-stats/blob/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948)
+review body L4: - Suites at head: `cobalt_v2::tests` 49 passed / 0 failed, `cobalt_v2_runtime::tests` 48 passed / 0 failed, matching the counts in the description.
+review body L5: - Base-red/head-green: the 21 new or changed tests spliced into base give 6 assertion failures (`duplicate_charge_preserves_...`, `later_higher_id_dial_...`, `pinned_dial_is_unique_...`, `first_live_check_batch_...`, `anonymous_reverse_dial_...`, `signing_a_live_check_again_...`), 14 compile failures (new APIs) and 1 pass at base; all 21 pass at head.
+review body L6: - `cobalt_v2_six_process.rs` (whole file, 7 tests): 10/10 runs pass at `--cpus 2`, 10/10 at `--cpus 4`, `--memory 4500m`, swap 0.
+review body L7: - Six review-only tests (not in the PR) pass at head: reset boundary at exactly one `peer_timeout`, a second loss without a connection, the capped mismatch delay, a re-signed live vote counted as a repeat while a changed payload byte is new, per-connection history, and a base-compatible redial test that fails at base ("dialer did not redial the lost member within 8 s") and passes at head.
+review body L8: 
+review body L9: **Observations (not blockers)**
+review body L10: 1. The 60 s identity-mismatch delay can be skipped when `sync` fails in the same poll: `poll` returns at `self.sync(&new)?` (`cobalt_v2_runtime.rs:1225`) before `redial_missing` (`:1226`), and the next `authenticate` clears `identity_mismatches` (`cobalt_v2.rs:722`) before refilling it, so that mismatch never sets the delay. Low impact; draining the mismatches before `sync` would close it.
+review body L11: 2. `closed_socket_is_retired_before_a_ready_dial_is_admitted` also passes at base, so it does not pin the reordering at `cobalt_v2.rs:1157-1159`; a variant that fails at base would.
+review body L12: 3. The redial backoff tests are only compile-red at base (they use `ConfiguredPeer` / `REDIAL_INTERVAL`); a behavioural test using base APIs, like the review-only one above, would keep the redial itself covered if those names change.
+review body L13: 
+review body L14: Clause-by-clause table with head line numbers: https://github.com/darkmatter-sudo/pft-ledger-stats/blob/1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3/reviews/pr948/README.md
+CHECK ok   PR #948 review is COMMENTED on 23a9c76efaefd4336d278494edcaf428932c8f29
+
+FRESH CLONE 1eca46d7ce7fbc6ea0790e756c5b873f7fdd9ed3 fails=0
