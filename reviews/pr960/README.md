@@ -99,7 +99,7 @@ These are fixed in `rederive.py`'s docstring (lines 2-23) before any comparison.
 | S4 pytest suite | :715-720 `38 passed` |
 | S4 scripts, tests, CSV/README claim tables, raw logs, SHA256SUMS | this folder; `SHA256SUMS` |
 | S4 fresh public-clone rerun transcript | `logs/03-fresh-clone.log` |
-| S5 AI-disclosed COMMENT review listing confirmed mismatches | review link below |
+| S5 AI-disclosed COMMENT review listing confirmed mismatches | [review 6570986935](https://github.com/postfiatorg/postfiatl1v2/pull/960#pullrequestreview-6570986935) (COMMENTED, commit_id `160571cf`) |
 | V command-derived class counts | :610-613 and :640-645 (from the TSV) |
 | V moved head disclosed | none moved (:19); merge disclosed above |
 
