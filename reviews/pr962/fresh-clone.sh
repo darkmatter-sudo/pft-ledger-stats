@@ -23,8 +23,9 @@ HEAD=163138462d652d44fac59dfb20dd2d243d5b3563 # card head
 BASE=7ab5b1a8b00f258e249d877b927b1880b7f7113f # card merge base
 NEWHEAD=06d0b76c58db8a4a84cd6c60f445e2254b8ce236 # PR head pushed 2026-12-31T03:40Z (+1 test)
 NEWHEAD2=699f10777ca59c398dbe47d8d65a52b6e2f90426 # PR head pushed 2026-12-31T07:17Z (8 files; NOT covered by this review)
-# recorded logs that must end 'RESULT fails=0' (filled in when the recorded chain has run)
-RECLOGS=${RECLOGS:-}
+NEWHEAD3=0e0c8913f19869a50286e037019819f9f5d277c1 # PR head pushed 2026-12-31T09:36Z (NOT covered by this review)
+# recorded logs that must end 'RESULT fails=0' (08-claims-controls must end 'CONTROL RESULT ok' instead)
+RECLOGS=${RECLOGS:-01-pins 02-callsites 03-build 04-tests 05-timing 06-mutants 07-claims}
 for tool in git curl sha256sum awk sed grep diff python3 cmp; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
@@ -49,7 +50,22 @@ check "SHA256SUMS lists every other file of the folder" \
   diff <(cd "$D" && git ls-files | grep -vx SHA256SUMS | sort) \
        <(awk '{print $2}' "$D/SHA256SUMS" | sed 's/^\*//' | sort)
 for log in $RECLOGS; do
-  check "logs/$log.log ends RESULT fails=0" [ "$(grep -c '^RESULT fails=0$' "$D/logs/$log.log")" = 1 ]
+  check "logs/$log.log ends RESULT fails=0" [ "$(grep '^RESULT ' "$D/logs/$log.log" | tail -n 1)" = "RESULT fails=0" ]
+done
+check "logs/08-claims-controls.log ends CONTROL RESULT ok" grep -q '^CONTROL RESULT ok' "$D/logs/08-claims-controls.log"
+# Each log header names the scripts it ran as <file>=<first 16 hex of sha256>; they must match the files at PIN.
+bundle_matches() { # <log>
+  local pairs n=0 name hex f
+  pairs=$(grep -m1 '^bundle' "$1" | grep -oE '[A-Za-z_.]+\.(sh|py|rs)=[0-9a-f]{16}') || return 1
+  for pr in $pairs; do
+    name=${pr%%=*}; hex=${pr#*=}; f=$D/$name; [ -f "$f" ] || f=$D/edge/$name
+    [ "$(sha256sum "$f" | cut -c1-16)" = "$hex" ] || { echo "  $name: log $hex != file $(sha256sum "$f" | cut -c1-16)"; return 1; }
+    n=$((n + 1))
+  done
+  echo "  $(basename "$1"): $n script hash(es) match"; [ $n -gt 0 ]
+}
+for log in $RECLOGS 08-claims-controls; do
+  check "logs/$log.log ran the scripts committed at PIN" bundle_matches "$D/logs/$log.log"
 done
 
 echo "## B. anonymous postfiatl1v2 clone: pins, diff, later head, claim audit"
@@ -57,7 +73,7 @@ echo "\$ git clone -q --filter=blob:none $L1 <tmp>/l1 && git fetch -q origin pul
 anon_git clone -q --filter=blob:none "$L1" "$WORK/l1" || { echo "postfiatl1v2 clone failed"; exit 1; }
 p() { git -C "$WORK/l1" "$@"; }
 anon_git -C "$WORK/l1" fetch -q origin pull/962/head:pr962 || { echo "PR fetch failed"; exit 1; }
-for s in $HEAD $BASE $NEWHEAD $NEWHEAD2; do check "commit $s present" p cat-file -e "$s^{commit}"; done
+for s in $HEAD $BASE $NEWHEAD $NEWHEAD2 $NEWHEAD3; do check "commit $s present" p cat-file -e "$s^{commit}"; done
 check "merge-base(card head, card base) = card base" [ "$(p merge-base $HEAD $BASE)" = $BASE ]
 echo "  pull/962/head = $(p rev-parse pr962)"
 echo "\$ git diff --shortstat $BASE $HEAD"
@@ -70,6 +86,9 @@ check "card head..later head touches only crates/consensus_cobalt/src/v2/sync_te
 check "later head $NEWHEAD2 is a direct child of $NEWHEAD (drift recorded, not reviewed)" [ "$(p rev-parse $NEWHEAD2^)" = $NEWHEAD ]
 echo "\$ git diff --stat $NEWHEAD $NEWHEAD2   (outside the review pins)"
 p diff --stat $NEWHEAD $NEWHEAD2
+check "later head $NEWHEAD3 is a direct child of $NEWHEAD2 (drift recorded, not reviewed)" [ "$(p rev-parse $NEWHEAD3^)" = $NEWHEAD2 ]
+echo "\$ git diff --stat $NEWHEAD2 $NEWHEAD3   (outside the review pins)"
+p diff --stat $NEWHEAD2 $NEWHEAD3
 echo "\$ bash $DIR/claims.sh <tmp>/l1"
 bash "$D/claims.sh" "$WORK/l1" > "$WORK/claims.out"; rc=$?
 grep -E '^(CHECK FAIL|UNSUPPORTED|claims|RESULT)' "$WORK/claims.out"
@@ -77,9 +96,11 @@ check "claims.sh against the anonymous clone exits 0" [ $rc = 0 ]
 echo "\$ bash $DIR/claims.sh <tmp>/l1 $DIR/claims-controls.tsv   (wrong rows: every one must FAIL)"
 bash "$D/claims.sh" "$WORK/l1" "$D/claims-controls.tsv" > "$WORK/controls.out"; rc=$?
 grep -E '^(CHECK|RESULT)' "$WORK/controls.out"
-check "claims controls: exit 1 and every control row FAILs" \
-  [ $rc = 1 ] && [ "$(grep -c '^CHECK ok' "$WORK/controls.out")" = 0 ] && \
-  [ "$(grep -c '^CHECK FAIL' "$WORK/controls.out")" = "$(grep -cv '^#' "$D/claims-controls.tsv")" ]
+controls_ok() {
+  [ "$1" = 1 ] && [ "$(grep -c '^CHECK ok' "$WORK/controls.out")" = 0 ] &&
+    [ "$(grep -c '^CHECK FAIL' "$WORK/controls.out")" = "$(grep -cv '^#' "$D/claims-controls.tsv")" ]
+}
+check "claims controls: exit 1 and every control row FAILs" controls_ok $rc
 
 echo "## D. raw URLs pinned to $PIN (unauthenticated)"
 while read -r f; do
