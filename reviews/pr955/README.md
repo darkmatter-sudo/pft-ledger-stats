@@ -64,7 +64,7 @@ The COMMENT review was posted after the merge (disclosed).
 | S3 >= 5 safety mutants, survivors killed by edge tests | mutant table below |
 | S3 >= 3 review-only peer-penalty edge cases | E1-E6, `13-mutants-rec.log`:43-49 |
 | S4 claims to head file:line + log lines | `claims.tsv`, `logs/16-claims-rec.log`:36-37 (ok=30, unsupported=1: C31 has no public artifact) |
-| S4 COMMENT review with AI disclosure | REVIEW_TBD |
+| S4 COMMENT review with AI disclosure | [pullrequestreview-6569684135](https://github.com/postfiatorg/postfiatl1v2/pull/955#pullrequestreview-6569684135) (COMMENTED on `74d2ef0a`, posted 2026-12-31T03:13:41Z after the merge, citing bundle commit `addfa7041d55b7d009ba78457ab60d86b6fd43e2`) |
 | S5 SHA256SUMS, fresh clone, anonymous 200s | `SHA256SUMS`; `fresh-clone.sh`; `logs/18-fresh-clone.log` (recorded at the commit after this README, which adds only that log) |
 | head movement | `01-pins.log`:19-38 (rebase onto #954, same patch-id, 0 overlapping files); `14-build-newhead.log`, `15-tests-newhead.log` (same counts at `c5dbe837`); `17-pins-update.log` (squash merge) |
 
