@@ -1,0 +1,33 @@
+recorded: reviews/pr965/merge-check.sh at pft-ledger-stats 09aecef90111b13f6c14f491c4ad73b70826fe6d
+sha256 merge-check.sh 736eee6ed7fd83b6dcdca80c562d50d73c3ad442cdf4329aaf096f638b9e445d
+$ bash reviews/pr965/merge-check.sh <l1v2>
+pr965 merge reconciliation - 2026-12-31T09:10:10Z
+card pins: head 116f0920264b59ce5db7ef191c4123d9179fff80 base 8287d3884db6763f35c2c62394a06934049b47aa
+$ gh pr view 965 -R postfiatorg/postfiatl1v2 --json state,headRefOid,mergeCommit,mergedAt
+state=MERGED head=116f0920264b59ce5db7ef191c4123d9179fff80 merge=118ce33dd0051efae45965aa07097620af468a2e mergedAt=2026-12-31T08:40:55Z
+CHECK ok   gh pr view answered
+CHECK ok   PR state MERGED
+CHECK ok   final PR head == card head (no head movement before merge)
+CHECK ok   merge commit reported
+CHECK ok   merge commit fetched
+$ git log -1 --date=iso-strict-local --format='%H parents=%P committer=%cd author=%ad %s' MERGE   (TZ=UTC)
+118ce33dd0051efae45965aa07097620af468a2e parents=8287d3884db6763f35c2c62394a06934049b47aa committer=2026-12-31T08:40:55+00:00 author=2026-12-31T08:40:55+00:00 Ledger storage spec, section 6: payments wait instead of being refused, restart after a vote (#965)
+CHECK ok   merge commit has one parent == card base (squash merge onto the base)
+CHECK ok   merge commit is on main (main 118ce33dd0051efae45965aa07097620af468a2e)
+$ git diff 116f0920264b59ce5db7ef191c4123d9179fff80 118ce33dd0051efae45965aa07097620af468a2e -- docs/specs/ledger-state-by-key-v1.md
+(empty: no difference)
+CHECK ok   reviewed spec text (card head) == spec text in merge commit
+$ git diff --stat 116f0920264b59ce5db7ef191c4123d9179fff80 118ce33dd0051efae45965aa07097620af468a2e   (whole tree)
+(empty: no difference)
+CHECK ok   whole tree at merge == card head tree
+tree head  9c0abe6a8d8571acfb324639d605a5692b4035d6
+tree merge 9c0abe6a8d8571acfb324639d605a5692b4035d6
+spec sha256 head  7c4bae6aea557796feff183940cd9f752c55b56267cbd9eac5b23c65fac4a521
+spec sha256 merge 7c4bae6aea557796feff183940cd9f752c55b56267cbd9eac5b23c65fac4a521
+CHECK ok   spec sha256 head == merge
+$ git diff --shortstat 8287d3884db6763f35c2c62394a06934049b47aa 118ce33dd0051efae45965aa07097620af468a2e -- docs/specs/ledger-state-by-key-v1.md   (control: must be non-empty)
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+CHECK ok   control: base vs merge spec diff is the reviewed +14 -5 change
+
+RESULT fails=0
+exit=0

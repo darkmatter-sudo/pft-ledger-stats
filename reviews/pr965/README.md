@@ -22,6 +22,14 @@ with the host's `gh pr view` (read-only public data); everything else is plain `
 Pin drift: none. The live PR head equals the card head (`logs/01-review-run.log`:21). Main has 0 commits since
 the base, so none touch the spec file (`:33`). The PR is open and unmerged (`:19`).
 
+Merge note (added after the submission): PR #965 merged at 2026-12-31T08:40:55Z, after the recorded fresh clone
+(`logs/02-fresh-clone.log`), as squash commit `118ce33dd0051efae45965aa07097620af468a2e` (one parent = the card
+base `8287d388`). `merge-check.sh` records it in `logs/03-merge-check.log` (11 CHECK ok, RESULT fails=0):
+the final PR head was the card head (:7, :10), `git diff 116f0920… 118ce33d… -- docs/specs/ledger-state-by-key-v1.md`
+is empty (:17-19), the whole tree at the merge equals the card head tree `9c0abe6a` (:20-24), the spec sha256 is
+`7c4bae6a…4a521` at both (:25-27), and the control diff base -> merge on the spec is the reviewed +14 -5 (:28-30).
+The reviewed text is exactly what landed on main; the review and its results are unchanged.
+
 ## Results
 
 `logs/01-review-run.log`:197-198 (claims, rules), :229-230 (test names), :343 (controls):
