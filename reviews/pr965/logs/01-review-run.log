@@ -1,0 +1,349 @@
+pr965 spec-vs-code review run - 2026-12-31T08:24:14Z
+host: Python 3.10.12 | git version 2.34.1
+scope: source-level only (git grep/show/diff at the pins); no Rust build, no node, key or wallet
+bundle: 37ea81fa11a93c715c50e95617ac994d13bfe7d7d3b6b291500de9ce42fb0efb  pins.sh
+bundle: 71a78e9eb58cdef3f171743e4be291fef5e7e6c9d54c1a24b48a32b5845be149  specclaims.py
+bundle: 873c8a5849094a431a8d5235a48d096532af59983b6bfe5d2aca302e3d904f57  claims.tsv
+bundle: c3a495ce06cc2ca96ee632f46fee3ed49b9b42f9502cdf67d578d09c4d324feb  controls.tsv
+
+## 1. pins (pins.sh)
+$ bash <bundle>/pins.sh <l1v2>
+pr965 pins - 2026-12-31T08:24:14Z
+card pins: head 116f0920264b59ce5db7ef191c4123d9179fff80 base 8287d3884db6763f35c2c62394a06934049b47aa
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/heads/main refs/pull/965/head
+8287d3884db6763f35c2c62394a06934049b47aa	refs/heads/main
+116f0920264b59ce5db7ef191c4123d9179fff80	refs/pull/965/head
+CHECK ok   ls-remote returned PR head and main
+CHECK ok   both card pins fetched
+$ gh pr view 965 -R postfiatorg/postfiatl1v2 --json state,headRefOid,baseRefOid,mergeCommit,mergedAt
+state=OPEN head=116f0920264b59ce5db7ef191c4123d9179fff80 base=8287d3884db6763f35c2c62394a06934049b47aa merge=- mergedAt=-
+CHECK ok   gh pr view answered
+live PR head == card head
+$ git merge-base HEAD BASE
+8287d3884db6763f35c2c62394a06934049b47aa
+CHECK ok   merge base == card base
+$ git log --format='%H %P %s' BASE..HEAD
+116f0920264b59ce5db7ef191c4123d9179fff80 8287d3884db6763f35c2c62394a06934049b47aa Ledger storage spec, section 6: payments wait instead of being refused, restart after a vote
+$ git diff --stat BASE HEAD
+ docs/specs/ledger-state-by-key-v1.md | 19 ++++++++++++++-----
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+CHECK ok   diffstat = 1 file (docs/specs/ledger-state-by-key-v1.md) +14 -5
+$ git log --format='%H %cI %s' BASE..MAIN -- docs/specs/ledger-state-by-key-v1.md   (main drift on the spec file)
+(none)
+main commits since base: 0 (of which touching docs/specs/ledger-state-by-key-v1.md: 0)
+spec sha256 base 6f2e28f0cadb75a176077f2c814db5ab86a8742fa57b214c35b305b6e6c1da93
+spec sha256 head 7c4bae6aea557796feff183940cd9f752c55b56267cbd9eac5b23c65fac4a521
+
+RESULT fails=0
+CHECK ok   pins.sh exit 0 (rc=0)
+
+## 2. claims and rules (specclaims.py claims claims.tsv)
+$ python3 -I -B <bundle>/specclaims.py claims <l1v2> <bundle>/claims.tsv
+
+### C01 [claim SUPPORTED] engine API defines Witness and advances it after the journal sync
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "The engine supports a witness"
+  ok   present /pub trait Witness/ in crates/state_engine/src/api.rs @base: 1 hit(s)
+       base crates/state_engine/src/api.rs:181: pub trait Witness: Send + Sync {
+  ok   present /event\("witness advance"\)/ in crates/state_engine/src/store.rs @base: 1 hit(s)
+       base crates/state_engine/src/store.rs:1199: self.view.config.event("witness advance")?
+CHECK ok   C01 claim SUPPORTED
+
+### C02 [claim SUPPORTED] every non-test node call that opens/creates an engine passes witness None; the node implements no Witness
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "but the node configures none"
+  ok   lastarg=None /(Engine::(create|open|open_wait|open_reader|rebuild_pfchk2)|state_engine::import_checkpoint)(/ in crates/node/src,:(exclude)crates/node/src/tests,:(exclude)*_tests.rs @base: 6 call(s), 0 not None
+       base crates/node/src/keyed_ledger/fixture_audit.rs:52: last argument 'None'
+       base crates/node/src/keyed_ledger/fixture_audit.rs:53: last argument 'None'
+       base crates/node/src/keyed_ledger/runtime.rs:423: last argument 'None'
+       base crates/node/src/keyed_ledger/runtime.rs:453: last argument 'None'
+       base crates/node/src/keyed_ledger_replay.rs:158: last argument 'None'
+       base crates/node/src/keyed_ledger_replay.rs:491: last argument 'None'
+  ok   absent /impl[[:space:]]+(postfiat_state_engine::)?Witness[[:space:]]+for/ in crates/node/src @base: 0 hit(s)
+CHECK ok   C02 claim SUPPORTED
+
+### C03 [claim SUPPORTED] rollback detection is the witness's job (README) and open() only consults a configured witness; follows from C02
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "does not notice when its whole directory is replaced by an older valid copy"
+  ok   present /For rollback detection, provision/ in crates/state_engine/README.md @base: 1 hit(s)
+       base crates/state_engine/README.md:18: For rollback detection, provision a failure-independent authenticated `Witness` for the store and domain. Its compare-and-advance must be durable, mon
+  ok   present /let watched = witness\.as_ref\(\)/ in crates/state_engine/src/store.rs @base: 1 hit(s)
+       base crates/state_engine/src/store.rs:462: let watched = witness.as_ref().map(|w| w.current()).transpose()?;
+CHECK ok   C03 claim SUPPORTED
+
+### C04 [claim SUPPORTED] a damaged final record is only truncated after the witness confirms it; with no witness the error is returned
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "it always stops at a damaged complete record"
+  ok   present /let Some\(w\) = &self\.witness else/ in crates/state_engine/src/store.rs @base: 1 hit(s)
+       base crates/state_engine/src/store.rs:754: let Some(w) = &self.witness else {
+  ok   present /confirm_damaged_append\(&damage\)/ in crates/state_engine/src/store.rs @base: 1 hit(s)
+       base crates/state_engine/src/store.rs:771: if !w.confirm_damaged_append(&damage)? || w.current()? != watched {
+CHECK ok   C04 claim SUPPORTED
+
+### C05 [claim SUPPORTED] certified path sets due: true; the only due: false is the offline measurement probe keyed_ledger_replay.rs (not the running node)
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "The node also asks for a root in every block (`due = true`)"
+  ok   present /due: true,/ in crates/node/src/keyed_ledger/certified.rs @base: 1 hit(s)
+       base crates/node/src/keyed_ledger/certified.rs:445: due: true,
+  ok   absent /due: false/ in crates/node/src/keyed_ledger,:(exclude)*_tests.rs @base: 0 hit(s)
+  ok   present /due: false,/ in crates/node/src/keyed_ledger_replay.rs @base: 1 hit(s)
+       base crates/node/src/keyed_ledger_replay.rs:318: due: false,
+CHECK ok   C05 claim SUPPORTED
+
+### C06 [claim SUPPORTED] redb key engine-publication-pending-v1, read at recovery, removed when the engine tip is published (step 4)
+spec docs/specs/ledger-state-by-key-v1.md:281 @head: "The pending mark, too, exists today."
+  ok   present /const ENGINE_PENDING/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+       base crates/storage/src/transactional.rs:92: const ENGINE_PENDING: &[u8] = b"engine-publication-pending-v1";
+  ok   present /pub fn engine_recovery_snapshot/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+       base crates/storage/src/transactional.rs:1169: pub fn engine_recovery_snapshot(&self) -> StorageResult<(TransactionalReadSnapshot, bool)> {
+  ok   present /table\.remove\(ENGINE_PENDING\)/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+       base crates/storage/src/transactional.rs:1235: table.remove(ENGINE_PENDING).map_err(database_error)?;
+CHECK ok   C06 claim SUPPORTED
+
+### C07 [claim SUPPORTED] OWN-3 step 3 row; same evidence as C02
+spec docs/specs/ledger-state-by-key-v1.md:288 @head: "The node configures none, so this step is empty there"
+  ok   lastarg=None /(Engine::(create|open|open_wait|open_reader|rebuild_pfchk2)|state_engine::import_checkpoint)(/ in crates/node/src,:(exclude)crates/node/src/tests,:(exclude)*_tests.rs @base: 6 call(s), 0 not None
+       base crates/node/src/keyed_ledger/fixture_audit.rs:52: last argument 'None'
+       base crates/node/src/keyed_ledger/fixture_audit.rs:53: last argument 'None'
+       base crates/node/src/keyed_ledger/runtime.rs:423: last argument 'None'
+       base crates/node/src/keyed_ledger/runtime.rs:453: last argument 'None'
+       base crates/node/src/keyed_ledger_replay.rs:158: last argument 'None'
+       base crates/node/src/keyed_ledger_replay.rs:491: last argument 'None'
+CHECK ok   C07 claim SUPPORTED
+
+### C08 [claim SUPPORTED] block-proposal vote lock is written to a file and its directory synced
+spec docs/specs/ledger-state-by-key-v1.md:308 @head: "but the validator's vote is on disk"
+  ok   present /fn write_new_block_proposal_vote_lock/ in crates/node/src/vote_locks.rs @base: 1 hit(s)
+       base crates/node/src/vote_locks.rs:633: fn write_new_block_proposal_vote_lock(
+  ok   present /sync_all\(\)/ in crates/node/src/vote_locks.rs @base: 1 hit(s)
+       base crates/node/src/vote_locks.rs:767: File::open(path)?.sync_all()?;
+CHECK ok   C08 claim SUPPORTED
+
+### C09 [claim SUPPORTED] account sequence check and FastPay coin version fences exist (unchanged sentence, moved by the PR)
+spec docs/specs/ledger-state-by-key-v1.md:310 @head: "cannot be executed twice"
+  ok   present /expected sequence/ in crates/node/src/mempool_pending_view.rs @base: 1 hit(s)
+       base crates/node/src/mempool_pending_view.rs:883: format!("expected sequence {expected_sequence}, got {sequence}"),
+  ok   present /FastPayVersionFenceV1/ in crates/node/src/account_block_budget.rs @base: 33 hit(s)
+       base crates/node/src/account_block_budget.rs:5: use postfiat_types::{root_accounts, FastPayCertificateV1, FastPayVersionFenceV1};
+       base crates/node/src/account_block_budget.rs:22: pub(super) fn anchored_work(effects: &[FastPayVersionFenceV1]) -> io::Result<u64> {
+       base crates/node/src/account_block_budget.rs:40: pending: &[FastPayVersionFenceV1],
+       base crates/node/src/account_block_budget.rs:60: effects: &[FastPayVersionFenceV1],
+       base crates/node/src/account_block_budget.rs:155: effects: &[FastPayVersionFenceV1],
+       base crates/node/src/account_block_budget.rs:178: effects: &[FastPayVersionFenceV1],
+       base crates/node/src/account_block_budget.rs:193: supplied: Option<&[FastPayVersionFenceV1]>,
+       base crates/node/src/account_block_budget.rs:195: ) -> io::Result<Vec<FastPayVersionFenceV1>> {
+       ... 25 more
+CHECK ok   C09 claim SUPPORTED
+
+### C10 [claim SUPPORTED] spot check here; the full table is checked name by name in the tests step
+spec docs/specs/ledger-state-by-key-v1.md:336 @head: "None exists yet."
+  ok   testfn-absent fn owner_opens_store_once @base: 0 hit(s)
+  ok   testfn-absent fn owner_opens_store_once @head: 0 hit(s)
+  ok   testfn-absent fn conflicting_payment_while_saving @head: 0 hit(s)
+CHECK ok   C10 claim SUPPORTED
+
+### R01 [rule ahead-of-code] step-0 conflict list of payers, key/settings changes and spent coins; no test and no implementation named
+spec docs/specs/ledger-state-by-key-v1.md:304 @head: "enters block N in a list in memory, before anything is applied"
+  ok   testfn-absent fn conflicting_payment_while_saving @base: 0 hit(s)
+  ok   testfn-absent fn conflicting_payment_while_saving @head: 0 hit(s)
+CHECK ok   R01 rule ahead-of-code
+
+### R02 [rule ahead-of-code] recipients excluded from the list
+spec docs/specs/ledger-state-by-key-v1.md:304 @head: "An account that only receives money is not entered"
+  ok   testfn-absent fn shared_recipient_does_not_wait @head: 0 hit(s)
+CHECK ok   R02 rule ahead-of-code
+
+### R03 [rule ahead-of-code] wait-not-refuse; today a concurrent finality submit is refused outright (single-flight message) rather than queued
+spec docs/specs/ledger-state-by-key-v1.md:306 @head: "waits** until step 5. Then it is examined against block N like any other"
+  ok   testfn-absent fn conflicting_payment_while_saving @head: 0 hit(s)
+  ok   present /another finality submit is already in progress/ in crates/node/src/rpc_cli.rs @base: 6 hit(s)
+       base crates/node/src/rpc_cli.rs:2848: "another finality submit is already in progress".to_string(),
+       base crates/node/src/rpc_cli.rs:3120: "another finality submit is already in progress".to_string(),
+       base crates/node/src/rpc_cli.rs:3421: "another finality submit is already in progress".to_string(),
+       base crates/node/src/rpc_cli.rs:3730: "another finality submit is already in progress".to_string(),
+       base crates/node/src/rpc_cli.rs:3902: "another finality submit is already in progress".to_string(),
+       base crates/node/src/rpc_cli.rs:4075: "another finality submit is already in progress".to_string(),
+CHECK ok   R03 rule ahead-of-code
+
+### R04 [rule ahead-of-code] deadline then 'try again', nothing stored or promised; no 'try again' answer outside tests today; a busy store is surfaced as a storage_writer_busy error instead
+spec docs/specs/ledger-state-by-key-v1.md:306 @head: "The wait ends with the deadline of the request."
+  ok   testfn-absent fn conflicting_payment_while_saving @head: 0 hit(s)
+  ok   absent /[Tt]ry again"/ in crates/node/src,crates/storage/src,crates/consensus_cobalt/src,:(exclude)*_tests.rs,:(exclude)crates/node/src/tests @base: 0 hit(s)
+  ok   present /contains\("storage_writer_busy"\)/ in crates/node/src/rpc_cli.rs @base: 1 hit(s)
+       base crates/node/src/rpc_cli.rs:2451: && error.to_string().contains("storage_writer_busy")
+CHECK ok   R04 rule ahead-of-code
+
+### R05 [rule ahead-of-code] waiting requests must not block steps 1-5
+spec docs/specs/ledger-state-by-key-v1.md:306 @head: "No waiting request holds a lock that steps 1 to 5 need."
+  ok   testfn-absent fn waiting_requests_hold_nothing @head: 0 hit(s)
+CHECK ok   R05 rule ahead-of-code
+
+### R06 [rule ahead-of-code] restart gate on stored vote height; the input (stored vote lock, C08) exists, the gate and its test do not
+spec docs/specs/ledger-state-by-key-v1.md:308 @head: "the validator accepts no payment and gives no FastPay promise until it holds a certified block of that height"
+  ok   testfn-absent fn no_promise_until_the_voted_height_is_known @head: 0 hit(s)
+  ok   present /fn reserve_block_proposal_vote_lock/ in crates/node/src/vote_locks.rs @base: 2 hit(s)
+       base crates/node/src/vote_locks.rs:84: pub(super) fn reserve_block_proposal_vote_lock(
+       base crates/node/src/vote_locks.rs:158: fn reserve_block_proposal_vote_lock_with_sync(
+CHECK ok   R06 rule ahead-of-code
+
+### R07 [rule ahead-of-code] OWN-5 test row widened from writing tools to every tool
+spec docs/specs/ledger-state-by-key-v1.md:357 @head: "A second validator and every tool, also a reading one, exit with the reason"
+  ok   testfn-absent fn second_owner_refused @head: 0 hit(s)
+CHECK ok   R07 rule ahead-of-code
+
+### R08 [rule implemented] OWN-3 step 3: witness advance and its durability test exist in the engine
+spec docs/specs/ledger-state-by-key-v1.md:288 @head: "exists only in the engine"
+  ok   present /event\("witness advance"\)/ in crates/state_engine/src/store.rs @base: 1 hit(s)
+       base crates/state_engine/src/store.rs:1199: self.view.config.event("witness advance")?
+  ok   present /fn witnessed_corrupt_final_requires_bound_external_reconciliation/ in crates/state_engine/tests/durability.rs @base: 1 hit(s)
+       base crates/state_engine/tests/durability.rs:804: fn witnessed_corrupt_final_requires_bound_external_reconciliation() {
+CHECK ok   R08 rule implemented
+
+COUNT claims=10 CONTRADICTED=0 NOT-FOUND=0 SUPPORTED=10
+COUNT rules=8 ahead-of-code=7 implemented=1 partial=0
+RESULT fails=0
+CHECK ok   specclaims.py claims exit 0 (rc=0)
+CHECK ok   claim classes: 'COUNT claims=10 CONTRADICTED=0 NOT-FOUND=0 SUPPORTED=10'
+CHECK ok   rule classes: 'COUNT rules=8 ahead-of-code=7 implemented=1 partial=0'
+CHECK ok   every claims.tsv row holds: 'RESULT fails=0'
+CHECK ok   18 rows CHECK ok (counted 18)
+
+## 3. test-table names at base and head (specclaims.py tests)
+$ python3 -I -B <bundle>/specclaims.py tests <l1v2>
+CHECK ok   presence control fn witnessed_corrupt_final_requires_bound_external_reconciliation @base: 1 hit(s) crates/state_engine/tests/durability.rs:804
+CHECK ok   presence control fn witnessed_corrupt_final_requires_bound_external_reconciliation @head: 1 hit(s) crates/state_engine/tests/durability.rs:804
+TEST owner_opens_store_once [OWN-1] spec:340 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST answers_name_one_height [OWN-2] spec:341 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST crash_before_store_commit [OWN-3, step 0] spec:342 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST no_promise_until_the_voted_height_is_known [No second payment] spec:343 (changed row, name new in this PR) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST crash_after_store_commit [OWN-3, step 1] spec:344 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST crash_after_journal_sync [OWN-3, step 2] spec:345 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST crash_after_witness_advance [OWN-3, step 3] spec:346 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST crash_after_tip_publication [OWN-3, step 4] spec:347 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST torn_record_and_failed_commit [OWN-3, beside the steps] spec:348 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST view_replacement_fails_once [OWN-3, step 5] spec:349 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST resend_at_every_step [OWN-3, sent again] spec:350 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST conflicting_payment_while_saving [No second payment] spec:351 (changed row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST shared_recipient_does_not_wait [No second payment] spec:352 (changed row, name new in this PR) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST waiting_requests_hold_nothing [No second payment] spec:353 (changed row, name new in this PR) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST durable_commits_per_block [OWN-4] spec:354 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST power_loss_after_each_save [OWN-4] spec:355 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST rpc_opens_nothing [OWN-5] spec:356 (unchanged row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+TEST second_owner_refused [OWN-5] spec:357 (changed row) base=0 head=0 MISSING (planned: spec says 'None exists yet') -
+
+COUNT table names=18 unique=18 changed-row names=5 (no_promise_until_the_voted_height_is_known, conflicting_payment_while_saving, shared_recipient_does_not_wait, waiting_requests_hold_nothing, second_owner_refused)
+COUNT found at base=0 head=0 missing at base=18 head=18
+CHECK ok   5 changed-row names parsed from `git diff 8287d388 116f0920`
+RESULT fails=0
+CHECK ok   specclaims.py tests exit 0 (rc=0)
+CHECK ok   test names: 'COUNT found at base=0 head=0 missing at base=18 head=18'
+CHECK ok   18 TEST rows printed (counted 18)
+CHECK ok   presence control found an existing test at base and head (counted 2)
+CHECK ok   18 table names, 5 in rows changed by the PR
+
+## 4. deliberately wrong controls (specclaims.py controls controls.tsv)
+$ python3 -I -B <bundle>/specclaims.py controls <l1v2> <bundle>/controls.tsv
+
+### control K1 [claim CONTRADICTED] wrong: says the pending mark is absent at base
+spec docs/specs/ledger-state-by-key-v1.md:281 @head: "The pending mark, too, exists today."
+  FAIL absent /const ENGINE_PENDING/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+       base crates/storage/src/transactional.rs:92: const ENGINE_PENDING: &[u8] = b"engine-publication-pending-v1";
+CONTROL FAIL K1: check failed: absent /const ENGINE_PENDING/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+CHECK ok   control K1 FAILs for the expected reason ('check failed: absent /const ENGINE_PENDING/ in crates/storage/src/transactional.rs @base: 1 hit(s)')
+
+### control K2 [rule implemented] wrong: says a planned OWN test exists at head
+spec docs/specs/ledger-state-by-key-v1.md:288 @head: "exists only in the engine"
+  FAIL testfn-present fn owner_opens_store_once @head: 0 hit(s)
+CONTROL FAIL K2: check failed: testfn-present fn owner_opens_store_once @head: 0 hit(s)
+CHECK ok   control K2 FAILs for the expected reason ('check failed: testfn-present fn owner_opens_store_once @head: 0 hit(s)')
+
+### control K3 [claim SUPPORTED] wrong: says the node passes Some(witness)
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "but the node configures none"
+  FAIL present /Engine::open_wait\(&dir, config, verify, Some/ in crates/node/src @base: 0 hit(s)
+CONTROL FAIL K3: check failed: present /Engine::open_wait\(&dir, config, verify, Some/ in crates/node/src @base: 0 hit(s)
+CHECK ok   control K3 FAILs for the expected reason ('check failed: present /Engine::open_wait')
+
+### control K4 [claim SUPPORTED] wrong: base wording that the PR removed, expected at head
+
+CONTROL FAIL K4: anchor not in docs/specs/ledger-state-by-key-v1.md at head
+CHECK ok   control K4 FAILs for the expected reason ('anchor not in')
+
+### control K5 [rule ahead-of-code] wrong: ahead-of-code backed only by a present check
+spec docs/specs/ledger-state-by-key-v1.md:306 @head: "No waiting request holds a lock that steps 1 to 5 need."
+  ok   present /const ENGINE_PENDING/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+       base crates/storage/src/transactional.rs:92: const ENGINE_PENDING: &[u8] = b"engine-publication-pending-v1";
+CONTROL FAIL K5: class ahead-of-code needs a absent check
+CHECK ok   control K5 FAILs for the expected reason ('needs a absent check')
+
+### control K6 [claim SUPPORTED] wrong: widened pathspec includes the offline replay probe's due: false
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "The node also asks for a root in every block (`due = true`)"
+  FAIL absent /due: false/ in crates/node/src @base: 1 hit(s)
+       base crates/node/src/keyed_ledger_replay.rs:318: due: false,
+CONTROL FAIL K6: check failed: absent /due: false/ in crates/node/src @base: 1 hit(s)
+CHECK ok   control K6 FAILs for the expected reason ('check failed: absent /due: false/ in crates/node/src @base: 1 hit(s)')
+
+### control K7 [claim SUPPORTED] wrong: engine tests that configure a witness, read as if they were the node
+spec docs/specs/ledger-state-by-key-v1.md:30 @head: "but the node configures none"
+  FAIL lastarg=None /Engine::(create|open|open_wait)(/ in crates/state_engine/tests @base: 57 call(s), 13 not None
+       base crates/state_engine/tests/durability.rs:19: last argument 'None'
+       base crates/state_engine/tests/durability.rs:29: last argument 'None'
+       base crates/state_engine/tests/durability.rs:71: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:76: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:79: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:82: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:84: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:134: last argument 'None'
+       base crates/state_engine/tests/durability.rs:141: last argument 'None'
+       base crates/state_engine/tests/durability.rs:182: last argument 'None'
+       base crates/state_engine/tests/durability.rs:196: last argument 'None'
+       base crates/state_engine/tests/durability.rs:201: last argument 'None'
+       base crates/state_engine/tests/durability.rs:209: last argument 'None'
+       base crates/state_engine/tests/durability.rs:316: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:346: last argument 'Some(w)'
+       base crates/state_engine/tests/durability.rs:407: last argument 'Some(w)'
+       base crates/state_engine/tests/durability.rs:461: last argument 'None'
+       base crates/state_engine/tests/durability.rs:474: last argument 'None'
+       base crates/state_engine/tests/durability.rs:489: last argument 'None'
+       base crates/state_engine/tests/durability.rs:497: last argument 'None'
+       base crates/state_engine/tests/durability.rs:531: last argument 'None'
+       base crates/state_engine/tests/durability.rs:608: last argument 'None'
+       base crates/state_engine/tests/durability.rs:655: last argument 'None'
+       base crates/state_engine/tests/durability.rs:683: last argument 'None'
+       base crates/state_engine/tests/durability.rs:701: last argument 'Some(w)'
+       base crates/state_engine/tests/durability.rs:762: last argument 'None'
+       base crates/state_engine/tests/durability.rs:763: last argument 'None'
+       base crates/state_engine/tests/durability.rs:791: last argument 'None'
+       base crates/state_engine/tests/durability.rs:827: last argument 'Some(w.clone())'
+       base crates/state_engine/tests/durability.rs:836: last argument 'Some(w)'
+       base crates/state_engine/tests/durability.rs:838: last argument 'Some(w)'
+       base crates/state_engine/tests/durability.rs:867: last argument 'None'
+       base crates/state_engine/tests/durability.rs:878: last argument 'None'
+       base crates/state_engine/tests/durability.rs:940: last argument 'None'
+       base crates/state_engine/tests/durability.rs:960: last argument 'None'
+       base crates/state_engine/tests/resources.rs:49: last argument 'None'
+       base crates/state_engine/tests/resources.rs:71: last argument 'None'
+       base crates/state_engine/tests/resources.rs:123: last argument 'None'
+       base crates/state_engine/tests/resources.rs:131: last argument 'None'
+       base crates/state_engine/tests/resources.rs:160: last argument 'None'
+       base crates/state_engine/tests/resources.rs:188: last argument 'Some(Arc::new(Down))'
+       base crates/state_engine/tests/resources.rs:197: last argument 'None'
+       base crates/state_engine/tests/resources.rs:225: last argument 'None'
+       base crates/state_engine/tests/resources.rs:258: last argument 'None'
+       base crates/state_engine/tests/resources.rs:271: last argument 'None'
+       base crates/state_engine/tests/resources.rs:320: last argument 'None'
+       base crates/state_engine/tests/resources.rs:417: last argument 'None'
+       base crates/state_engine/tests/resources.rs:445: last argument 'None'
+       base crates/state_engine/tests/resources.rs:454: last argument 'None'
+       base crates/state_engine/tests/resources.rs:500: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:9: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:25: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:38: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:42: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:88: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:100: last argument 'None'
+       base crates/state_engine/tests/vectors.rs:145: last argument 'None'
+CONTROL FAIL K7: check failed: lastarg=None /Engine::(create|open|open_wait)(/ in crates/state_engine/tests @base: 57 call(s), 13 not None
+CHECK ok   control K7 FAILs for the expected reason ('check failed: lastarg=None')
+
+COUNT controls=7 failed-as-expected=7
+RESULT fails=0
+CHECK ok   specclaims.py controls exit 0 (rc=0)
+CHECK ok   controls: 'COUNT controls=7 failed-as-expected=7'
+CHECK ok   7 CONTROL FAIL lines (counted 7)
+
+RESULT fails=0
