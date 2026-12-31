@@ -1,0 +1,4 @@
+source: GET https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/968 .body (CRLF -> LF)
+updated_at: 2026-12-31T13:36:17Z
+head: 53d416a4fa0d93cac61e2514d16862aac6445642
+sha256: a8ec1dc8265f5ce8c06c247210fc0b1aa6a82d96989e159ee1c8813d94f8e0cf
