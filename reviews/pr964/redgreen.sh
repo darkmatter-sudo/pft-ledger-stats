@@ -155,7 +155,7 @@ s = open(sys.argv[2]).read(); sp = m.item_span(s, sys.argv[3])
 print(s.count("\n", 0, sp[0]) + 1, s.count("\n", 0, sp[1]) + 1)' "$HERE/splice.py" "$1" "$2"
 }
 run_one() { # <binary> <workspace> <test path>: prints "PASS", "DEADLINE <reason>" or "FAIL <reason>"
-  local o rc try why
+  local o rc try why=""
   for try in 1 2 3; do
     o=$(runbin "$1" "$2" --exact "$3" --test-threads 1 2>&1); rc=$?
     if [ "$rc" -eq 0 ] && grep -q '^test result: ok. 1 passed' <<<"$o"; then echo "PASS${why:+ (try $try; earlier:$why)}"; return; fi
