@@ -97,6 +97,10 @@ only by E3.
 
 ## Review notes (posted as the COMMENT review)
 
+Posted 2026-12-31T21:44:00Z as review `6579037477`, state COMMENTED, `commit_id` = card head `1e5eec93`:
+<https://github.com/postfiatorg/postfiatl1v2/pull/964#pullrequestreview-6579037477>
+(API: <https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/964/reviews/6579037477>).
+
 1. Non-view coin participants are covered only in one setter order. Dropping the `coin_participants` arm in
    `set_coin_participants` (M4, `cobalt_v2.rs:626`) or in the rescale loop of `set_active_coin_keys` (M5,
    `cobalt_v2.rs:657`) passes all 57 PR `cobalt_v2::` tests. E3 shows both orders must give the same allowance.
