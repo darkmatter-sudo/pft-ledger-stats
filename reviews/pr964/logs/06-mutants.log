@@ -1,0 +1,182 @@
+pr964 edge and mutant stage - 2026-12-31T21:10:36Z
+head 1e5eec933113491f38e8627f893045993298547b
+bundle: mutants.sh=fd75bfe2d6ce2a85 mutate.py=3dc8fe09375f8873 k_edge.rs=bace856e1f3491c1
+containers: --network none --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1
+
+## A. review-only edge cases (head + edge/k_edge.rs; not part of the PR)
+CHECK ok   edge module appended to crates/network/src/cobalt_v2/tests.rs
+CHECK ok   until() 5 s deadline line occurs exactly once in crates/network/src/cobalt_v2/tests.rs (1)
+  diff | -    let end = Instant::now() + Duration::from_secs(5);
+  diff | +    let end = Instant::now() + Duration::from_secs(60); // review-only: deadline 5 s -> 60 s
+CHECK ok   deadline patch changed exactly one line (5 s -> 60 s)
+  build edge: rc=0 wall=44s compiled=2
+CHECK ok   build edge exits 0
+CHECK ok   build edge compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build edge compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build edge test binary copied
+  run edge cobalt_v2::: rc=0 wall=16s | test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 14.56s
+  PR tests passing at head+edge: 57; PR tests failing: 0
+CHECK ok   all 57 PR cobalt_v2:: tests pass at head with the edge module appended
+CHECK ok   edge review_edge_e1_exact_budget_boundary_survives_downward_rescale passes at head
+CHECK ok   edge review_edge_e2_k_removal_to_one_rescales_and_clamps passes at head
+CHECK ok   edge review_edge_e3_restart_setter_order_parity passes at head
+
+## B. seven K-scaled allowance mutants (edge workspace; apply, build, run cobalt_v2::, revert, compare)
+
+### M1: update_config: no downward rescale when K shrinks (score kept as-is)
+CHECK ok   M1 applied to crates/network/src/cobalt_v2.rs:214 (exactly one occurrence replaced)
+  diff | -        if self.score > 0 && old_t > 0 && new_t > 0 && new_t < old_t {
+  diff | +        if false && self.score > 0 && old_t > 0 && new_t > 0 && new_t < old_t {
+  build M1: rc=0 wall=38s compiled=2
+CHECK ok   build M1 exits 0
+CHECK ok   build M1 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M1 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M1 test binary copied
+  run M1 cobalt_v2::: rc=101 wall=16s | test result: FAILED. 54 passed; 6 failed; 0 ignored; 0 measured; 23 filtered out; finished in 14.48s
+  M1 cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties fails alone too
+  M1 cobalt_v2::tests::followup_955_1_only_members_get_k_scaled_allowance fails alone too
+  M1 cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally fails alone too
+  M1 cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale fails alone too
+  M1 cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps fails alone too
+  M1 cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change fails alone too
+  M1: killed by 4 PR test(s) and 2 review-only edge test(s)
+    killer cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties :: thread 'cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties' (23) panicked at crates/network/src/cobalt_v2/tests.rs:2457:5: assertion `left == right` failed left: 637000 right: 112309 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    killer cobalt_v2::tests::followup_955_1_only_members_get_k_scaled_allowance :: thread 'cobalt_v2::tests::followup_955_1_only_members_get_k_scaled_allowance' (37) panicked at crates/network/src/cobalt_v2/tests.rs:2745:5: assertion failed: a.peers[&member_addr].charges.score <= 512_000
+    killer cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally :: thread 'cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally' (42) panicked at crates/network/src/cobalt_v2/tests.rs:2911:5: assertion `left == right` failed left: 600000 right: 105786
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale' (131) panicked at crates/network/src/cobalt_v2/tests.rs:3179:9: assertion `left == right` failed left: 2904000 right: 512000
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps' (132) panicked at crates/network/src/cobalt_v2/tests.rs:3211:9: assertion `left == right` failed left: 601000 right: 105962
+    killer cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change :: thread 'cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change' (174) panicked at crates/network/src/cobalt_v2/tests.rs:2649:5: assertion `left == right` failed left: 601000 right: 105962
+CHECK ok   M1 reverted
+CHECK ok   M1: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M2: update_config: downward rescale rounds the remainder down (floor) instead of up (div_ceil)
+CHECK ok   M2 applied to crates/network/src/cobalt_v2.rs:219 (exactly one occurrence replaced)
+  diff | -                .saturating_add(r.saturating_mul(new_t).div_ceil(old_t));
+  diff | +                .saturating_add(r.saturating_mul(new_t) / old_t);
+  build M2: rc=0 wall=33s compiled=2
+CHECK ok   build M2 exits 0
+CHECK ok   build M2 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M2 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M2 test binary copied
+  run M2 cobalt_v2::: rc=101 wall=15s | test result: FAILED. 55 passed; 5 failed; 0 ignored; 0 measured; 23 filtered out; finished in 13.62s
+  M2 cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties fails alone too
+  M2 cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally fails alone too
+  M2 cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale fails alone too
+  M2 cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps fails alone too
+  M2 cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change fails alone too
+  M2: killed by 3 PR test(s) and 2 review-only edge test(s)
+    killer cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties :: thread 'cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties' (24) panicked at crates/network/src/cobalt_v2/tests.rs:2457:5: assertion `left == right` failed left: 112308 right: 112309 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    killer cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally :: thread 'cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally' (42) panicked at crates/network/src/cobalt_v2/tests.rs:2911:5: assertion `left == right` failed left: 105785 right: 105786
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale' (131) panicked at crates/network/src/cobalt_v2/tests.rs:3186:9: assertion `left == right` failed left: 512000 right: 512001
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps' (132) panicked at crates/network/src/cobalt_v2/tests.rs:3211:9: assertion `left == right` failed left: 105961 right: 105962
+    killer cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change :: thread 'cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change' (174) panicked at crates/network/src/cobalt_v2/tests.rs:2649:5: assertion `left == right` failed left: 105961 right: 105962
+CHECK ok   M2 reverted
+CHECK ok   M2: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M3: charge: drop at score == threshold (>= instead of >)
+CHECK ok   M3 applied to crates/network/src/cobalt_v2.rs:262 (exactly one occurrence replaced)
+  diff | -        if self.score > u128::from(cfg.drop_threshold) * 1000 {
+  diff | +        if self.score >= u128::from(cfg.drop_threshold) * 1000 {
+  build M3: rc=0 wall=34s compiled=2
+CHECK ok   build M3 exits 0
+CHECK ok   build M3 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M3 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M3 test binary copied
+  run M3 cobalt_v2::: rc=101 wall=75s | test result: FAILED. 53 passed; 7 failed; 0 ignored; 0 measured; 23 filtered out; finished in 74.12s
+  M3 cobalt_v2::tests::decay_is_independent_per_connection_with_subsecond_precision fails alone too
+  M3 cobalt_v2::tests::discarded_future_gossip_does_not_spend_the_connection_budget fails alone too
+  M3 cobalt_v2::tests::fresh_member_requests_exhaust_the_normal_inbound_budget fails alone too
+  M3 cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale fails alone too
+  M3 cobalt_v2::tests::stranger_points_follow_ip_until_sixty_seconds_but_members_are_independent fails alone too
+  M3 cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change fails alone too
+  M3 cobalt_v2::tests::unrequested_flood_and_invalid_signatures_drop_only_their_connection fails alone too
+  M3: killed by 6 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::decay_is_independent_per_connection_with_subsecond_precision :: thread 'cobalt_v2::tests::decay_is_independent_per_connection_with_subsecond_precision' (24) panicked at crates/network/src/cobalt_v2/tests.rs:45:9: assertion `left == right` failed left: ShouldDrop right: Keep note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    killer cobalt_v2::tests::discarded_future_gossip_does_not_spend_the_connection_budget :: thread 'cobalt_v2::tests::discarded_future_gossip_does_not_spend_the_connection_budget' (25) panicked at crates/network/src/cobalt_v2/tests.rs:1671:9: assertion `left == right` failed left: 1 right: 0
+    killer cobalt_v2::tests::fresh_member_requests_exhaust_the_normal_inbound_budget :: thread 'cobalt_v2::tests::fresh_member_requests_exhaust_the_normal_inbound_budget' (52) panicked at crates/network/src/cobalt_v2/tests.rs:92:9: transport did not progress
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e1_exact_budget_boundary_survives_downward_rescale' (133) panicked at crates/network/src/cobalt_v2/tests.rs:3175:13: assertion `left == right` failed left: ShouldDrop right: Keep
+    killer cobalt_v2::tests::stranger_points_follow_ip_until_sixty_seconds_but_members_are_independent :: thread 'cobalt_v2::tests::stranger_points_follow_ip_until_sixty_seconds_but_members_are_independent' (168) panicked at crates/network/src/cobalt_v2/tests.rs:92:9: transport did not progress
+    killer cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change :: thread 'cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change' (173) panicked at crates/network/src/cobalt_v2/tests.rs:2603:9: assertion `left == right` failed left: ShouldDrop right: Keep
+    killer cobalt_v2::tests::unrequested_flood_and_invalid_signatures_drop_only_their_connection :: thread 'cobalt_v2::tests::unrequested_flood_and_invalid_signatures_drop_only_their_connection' (179) panicked at crates/network/src/cobalt_v2/tests.rs:358:5: assertion `left == right` failed left: 2 right: 3
+CHECK ok   M3 reverted
+CHECK ok   M3: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M4: set_coin_participants: only view members get the K-scaled allowance
+CHECK ok   M4 applied to crates/network/src/cobalt_v2.rs:626 (exactly one occurrence replaced)
+  diff | -                || self.coin_participants.contains(&peer.id)
+  build M4: rc=0 wall=41s compiled=2
+CHECK ok   build M4 exits 0
+CHECK ok   build M4 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M4 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M4 test binary copied
+  run M4 cobalt_v2::: rc=101 wall=14s | test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 12.85s
+  M4 cobalt_v2::tests::review_edge_pr964::review_edge_e3_restart_setter_order_parity fails alone too
+  M4: killed by 0 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e3_restart_setter_order_parity :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e3_restart_setter_order_parity' (134) panicked at crates/network/src/cobalt_v2/tests.rs:3247:13: assertion `left == right` failed: coin_first=false left: 512 right: 2904 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  SURVIVES-PR-SUITE M4 at crates/network/src/cobalt_v2.rs:626
+CHECK ok   M4 reverted
+CHECK ok   M4: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M5: set_active_coin_keys: a K change rescales view members only (non-view coin participants skipped)
+CHECK ok   M5 applied to crates/network/src/cobalt_v2.rs:657 (exactly one occurrence replaced)
+  diff | -            if self.view_members.contains(&peer.id) || self.coin_participants.contains(&peer.id) {
+  diff | +            if self.view_members.contains(&peer.id) {
+  build M5: rc=0 wall=35s compiled=2
+CHECK ok   build M5 exits 0
+CHECK ok   build M5 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M5 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M5 test binary copied
+  run M5 cobalt_v2::: rc=101 wall=13s | test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 12.17s
+  M5 cobalt_v2::tests::review_edge_pr964::review_edge_e3_restart_setter_order_parity fails alone too
+  M5: killed by 0 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e3_restart_setter_order_parity :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e3_restart_setter_order_parity' (134) panicked at crates/network/src/cobalt_v2/tests.rs:3247:13: assertion `left == right` failed: coin_first=true left: 512 right: 2904 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+  SURVIVES-PR-SUITE M5 at crates/network/src/cobalt_v2.rs:657
+CHECK ok   M5 reverted
+CHECK ok   M5: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M6: set_active_coin_keys: K = 0 is not clamped to 1
+CHECK ok   M6 applied to crates/network/src/cobalt_v2.rs:648 (exactly one occurrence replaced)
+  diff | -        let active_coin_keys = active_coin_keys.max(1);
+  diff | +        let active_coin_keys = active_coin_keys;
+  build M6: rc=0 wall=32s compiled=2
+CHECK ok   build M6 exits 0
+CHECK ok   build M6 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M6 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M6 test binary copied
+  run M6 cobalt_v2::: rc=101 wall=18s | test result: FAILED. 58 passed; 2 failed; 0 ignored; 0 measured; 23 filtered out; finished in 16.87s
+  M6 cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps fails alone too
+  M6 cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change fails alone too
+  M6: killed by 1 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps :: thread 'cobalt_v2::tests::review_edge_pr964::review_edge_e2_k_removal_to_one_rescales_and_clamps' (132) panicked at crates/network/src/cobalt_v2/tests.rs:3206:9: assertion `left == right` failed left: 0 right: 1 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+    killer cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change :: thread 'cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change' (175) panicked at crates/network/src/cobalt_v2/tests.rs:2571:5: assertion `left == right` failed left: 0 right: 1
+CHECK ok   M6 reverted
+CHECK ok   M6: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M7: rescale_for_config: carried IP penalty rescaled only downward (upward transfer keeps the raw score)
+CHECK ok   M7 applied to crates/network/src/cobalt_v2.rs:235 (exactly one occurrence replaced)
+  diff | -        if self.score > 0 && old_t > 0 && new_t > 0 && new_t != old_t {
+  diff | +        if self.score > 0 && old_t > 0 && new_t > 0 && new_t < old_t {
+  diff | +            // review mutant M7
+  build M7: rc=0 wall=33s compiled=2
+CHECK ok   build M7 exits 0
+CHECK ok   build M7 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M7 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M7 test binary copied
+  run M7 cobalt_v2::: rc=101 wall=16s | test result: FAILED. 59 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 15.26s
+  M7 cobalt_v2::tests::review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning fails alone too
+  M7: killed by 1 PR test(s) and 0 review-only edge test(s)
+    killer cobalt_v2::tests::review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning :: thread 'cobalt_v2::tests::review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning' (125) panicked at crates/network/src/cobalt_v2/tests.rs:3100:5: assertion `left == right` failed: throwaway stranger on same IP must not launder coin holder penalty debt left: Keep right: ShouldDrop note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+CHECK ok   M7 reverted
+CHECK ok   M7: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+## C. controls: each edge test fails under at least one mutant
+CHECK ok   edge review_edge_e1_exact_budget_boundary_survives_downward_rescale fails under mutant(s): M1 M2 M3 
+CHECK ok   edge review_edge_e2_k_removal_to_one_rescales_and_clamps fails under mutant(s): M1 M2 M6 
+CHECK ok   edge review_edge_e3_restart_setter_order_parity fails under mutant(s): M4 M5 
+
+## D. workspace and binaries
+CHECK ok   mutant workspace identical to the edge workspace after all reverts
+  d7cecd434f18a6ea813869404e734dc7cbade08aaf39da363132fd4cc9e2bce2  ./edge
+
+RESULT fails=0
+exit=0

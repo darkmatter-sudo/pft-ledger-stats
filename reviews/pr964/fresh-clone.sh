@@ -22,7 +22,7 @@ HEAD=1e5eec933113491f38e8627f893045993298547b  # card head
 BASE=e066ca43528ac9e77a64a7e3576026af0212b0f9  # card base
 MERGE=5c500a6ae16cd13f1f40fc0e876cafd46164c79d # merge commit of the PR on main
 # recorded logs that must end 'RESULT fails=0'
-RECLOGS=${RECLOGS:-01-pins 02-map 03-build 04-redgreen 05-tests 06-mutants}
+RECLOGS=${RECLOGS:-01-pins 02-map 03-build 04-redgreen 05-tests 06-mutants 07-timing}
 for tool in git curl sha256sum awk sed grep diff python3 cmp comm sort; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
@@ -60,7 +60,7 @@ bundle_matches() { # <log>
   done
   echo "  $(basename "$1"): $n script hash(es) match"; [ $n -gt 0 ]
 }
-for log in 03-build 04-redgreen 05-tests 06-mutants; do
+for log in 03-build 04-redgreen 05-tests 06-mutants 07-timing; do
   check "logs/$log.log ran the scripts committed at PIN" bundle_matches "$D/logs/$log.log"
 done
 echo "\$ python3 -I $DIR/tables_pr964.py $DIR <tmp>/results.md"
@@ -86,7 +86,7 @@ over() { comm -12 <(p diff --name-only $BASE $HEAD | sort) <(p diff --name-only 
 check "every PR file is byte-identical at card head and merge commit" [ -z "$(over)" ]
 echo "  live refs/pull/964/head = $(anon_git ls-remote "$L1" refs/pull/964/head | cut -f1)"
 
-echo "## D. raw URLs pinned to $PIN (unauthenticated)"
+echo "## C. raw URLs pinned to $PIN (unauthenticated)"
 while read -r f; do
   code=$(curl -s -o "$WORK/raw.bin" -w '%{http_code}' "$RAW/$PIN/$DIR/$f")
   same=no; cmp -s "$WORK/raw.bin" "$D/$f" && same=identical
@@ -96,7 +96,7 @@ done < <(git -C "$D" ls-files)
 echo "# raw URLs checked: $(git -C "$D" ls-files | wc -l)"
 
 if [ -n "$REV" ]; then
-  echo "## E. PR #964 review $REV (unauthenticated)"
+  echo "## D. PR #964 review $REV (unauthenticated)"
   for u in "https://github.com/postfiatorg/postfiatl1v2/pull/964#pullrequestreview-$REV" \
            "https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/964/reviews/$REV"; do
     code=$(curl -s -o /dev/null -w '%{http_code}' "$u"); echo "$code $u"

@@ -1,0 +1,133 @@
+pr964 test-count stage - 2026-12-31T20:53:03Z
+head 1e5eec933113491f38e8627f893045993298547b | PR description GREEN block at 169512b2be820fa66a44f9d289dc329635d890bb
+bundle: tests.sh=3a066390a9747333
+60 s deadline binary (timing.sh): sha256 d5c46225c41c531a
+test container: --memory 4500m --memory-swap 4500m --cpus 3 --network none, timeout 2400s per suite run
+
+## 1. binaries (from build.sh) and container limits
+CHECK ok   binary head-network-lib present
+CHECK ok   binary head-cobalt-lib present
+CHECK ok   binary head-node-lib present
+CHECK ok   binary head-node-blocks present
+CHECK ok   binary head-node-catchup present
+CHECK ok   binary head-node-six_process present
+  6f057d40d108893039d733a3c1a7aaf6a57134126f097772845553dac6a5ac88  ./head-cobalt-lib
+  55e244d8e0bac6c4505ae62f3de26dbfe49fc4b793f3719450df7de90cc4f95f  ./head-network-lib
+  56656a0e1aa636b3c128cc89716a59c5cfbfb2ce821e0342b56a2e0b0fd39c0c  ./head-node-blocks
+  21a7fd4c997b9f678107fbb956fd17663e6fb7e2a50471ce2861dfe8ddb45016  ./head-node-catchup
+  67861eb5bc14dcb9ac20f5791e2681fee9cff83fae2bd2f72ef99f30dd78330e  ./head-node-lib
+  352ea0ba8e6ae6c7f3c0cc09a1a9e7b3acdbe50123df004ff4a8906fe78d6f0e  ./head-node-six_process
+CHECK ok   claim commit 169512b2be820fa66a44f9d289dc329635d890bb present in the clone
+CHECK ok   claim commit is an ancestor of head
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 network=lo 
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+CHECK ok   only the loopback interface (--network none)
+
+## 2. suites at head
+net: head-network-lib lists 57 tests under 'cobalt_v2::'
+CHECK ok   net: lists > 0 tests
+  net: rc=0 wall=12s | test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 10.84s
+CHECK ok   net: passed 57 + timing-only 0 = listed 57
+CHECK ok   net: 0 failures other than timing-only (0)
+CHECK ok   net: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+    added after claim | cobalt_v2::tests::followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+    added after claim | cobalt_v2::tests::review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance
+    added after claim | cobalt_v2::tests::review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect
+    added after claim | cobalt_v2::tests::review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning
+    removed after claim | followup_955_2_multi_subset_and_five_round_catchup_hits_queue_depth_64
+  net: PR claim 54 at 169512b2; added after claim 4; removed after claim 1; head lists 57
+CHECK ok   net: claim 54 + added 4 - removed 1 = head list 57
+net-all: head-network-lib lists 80 tests under '<all>'
+CHECK ok   net-all: lists > 0 tests
+  net-all: rc=101 wall=12s | test result: FAILED. 79 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.43s
+    test cobalt_v2::tests::followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit ... FAILED
+    wall-clock assertion: cobalt_v2::tests::followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit | transport did not progress (5 s deadline in until(), crates/network/src/cobalt_v2/tests.rs:92:9)
+    re-run alone, try 1/3: rc=0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished in 10.11s
+    TIMING-ONLY net-all cobalt_v2::tests::followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+CHECK ok   net-all: passed 79 + timing-only 1 = listed 80
+CHECK ok   net-all: 0 failures other than timing-only (0)
+CHECK ok   net-all: suite exit 0, or every failure is timing-only (rc=101 failed=1 timing-only=1)
+cobalt: head-cobalt-lib lists 303 tests under 'v2::'
+CHECK ok   cobalt: lists > 0 tests
+  cobalt: rc=0 wall=222s | test result: ok. 303 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 221.69s
+CHECK ok   cobalt: passed 303 + timing-only 0 = listed 303
+CHECK ok   cobalt: 0 failures other than timing-only (0)
+CHECK ok   cobalt: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+    added after claim | v2::blocks_tests::followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks
+    added after claim | v2::blocks_tests::review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay
+    added after claim | v2::blocks_tests::review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes
+    added after claim | v2::slots_tests::review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt
+    added after claim | v2::slots_tests::review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity
+    added after claim | v2::slots_tests::review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune
+    added after claim | v2::slots_tests::review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range
+    added after claim | v2::slots_tests::sync_tests::dropping_last_non_empty_check_compacts_orphaned_fetched_amendment
+    added after claim | v2::slots_tests::sync_tests::final_matches_o1_equals_naive_across_list_ratify_orders_mismatch_rollback_and_restart
+    added after claim | v2::slots_tests::sync_tests::noop_mark_block_final_and_prune_do_zero_rebuilds_and_zero_verifies
+    added after claim | v2::slots_tests::sync_tests::prune_finalized_advancing_only_checks_through_skips_rebuild_and_matches_cold_recovery
+    added after claim | v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop
+    added after claim | v2::slots_tests::sync_tests::prune_work_per_block_is_zero_sig_checks_at_0_50_100_slots_and_survives_mid_prune_restart
+    added after claim | v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery
+    removed after claim | followup_956_2_in_force_step_rule_prevents_4_to_8_to_16_in_one_block
+  cobalt: PR claim 290 at 169512b2; added after claim 14; removed after claim 1; head lists 303
+CHECK ok   cobalt: claim 290 + added 14 - removed 1 = head list 303
+cobalt-all: head-cobalt-lib lists 413 tests under '<all>'
+CHECK ok   cobalt-all: lists > 0 tests
+  cobalt-all: rc=0 wall=232s | test result: ok. 413 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 231.81s
+CHECK ok   cobalt-all: passed 413 + timing-only 0 = listed 413
+CHECK ok   cobalt-all: 0 failures other than timing-only (0)
+CHECK ok   cobalt-all: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+runtime: head-node-lib lists 54 tests under 'cobalt_v2_runtime'
+CHECK ok   runtime: lists > 0 tests
+  runtime: rc=0 wall=23s | test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 22.96s
+CHECK ok   runtime: passed 54 + timing-only 0 = listed 54
+CHECK ok   runtime: 0 failures other than timing-only (0)
+CHECK ok   runtime: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+    added after claim | cobalt_v2_runtime::tests::failed_prune_commit_halts_without_mutating_engine_or_disconnecting_peers
+    added after claim | cobalt_v2_runtime::tests::noop_mark_block_final_and_prune_skip_disk_commit
+    added after claim | cobalt_v2_runtime::tests::per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book
+    added after claim | cobalt_v2_runtime::tests::restart_with_deferred_late_proof_before_check_preserves_proof_across_in_place_prune
+    added after claim | cobalt_v2_runtime::tests::review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune
+  runtime: PR claim 49 at 169512b2; added after claim 5; removed after claim 0; head lists 54
+CHECK ok   runtime: claim 49 + added 5 - removed 0 = head list 54
+blocks: head-node-blocks lists 18 tests under '<all>'
+CHECK ok   blocks: lists > 0 tests
+  blocks: rc=0 wall=24s | test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.00s
+CHECK ok   blocks: passed 18 + timing-only 0 = listed 18
+CHECK ok   blocks: 0 failures other than timing-only (0)
+CHECK ok   blocks: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+    added after claim | review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart
+  blocks: PR claim 17 at 169512b2; added after claim 1; removed after claim 0; head lists 18
+CHECK ok   blocks: claim 17 + added 1 - removed 0 = head list 18
+catchup: head-node-catchup lists 1 tests under '<all>'
+CHECK ok   catchup: lists > 0 tests
+  catchup: rc=0 wall=15s | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.18s
+CHECK ok   catchup: passed 1 + timing-only 0 = listed 1
+CHECK ok   catchup: 0 failures other than timing-only (0)
+CHECK ok   catchup: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+  catchup: PR claim 1 at 169512b2; added after claim 0; removed after claim 0; head lists 1
+CHECK ok   catchup: claim 1 + added 0 - removed 0 = head list 1
+six_process: head-node-six_process lists 7 tests under '<all>'
+CHECK ok   six_process: lists > 0 tests
+  six_process: rc=0 wall=90s | test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 89.17s
+CHECK ok   six_process: passed 7 + timing-only 0 = listed 7
+CHECK ok   six_process: 0 failures other than timing-only (0)
+CHECK ok   six_process: suite exit 0, or every failure is timing-only (rc=0 failed=0 timing-only=0)
+  six_process: PR claim 7 at 169512b2; added after claim 0; removed after claim 0; head lists 7
+CHECK ok   six_process: claim 7 + added 0 - removed 0 = head list 7
+
+## 3. count table
+  suite        binary                 filter             listed  passed  failed  timing_only  pr_claim  added_after_claim  removed_after_claim  wall_s
+  net          head-network-lib       cobalt_v2::        57      57      0       0            54        4                  1                    12
+  net-all      head-network-lib       -                  80      79      1       1            -         0                  0                    12
+  cobalt       head-cobalt-lib        v2::               303     303     0       0            290       14                 1                    222
+  cobalt-all   head-cobalt-lib        -                  413     413     0       0            -         0                  0                    232
+  runtime      head-node-lib          cobalt_v2_runtime  54      54      0       0            49        5                  0                    23
+  blocks       head-node-blocks       -                  18      18      0       0            17        1                  0                    24
+  catchup      head-node-catchup      -                  1       1       0       0            1         0                  0                    15
+  six_process  head-node-six_process  -                  7       7       0       0            7         0                  0                    90
+  counts.tsv sha256 85ee363feaba0486430d5b49985e3b43fb80487f99c8a8cf5c896c06d2e5b013
+
+RESULT fails=0
+exit=0

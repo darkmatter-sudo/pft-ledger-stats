@@ -135,6 +135,10 @@ def counts(text):
     return out
 
 
+def edge_no(name):
+    return int(re.match(r"review_edge_e(\d+)_", name).group(1))
+
+
 def mutants(text):
     whys, kills, edges, controls = {}, {}, {}, {}
     surv_pr, surv_all = set(), set()
@@ -151,10 +155,11 @@ def mutants(text):
         m = re.match(r"^  SURVIVES-ALL (M\d+) ", ln)
         if m:
             surv_all.add(m.group(1))
-        m = re.match(r"^CHECK (ok  |FAIL) edge (E\d+) passes at head$", ln)
+        # mutants.sh names edge tests in full: review_edge_e<N>_<what>
+        m = re.match(r"^CHECK (ok  |FAIL) edge (review_edge_e\d+_\w+) passes at head$", ln)
         if m:
             edges[m.group(2)] = m.group(1).strip()
-        m = re.match(r"^CHECK (ok  |FAIL) edge (E\d+) fails under mutant\(s\): (.*)$", ln)
+        m = re.match(r"^CHECK (ok  |FAIL) edge (review_edge_e\d+_\w+) fails under mutant\(s\): (.*)$", ln)
         if m:
             controls[m.group(2)] = (m.group(1).strip(), m.group(3).strip() or "none")
     check(
@@ -165,9 +170,10 @@ def mutants(text):
         bool(whys) and set(whys) == set(kills), "mutants log: %d mutants, each with a kill line" % len(whys)
     )
     out = ["| Edge test | At head | Fails under (control) |", "| --- | --- | --- |"]
-    for e in sorted(edges, key=lambda s: int(s[1:])):
+    for e in sorted(edges, key=edge_no):
         out.append(
-            "| %s | %s | %s |" % (e, "PASS" if edges[e] == "ok" else "FAIL", controls.get(e, ("", "-"))[1])
+            "| E%d `%s` | %s | %s |"
+            % (edge_no(e), e, "PASS" if edges[e] == "ok" else "FAIL", controls.get(e, ("", "-"))[1])
         )
     out += [
         "",

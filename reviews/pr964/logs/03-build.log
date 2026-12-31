@@ -1,0 +1,128 @@
+pr964 build stage - 2026-12-31T16:12:01Z
+head 1e5eec933113491f38e8627f893045993298547b
+card base e066ca43528ac9e77a64a7e3576026af0212b0f9 (base builds: redgreen.sh)
+bundle: build.sh=47d865236e9210ff
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, image rust:1.95.0-bookworm sha256:6258907abe69
+build container: --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1, debuginfo 0, --network none
+
+## 1. pin and workspace
+CHECK ok   both card pins present in the clone
+CHECK ok   merge-base(head, base) = base
+head workspace: 1e5eec933113491f38e8627f893045993298547b 2026-12-31T13:37:27+00:00 cobalt v2: address PR #964 third-reading review (block PQ order, remove final-block withdrawal, refuse v4)
+  toolchain file | [toolchain]
+  toolchain file | channel = "1.95.0"
+  toolchain file | profile = "minimal"
+  toolchain file | components = ["clippy", "rustfmt"]
+
+## 2. toolchain install + cargo fetch --locked (network, head workspace)
+fetch rc=0 (411 lines)
+    Downloaded wasm-bindgen-shared v0.2.126
+    Downloaded unicode-ident v1.0.27
+    Downloaded aws-lc-sys v0.46.0
+  rustc 1.95.0 (59807616e 2026-04-14)
+  binary: rustc
+  commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+  commit-date: 2026-04-14
+  host: x86_64-unknown-linux-gnu
+  release: 1.95.0
+  LLVM version: 22.1.2
+  cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CHECK ok   offline toolchain present and dependencies fetched (--locked --offline)
+
+## 3. container limits read back from inside a build container
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 nproc=4
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0 (--memory-swap = --memory)
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+
+## 3b. format and lint checks at head (description: fmt exit 0, clippy -D warnings)
+cargo fmt --all -- --check: rc=0 (208 output lines)
+  Warning: can't set `indent_style = Block`, unstable features are only available in nightly channel.
+  Warning: can't set `wrap_comments = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_code_in_doc_comments = true`, unstable features are only available in nightly channel.
+  Warning: can't set `doc_comment_code_block_width = 100`, unstable features are only available in nightly channel.
+  Warning: can't set `comment_width = 80`, unstable features are only available in nightly channel.
+  Warning: can't set `normalize_comments = false`, unstable features are only available in nightly channel.
+  Warning: can't set `normalize_doc_attributes = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_strings = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_macro_matchers = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_macro_bodies = true`, unstable features are only available in nightly channel.
+  Warning: can't set `skip_macro_invocations = MacroSelectors([])`, unstable features are only available in nightly channel.
+  Warning: can't set `hex_literal_case = Preserve`, unstable features are only available in nightly channel.
+  Warning: can't set `empty_item_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `struct_lit_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `fn_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `where_single_line = false`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_indent = Block`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_layout = Mixed`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_granularity = Preserve`, unstable features are only available in nightly channel.
+  Warning: can't set `group_imports = Preserve`, unstable features are only available in nightly channel.
+CHECK ok   head: cargo fmt --all -- --check passes
+cargo clippy (4 touched crates, --lib --tests): rc=0 wall=859s warnings=0 errors=0
+      Checking tempfile v3.27.0
+      Finished `dev` profile [unoptimized] target(s) in 14m 17s
+CHECK ok   head: cargo clippy -p postfiat-network -p postfiat-consensus-cobalt -p postfiat-node -p postfiat-storage --lib --tests -- -D warnings exits 0
+CHECK ok   clippy checked postfiat-network (fresh target dir)
+CHECK ok   clippy checked postfiat-consensus-cobalt (fresh target dir)
+CHECK ok   clippy checked postfiat-node (fresh target dir)
+CHECK ok   clippy checked postfiat-storage (fresh target dir)
+
+## build head/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build head/network-lib: rc=0 wall=212s compiled=74
+CHECK ok   head/network-lib test binary built
+CHECK ok   head/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   head/network-lib test binary copied
+
+## build head/cobalt-lib: cargo test -p postfiat-consensus-cobalt --lib --locked --offline --no-run
+build head/cobalt-lib: rc=0 wall=175s compiled=10
+CHECK ok   head/cobalt-lib test binary built
+CHECK ok   head/cobalt-lib build compiled postfiat-consensus-cobalt (not served stale)
+CHECK ok   head/cobalt-lib test binary copied
+
+## build head/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build head/node-lib: rc=0 wall=1151s compiled=260
+CHECK ok   head/node-lib test binary built
+CHECK ok   head/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   head/node-lib test binary copied
+
+## build head/node-blocks: cargo test -p postfiat-node --test cobalt_v2_blocks --locked --offline --no-run
+build head/node-blocks: rc=0 wall=289s compiled=1
+CHECK ok   head/node-blocks test binary built
+CHECK ok   head/node-blocks build compiled postfiat-node (not served stale)
+CHECK ok   head/node-blocks test binary copied
+
+## build head/node-catchup: cargo test -p postfiat-node --test cobalt_v2_catchup --locked --offline --no-run
+build head/node-catchup: rc=0 wall=5s compiled=1
+CHECK ok   head/node-catchup test binary built
+CHECK ok   head/node-catchup build compiled postfiat-node (not served stale)
+CHECK ok   head/node-catchup test binary copied
+
+## build head/node-six_process: cargo test -p postfiat-node --test cobalt_v2_six_process --locked --offline --no-run
+build head/node-six_process: rc=0 wall=9s compiled=1
+CHECK ok   head/node-six_process test binary built
+CHECK ok   head/node-six_process build compiled postfiat-node (not served stale)
+CHECK ok   head/node-six_process test binary copied
+
+## 4. test binaries list the expected tests
+  head-network-lib lists 57 tests under 'cobalt_v2::'
+CHECK ok   head-network-lib is a test binary with tests under 'cobalt_v2::'
+  head-cobalt-lib lists 303 tests under 'v2::'
+CHECK ok   head-cobalt-lib is a test binary with tests under 'v2::'
+  head-node-lib lists 54 tests under 'cobalt_v2_runtime::'
+CHECK ok   head-node-lib is a test binary with tests under 'cobalt_v2_runtime::'
+  head-node-blocks lists 18 tests under ''
+CHECK ok   head-node-blocks is a test binary with tests under ''
+  head-node-catchup lists 1 tests under ''
+CHECK ok   head-node-catchup is a test binary with tests under ''
+  head-node-six_process lists 7 tests under ''
+CHECK ok   head-node-six_process is a test binary with tests under ''
+
+## 5. binary hashes
+  6f057d40d108893039d733a3c1a7aaf6a57134126f097772845553dac6a5ac88  ./head-cobalt-lib
+  55e244d8e0bac6c4505ae62f3de26dbfe49fc4b793f3719450df7de90cc4f95f  ./head-network-lib
+  56656a0e1aa636b3c128cc89716a59c5cfbfb2ce821e0342b56a2e0b0fd39c0c  ./head-node-blocks
+  21a7fd4c997b9f678107fbb956fd17663e6fb7e2a50471ce2861dfe8ddb45016  ./head-node-catchup
+  67861eb5bc14dcb9ac20f5791e2681fee9cff83fae2bd2f72ef99f30dd78330e  ./head-node-lib
+  352ea0ba8e6ae6c7f3c0cc09a1a9e7b3acdbe50123df004ff4a8906fe78d6f0e  ./head-node-six_process
+
+RESULT fails=0

@@ -44,8 +44,8 @@ COUNTS = (
 )
 
 MUTLOG = """pr964 edge and mutant stage - 2026-01-01T00:00:00Z
-CHECK ok   edge E1 passes at head
-CHECK ok   edge E2 passes at head
+CHECK ok   edge review_edge_e1_exact_budget_boundary passes at head
+CHECK ok   edge review_edge_e2_k_removal_to_one passes at head
 
 ### M1: drop the members-only guard
   M1: killed by 2 PR test(s) and 1 review-only edge test(s)
@@ -55,8 +55,8 @@ CHECK ok   edge E2 passes at head
   SURVIVES-PR-SUITE M2 at src/a.rs:5
 
 ## C. controls
-CHECK ok   edge E1 fails under mutant(s): M1
-CHECK ok   edge E2 fails under mutant(s): M2
+CHECK ok   edge review_edge_e1_exact_budget_boundary fails under mutant(s): M1\x20
+CHECK ok   edge review_edge_e2_k_removal_to_one fails under mutant(s): M2\x20
 """
 
 
@@ -117,7 +117,12 @@ def test_control_count_arithmetic_fails(tmp_path):
 
 def test_control_edge_without_control_line_fails(tmp_path):
     r = run(
-        folder(tmp_path, mutlog=MUTLOG.replace("CHECK ok   edge E2 fails under mutant(s): M2\n", "")),
+        folder(
+            tmp_path,
+            mutlog=MUTLOG.replace(
+                "CHECK ok   edge review_edge_e2_k_removal_to_one fails under mutant(s): M2 \n", ""
+            ),
+        ),
         tmp_path / "o.md",
     )
     assert r.returncode == 1
@@ -127,7 +132,24 @@ def test_control_edge_without_control_line_fails(tmp_path):
 def test_mutant_parser_reads_survivors():
     md = "\n".join(t.mutants(MUTLOG))
     assert "| M1 | drop the members-only guard | 2 | 1 | no |" in md
-    assert "| E2 | PASS | M2 |" in md
+    assert "| E2 `review_edge_e2_k_removal_to_one` | PASS | M2 |" in md
+
+
+def test_control_short_edge_name_is_not_counted():
+    # the 06-mutants.log shape is the full test name; a bare 'E1' must not be mistaken for an edge line
+    log = MUTLOG.replace("edge review_edge_e1_exact_budget_boundary passes", "edge E1 passes")
+    md = "\n".join(t.mutants(log))
+    assert "`review_edge_e1_exact_budget_boundary` | PASS" not in md
+    assert "`review_edge_e2_k_removal_to_one` | PASS" in md
+
+
+def test_committed_folder_builds_clean():
+    # guards against fixture drift: the real committed stage outputs must pass every check
+    folder_dir = os.path.dirname(HERE)
+    assert os.path.exists(os.path.join(folder_dir, "logs", "06-mutants.log"))
+    r = subprocess.run([sys.executable, "-I", SCRIPT, folder_dir, os.devnull], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
+    assert "RESULT fails=0" in r.stdout
 
 
 def test_timing_rows_are_green_and_footnoted(tmp_path):

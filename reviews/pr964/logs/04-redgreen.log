@@ -1,0 +1,178 @@
+pr964 red-green stage - 2026-12-31T20:16:48Z
+head 1e5eec933113491f38e8627f893045993298547b
+base e066ca43528ac9e77a64a7e3576026af0212b0f9
+bundle: redgreen.sh=e49ebcf41e3e8b10 splice.py=4c5cbcd88939c9c0
+head binaries: head-network-lib=55e244d8e0bac6c4 head-cobalt-lib=6f057d40d1088930 head-node-lib=67861eb5bc14dcb9 head-node-blocks=56656a0e1aa636b3 
+builds: --network none --memory 4500m --memory-swap 4500m --cpus 3 CARGO_BUILD_JOBS=1; test runs --cpus 2
+test container cgroup readback: memory.max memory.swap.max cpu.max = 4718592000 0 200000 100000 
+
+## 1. workspaces and the test items the PR adds or changes
+CHECK ok   head workspace is the card head
+CHECK ok   net: list = every fn head adds to crates/network/src/cobalt_v2/tests.rs (6 new)
+CHECK ok   blk: list = every fn head adds to crates/consensus_cobalt/src/v2/blocks_tests.rs (4 new)
+CHECK ok   slt: list = every fn head adds to crates/consensus_cobalt/src/v2/slots_tests.rs (6 new)
+CHECK ok   hov: list = every fn head adds to crates/consensus_cobalt/src/v2/handover_tests.rs (1 new)
+CHECK ok   rt: list = every fn head adds to crates/node/src/cobalt_v2_runtime.rs (1 new)
+CHECK ok   it: list = every fn head adds to crates/node/tests/cobalt_v2_blocks.rs (1 new)
+CHECK ok   20 test items in total
+changed (not added) test at base: connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+introducing commit per item (git log -S 'fn NAME(' base..head, oldest first):
+  followup_955_1_only_members_get_k_scaled_allowance <- 169512b2b cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+  followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit <- 4a1a766dc cobalt v2: fix block-commit activation halt, coin-participant scaling, and unified PQ quota rules
+  followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally <- 169512b2b cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+  review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance <- 4a1a766dc cobalt v2: fix block-commit activation halt, coin-participant scaling, and unified PQ quota rules
+  review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect <- 7ea1f936e cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+  review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning <- 7ea1f936e cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+  followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation <- 169512b2b cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+  followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks <- 1e5eec933 cobalt v2: address PR #964 third-reading review (block PQ order, remove final-block withdrawal, refuse v4)
+  review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay <- 4a1a766dc cobalt v2: fix block-commit activation halt, coin-participant scaling, and unified PQ quota rules
+  review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes <- 1e5eec933 cobalt v2: address PR #964 third-reading review (block PQ order, remove final-block withdrawal, refuse v4)
+  followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value <- 169512b2b cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+  followup_956_3_out_of_range_ratified_setting_sets_rules_known_false <- 169512b2b cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+  review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt <- 4a1a766dc cobalt v2: fix block-commit activation halt, coin-participant scaling, and unified PQ quota rules
+  review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity <- 7ea1f936e cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+  review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune <- 7ea1f936e cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+  review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range <- 7ea1f936e cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+  followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty <- 169512b2b cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+  connection_point_allowances_scale_with_active_coin_keys_removal_and_restart <- (exists at base; body changed in base..head)
+  review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune <- 7ea1f936e cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+  review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart <- 1e5eec933 cobalt v2: address PR #964 third-reading review (block PQ order, remove final-block withdrawal, refuse v4)
+
+## 2. base + spliced PR tests, dropping items that do not compile at base
+  ADDED followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation
+  ADDED followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks
+  ADDED review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay
+  ADDED review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes
+  ADDED followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+  ADDED review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart
+  ADDED followup_955_1_only_members_get_k_scaled_allowance
+  ADDED followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+  ADDED followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally
+  ADDED review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance
+  ADDED review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect
+  ADDED review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning
+  REPLACED connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+  ADDED review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune
+  ADDED followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value
+  ADDED followup_956_3_out_of_range_ratified_setting_sets_rules_known_false
+  ADDED review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt
+  ADDED review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity
+  ADDED review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune
+  ADDED review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range
+build basered-network-lib-r1: rc=101 wall=40s compiled=2
+CHECK ok   build basered-network-lib-r1 compiled postfiat-network from this workspace
+  COMPILE-RED at base: review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance (round 1): error[E0599]: no method named `set_coin_participants` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope (crates/network/src/cobalt_v2/tests.rs:2862:14)
+  COMPILE-RED at base: review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect (round 1): error[E0599]: no method named `set_coin_participants` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope (crates/network/src/cobalt_v2/tests.rs:2921:14)
+  COMPILE-RED at base: review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning (round 1): error[E0599]: no method named `set_coin_participants` found for struct `cobalt_v2::CobaltV2Transport<'a>` in the current scope (crates/network/src/cobalt_v2/tests.rs:3025:11)
+round 1 network-lib: 5 rendered error headlines; mapped to items: review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning
+CHECK ok   round 1 network-lib: every compile error lies inside a spliced test item
+build basered-cobalt-lib-r1: rc=101 wall=24s compiled=1
+CHECK ok   build basered-cobalt-lib-r1 compiled postfiat-consensus-cobalt from this workspace
+  COMPILE-RED at base: review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes (round 1): error[E0599]: no method named `mark_block_final_at` found for struct `slots::SlotsEngine<'a>` in the current scope (crates/consensus_cobalt/src/v2/blocks_tests.rs:2867:10)
+  COMPILE-RED at base: followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value (round 1): error[E0560]: struct `slots::GenesisConfig` has no field named `find_delay_ms` (crates/consensus_cobalt/src/v2/slots_tests.rs:5754:9)
+  COMPILE-RED at base: review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt (round 1): error[E0599]: no method named `is_empty` found for unit type `()` in the current scope (crates/consensus_cobalt/src/v2/slots_tests.rs:6052:19)
+  COMPILE-RED at base: review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity (round 1): error[E0599]: no method named `is_empty` found for unit type `()` in the current scope (crates/consensus_cobalt/src/v2/slots_tests.rs:6172:22)
+  COMPILE-RED at base: review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune (round 1): error[E0599]: no method named `active_coin_participants` found for struct `slots::SlotsEngine<'a>` in the current scope (crates/consensus_cobalt/src/v2/slots_tests.rs:6293:13)
+  COMPILE-RED at base: followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty (round 1): error[E0599]: no method named `active_mut` found for struct `start_state::CobaltState` in the current scope (crates/consensus_cobalt/src/v2/handover_tests.rs:5276:10)
+round 1 cobalt-lib: 17 rendered error headlines; mapped to items: review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+CHECK ok   round 1 cobalt-lib: every compile error lies inside a spliced test item
+build basered-node-lib-r1: rc=101 wall=545s compiled=7
+CHECK ok   build basered-node-lib-r1 compiled postfiat-network from this workspace
+CHECK ok   build basered-node-lib-r1 compiled postfiat-consensus-cobalt from this workspace
+CHECK ok   build basered-node-lib-r1 compiled postfiat-node from this workspace
+  COMPILE-RED at base: connection_point_allowances_scale_with_active_coin_keys_removal_and_restart (round 1): error[E0599]: no method named `active_coin_participants` found for struct `SlotsEngine<'a>` in the current scope (crates/node/src/cobalt_v2_runtime.rs:5023:14)
+  COMPILE-RED at base: review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune (round 1): error[E0599]: no method named `active_coin_participants` found for struct `SlotsEngine<'a>` in the current scope (crates/node/src/cobalt_v2_runtime.rs:5669:14)
+round 1 node-lib: 7 rendered error headlines; mapped to items: connection_point_allowances_scale_with_active_coin_keys_removal_and_restart review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune
+CHECK ok   round 1 node-lib: every compile error lies inside a spliced test item
+build basered-node-blocks-r1: rc=0 wall=681s compiled=7
+CHECK ok   build basered-node-blocks-r1 compiled postfiat-network from this workspace
+CHECK ok   build basered-node-blocks-r1 compiled postfiat-consensus-cobalt from this workspace
+CHECK ok   build basered-node-blocks-r1 compiled postfiat-node from this workspace
+build basered-network-lib-r2: rc=0 wall=31s compiled=2
+CHECK ok   build basered-network-lib-r2 compiled postfiat-network from this workspace
+build basered-cobalt-lib-r2: rc=0 wall=43s compiled=1
+CHECK ok   build basered-cobalt-lib-r2 compiled postfiat-consensus-cobalt from this workspace
+build basered-node-lib-r2: rc=0 wall=706s compiled=7
+CHECK ok   build basered-node-lib-r2 compiled postfiat-network from this workspace
+CHECK ok   build basered-node-lib-r2 compiled postfiat-consensus-cobalt from this workspace
+CHECK ok   build basered-node-lib-r2 compiled postfiat-node from this workspace
+CHECK ok   basered workspace builds after dropping compile-red items
+
+## 3. each PR test alone at base and at head
+result         base       head       test
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::followup_955_1_only_members_get_k_scaled_allowance
+    base: FAIL rc=101 thread 'cobalt_v2::tests::followup_955_1_only_members_get_k_scaled_allowance' (7) panicked at crates/network/src/cobalt_v2/tests.rs:2684:5: assertion `left == right` failed
+CHECK ok   head green: followup_955_1_only_members_get_k_scaled_allowance
+CHECK ok   base run found followup_955_1_only_members_get_k_scaled_allowance
+GREEN-AT-BASE  PASS       PASS       cobalt_v2::tests::followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+    base: PASS (try 3; earlier: try 1 5 s deadline; try 2 5 s deadline;)
+CHECK ok   head green: followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+CHECK ok   base run found followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+ASSERT-RED     FAIL       PASS       cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally
+    base: FAIL rc=101 thread 'cobalt_v2::tests::followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally' (8) panicked at crates/network/src/cobalt_v2/tests.rs:2836:5: assertion `left == right` failed
+CHECK ok   head green: followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally
+CHECK ok   base run found followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2::tests::review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance
+CHECK ok   head green: review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance
+CHECK ok   base run found review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2::tests::review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect
+CHECK ok   head green: review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect
+CHECK ok   base run found review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2::tests::review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning
+CHECK ok   head green: review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning
+CHECK ok   base run found review_964_r2_point2a_shared_ip_prevents_penalty_laundering_and_unbanning
+ASSERT-RED     FAIL       PASS       v2::blocks_tests::followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation
+    base: FAIL rc=101 thread 'v2::blocks_tests::followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation' (7) panicked at crates/consensus_cobalt/src/v2/blocks_tests.rs:2316:5: expected AbstainUnknownChange for (8, 1024), got Vote
+CHECK ok   head green: followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation
+CHECK ok   base run found followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation
+GREEN-AT-BASE  PASS       PASS       v2::blocks_tests::followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks
+CHECK ok   head green: followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks
+CHECK ok   base run found followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks
+ASSERT-RED     FAIL       PASS       v2::blocks_tests::review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay
+    base: FAIL rc=101 thread 'v2::blocks_tests::review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay' (7) panicked at crates/consensus_cobalt/src/v2/blocks_tests.rs:2654:5: assertion `left == right` failed: illegal 4 -> 16 step must be recorded in unknown_effective_changes after Block 1
+CHECK ok   head green: review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay
+CHECK ok   base run found review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay
+COMPILE-RED    COMPILE-RED PASS       v2::blocks_tests::review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes
+CHECK ok   head green: review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes
+CHECK ok   base run found review_964_r3_point1_two_pq_changes_same_result_in_one_or_two_blocks_and_next_ten_votes
+COMPILE-RED    COMPILE-RED PASS       v2::slots_tests::followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value
+CHECK ok   head green: followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value
+CHECK ok   base run found followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value
+ASSERT-RED     FAIL       PASS       v2::slots_tests::followup_956_3_out_of_range_ratified_setting_sets_rules_known_false
+    base: FAIL rc=101 thread 'v2::slots_tests::followup_956_3_out_of_range_ratified_setting_sets_rules_known_false' (7) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:5720:5: ratifying out-of-range P = 32 must set rules_known = false
+CHECK ok   head green: followup_956_3_out_of_range_ratified_setting_sets_rules_known_false
+CHECK ok   base run found followup_956_3_out_of_range_ratified_setting_sets_rules_known_false
+COMPILE-RED    COMPILE-RED PASS       v2::slots_tests::review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt
+CHECK ok   head green: review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt
+CHECK ok   base run found review_964_point1_mark_block_final_activates_queued_yes_without_prune_halt
+COMPILE-RED    COMPILE-RED PASS       v2::slots_tests::review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity
+CHECK ok   head green: review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity
+CHECK ok   base run found review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity
+COMPILE-RED    COMPILE-RED PASS       v2::slots_tests::review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune
+CHECK ok   head green: review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune
+CHECK ok   base run found review_964_r2_point2b_removed_coin_key_loses_allowance_on_final_block_before_prune
+ASSERT-RED     FAIL       PASS       v2::slots_tests::review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range
+    base: FAIL rc=101 thread 'v2::slots_tests::review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range' (7) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:5790:5: illegal 4 -> 16 PQ proof step must set rules_known = false in SlotState::apply
+CHECK ok   head green: review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range
+CHECK ok   base run found review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range
+COMPILE-RED    COMPILE-RED PASS       v2::handover_tests::followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+CHECK ok   head green: followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+CHECK ok   base run found followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+CHECK ok   head green: connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+CHECK ok   base run found connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+COMPILE-RED    COMPILE-RED PASS       cobalt_v2_runtime::tests::review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune
+CHECK ok   head green: review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune
+CHECK ok   base run found review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_before_prune
+GREEN-AT-BASE  PASS       PASS       review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart
+CHECK ok   head green: review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart
+CHECK ok   base run found review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart
+summary: ASSERT-RED 6; COMPILE-RED 11; GREEN-AT-BASE 3; 
+CHECK ok   every build recompiled the PR crates from its own workspace (0 stale)
+  ca79e93ead7ca24dc3dbe071509363fcfba4dc903786bda9d3e8375af98d113c  ./basered-cobalt-lib-r2
+  eea18019f749decbcd0848c347a73875e865a02ab21492137510285f6cb8be76  ./basered-network-lib-r2
+  1b36f2052978428ce03235d946d2a1355455df1c3adbf52beb6f7a7c1e7136b0  ./basered-node-blocks-r1
+  838567b91f6cc12c22a222d5b9ddb72c6b2e7bd9ae8f3800a9076cb1006d18e0  ./basered-node-lib-r2
+
+RESULT fails=0
+exit=0
