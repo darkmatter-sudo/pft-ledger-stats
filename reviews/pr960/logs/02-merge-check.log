@@ -1,0 +1,8 @@
+pr960 merge check - 2026-12-31T06:13:04Z
+$ curl -s https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/960 | jq state,merged,merged_at,merge_commit_sha,head.sha
+["closed",true,"2026-12-31T05:41:08Z","8287d3884db6763f35c2c62394a06934049b47aa","160571cfdf7ba13cf2ed31bfd8480b4934292ff5"]
+$ git diff --stat 160571cfdf7ba13cf2ed31bfd8480b4934292ff5 8287d3884db6763f35c2c62394a06934049b47aa -- benchmarks/cobalt-v2-load-2026-12-30 docs/evidence/cobalt-v2-load-2026-12-30.md crates/node/tests/cobalt_v2_load_benchmark.rs
+<empty>
+CHECK ok   the 19 PR files are identical at head 160571cfdf7ba13cf2ed31bfd8480b4934292ff5 and merge 8287d3884db6763f35c2c62394a06934049b47aa
+$ git log -1 --format='%H %P %s' 8287d3884db6763f35c2c62394a06934049b47aa
+8287d3884db6763f35c2c62394a06934049b47aa fb39b6bf83530ada2cf3a827e0a4b188f0be25e7 cobalt v2: reproducible 6-process load benchmark harness and Issue #925 Item #2 evidence (#960)
