@@ -1,0 +1,22 @@
+pr960 C397 targeted controls - 2026-12-31T06:25:28Z - pft-ledger-stats 6d51f03e2cbad858c8c9c6b6d381b6f04ce4ffe2
+$ sha256sum reviews/pr960/c397_control.py reviews/pr960/rederive.py
+761bb84bc8ab86edd8f4a706a29e1441f6144a6b5c4ebbdfc711224f73c607e3  reviews/pr960/c397_control.py
+7f4b8fa3a19dd87dff7b82c31abca81e93a60ee65a42b3c4cdc83f65b4305335  reviews/pr960/rederive.py
+$ git show 160571cfdf7ba13cf2ed31bfd8480b4934292ff5:<path> for the 17 benchmarks/cobalt-v2-load-2026-12-30/*.json and docs/evidence/cobalt-v2-load-2026-12-30.md -> <scratch>
+json files: 17; doc sha256 932f6efa3df2f7c46e308da64fbf48f78374efc9e868d12a0741676f31bdc7ec
+$ jq -c '[.fault_mode, [.validators[] | [.validator, .cobalt_ratified_slots]]]' <scratch>/json/fault_max_flood_20tps.json
+["MaxMessageFlood",[["validator-0",2],["validator-1",2],["validator-2",2],["validator-3",2],["validator-4",1],["validator-5",0]]]
+$ sed -n 56p <scratch>/doc.md
+| `fault_max_flood_20tps` | 7.78 -> 9.79 | 2500/2500/0/2500 (19.84) | 536 | 223 / 375 ms | 606.3 / 3176.7 ms | +12.7% / +19.2% | 112.9–118.2 s (23.8–25.3 s) | 72.7–108.6 MB (6.92 MB / 1223 KB) | 392 MB | 2 / 2 |
+$ python3 -I -B reviews/pr960/c397_control.py <scratch>/json <scratch>/doc.md reviews/pr960/data/pr962-body.md
+fault_mode='MaxMessageFlood'
+M0 ratified per validator [2, 2, 2, 2, 1, 0]: C397 doc:56 printed 2 derived 1 cls MISMATCH path fault_max_flood_20tps.validators[0..4].cobalt_ratified_slots min
+CHECK ok   M0 C397 = MISMATCH derived 1
+M1 ratified per validator [2, 2, 2, 2, 2, 0]: C397 doc:56 printed 2 derived 2 cls MATCH path fault_max_flood_20tps.validators[0..4].cobalt_ratified_slots min
+CHECK ok   M1 C397 = MATCH derived 2
+M2 ratified per validator [2, 2, 2, 2, 1, 7]: C397 doc:56 printed 2 derived 1 cls MISMATCH path fault_max_flood_20tps.validators[0..4].cobalt_ratified_slots min
+CHECK ok   M2 C397 = MISMATCH derived 1
+M3 ratified per validator [2, 2, 2, 0, 1, 0]: C397 doc:56 printed 2 derived 0 cls MISMATCH path fault_max_flood_20tps.validators[0..4].cobalt_ratified_slots min
+CHECK ok   M3 C397 = MISMATCH derived 0
+RESULT fails=0
+rc=0
