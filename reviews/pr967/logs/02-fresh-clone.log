@@ -1,0 +1,2119 @@
+pr967 fresh clone - 2026-12-31T14:08:55Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 65b68086d2a5ed574768d332e119297ca9d728b7
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 65b68086d2a5ed574768d332e119297ca9d728b7
+CHECK ok   HEAD = 65b68086d2a5ed574768d332e119297ca9d728b7
+$ (cd reviews/pr967 && sha256sum -c SHA256SUMS)
+README.md: OK
+claim-controls.tsv: OK
+claims.tsv: OK
+controls.tsv: OK
+data/review-6574574062.md: OK
+data/review-6574574062.meta: OK
+data/table.tsv: OK
+docclaims.py: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+pins.sh: OK
+review-run.sh: OK
+tokens.tsv: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh scratch)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr967/review-run.sh <tmp>/l1v2 <tmp>/scratch
+pr967 doc-vs-code review run - 2026-12-31T14:09:52Z
+host: Python 3.10.12 | git version 2.34.1
+scope: source-level only (git ls-tree/cat-file/grep/diff at the pins); no Rust build, no node, key or wallet
+bundle: a00dbe31d04ecbaa6cc220ae5766284d3624cfa23bee138fb3b045174a606111  pins.sh
+bundle: c8c0f060dd9c079a05030f1e090351cab6366951d4275af9936e88b12d0cc88f  docclaims.py
+bundle: 978aa7a55d5753456f369194f6552fb0cc4c78a0a719303ac5fcf4790e91d3d3  tokens.tsv
+bundle: 496c65d89819db1351c7adb06fe3da5614c9a3e1457abc23c58611d3ba3a515c  claims.tsv
+bundle: 9d9cf0fe1150c45632648abee5d0a3a5e828dcf348c0b8b46f2becea3d2cab25  controls.tsv
+bundle: a698f85c5e0a78e6ffc036d6227d452c83c0b286cb2944bfce28a8f42505740f  claim-controls.tsv
+
+## 1. pins (pins.sh)
+$ bash <bundle>/pins.sh <l1v2>
+pr967 pins - 2026-12-31T14:09:53Z
+card pins: head b0223ea76f157c931f1dcaae453e6783e06567e7 base e066ca43528ac9e77a64a7e3576026af0212b0f9 | PR #964 pin 1eec6da47d508b86de22c053d0563ce799e37740
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/heads/main refs/pull/967/head
+e066ca43528ac9e77a64a7e3576026af0212b0f9	refs/heads/main
+b0223ea76f157c931f1dcaae453e6783e06567e7	refs/pull/967/head
+CHECK ok   ls-remote returned PR head and main
+CHECK ok   card pins and the PR #964 pin fetched
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/pull/964/head
+1e5eec933113491f38e8627f893045993298547b refs/pull/964/head
+NOTE live PR #964 head is 1e5eec933113491f38e8627f893045993298547b (exclusion check stays at the pinned 1eec6da47d508b86de22c053d0563ce799e37740)
+CHECK ok   PR #964 pin descends from the card base
+$ gh pr view 967 -R postfiatorg/postfiatl1v2 --json state,headRefOid,baseRefOid,mergeCommit,mergedAt
+state=OPEN head=b0223ea76f157c931f1dcaae453e6783e06567e7 base=e066ca43528ac9e77a64a7e3576026af0212b0f9 merge=- mergedAt=-
+CHECK ok   gh pr view answered
+live PR head == card head
+$ git merge-base HEAD BASE
+e066ca43528ac9e77a64a7e3576026af0212b0f9
+CHECK ok   merge base == card base
+$ git log --format='%H %P %s' BASE..HEAD
+b0223ea76f157c931f1dcaae453e6783e06567e7 707f5cbf5c7885ccccdae306a2c6594750f02398 docs(cobalt-v2): address Triple-GO audit feedback on operator guide
+707f5cbf5c7885ccccdae306a2c6594750f02398 e066ca43528ac9e77a64a7e3576026af0212b0f9 docs(cobalt-v2): align operator procedure with merged main (#953, #955, #960, #962)
+$ git diff --stat BASE HEAD
+ docs/operations/cobalt-v2-operator.md | 96 +++++++++++++++++++++++++++--------
+ 1 file changed, 74 insertions(+), 22 deletions(-)
+CHECK ok   diffstat = 1 file (docs/operations/cobalt-v2-operator.md) +74 -22
+$ git log --format='%H %cI %s' BASE..MAIN -- docs/operations/cobalt-v2-operator.md   (main drift on the guide)
+(none)
+main commits since base: 0 (of which touching docs/operations/cobalt-v2-operator.md: 0)
+guide sha256 base 38bdbafbb8e8dd70578fb52267cbc3606afbf514096e57e58a9f3bde5313ae06
+guide sha256 head 7c68f4fa8048690987093a9ef11690a3db079c1b3dd31c6687f3bc9b0d1dfab5
+
+RESULT fails=0
+CHECK ok   pins.sh exit 0 (rc=0)
+
+## 2. every backticked token on added/changed guide lines (docclaims.py tokens tokens.tsv)
+$ python3 -I -B <bundle>/docclaims.py tokens <l1v2> <bundle>/tokens.tsv
+
+### docs/operations/cobalt-v2-operator.md:7 `StartContent` [ident]
+  def StartContent crates/consensus_cobalt/src/v2/wire.rs:919: pub struct StartContent {
+VERDICT MATCH L7 `StartContent`
+
+### docs/operations/cobalt-v2-operator.md:7 `SHARE` [frame]
+  frame name in docs/specs/cobalt-v2.md:167 @base: **(c) Signing.** A coin's tag names its run and round. Accept SHARE and COIN from the key's dealer and named holders even outside your trust
+VERDICT MATCH L7 `SHARE`
+
+### docs/operations/cobalt-v2-operator.md:7 `verify_start_shares` [ident]
+  def verify_start_shares crates/consensus_cobalt/src/v2/start_state.rs:194: pub fn verify_start_shares(
+VERDICT MATCH L7 `verify_start_shares`
+
+### docs/operations/cobalt-v2-operator.md:7 `crates/consensus_cobalt/src/v2/start_state.rs` [path]
+  file exists @base: crates/consensus_cobalt/src/v2/start_state.rs
+VERDICT MATCH L7 `crates/consensus_cobalt/src/v2/start_state.rs`
+
+### docs/operations/cobalt-v2-operator.md:7 `start_coin_tag` [ident]
+  def start_coin_tag crates/consensus_cobalt/src/v2/wire.rs:636: pub fn start_coin_tag(chain: &Chain, pk: &CoinKey) -> Digest {
+VERDICT MATCH L7 `start_coin_tag`
+
+### docs/operations/cobalt-v2-operator.md:7 `crates/consensus_cobalt/src/v2/wire.rs` [path]
+  file exists @base: crates/consensus_cobalt/src/v2/wire.rs
+VERDICT MATCH L7 `crates/consensus_cobalt/src/v2/wire.rs`
+
+### docs/operations/cobalt-v2-operator.md:7 `postfiat-testnet-1` [literal]
+  literal /"postfiat-testnet-1"/ @base crates/consensus_cobalt/src/v2/start_state.rs:155: chain.chain_id() == "postfiat-testnet-1"
+VERDICT MATCH L7 `postfiat-testnet-1`
+
+### docs/operations/cobalt-v2-operator.md:7 `require_all_start_shares` [ident]
+  def require_all_start_shares crates/consensus_cobalt/src/v2/start_state.rs:154: pub fn require_all_start_shares(chain: &Chain) -> bool {
+VERDICT MATCH L7 `require_all_start_shares`
+
+### docs/operations/cobalt-v2-operator.md:7 `validate_testnet_start_layout` [ident]
+  def validate_testnet_start_layout crates/consensus_cobalt/src/v2/start_state.rs:160: pub fn validate_testnet_start_layout(content: &StartContent) -> Result<(), Error> {
+VERDICT MATCH L7 `validate_testnet_start_layout`
+
+### docs/operations/cobalt-v2-operator.md:7 `t = 1` [literal]
+  literal /EssentialSubset::new\(all_six, 1, 5\)/ @base crates/consensus_cobalt/src/v2/start_state.rs:172: let expected = EssentialSubset::new(all_six, 1, 5)?;
+VERDICT MATCH L7 `t = 1`
+
+### docs/operations/cobalt-v2-operator.md:7 `q = 5` [literal]
+  literal /EssentialSubset::new\(all_six, 1, 5\)/ @base crates/consensus_cobalt/src/v2/start_state.rs:172: let expected = EssentialSubset::new(all_six, 1, 5)?;
+VERDICT MATCH L7 `q = 5`
+
+### docs/operations/cobalt-v2-operator.md:8 `CoinNodeConfig` [ident]
+  def CoinNodeConfig crates/node/src/cobalt_v2_runtime.rs:245: pub struct CoinNodeConfig {
+VERDICT MATCH L8 `CoinNodeConfig`
+
+### docs/operations/cobalt-v2-operator.md:8 `crates/node/src/cobalt_v2_runtime.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_runtime.rs
+VERDICT MATCH L8 `crates/node/src/cobalt_v2_runtime.rs`
+
+### docs/operations/cobalt-v2-operator.md:8 `CoinSecretStore` [ident]
+  def CoinSecretStore crates/node/src/cobalt_v2_coin_store.rs:22: pub struct CoinSecretStore {
+VERDICT MATCH L8 `CoinSecretStore`
+
+### docs/operations/cobalt-v2-operator.md:8 `crates/node/src/cobalt_v2_coin_store.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_coin_store.rs
+VERDICT MATCH L8 `crates/node/src/cobalt_v2_coin_store.rs`
+
+### docs/operations/cobalt-v2-operator.md:8 `CoinSecretStore::save` [member]
+  fn CoinSecretStore::save @base crates/node/src/cobalt_v2_coin_store.rs:33: pub fn save(&self, secrets: &LocalCoinSecrets) -> io::Result<()> { (in impl at crates/node/src/cobalt_v2_coin_store.rs:26)
+VERDICT MATCH L8 `CoinSecretStore::save`
+
+### docs/operations/cobalt-v2-operator.md:8 `cobalt-v2.coin-secrets` [literal]
+  literal /const NAME: &str = "cobalt-v2\.coin-secrets"/ @base crates/node/src/cobalt_v2_coin_store.rs:12: const NAME: &str = "cobalt-v2.coin-secrets";
+VERDICT MATCH L8 `cobalt-v2.coin-secrets`
+
+### docs/operations/cobalt-v2-operator.md:8 `PFT-COIN\x01` [literal]
+  literal /const MAGIC: &\[u8\] = b"PFT-COIN\\x01"/ @base crates/node/src/cobalt_v2_coin_store.rs:13: const MAGIC: &[u8] = b"PFT-COIN\x01";
+VERDICT MATCH L8 `PFT-COIN\x01`
+
+### docs/operations/cobalt-v2-operator.md:8 `0600` [literal]
+  literal /options\.mode\(0o600\)/ @base crates/node/src/cobalt_v2_coin_store.rs:61: options.mode(0o600);
+VERDICT MATCH L8 `0600`
+
+### docs/operations/cobalt-v2-operator.md:9 `CoinNodeConfig.specs` [member]
+  field CoinNodeConfig::specs @base crates/node/src/cobalt_v2_runtime.rs:246: pub specs: Vec<CoinKeySpec>, (in struct at crates/node/src/cobalt_v2_runtime.rs:245)
+VERDICT MATCH L9 `CoinNodeConfig.specs`
+
+### docs/operations/cobalt-v2-operator.md:9 `StartContent.coin_keys` [member]
+  field StartContent::coin_keys @base crates/consensus_cobalt/src/v2/wire.rs:922: pub coin_keys: Vec<StartCoinKey>, (in struct at crates/consensus_cobalt/src/v2/wire.rs:919)
+VERDICT MATCH L9 `StartContent.coin_keys`
+
+### docs/operations/cobalt-v2-operator.md:9 `CobaltV2BlockNode::create_new` [member]
+  fn CobaltV2BlockNode::create_new @base crates/node/src/cobalt_v2_blocks.rs:325: pub fn create_new( (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L9 `CobaltV2BlockNode::create_new`
+
+### docs/operations/cobalt-v2-operator.md:9 `CobaltV2BlockNode::open_existing` [member]
+  fn CobaltV2BlockNode::open_existing @base crates/node/src/cobalt_v2_blocks.rs:336: pub fn open_existing( (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L9 `CobaltV2BlockNode::open_existing`
+
+### docs/operations/cobalt-v2-operator.md:9 `crates/node/src/cobalt_v2_blocks.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_blocks.rs
+VERDICT MATCH L9 `crates/node/src/cobalt_v2_blocks.rs`
+
+### docs/operations/cobalt-v2-operator.md:9 `Status.missing_local_coin_keys` [member]
+  field Status::missing_local_coin_keys @base crates/node/src/cobalt_v2_runtime.rs:1795: pub missing_local_coin_keys: Vec<String>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L9 `Status.missing_local_coin_keys`
+
+### docs/operations/cobalt-v2-operator.md:13 `cobalt.state` [literal]
+  literal /`cobalt\.state` row 67 \(`0x43`\)/ @base crates/consensus_cobalt/src/v2/start_state.rs:770: /// Complete `cobalt.state` row 67 (`0x43`) as specified in `chain-state-v1.md` Appendix A.
+VERDICT MATCH L13 `cobalt.state`
+
+### docs/operations/cobalt-v2-operator.md:13 `COBALT_STATE_TAG = 0x43` [value]
+  doc  : COBALT_STATE_TAG = 0x43  (= 67)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:26: pub const COBALT_STATE_TAG: u8 = 0x43;  (= 67)
+VERDICT MATCH L13 `COBALT_STATE_TAG = 0x43`
+
+### docs/operations/cobalt-v2-operator.md:13 `crates/consensus_cobalt/src/v2/start_state.rs` [path]
+  file exists @base: crates/consensus_cobalt/src/v2/start_state.rs
+VERDICT MATCH L13 `crates/consensus_cobalt/src/v2/start_state.rs`
+
+### docs/operations/cobalt-v2-operator.md:13 `crates/consensus_cobalt/src/v2/handover.rs` [path]
+  file exists @base: crates/consensus_cobalt/src/v2/handover.rs
+VERDICT MATCH L13 `crates/consensus_cobalt/src/v2/handover.rs`
+
+### docs/operations/cobalt-v2-operator.md:15 `verify_start_shares` [ident]
+  def verify_start_shares crates/consensus_cobalt/src/v2/start_state.rs:194: pub fn verify_start_shares(
+VERDICT MATCH L15 `verify_start_shares`
+
+### docs/operations/cobalt-v2-operator.md:15 `SHARE` [frame]
+  frame name in docs/specs/cobalt-v2.md:167 @base: **(c) Signing.** A coin's tag names its run and round. Accept SHARE and COIN from the key's dealer and named holders even outside your trust
+VERDICT MATCH L15 `SHARE`
+
+### docs/operations/cobalt-v2-operator.md:15 `StartContent` [ident]
+  def StartContent crates/consensus_cobalt/src/v2/wire.rs:919: pub struct StartContent {
+VERDICT MATCH L15 `StartContent`
+
+### docs/operations/cobalt-v2-operator.md:15 `validate_testnet_start_layout` [ident]
+  def validate_testnet_start_layout crates/consensus_cobalt/src/v2/start_state.rs:160: pub fn validate_testnet_start_layout(content: &StartContent) -> Result<(), Error> {
+VERDICT MATCH L15 `validate_testnet_start_layout`
+
+### docs/operations/cobalt-v2-operator.md:15 `postfiat-testnet-1` [literal]
+  literal /"postfiat-testnet-1"/ @base crates/consensus_cobalt/src/v2/start_state.rs:155: chain.chain_id() == "postfiat-testnet-1"
+VERDICT MATCH L15 `postfiat-testnet-1`
+
+### docs/operations/cobalt-v2-operator.md:17 `CobaltNameBatch` [ident]
+  def CobaltNameBatch crates/consensus_cobalt/src/v2/start_state.rs:114: pub struct CobaltNameBatch {
+VERDICT MATCH L17 `CobaltNameBatch`
+
+### docs/operations/cobalt-v2-operator.md:17 `StartContent` [ident]
+  def StartContent crates/consensus_cobalt/src/v2/wire.rs:919: pub struct StartContent {
+VERDICT MATCH L17 `StartContent`
+
+### docs/operations/cobalt-v2-operator.md:17 `CobaltState::apply_name_decision` [member]
+  fn CobaltState::apply_name_decision @base crates/consensus_cobalt/src/v2/start_state.rs:1277: pub fn apply_name_decision( (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L17 `CobaltState::apply_name_decision`
+
+### docs/operations/cobalt-v2-operator.md:18 `StartContent` [ident]
+  def StartContent crates/consensus_cobalt/src/v2/wire.rs:919: pub struct StartContent {
+VERDICT MATCH L18 `StartContent`
+
+### docs/operations/cobalt-v2-operator.md:18 `StartPart` [ident]
+  def StartPart crates/consensus_cobalt/src/v2/start_state.rs:128: pub struct StartPart {
+VERDICT MATCH L18 `StartPart`
+
+### docs/operations/cobalt-v2-operator.md:18 `CobaltState::apply_start_part` [member]
+  fn CobaltState::apply_start_part @base crates/consensus_cobalt/src/v2/start_state.rs:1325: pub fn apply_start_part( (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L18 `CobaltState::apply_start_part`
+
+### docs/operations/cobalt-v2-operator.md:18 `START_PART_CHUNK_BYTES = 393_216` [value]
+  doc  : START_PART_CHUNK_BYTES = 393_216  (= 393216)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:28: pub const START_PART_CHUNK_BYTES: usize = 393_216;  (= 393216)
+VERDICT MATCH L18 `START_PART_CHUNK_BYTES = 393_216`
+
+### docs/operations/cobalt-v2-operator.md:18 `MAX_START_PARTS = 171` [value]
+  doc  : MAX_START_PARTS = 171  (= 171)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:27: pub const MAX_START_PARTS: u16 = 171;  (= 171)
+VERDICT MATCH L18 `MAX_START_PARTS = 171`
+
+### docs/operations/cobalt-v2-operator.md:18 `MAX_START_CONTENT_BYTES = 64 MiB` [value]
+  doc  : MAX_START_CONTENT_BYTES = 64 MiB  (= 67108864)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:29: pub const MAX_START_CONTENT_BYTES: usize = 64 * 1024 * 1024;  (= 67108864)
+VERDICT MATCH L18 `MAX_START_CONTENT_BYTES = 64 MiB`
+
+### docs/operations/cobalt-v2-operator.md:18 `START_UPLOAD_EXPIRY_BLOCKS = 1_024` [value]
+  doc  : START_UPLOAD_EXPIRY_BLOCKS = 1_024  (= 1024)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:30: pub const START_UPLOAD_EXPIRY_BLOCKS: u64 = 1_024;  (= 1024)
+VERDICT MATCH L18 `START_UPLOAD_EXPIRY_BLOCKS = 1_024`
+
+### docs/operations/cobalt-v2-operator.md:18 `CobaltState::expire_upload_before_block` [member]
+  fn CobaltState::expire_upload_before_block @base crates/consensus_cobalt/src/v2/start_state.rs:1261: pub fn expire_upload_before_block(&mut self, height: u64) -> bool { (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L18 `CobaltState::expire_upload_before_block`
+
+### docs/operations/cobalt-v2-operator.md:19 `CobaltStartBatch` [ident]
+  def CobaltStartBatch crates/consensus_cobalt/src/v2/start_state.rs:121: pub struct CobaltStartBatch {
+VERDICT MATCH L19 `CobaltStartBatch`
+
+### docs/operations/cobalt-v2-operator.md:19 `CobaltState::apply_start_decision` [member]
+  fn CobaltState::apply_start_decision @base crates/consensus_cobalt/src/v2/start_state.rs:1449: pub fn apply_start_decision( (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L19 `CobaltState::apply_start_decision`
+
+### docs/operations/cobalt-v2-operator.md:19 `CommitteeTarget::Next` [member]
+  variant CommitteeTarget::Next @base crates/consensus_cobalt/src/v2/start_state.rs:67: Next, (in enum at crates/consensus_cobalt/src/v2/start_state.rs:66)
+VERDICT MATCH L19 `CommitteeTarget::Next`
+
+### docs/operations/cobalt-v2-operator.md:19 `CommitteeTarget::Deferred` [member]
+  variant CommitteeTarget::Deferred @base crates/consensus_cobalt/src/v2/start_state.rs:68: Deferred, (in enum at crates/consensus_cobalt/src/v2/start_state.rs:66)
+VERDICT MATCH L19 `CommitteeTarget::Deferred`
+
+### docs/operations/cobalt-v2-operator.md:19 `SHA3-256(cobalt_pk)` [literal]
+  literal /ValidatorId\(sha3_256_bytes\(&self\.cobalt_public_key\)\)/ @base crates/consensus_cobalt/src/v2/wire.rs:893: ValidatorId(sha3_256_bytes(&self.cobalt_public_key))
+VERDICT MATCH L19 `SHA3-256(cobalt_pk)`
+
+### docs/operations/cobalt-v2-operator.md:19 `CommitteeInfo::with_cobalt_ids` [member]
+  fn CommitteeInfo::with_cobalt_ids @base crates/consensus_cobalt/src/v2/handover.rs:224: pub fn with_cobalt_ids( (in impl at crates/consensus_cobalt/src/v2/handover.rs:156)
+VERDICT MATCH L19 `CommitteeInfo::with_cobalt_ids`
+
+### docs/operations/cobalt-v2-operator.md:20 `CobaltState::discard_start_approval` [member]
+  fn CobaltState::discard_start_approval @base crates/consensus_cobalt/src/v2/start_state.rs:1545: pub fn discard_start_approval(&mut self, target: CommitteeTarget) -> bool { (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L20 `CobaltState::discard_start_approval`
+
+### docs/operations/cobalt-v2-operator.md:20 `CommitteeInfo::with_former_ids` [member]
+  fn CommitteeInfo::with_former_ids @base crates/consensus_cobalt/src/v2/handover.rs:259: pub fn with_former_ids(&self) -> Result<Self, HandoverError> { (in impl at crates/consensus_cobalt/src/v2/handover.rs:156)
+VERDICT MATCH L20 `CommitteeInfo::with_former_ids`
+
+### docs/operations/cobalt-v2-operator.md:21 `CobaltState::advance_handover` [member]
+  fn CobaltState::advance_handover @base crates/consensus_cobalt/src/v2/start_state.rs:1557: pub fn advance_handover( (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L21 `CobaltState::advance_handover`
+
+### docs/operations/cobalt-v2-operator.md:21 `validate_blk3_blk8_block` [ident]
+  def validate_blk3_blk8_block crates/consensus_cobalt/src/v2/handover.rs:756: pub fn validate_blk3_blk8_block(
+VERDICT MATCH L21 `validate_blk3_blk8_block`
+
+### docs/operations/cobalt-v2-operator.md:21 `StartContent` [ident]
+  def StartContent crates/consensus_cobalt/src/v2/wire.rs:919: pub struct StartContent {
+VERDICT MATCH L21 `StartContent`
+
+### docs/operations/cobalt-v2-operator.md:22 `Z_C` [literal]
+  literal /let z_ms = floor_step\(diff\)/ @base crates/consensus_cobalt/src/v2/blocks.rs:58: let z_ms = floor_step(diff);
+VERDICT MATCH L22 `Z_C`
+
+### docs/operations/cobalt-v2-operator.md:22 `CHECK_INTERVAL_MS = 15_000` [value]
+  doc  : CHECK_INTERVAL_MS = 15_000  (= 15000)
+  code : crates/consensus_cobalt/src/v2/slots.rs:44: pub const CHECK_INTERVAL_MS: u64 = 15_000;  (= 15000)
+VERDICT MATCH L22 `CHECK_INTERVAL_MS = 15_000`
+
+### docs/operations/cobalt-v2-operator.md:22 `X_C - W` [literal]
+  literal /x_ms\.checked_sub\(content\.w_ms\)/ @base crates/consensus_cobalt/src/v2/blocks.rs:56: let diff = x_ms.checked_sub(content.w_ms).ok_or(Error::InvalidTime)?;
+VERDICT MATCH L22 `X_C - W`
+
+### docs/operations/cobalt-v2-operator.md:23 `first_check_t_ms` [ident]
+  def first_check_t_ms crates/consensus_cobalt/src/v2/blocks.rs:71: pub fn first_check_t_ms(&self) -> u64 {
+VERDICT MATCH L23 `first_check_t_ms`
+
+### docs/operations/cobalt-v2-operator.md:23 `X_C` [literal]
+  literal /floor_step\(x_ms\)/ @base crates/consensus_cobalt/src/v2/blocks.rs:59: let first_check_t_ms = floor_step(x_ms)
+VERDICT MATCH L23 `X_C`
+
+### docs/operations/cobalt-v2-operator.md:24 `CobaltState::set_block_c_predecessor` [member]
+  fn CobaltState::set_block_c_predecessor @base crates/consensus_cobalt/src/v2/start_state.rs:1674: pub fn set_block_c_predecessor(&mut self, block_c_id: Digest) -> Result<(), StartLedgerError> { (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L24 `CobaltState::set_block_c_predecessor`
+
+### docs/operations/cobalt-v2-operator.md:25 `carry_over_fpay4_quotes` [ident]
+  def carry_over_fpay4_quotes crates/consensus_cobalt/src/v2/handover.rs:376: pub fn carry_over_fpay4_quotes(
+VERDICT MATCH L25 `carry_over_fpay4_quotes`
+
+### docs/operations/cobalt-v2-operator.md:26 `C + 1` [notation]
+  notation/prose, not a code token: block height notation from the spec (COB-17 after Block C)
+VERDICT UNVERIFIABLE L26 `C + 1`
+
+### docs/operations/cobalt-v2-operator.md:26 `CobaltState::apply_post_c_block` [member]
+  fn CobaltState::apply_post_c_block @base crates/consensus_cobalt/src/v2/start_state.rs:1684: pub fn apply_post_c_block( (in impl at crates/consensus_cobalt/src/v2/start_state.rs:1087)
+VERDICT MATCH L26 `CobaltState::apply_post_c_block`
+
+### docs/operations/cobalt-v2-operator.md:27 `CobaltV2BlockNode::create_new` [member]
+  fn CobaltV2BlockNode::create_new @base crates/node/src/cobalt_v2_blocks.rs:325: pub fn create_new( (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L27 `CobaltV2BlockNode::create_new`
+
+### docs/operations/cobalt-v2-operator.md:27 `crates/node/src/cobalt_v2_blocks.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_blocks.rs
+VERDICT MATCH L27 `crates/node/src/cobalt_v2_blocks.rs`
+
+### docs/operations/cobalt-v2-operator.md:27 `StartBlock` [ident]
+  def StartBlock crates/consensus_cobalt/src/v2/blocks.rs:22: pub struct StartBlock {
+VERDICT MATCH L27 `StartBlock`
+
+### docs/operations/cobalt-v2-operator.md:27 `ProgramCapabilities` [ident]
+  def ProgramCapabilities crates/consensus_cobalt/src/v2/blocks.rs:127: pub struct ProgramCapabilities {
+VERDICT MATCH L27 `ProgramCapabilities`
+
+### docs/operations/cobalt-v2-operator.md:27 `CoinNodeConfig` [ident]
+  def CoinNodeConfig crates/node/src/cobalt_v2_runtime.rs:245: pub struct CoinNodeConfig {
+VERDICT MATCH L27 `CoinNodeConfig`
+
+### docs/operations/cobalt-v2-operator.md:27 `StartContent.validators` [member]
+  field StartContent::validators @base crates/consensus_cobalt/src/v2/wire.rs:921: pub validators: Vec<StartValidator>, (in struct at crates/consensus_cobalt/src/v2/wire.rs:919)
+VERDICT MATCH L27 `StartContent.validators`
+
+### docs/operations/cobalt-v2-operator.md:27 `cobalt-v2.blocks/` [literal]
+  literal /const BLOCKS: &str = "cobalt-v2\.blocks"/ @base crates/node/src/cobalt_v2_blocks.rs:47: const BLOCKS: &str = "cobalt-v2.blocks";
+VERDICT MATCH L27 `cobalt-v2.blocks/`
+
+### docs/operations/cobalt-v2-operator.md:27 `start` [literal]
+  literal /const START: &str = "start"/ @base crates/node/src/cobalt_v2_blocks.rs:49: const START: &str = "start";
+VERDICT MATCH L27 `start`
+
+### docs/operations/cobalt-v2-operator.md:27 `tip` [literal]
+  literal /const TIP: &str = "tip"/ @base crates/node/src/cobalt_v2_blocks.rs:50: const TIP: &str = "tip";
+VERDICT MATCH L27 `tip`
+
+### docs/operations/cobalt-v2-operator.md:31 `Status.binary_coins` [member]
+  field Status::binary_coins @base crates/node/src/cobalt_v2_runtime.rs:1791: pub binary_coins: Vec<(u32, u32)>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L31 `Status.binary_coins`
+
+### docs/operations/cobalt-v2-operator.md:31 `Status.value_coins` [member]
+  field Status::value_coins @base crates/node/src/cobalt_v2_runtime.rs:1792: pub value_coins: Vec<u32>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L31 `Status.value_coins`
+
+### docs/operations/cobalt-v2-operator.md:31 `Status.pending_coin_keys` [member]
+  field Status::pending_coin_keys @base crates/node/src/cobalt_v2_runtime.rs:1794: pub pending_coin_keys: Vec<CoinWait>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L31 `Status.pending_coin_keys`
+
+### docs/operations/cobalt-v2-operator.md:31 `CoinWait` [ident]
+  def CoinWait crates/consensus_cobalt/src/v2/coin.rs:430: pub struct CoinWait {
+VERDICT MATCH L31 `CoinWait`
+
+### docs/operations/cobalt-v2-operator.md:31 `crates/consensus_cobalt/src/v2/coin.rs` [path]
+  file exists @base: crates/consensus_cobalt/src/v2/coin.rs
+VERDICT MATCH L31 `crates/consensus_cobalt/src/v2/coin.rs`
+
+### docs/operations/cobalt-v2-operator.md:31 `Status.missing_local_coin_keys` [member]
+  field Status::missing_local_coin_keys @base crates/node/src/cobalt_v2_runtime.rs:1795: pub missing_local_coin_keys: Vec<String>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L31 `Status.missing_local_coin_keys`
+
+### docs/operations/cobalt-v2-operator.md:35 `Control::PrepareViewChange` [member]
+  variant Control::PrepareViewChange @base crates/node/src/cobalt_v2_runtime.rs:1759: PrepareViewChange(Vec<u8>), (in enum at crates/node/src/cobalt_v2_runtime.rs:1747)
+VERDICT MATCH L35 `Control::PrepareViewChange`
+
+### docs/operations/cobalt-v2-operator.md:35 `crates/node/src/cobalt_v2_runtime.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_runtime.rs
+VERDICT MATCH L35 `crates/node/src/cobalt_v2_runtime.rs`
+
+### docs/operations/cobalt-v2-operator.md:35 `Status.view_change_report` [member]
+  field Status::view_change_report @base crates/node/src/cobalt_v2_runtime.rs:1782: pub view_change_report: Option<Vec<ViewLinkImpact>>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L35 `Status.view_change_report`
+
+### docs/operations/cobalt-v2-operator.md:35 `Control::ViewChangeReport` [member]
+  variant Control::ViewChangeReport @base crates/node/src/cobalt_v2_runtime.rs:1760: ViewChangeReport, (in enum at crates/node/src/cobalt_v2_runtime.rs:1747)
+VERDICT MATCH L35 `Control::ViewChangeReport`
+
+### docs/operations/cobalt-v2-operator.md:35 `Vec<ViewLinkImpact>` [member]
+  def ViewLinkImpact crates/consensus_cobalt/src/v2/view.rs:181: pub struct ViewLinkImpact {
+VERDICT MATCH L35 `Vec<ViewLinkImpact>`
+
+### docs/operations/cobalt-v2-operator.md:35 `Control::ConfirmViewChange` [member]
+  variant Control::ConfirmViewChange @base crates/node/src/cobalt_v2_runtime.rs:1761: ConfirmViewChange, (in enum at crates/node/src/cobalt_v2_runtime.rs:1747)
+VERDICT MATCH L35 `Control::ConfirmViewChange`
+
+### docs/operations/cobalt-v2-operator.md:44 `crates/network/src/cobalt_v2.rs` [path]
+  file exists @base: crates/network/src/cobalt_v2.rs
+VERDICT MATCH L44 `crates/network/src/cobalt_v2.rs`
+
+### docs/operations/cobalt-v2-operator.md:44 `TransportConfig::handshake_timeout` [member]
+  note: the guide writes `TransportConfig::handshake_timeout` for a struct field (Rust: `TransportConfig.handshake_timeout`)
+  field TransportConfig::handshake_timeout @base crates/network/src/cobalt_v2.rs:239: pub handshake_timeout: Duration, (in struct at crates/network/src/cobalt_v2.rs:236)
+VERDICT MATCH L44 `TransportConfig::handshake_timeout`
+
+### docs/operations/cobalt-v2-operator.md:44 `GET-VIEW` [frame]
+  frame name in docs/specs/cobalt-v2.md:483 @base: | 20 GET-VIEW | COB-4 | Owner (32) |
+VERDICT MATCH L44 `GET-VIEW`
+
+### docs/operations/cobalt-v2-operator.md:44 `GET-AMENDMENT` [frame]
+  frame name in docs/specs/cobalt-v2.md:485 @base: | 22 GET-AMENDMENT | COB-6 | Amendment digest (48) |
+VERDICT MATCH L44 `GET-AMENDMENT`
+
+### docs/operations/cobalt-v2-operator.md:44 `GET-MESSAGES` [frame]
+  frame name in docs/specs/cobalt-v2.md:110 @base: 3. To confirm the handshake, the listener must authenticate the dialer's first protected frame. Require a valid request of type 20, 22, 24 o
+VERDICT MATCH L44 `GET-MESSAGES`
+
+### docs/operations/cobalt-v2-operator.md:44 `GET-KEY` [frame]
+  frame name in docs/specs/cobalt-v2.md:489 @base: | 26 GET-KEY | COB-5 | ID of a validator (32) |
+VERDICT MATCH L44 `GET-KEY`
+
+### docs/operations/cobalt-v2-operator.md:44 `COBALT_V2_MAX_CONFIRM_FRAME_BYTES` [ident]
+  def COBALT_V2_MAX_CONFIRM_FRAME_BYTES crates/network/src/cobalt_v2.rs:27: pub const COBALT_V2_MAX_CONFIRM_FRAME_BYTES: usize = 1024 * 1024;
+VERDICT MATCH L44 `COBALT_V2_MAX_CONFIRM_FRAME_BYTES`
+
+### docs/operations/cobalt-v2-operator.md:44 `idle_timeout` [ident]
+  def idle_timeout crates/network/src/cobalt_v2.rs:243: pub idle_timeout: Duration,
+VERDICT MATCH L44 `idle_timeout`
+
+### docs/operations/cobalt-v2-operator.md:44 `timeout` [member]
+  field TransportConfig::timeout @base crates/network/src/cobalt_v2.rs:242: pub timeout: Duration, (in struct at crates/network/src/cobalt_v2.rs:236)
+VERDICT MATCH L44 `timeout`
+
+### docs/operations/cobalt-v2-operator.md:44 `frame_total_timeout` [ident]
+  def frame_total_timeout crates/network/src/cobalt_v2.rs:44: fn frame_total_timeout(base: Duration, declared_len: usize) -> Duration {
+VERDICT MATCH L44 `frame_total_timeout`
+
+### docs/operations/cobalt-v2-operator.md:44 `COBALT_V2_MAX_FRAME_BYTES` [ident]
+  def COBALT_V2_MAX_FRAME_BYTES crates/network/src/cobalt_v2.rs:26: pub const COBALT_V2_MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
+VERDICT MATCH L44 `COBALT_V2_MAX_FRAME_BYTES`
+
+### docs/operations/cobalt-v2-operator.md:46 `MAX_OPEN_SINGLES` [ident]
+  def MAX_OPEN_SINGLES crates/network/src/cobalt_v2/requests.rs:53: pub const MAX_OPEN_SINGLES: usize = 64;
+VERDICT MATCH L46 `MAX_OPEN_SINGLES`
+
+### docs/operations/cobalt-v2-operator.md:52 `create_new` [ident]
+  def create_new crates/node/src/cobalt_v2_blocks.rs:325: pub fn create_new(
+VERDICT MATCH L52 `create_new`
+
+### docs/operations/cobalt-v2-operator.md:52 `CobaltV2DiskStore::create_new` [member]
+  fn CobaltV2DiskStore::create_new @base crates/storage/src/cobalt_v2_store.rs:315: pub fn create_new(root: impl Into<PathBuf>) -> io::Result<Self> { (in impl at crates/storage/src/cobalt_v2_store.rs:308)
+VERDICT MATCH L52 `CobaltV2DiskStore::create_new`
+
+### docs/operations/cobalt-v2-operator.md:52 `CobaltV2BlockNode::create_new` [member]
+  fn CobaltV2BlockNode::create_new @base crates/node/src/cobalt_v2_blocks.rs:325: pub fn create_new( (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L52 `CobaltV2BlockNode::create_new`
+
+### docs/operations/cobalt-v2-operator.md:52 `open_existing` [ident]
+  def open_existing crates/node/src/cobalt_v2_blocks.rs:336: pub fn open_existing(
+VERDICT MATCH L52 `open_existing`
+
+### docs/operations/cobalt-v2-operator.md:52 `main` [notation]
+  notation/prose, not a code token: git branch name (pinned base = merged main)
+VERDICT UNVERIFIABLE L52 `main`
+
+### docs/operations/cobalt-v2-operator.md:52 `PFT-Cobalt-v2\x04` [literal]
+  literal /const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x04"/ @base crates/storage/src/cobalt_v2_store.rs:14: const MAGIC: &[u8] = b"PFT-Cobalt-v2\x04";
+  re-check at PR #964 head: NOT-FOUND
+    literal /const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x04"/ not found in crates/storage/src/cobalt_v2_store.rs @pr964
+VERDICT MATCH STALE-AFTER-964 L52 `PFT-Cobalt-v2\x04`
+
+### docs/operations/cobalt-v2-operator.md:52 `MAGIC` [literal]
+  literal /^const MAGIC: / @base crates/storage/src/cobalt_v2_store.rs:14: const MAGIC: &[u8] = b"PFT-Cobalt-v2\x04";
+VERDICT MATCH L52 `MAGIC`
+
+### docs/operations/cobalt-v2-operator.md:52 `crates/storage/src/cobalt_v2_store.rs` [path]
+  file exists @base: crates/storage/src/cobalt_v2_store.rs
+VERDICT MATCH L52 `crates/storage/src/cobalt_v2_store.rs`
+
+### docs/operations/cobalt-v2-operator.md:52 `CHECKSUM = 32` [value]
+  doc  : CHECKSUM = 32  (= 32)
+  code : crates/storage/src/cobalt_v2_store.rs:15: const CHECKSUM: usize = 32;  (= 32)
+VERDICT MATCH L52 `CHECKSUM = 32`
+
+### docs/operations/cobalt-v2-operator.md:52 `cobalt-v2.snapshot` [literal]
+  literal /const SNAPSHOT: &str = "cobalt-v2\.snapshot"/ @base crates/storage/src/cobalt_v2_store.rs:11: const SNAPSHOT: &str = "cobalt-v2.snapshot";
+VERDICT MATCH L52 `cobalt-v2.snapshot`
+
+### docs/operations/cobalt-v2-operator.md:52 `cobalt-v2.lock` [literal]
+  literal /const LOCK: &str = "cobalt-v2\.lock"/ @base crates/storage/src/cobalt_v2_store.rs:13: const LOCK: &str = "cobalt-v2.lock";
+VERDICT MATCH L52 `cobalt-v2.lock`
+
+### docs/operations/cobalt-v2-operator.md:53 `cobalt-v2.snapshot.tmp` [literal]
+  literal /const TEMP: &str = "cobalt-v2\.snapshot\.tmp"/ @base crates/storage/src/cobalt_v2_store.rs:12: const TEMP: &str = "cobalt-v2.snapshot.tmp";
+VERDICT MATCH L53 `cobalt-v2.snapshot.tmp`
+
+### docs/operations/cobalt-v2-operator.md:53 `sync_all` [literal]
+  literal /file\.sync_all\(\)\?/ @base crates/storage/src/cobalt_v2_store.rs:428: file.sync_all()?;
+VERDICT MATCH L53 `sync_all`
+
+### docs/operations/cobalt-v2-operator.md:53 `cobalt-v2.snapshot` [literal]
+  literal /const SNAPSHOT: &str = "cobalt-v2\.snapshot"/ @base crates/storage/src/cobalt_v2_store.rs:11: const SNAPSHOT: &str = "cobalt-v2.snapshot";
+VERDICT MATCH L53 `cobalt-v2.snapshot`
+
+### docs/operations/cobalt-v2-operator.md:53 `CobaltV2DiskStore::commit` [member]
+  fn CobaltV2DiskStore::commit @base crates/storage/src/cobalt_v2_store.rs:400: pub fn commit(&mut self, snapshot: &CobaltV2Snapshot) -> io::Result<()> { (in impl at crates/storage/src/cobalt_v2_store.rs:308)
+VERDICT MATCH L53 `CobaltV2DiskStore::commit`
+
+### docs/operations/cobalt-v2-operator.md:53 `.tmp` [literal]
+  literal /fs::remove_file\(store\.root\.join\(TEMP\)\)/ @base crates/storage/src/cobalt_v2_store.rs:358: match fs::remove_file(store.root.join(TEMP)) {
+VERDICT MATCH L53 `.tmp`
+
+### docs/operations/cobalt-v2-operator.md:53 `CobaltV2Node::mark_block_final_and_prune` [member]
+  fn CobaltV2Node::mark_block_final_and_prune @base crates/node/src/cobalt_v2_runtime.rs:950: pub fn mark_block_final_and_prune( (in impl at crates/node/src/cobalt_v2_runtime.rs:441)
+VERDICT MATCH L53 `CobaltV2Node::mark_block_final_and_prune`
+
+### docs/operations/cobalt-v2-operator.md:53 `PreparedMarkAndPrune` [ident]
+  def PreparedMarkAndPrune crates/consensus_cobalt/src/v2/sync.rs:82: pub struct PreparedMarkAndPrune<'a> {
+VERDICT MATCH L53 `PreparedMarkAndPrune`
+
+### docs/operations/cobalt-v2-operator.md:53 `SlotsEngine::prepare_mark_block_final_and_prune` [member]
+  fn SlotsEngine::prepare_mark_block_final_and_prune @base crates/consensus_cobalt/src/v2/sync.rs:931: pub fn prepare_mark_block_final_and_prune( (in impl at crates/consensus_cobalt/src/v2/sync.rs:385)
+VERDICT MATCH L53 `SlotsEngine::prepare_mark_block_final_and_prune`
+
+### docs/operations/cobalt-v2-operator.md:53 `CobaltV2Node::commit_prepared` [member]
+  fn CobaltV2Node::commit_prepared @base crates/node/src/cobalt_v2_runtime.rs:716: fn commit_prepared( (in impl at crates/node/src/cobalt_v2_runtime.rs:441)
+VERDICT MATCH L53 `CobaltV2Node::commit_prepared`
+
+### docs/operations/cobalt-v2-operator.md:53 `PreparedPersistence::None` [member]
+  variant PreparedPersistence::None @base crates/consensus_cobalt/src/v2/sync.rs:38: None, (in enum at crates/consensus_cobalt/src/v2/sync.rs:36)
+VERDICT MATCH L53 `PreparedPersistence::None`
+
+### docs/operations/cobalt-v2-operator.md:53 `SlotsEngine` [ident]
+  def SlotsEngine crates/consensus_cobalt/src/v2/slots.rs:878: pub struct SlotsEngine<'a> {
+VERDICT MATCH L53 `SlotsEngine`
+
+### docs/operations/cobalt-v2-operator.md:53 `halted = true` [value]
+  code : crates/node/src/cobalt_v2_blocks.rs:553: self.halted = true;
+  code : crates/node/src/cobalt_v2_blocks.rs:583: self.halted = true;
+  code : crates/node/src/cobalt_v2_runtime.rs:683: self.halted = true;
+VERDICT MATCH L53 `halted = true`
+
+### docs/operations/cobalt-v2-operator.md:53 `CobaltV2BlockNode::may_vote` [member]
+  fn CobaltV2BlockNode::may_vote @base crates/node/src/cobalt_v2_blocks.rs:568: pub fn may_vote(&self, block: &CobaltBlock) -> VoteOutcome { (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L53 `CobaltV2BlockNode::may_vote`
+
+### docs/operations/cobalt-v2-operator.md:53 `VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired)` [member]
+  variant VoteOutcome::Refuse @base crates/consensus_cobalt/src/v2/blocks.rs:700: Refuse(BlockVoteRefusal), (in enum at crates/consensus_cobalt/src/v2/blocks.rs:698)
+  variant BlockVoteRefusal::ReloadRequired @base crates/consensus_cobalt/src/v2/blocks.rs:689: ReloadRequired, (in enum at crates/consensus_cobalt/src/v2/blocks.rs:688)
+VERDICT MATCH L53 `VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired)`
+
+### docs/operations/cobalt-v2-operator.md:53 `open_existing` [ident]
+  def open_existing crates/node/src/cobalt_v2_blocks.rs:336: pub fn open_existing(
+VERDICT MATCH L53 `open_existing`
+
+### docs/operations/cobalt-v2-operator.md:53 `cobalt-v2.blocks/` [literal]
+  literal /const BLOCKS: &str = "cobalt-v2\.blocks"/ @base crates/node/src/cobalt_v2_blocks.rs:47: const BLOCKS: &str = "cobalt-v2.blocks";
+VERDICT MATCH L53 `cobalt-v2.blocks/`
+
+### docs/operations/cobalt-v2-operator.md:53 `start` [literal]
+  literal /const START: &str = "start"/ @base crates/node/src/cobalt_v2_blocks.rs:49: const START: &str = "start";
+VERDICT MATCH L53 `start`
+
+### docs/operations/cobalt-v2-operator.md:53 `tip` [literal]
+  literal /const TIP: &str = "tip"/ @base crates/node/src/cobalt_v2_blocks.rs:50: const TIP: &str = "tip";
+VERDICT MATCH L53 `tip`
+
+### docs/operations/cobalt-v2-operator.md:54 `NodeConfig::sync_interval` [member]
+  note: the guide writes `NodeConfig::sync_interval` for a struct field (Rust: `NodeConfig.sync_interval`)
+  field NodeConfig::sync_interval @base crates/node/src/cobalt_v2_runtime.rs:261: pub sync_interval: Duration, (in struct at crates/node/src/cobalt_v2_runtime.rs:254)
+VERDICT MATCH L54 `NodeConfig::sync_interval`
+
+### docs/operations/cobalt-v2-operator.md:54 `NodeConfig::initial_now_ms` [member]
+  note: the guide writes `NodeConfig::initial_now_ms` for a struct field (Rust: `NodeConfig.initial_now_ms`)
+  field NodeConfig::initial_now_ms @base crates/node/src/cobalt_v2_runtime.rs:255: pub initial_now_ms: Option<u64>, (in struct at crates/node/src/cobalt_v2_runtime.rs:254)
+VERDICT MATCH L54 `NodeConfig::initial_now_ms`
+
+### docs/operations/cobalt-v2-operator.md:54 `Control::AdvanceTime` [member]
+  variant Control::AdvanceTime @base crates/node/src/cobalt_v2_runtime.rs:1754: AdvanceTime(u64), (in enum at crates/node/src/cobalt_v2_runtime.rs:1747)
+VERDICT MATCH L54 `Control::AdvanceTime`
+
+### docs/operations/cobalt-v2-operator.md:54 `DEFAULT_MAX_CLOCK_JUMP_MS = 86_400_000` [value]
+  doc  : DEFAULT_MAX_CLOCK_JUMP_MS = 86_400_000  (= 86400000)
+  code : crates/consensus_cobalt/src/v2/slots.rs:46: pub const DEFAULT_MAX_CLOCK_JUMP_MS: u64 = 24 * 60 * 60 * 1_000;  (= 86400000)
+VERDICT MATCH L54 `DEFAULT_MAX_CLOCK_JUMP_MS = 86_400_000`
+
+### docs/operations/cobalt-v2-operator.md:54 `Control::ConfirmClockJump` [member]
+  variant Control::ConfirmClockJump @base crates/node/src/cobalt_v2_runtime.rs:1755: ConfirmClockJump(u64), (in enum at crates/node/src/cobalt_v2_runtime.rs:1747)
+VERDICT MATCH L54 `Control::ConfirmClockJump`
+
+### docs/operations/cobalt-v2-operator.md:54 `MAX_CHECKS_PER_BATCH` [ident]
+  def MAX_CHECKS_PER_BATCH crates/consensus_cobalt/src/v2/slots.rs:45: pub const MAX_CHECKS_PER_BATCH: usize = 64;
+VERDICT MATCH L54 `MAX_CHECKS_PER_BATCH`
+
+### docs/operations/cobalt-v2-operator.md:56 `GET-KEY` [frame]
+  frame name in docs/specs/cobalt-v2.md:489 @base: | 26 GET-KEY | COB-5 | ID of a validator (32) |
+VERDICT MATCH L56 `GET-KEY`
+
+### docs/operations/cobalt-v2-operator.md:56 `GET-MESSAGES` [frame]
+  frame name in docs/specs/cobalt-v2.md:110 @base: 3. To confirm the handshake, the listener must authenticate the dialer's first protected frame. Require a valid request of type 20, 22, 24 o
+VERDICT MATCH L56 `GET-MESSAGES`
+
+### docs/operations/cobalt-v2-operator.md:56 `GET-MESSAGES` [frame]
+  frame name in docs/specs/cobalt-v2.md:110 @base: 3. To confirm the handshake, the listener must authenticate the dialer's first protected frame. Require a valid request of type 20, 22, 24 o
+VERDICT MATCH L56 `GET-MESSAGES`
+
+### docs/operations/cobalt-v2-operator.md:56 `PORTION` [frame]
+  frame name in docs/specs/cobalt-v2.md:110 @base: 3. To confirm the handshake, the listener must authenticate the dialer's first protected frame. Require a valid request of type 20, 22, 24 o
+VERDICT MATCH L56 `PORTION`
+
+### docs/operations/cobalt-v2-operator.md:56 `DEFAULT_GET_MESSAGES_PORTION_BYTES` [ident]
+  def DEFAULT_GET_MESSAGES_PORTION_BYTES crates/consensus_cobalt/src/v2/sync.rs:170: pub const DEFAULT_GET_MESSAGES_PORTION_BYTES: usize = MAX_MESSAGE_BYTES;
+VERDICT MATCH L56 `DEFAULT_GET_MESSAGES_PORTION_BYTES`
+
+### docs/operations/cobalt-v2-operator.md:58 `MAX_FUTURE_SLOTS = 8` [value]
+  doc  : MAX_FUTURE_SLOTS = 8  (= 8)
+  code : crates/consensus_cobalt/src/v2/slots.rs:49: pub const MAX_FUTURE_SLOTS: u64 = 8;  (= 8)
+VERDICT MATCH L58 `MAX_FUTURE_SLOTS = 8`
+
+### docs/operations/cobalt-v2-operator.md:58 `MAX_FUTURE_CHECK_MS = 120_000` [value]
+  doc  : MAX_FUTURE_CHECK_MS = 120_000  (= 120000)
+  code : crates/consensus_cobalt/src/v2/slots.rs:50: pub const MAX_FUTURE_CHECK_MS: u64 = 120_000;  (= 120000)
+VERDICT MATCH L58 `MAX_FUTURE_CHECK_MS = 120_000`
+
+### docs/operations/cobalt-v2-operator.md:58 `MAX_SPECULATIVE_BYTES_PER_SIGNER` [ident]
+  def MAX_SPECULATIVE_BYTES_PER_SIGNER crates/consensus_cobalt/src/v2/slots.rs:48: pub const MAX_SPECULATIVE_BYTES_PER_SIGNER: usize = 64 * 1024 * 1024;
+VERDICT MATCH L58 `MAX_SPECULATIVE_BYTES_PER_SIGNER`
+
+### docs/operations/cobalt-v2-operator.md:59 `PeerChargeConfig` [ident]
+  def PeerChargeConfig crates/network/src/cobalt_v2.rs:103: pub struct PeerChargeConfig {
+VERDICT MATCH L59 `PeerChargeConfig`
+
+### docs/operations/cobalt-v2-operator.md:59 `crates/network/src/cobalt_v2.rs` [path]
+  file exists @base: crates/network/src/cobalt_v2.rs
+VERDICT MATCH L59 `crates/network/src/cobalt_v2.rs`
+
+### docs/operations/cobalt-v2-operator.md:59 `drop_threshold = 512` [value]
+  doc  : drop_threshold = 512  (= 512)
+  code : crates/network/src/cobalt_v2.rs:119: drop_threshold: 512,  (= 512)
+VERDICT MATCH L59 `drop_threshold = 512`
+
+### docs/operations/cobalt-v2-operator.md:59 `decay_per_sec = 128` [value]
+  doc  : decay_per_sec = 128  (= 128)
+  code : crates/network/src/cobalt_v2.rs:120: decay_per_sec: 128,  (= 128)
+VERDICT MATCH L59 `decay_per_sec = 128`
+
+### docs/operations/cobalt-v2-operator.md:59 `valid = 1` [value]
+  doc  : valid = 1  (= 1)
+  code : crates/network/src/cobalt_v2.rs:123: valid: 1,  (= 1)
+VERDICT MATCH L59 `valid = 1`
+
+### docs/operations/cobalt-v2-operator.md:59 `duplicate = 16` [value]
+  doc  : duplicate = 16  (= 16)
+  code : crates/network/src/cobalt_v2.rs:124: duplicate: 16,  (= 16)
+VERDICT MATCH L59 `duplicate = 16`
+
+### docs/operations/cobalt-v2-operator.md:59 `malformed = 128` [value]
+  doc  : malformed = 128  (= 128)
+  code : crates/network/src/cobalt_v2.rs:125: malformed: 128,  (= 128)
+VERDICT MATCH L59 `malformed = 128`
+
+### docs/operations/cobalt-v2-operator.md:59 `bad_signature = 256` [value]
+  doc  : bad_signature = 256  (= 256)
+  code : crates/network/src/cobalt_v2.rs:127: bad_signature: 256,  (= 256)
+VERDICT MATCH L59 `bad_signature = 256`
+
+### docs/operations/cobalt-v2-operator.md:59 `oversized = 513` [value]
+  doc  : oversized = 513  (= 513)
+  code : crates/network/src/cobalt_v2.rs:126: oversized: 513,  (= 513)
+VERDICT MATCH L59 `oversized = 513`
+
+### docs/operations/cobalt-v2-operator.md:59 `bytes_per_point = 256 KiB` [value]
+  doc  : bytes_per_point = 256 KiB  (= 262144)
+  code : crates/network/src/cobalt_v2.rs:129: bytes_per_point: 256 * 1024,  (= 262144)
+VERDICT MATCH L59 `bytes_per_point = 256 KiB`
+
+### docs/operations/cobalt-v2-operator.md:59 `PeerChargeConfig::for_coin_keys` [member]
+  fn PeerChargeConfig::for_coin_keys @base crates/network/src/cobalt_v2.rs:138: pub fn for_coin_keys(mut self, active_coin_keys: usize) -> Self { (in impl at crates/network/src/cobalt_v2.rs:134)
+VERDICT MATCH L59 `PeerChargeConfig::for_coin_keys`
+
+### docs/operations/cobalt-v2-operator.md:59 `CobaltV2Transport::set_active_coin_keys` [member]
+  fn CobaltV2Transport::set_active_coin_keys @base crates/network/src/cobalt_v2.rs:575: pub fn set_active_coin_keys(&mut self, active_coin_keys: usize) { (in impl at crates/network/src/cobalt_v2.rs:499)
+VERDICT MATCH L59 `CobaltV2Transport::set_active_coin_keys`
+
+### docs/operations/cobalt-v2-operator.md:59 `CobaltV2Node` [ident]
+  def CobaltV2Node crates/node/src/cobalt_v2_runtime.rs:406: pub struct CobaltV2Node<'a> {
+VERDICT MATCH L59 `CobaltV2Node`
+
+### docs/operations/cobalt-v2-operator.md:59 `+8` [value]
+  doc  : drop_threshold_per_coin_key = 8  (= 8)
+  code : crates/network/src/cobalt_v2.rs:121: drop_threshold_per_coin_key: 8,  (= 8)
+VERDICT MATCH L59 `+8`
+
+### docs/operations/cobalt-v2-operator.md:59 `drop_threshold` [ident]
+  def drop_threshold crates/network/src/cobalt_v2.rs:104: pub drop_threshold: u64,
+VERDICT MATCH L59 `drop_threshold`
+
+### docs/operations/cobalt-v2-operator.md:59 `drop_threshold_per_coin_key` [ident]
+  def drop_threshold_per_coin_key crates/network/src/cobalt_v2.rs:106: pub drop_threshold_per_coin_key: u64,
+VERDICT MATCH L59 `drop_threshold_per_coin_key`
+
+### docs/operations/cobalt-v2-operator.md:59 `+2` [value]
+  doc  : decay_per_sec_per_coin_key = 2  (= 2)
+  code : crates/network/src/cobalt_v2.rs:122: decay_per_sec_per_coin_key: 2,  (= 2)
+VERDICT MATCH L59 `+2`
+
+### docs/operations/cobalt-v2-operator.md:59 `decay_per_sec` [ident]
+  def decay_per_sec crates/network/src/cobalt_v2.rs:105: pub decay_per_sec: u64,
+VERDICT MATCH L59 `decay_per_sec`
+
+### docs/operations/cobalt-v2-operator.md:59 `decay_per_sec_per_coin_key` [ident]
+  def decay_per_sec_per_coin_key crates/network/src/cobalt_v2.rs:107: pub decay_per_sec_per_coin_key: u64,
+VERDICT MATCH L59 `decay_per_sec_per_coin_key`
+
+### docs/operations/cobalt-v2-operator.md:59 `K - 1` [literal]
+  literal /let extra_keys = active_coin_keys\.saturating_sub\(1\)/ @base crates/network/src/cobalt_v2.rs:140: let extra_keys = active_coin_keys.saturating_sub(1) as u64;
+VERDICT MATCH L59 `K - 1`
+
+### docs/operations/cobalt-v2-operator.md:59 `drop_threshold` [ident]
+  def drop_threshold crates/network/src/cobalt_v2.rs:104: pub drop_threshold: u64,
+VERDICT MATCH L59 `drop_threshold`
+
+### docs/operations/cobalt-v2-operator.md:59 `CobaltV2Transport::active_coin_keys()` [member]
+  fn CobaltV2Transport::active_coin_keys @base crates/network/src/cobalt_v2.rs:564: pub fn active_coin_keys(&self) -> usize { (in impl at crates/network/src/cobalt_v2.rs:499)
+VERDICT MATCH L59 `CobaltV2Transport::active_coin_keys()`
+
+### docs/operations/cobalt-v2-operator.md:59 `effective_charges()` [ident]
+  def effective_charges crates/network/src/cobalt_v2.rs:568: pub fn effective_charges(&self) -> PeerChargeConfig {
+VERDICT MATCH L59 `effective_charges()`
+
+### docs/operations/cobalt-v2-operator.md:59 `SHARE` [frame]
+  frame name in docs/specs/cobalt-v2.md:167 @base: **(c) Signing.** A coin's tag names its run and round. Accept SHARE and COIN from the key's dealer and named holders even outside your trust
+VERDICT MATCH L59 `SHARE`
+
+### docs/operations/cobalt-v2-operator.md:59 `COIN` [frame]
+  frame name in docs/specs/cobalt-v2.md:167 @base: **(c) Signing.** A coin's tag names its run and round. Accept SHARE and COIN from the key's dealer and named holders even outside your trust
+VERDICT MATCH L59 `COIN`
+
+### docs/operations/cobalt-v2-operator.md:59 `PORTION` [frame]
+  frame name in docs/specs/cobalt-v2.md:110 @base: 3. To confirm the handshake, the listener must authenticate the dialer's first protected frame. Require a valid request of type 20, 22, 24 o
+VERDICT MATCH L59 `PORTION`
+
+### docs/operations/cobalt-v2-operator.md:59 `STRANGER_MEMORY` [ident]
+  def STRANGER_MEMORY crates/network/src/cobalt_v2.rs:28: const STRANGER_MEMORY: Duration = Duration::from_secs(60);
+VERDICT MATCH L59 `STRANGER_MEMORY`
+
+### docs/operations/cobalt-v2-operator.md:59 `MAX_STRANGER_IPS = 4096` [value]
+  doc  : MAX_STRANGER_IPS = 4096  (= 4096)
+  code : crates/network/src/cobalt_v2.rs:29: const MAX_STRANGER_IPS: usize = 4096;  (= 4096)
+VERDICT MATCH L59 `MAX_STRANGER_IPS = 4096`
+
+### docs/operations/cobalt-v2-operator.md:59 `Status.traffic` [member]
+  field Status::traffic @base crates/node/src/cobalt_v2_runtime.rs:1796: pub traffic: Traffic, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L59 `Status.traffic`
+
+### docs/operations/cobalt-v2-operator.md:59 `Traffic` [ident]
+  def Traffic crates/node/src/cobalt_v2_runtime.rs:293: pub struct Traffic {
+VERDICT MATCH L59 `Traffic`
+
+### docs/operations/cobalt-v2-operator.md:59 `crates/node/src/cobalt_v2_runtime.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_runtime.rs
+VERDICT MATCH L59 `crates/node/src/cobalt_v2_runtime.rs`
+
+### docs/operations/cobalt-v2-operator.md:59 `charge_drops` [member]
+  field Traffic::charge_drops @base crates/node/src/cobalt_v2_runtime.rs:301: pub charge_drops: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `charge_drops`
+
+### docs/operations/cobalt-v2-operator.md:59 `disconnects` [member]
+  field Traffic::disconnects @base crates/node/src/cobalt_v2_runtime.rs:302: pub disconnects: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `disconnects`
+
+### docs/operations/cobalt-v2-operator.md:59 `duplicates` [member]
+  field Traffic::duplicates @base crates/node/src/cobalt_v2_runtime.rs:297: pub duplicates: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `duplicates`
+
+### docs/operations/cobalt-v2-operator.md:59 `malformed` [member]
+  field Traffic::malformed @base crates/node/src/cobalt_v2_runtime.rs:298: pub malformed: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `malformed`
+
+### docs/operations/cobalt-v2-operator.md:59 `bad_signatures` [member]
+  field Traffic::bad_signatures @base crates/node/src/cobalt_v2_runtime.rs:299: pub bad_signatures: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `bad_signatures`
+
+### docs/operations/cobalt-v2-operator.md:59 `unsolicited` [member]
+  field Traffic::unsolicited @base crates/node/src/cobalt_v2_runtime.rs:300: pub unsolicited: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `unsolicited`
+
+### docs/operations/cobalt-v2-operator.md:59 `backpressure` [member]
+  field Traffic::backpressure @base crates/node/src/cobalt_v2_runtime.rs:303: pub backpressure: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `backpressure`
+
+### docs/operations/cobalt-v2-operator.md:59 `resumed_portions` [member]
+  field Traffic::resumed_portions @base crates/node/src/cobalt_v2_runtime.rs:304: pub resumed_portions: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `resumed_portions`
+
+### docs/operations/cobalt-v2-operator.md:59 `continued_portions` [member]
+  field Traffic::continued_portions @base crates/node/src/cobalt_v2_runtime.rs:305: pub continued_portions: u64, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `continued_portions`
+
+### docs/operations/cobalt-v2-operator.md:59 `peak_text_fetches` [member]
+  field Traffic::peak_text_fetches @base crates/node/src/cobalt_v2_runtime.rs:306: pub peak_text_fetches: usize, (in struct at crates/node/src/cobalt_v2_runtime.rs:293)
+VERDICT MATCH L59 `peak_text_fetches`
+
+### docs/operations/cobalt-v2-operator.md:59 `MAX_IN_FLIGHT_TEXTS = 8` [value]
+  doc  : MAX_IN_FLIGHT_TEXTS = 8  (= 8)
+  code : crates/node/src/cobalt_v2_runtime.rs:252: pub const MAX_IN_FLIGHT_TEXTS: usize = 8;  (= 8)
+VERDICT MATCH L59 `MAX_IN_FLIGHT_TEXTS = 8`
+
+### docs/operations/cobalt-v2-operator.md:60 `ACCEPT` [frame]
+  frame name in docs/specs/cobalt-v2.md:251 @base: 2. If at least q members of every subset have named (A, k) in their CHECK for T, it sends ACCEPT(A, k, T). It may do this for several pairs.
+VERDICT MATCH L60 `ACCEPT`
+
+### docs/operations/cobalt-v2-operator.md:60 `FINISH` [frame]
+  frame name in docs/specs/cobalt-v2.md:119 @base: 3. Evaluate every FINISH immediately, even for later COB-8 rounds, and every INIT starting the next COB-10 round. At the limit drop future o
+VERDICT MATCH L60 `FINISH`
+
+### docs/operations/cobalt-v2-operator.md:60 `ACCEPT` [frame]
+  frame name in docs/specs/cobalt-v2.md:251 @base: 2. If at least q members of every subset have named (A, k) in their CHECK for T, it sends ACCEPT(A, k, T). It may do this for several pairs.
+VERDICT MATCH L60 `ACCEPT`
+
+### docs/operations/cobalt-v2-operator.md:60 `FINISH` [frame]
+  frame name in docs/specs/cobalt-v2.md:119 @base: 3. Evaluate every FINISH immediately, even for later COB-8 rounds, and every INIT starting the next COB-10 round. At the limit drop future o
+VERDICT MATCH L60 `FINISH`
+
+### docs/operations/cobalt-v2-operator.md:60 `Z` [notation]
+  notation/prose, not a code token: spec symbol: highest final CHECK mark
+VERDICT UNVERIFIABLE L60 `Z`
+
+### docs/operations/cobalt-v2-operator.md:60 `T` [notation]
+  notation/prose, not a code token: spec symbol: amendment due time
+VERDICT UNVERIFIABLE L60 `T`
+
+### docs/operations/cobalt-v2-operator.md:62 `T ≤ Z` [notation]
+  notation/prose, not a code token: spec condition
+VERDICT UNVERIFIABLE L62 `T ≤ Z`
+
+### docs/operations/cobalt-v2-operator.md:62 `BlockVoteRefusal::ChainDivergence` [member]
+  variant BlockVoteRefusal::ChainDivergence @base crates/consensus_cobalt/src/v2/blocks.rs:692: ChainDivergence { slot: u64 }, (in enum at crates/consensus_cobalt/src/v2/blocks.rs:688)
+VERDICT MATCH L62 `BlockVoteRefusal::ChainDivergence`
+
+### docs/operations/cobalt-v2-operator.md:62 `Incomplete` [member]
+  variant BlockVoteRefusal::Incomplete @base crates/consensus_cobalt/src/v2/blocks.rs:693: Incomplete { time_ms: u64 }, (in enum at crates/consensus_cobalt/src/v2/blocks.rs:688)
+VERDICT MATCH L62 `Incomplete`
+
+### docs/operations/cobalt-v2-operator.md:62 `ListMismatch` [member]
+  variant BlockVoteRefusal::ListMismatch @base crates/consensus_cobalt/src/v2/blocks.rs:694: ListMismatch, (in enum at crates/consensus_cobalt/src/v2/blocks.rs:688)
+VERDICT MATCH L62 `ListMismatch`
+
+### docs/operations/cobalt-v2-operator.md:64 `ACCEPT` [frame]
+  frame name in docs/specs/cobalt-v2.md:251 @base: 2. If at least q members of every subset have named (A, k) in their CHECK for T, it sends ACCEPT(A, k, T). It may do this for several pairs.
+VERDICT MATCH L64 `ACCEPT`
+
+### docs/operations/cobalt-v2-operator.md:64 `Z` [notation]
+  notation/prose, not a code token: spec symbol: highest final CHECK mark
+VERDICT UNVERIFIABLE L64 `Z`
+
+### docs/operations/cobalt-v2-operator.md:64 `Z` [notation]
+  notation/prose, not a code token: spec symbol: highest final CHECK mark
+VERDICT UNVERIFIABLE L64 `Z`
+
+### docs/operations/cobalt-v2-operator.md:65 `main` [notation]
+  notation/prose, not a code token: git branch name (pinned base = merged main)
+VERDICT UNVERIFIABLE L65 `main`
+
+### docs/operations/cobalt-v2-operator.md:65 `SlotsEngine::prepare_mark_block_final_and_prune` [member]
+  fn SlotsEngine::prepare_mark_block_final_and_prune @base crates/consensus_cobalt/src/v2/sync.rs:931: pub fn prepare_mark_block_final_and_prune( (in impl at crates/consensus_cobalt/src/v2/sync.rs:385)
+VERDICT MATCH L65 `SlotsEngine::prepare_mark_block_final_and_prune`
+
+### docs/operations/cobalt-v2-operator.md:65 `crates/consensus_cobalt/src/v2/sync.rs` [path]
+  file exists @base: crates/consensus_cobalt/src/v2/sync.rs
+VERDICT MATCH L65 `crates/consensus_cobalt/src/v2/sync.rs`
+
+### docs/operations/cobalt-v2-operator.md:65 `PruneOutcome` [ident]
+  def PruneOutcome crates/consensus_cobalt/src/v2/sync.rs:19: pub enum PruneOutcome {
+VERDICT MATCH L65 `PruneOutcome`
+
+### docs/operations/cobalt-v2-operator.md:66 `Unchanged` [ident]
+  def Unchanged crates/consensus_cobalt/src/v2/sync.rs:22: Unchanged,
+VERDICT MATCH L66 `Unchanged`
+
+### docs/operations/cobalt-v2-operator.md:66 `Z` [notation]
+  notation/prose, not a code token: spec symbol: highest final CHECK mark
+VERDICT UNVERIFIABLE L66 `Z`
+
+### docs/operations/cobalt-v2-operator.md:66 `listed_amendments` [ident]
+  def listed_amendments crates/consensus_cobalt/src/v2/slots.rs:472: pub listed_amendments: BTreeMap<u64, Value>,
+VERDICT MATCH L66 `listed_amendments`
+
+### docs/operations/cobalt-v2-operator.md:66 `used_through` [ident]
+  def used_through crates/consensus_cobalt/src/v2/slots.rs:1922: pub fn used_through(&self) -> u64 {
+VERDICT MATCH L66 `used_through`
+
+### docs/operations/cobalt-v2-operator.md:66 `PreparedPersistence::None` [member]
+  variant PreparedPersistence::None @base crates/consensus_cobalt/src/v2/sync.rs:38: None, (in enum at crates/consensus_cobalt/src/v2/sync.rs:36)
+VERDICT MATCH L66 `PreparedPersistence::None`
+
+### docs/operations/cobalt-v2-operator.md:67 `MetadataOnly` [ident]
+  def MetadataOnly crates/consensus_cobalt/src/v2/sync.rs:25: MetadataOnly,
+VERDICT MATCH L67 `MetadataOnly`
+
+### docs/operations/cobalt-v2-operator.md:67 `pruned_checks_through` [ident]
+  def pruned_checks_through crates/consensus_cobalt/src/v2/slots.rs:1930: pub fn pruned_checks_through(&self) -> Option<u64> {
+VERDICT MATCH L67 `pruned_checks_through`
+
+### docs/operations/cobalt-v2-operator.md:68 `ChecksDropped` [ident]
+  def ChecksDropped crates/consensus_cobalt/src/v2/sync.rs:28: ChecksDropped,
+VERDICT MATCH L68 `ChecksDropped`
+
+### docs/operations/cobalt-v2-operator.md:68 `CHECK` [frame]
+  frame name in docs/specs/cobalt-v2.md:15 @base: | Do payments wait for Cobalt? | Normally not. Blocks stop only if an accepted proposal stays undecided, or too many validators send no CHEC
+VERDICT MATCH L68 `CHECK`
+
+### docs/operations/cobalt-v2-operator.md:68 `check_frames` [ident]
+  def check_frames crates/consensus_cobalt/src/v2/slots.rs:895: check_frames: BTreeMap<(u64, ValidatorId), usize>,
+VERDICT MATCH L68 `check_frames`
+
+### docs/operations/cobalt-v2-operator.md:68 `SlotsEngine` [ident]
+  def SlotsEngine crates/consensus_cobalt/src/v2/slots.rs:878: pub struct SlotsEngine<'a> {
+VERDICT MATCH L68 `SlotsEngine`
+
+### docs/operations/cobalt-v2-operator.md:68 `final_matches` [ident]
+  def final_matches crates/consensus_cobalt/src/v2/slots.rs:2746: pub(super) fn final_matches(&self, z: u64) -> bool {
+VERDICT MATCH L68 `final_matches`
+
+### docs/operations/cobalt-v2-operator.md:69 `Compacted` [ident]
+  def Compacted crates/consensus_cobalt/src/v2/sync.rs:31: Compacted,
+VERDICT MATCH L69 `Compacted`
+
+### docs/operations/cobalt-v2-operator.md:70 `CobaltV2DiskStore::written_bytes()` [member]
+  fn CobaltV2DiskStore::written_bytes @base crates/storage/src/cobalt_v2_store.rs:370: pub fn written_bytes(&self) -> u64 { (in impl at crates/storage/src/cobalt_v2_store.rs:308)
+VERDICT MATCH L70 `CobaltV2DiskStore::written_bytes()`
+
+### docs/operations/cobalt-v2-operator.md:70 `CobaltV2BlockNode::store_written_bytes()` [member]
+  fn CobaltV2BlockNode::store_written_bytes @base crates/node/src/cobalt_v2_blocks.rs:524: pub fn store_written_bytes(&self) -> u64 { (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L70 `CobaltV2BlockNode::store_written_bytes()`
+
+### docs/operations/cobalt-v2-operator.md:74 `BlockStatus` [ident]
+  def BlockStatus crates/node/src/cobalt_v2_blocks.rs:296: pub struct BlockStatus {
+VERDICT MATCH L74 `BlockStatus`
+
+### docs/operations/cobalt-v2-operator.md:74 `remaining_block_time_ms` [member]
+  field BlockStatus::remaining_block_time_ms @base crates/node/src/cobalt_v2_blocks.rs:302: pub remaining_block_time_ms: i128, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L74 `remaining_block_time_ms`
+
+### docs/operations/cobalt-v2-operator.md:74 `first_incomplete` [member]
+  field BlockStatus::first_incomplete @base crates/node/src/cobalt_v2_blocks.rs:304: pub first_incomplete: Option<IncompleteMarkStatus>, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L74 `first_incomplete`
+
+### docs/operations/cobalt-v2-operator.md:74 `clock_offset_ms` [member]
+  field BlockStatus::clock_offset_ms @base crates/node/src/cobalt_v2_blocks.rs:309: pub clock_offset_ms: Option<i64>, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L74 `clock_offset_ms`
+
+### docs/operations/cobalt-v2-operator.md:74 `runtime` [member]
+  field BlockStatus::runtime @base crates/node/src/cobalt_v2_blocks.rs:299: pub runtime: Status, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L74 `runtime`
+
+### docs/operations/cobalt-v2-operator.md:74 `Status` [literal]
+  literal /^pub struct Status \{/ @base crates/node/src/cobalt_v2_runtime.rs:1781: pub struct Status {
+VERDICT MATCH L74 `Status`
+
+### docs/operations/cobalt-v2-operator.md:74 `crates/node/src/cobalt_v2_blocks.rs` [path]
+  file exists @base: crates/node/src/cobalt_v2_blocks.rs
+VERDICT MATCH L74 `crates/node/src/cobalt_v2_blocks.rs`
+
+### docs/operations/cobalt-v2-operator.md:76 `first_incomplete.check_signers` [member]
+  field IncompleteMarkStatus::check_signers @base crates/consensus_cobalt/src/v2/slots.rs:61: pub check_signers: usize, (in struct at crates/consensus_cobalt/src/v2/slots.rs:57)
+VERDICT MATCH L76 `first_incomplete.check_signers`
+
+### docs/operations/cobalt-v2-operator.md:76 `clock_offset_ms` [member]
+  field BlockStatus::clock_offset_ms @base crates/node/src/cobalt_v2_blocks.rs:309: pub clock_offset_ms: Option<i64>, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L76 `clock_offset_ms`
+
+### docs/operations/cobalt-v2-operator.md:76 `X` [notation]
+  notation/prose, not a code token: spec symbol: local time
+VERDICT UNVERIFIABLE L76 `X`
+
+### docs/operations/cobalt-v2-operator.md:76 `X > 0` [literal]
+  literal /if now_ms == 0 \{/ @base crates/node/src/cobalt_v2_runtime.rs:1857: if now_ms == 0 {
+VERDICT MATCH L76 `X > 0`
+
+### docs/operations/cobalt-v2-operator.md:76 `X` [notation]
+  notation/prose, not a code token: spec symbol: local time
+VERDICT UNVERIFIABLE L76 `X`
+
+### docs/operations/cobalt-v2-operator.md:76 `0` [notation]
+  notation/prose, not a code token: recommended alert range lower bound (operator guidance)
+VERDICT UNVERIFIABLE L76 `0`
+
+### docs/operations/cobalt-v2-operator.md:76 `+15,000` [value]
+  doc  : CHECK_INTERVAL_MS = 15_000  (= 15000)
+  code : crates/consensus_cobalt/src/v2/slots.rs:44: pub const CHECK_INTERVAL_MS: u64 = 15_000;  (= 15000)
+VERDICT MATCH L76 `+15,000`
+
+### docs/operations/cobalt-v2-operator.md:76 `clock_offset_ms` [member]
+  field BlockStatus::clock_offset_ms @base crates/node/src/cobalt_v2_blocks.rs:309: pub clock_offset_ms: Option<i64>, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L76 `clock_offset_ms`
+
+### docs/operations/cobalt-v2-operator.md:76 `-5,000` [notation]
+  notation/prose, not a code token: recommended alert threshold (operator guidance)
+VERDICT UNVERIFIABLE L76 `-5,000`
+
+### docs/operations/cobalt-v2-operator.md:76 `+20,000` [notation]
+  notation/prose, not a code token: recommended alert threshold (operator guidance)
+VERDICT UNVERIFIABLE L76 `+20,000`
+
+### docs/operations/cobalt-v2-operator.md:77 `None` [notation]
+  notation/prose, not a code token: Rust Option::None (first_incomplete is Option<IncompleteMarkStatus>)
+VERDICT UNVERIFIABLE L77 `None`
+
+### docs/operations/cobalt-v2-operator.md:77 `first_incomplete` [member]
+  field BlockStatus::first_incomplete @base crates/node/src/cobalt_v2_blocks.rs:304: pub first_incomplete: Option<IncompleteMarkStatus>, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L77 `first_incomplete`
+
+### docs/operations/cobalt-v2-operator.md:77 `IncompleteMarkStatus { time_ms, check_signers, blocking_slot }` [member]
+  field IncompleteMarkStatus::time_ms @base crates/consensus_cobalt/src/v2/slots.rs:58: pub time_ms: u64, (in struct at crates/consensus_cobalt/src/v2/slots.rs:57)
+  field IncompleteMarkStatus::check_signers @base crates/consensus_cobalt/src/v2/slots.rs:61: pub check_signers: usize, (in struct at crates/consensus_cobalt/src/v2/slots.rs:57)
+  field IncompleteMarkStatus::blocking_slot @base crates/consensus_cobalt/src/v2/slots.rs:63: pub blocking_slot: Option<u64>, (in struct at crates/consensus_cobalt/src/v2/slots.rs:57)
+VERDICT MATCH L77 `IncompleteMarkStatus { time_ms, check_signers, blocking_slot }`
+
+### docs/operations/cobalt-v2-operator.md:77 `remaining_block_time_ms` [member]
+  field BlockStatus::remaining_block_time_ms @base crates/node/src/cobalt_v2_blocks.rs:302: pub remaining_block_time_ms: i128, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L77 `remaining_block_time_ms`
+
+### docs/operations/cobalt-v2-operator.md:77 `Z` [notation]
+  notation/prose, not a code token: spec symbol: highest final CHECK mark
+VERDICT UNVERIFIABLE L77 `Z`
+
+### docs/operations/cobalt-v2-operator.md:77 `blocking_slot` [ident]
+  def blocking_slot crates/consensus_cobalt/src/v2/slots.rs:63: pub blocking_slot: Option<u64>,
+VERDICT MATCH L77 `blocking_slot`
+
+### docs/operations/cobalt-v2-operator.md:77 `remaining_block_time_ms` [member]
+  field BlockStatus::remaining_block_time_ms @base crates/node/src/cobalt_v2_blocks.rs:302: pub remaining_block_time_ms: i128, (in struct at crates/node/src/cobalt_v2_blocks.rs:296)
+VERDICT MATCH L77 `remaining_block_time_ms`
+
+### docs/operations/cobalt-v2-operator.md:78 `ProgramCapabilities` [ident]
+  def ProgramCapabilities crates/consensus_cobalt/src/v2/blocks.rs:127: pub struct ProgramCapabilities {
+VERDICT MATCH L78 `ProgramCapabilities`
+
+### docs/operations/cobalt-v2-operator.md:78 `CobaltV2BlockNode::may_vote` [member]
+  fn CobaltV2BlockNode::may_vote @base crates/node/src/cobalt_v2_blocks.rs:568: pub fn may_vote(&self, block: &CobaltBlock) -> VoteOutcome { (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L78 `CobaltV2BlockNode::may_vote`
+
+### docs/operations/cobalt-v2-operator.md:78 `VoteOutcome::AbstainUnknownChange` [member]
+  variant VoteOutcome::AbstainUnknownChange @base crates/consensus_cobalt/src/v2/blocks.rs:701: AbstainUnknownChange(Vec<UnknownAmendmentReport>), (in enum at crates/consensus_cobalt/src/v2/blocks.rs:698)
+VERDICT MATCH L78 `VoteOutcome::AbstainUnknownChange`
+
+### docs/operations/cobalt-v2-operator.md:78 `UnknownAmendmentReport` [ident]
+  def UnknownAmendmentReport crates/consensus_cobalt/src/v2/blocks.rs:180: pub struct UnknownAmendmentReport {
+VERDICT MATCH L78 `UnknownAmendmentReport`
+
+### docs/operations/cobalt-v2-operator.md:78 `slot` [member]
+  field UnknownAmendmentReport::slot @base crates/consensus_cobalt/src/v2/blocks.rs:181: pub slot: u64, (in struct at crates/consensus_cobalt/src/v2/blocks.rs:180)
+VERDICT MATCH L78 `slot`
+
+### docs/operations/cobalt-v2-operator.md:78 `time_ms` [member]
+  field UnknownAmendmentReport::time_ms @base crates/consensus_cobalt/src/v2/blocks.rs:182: pub time_ms: u64, (in struct at crates/consensus_cobalt/src/v2/blocks.rs:180)
+VERDICT MATCH L78 `time_ms`
+
+### docs/operations/cobalt-v2-operator.md:78 `change` [member]
+  field UnknownAmendmentReport::change @base crates/consensus_cobalt/src/v2/blocks.rs:183: pub change: AmendmentBody, (in struct at crates/consensus_cobalt/src/v2/blocks.rs:180)
+VERDICT MATCH L78 `change`
+
+### docs/operations/cobalt-v2-operator.md:78 `slot` [member]
+  field UnknownAmendmentReport::slot @base crates/consensus_cobalt/src/v2/blocks.rs:181: pub slot: u64, (in struct at crates/consensus_cobalt/src/v2/blocks.rs:180)
+VERDICT MATCH L78 `slot`
+
+### docs/operations/cobalt-v2-operator.md:79 `CobaltV2BlockNode::may_vote` [member]
+  fn CobaltV2BlockNode::may_vote @base crates/node/src/cobalt_v2_blocks.rs:568: pub fn may_vote(&self, block: &CobaltBlock) -> VoteOutcome { (in impl at crates/node/src/cobalt_v2_blocks.rs:322)
+VERDICT MATCH L79 `CobaltV2BlockNode::may_vote`
+
+### docs/operations/cobalt-v2-operator.md:79 `VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired)` [member]
+  variant VoteOutcome::Refuse @base crates/consensus_cobalt/src/v2/blocks.rs:700: Refuse(BlockVoteRefusal), (in enum at crates/consensus_cobalt/src/v2/blocks.rs:698)
+  variant BlockVoteRefusal::ReloadRequired @base crates/consensus_cobalt/src/v2/blocks.rs:689: ReloadRequired, (in enum at crates/consensus_cobalt/src/v2/blocks.rs:688)
+VERDICT MATCH L79 `VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired)`
+
+### docs/operations/cobalt-v2-operator.md:79 `open_existing` [ident]
+  def open_existing crates/node/src/cobalt_v2_blocks.rs:336: pub fn open_existing(
+VERDICT MATCH L79 `open_existing`
+
+### docs/operations/cobalt-v2-operator.md:83 `postfiat-node` [evidence]
+  figure 'postfiat-node' in docs/evidence/cobalt-v2-load-2026-12-30.md:7 @base: - **Six Separate Validator Sets:** Each of `validator-0..validator-5` runs its own isolated data directory, key file, TCP ports, `postfiat-node transp
+VERDICT MATCH L83 `postfiat-node`
+
+### docs/operations/cobalt-v2-operator.md:83 `rpc-serve` [evidence]
+  figure 'rpc-serve' in docs/evidence/cobalt-v2-load-2026-12-30.md:7 @base: - **Six Separate Validator Sets:** Each of `validator-0..validator-5` runs its own isolated data directory, key file, TCP ports, `postfiat-node transp
+VERDICT MATCH L83 `rpc-serve`
+
+### docs/operations/cobalt-v2-operator.md:83 `CobaltV2BlockNode` [ident]
+  def CobaltV2BlockNode crates/node/src/cobalt_v2_blocks.rs:312: pub struct CobaltV2BlockNode<'a> {
+VERDICT MATCH L83 `CobaltV2BlockNode`
+
+### docs/operations/cobalt-v2-operator.md:83 `benchmarks/cobalt-v2-load-2026-12-30/` [path]
+  directory exists @base: benchmarks/cobalt-v2-load-2026-12-30/
+VERDICT MATCH L83 `benchmarks/cobalt-v2-load-2026-12-30/`
+
+### docs/operations/cobalt-v2-operator.md:83 `crates/node/tests/cobalt_v2_load_benchmark.rs` [path]
+  file exists @base: crates/node/tests/cobalt_v2_load_benchmark.rs
+VERDICT MATCH L83 `crates/node/tests/cobalt_v2_load_benchmark.rs`
+
+### docs/operations/cobalt-v2-operator.md:85 `1` [evidence]
+  figure '(`1`, `5`, `20 tx/s`' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `1`
+
+### docs/operations/cobalt-v2-operator.md:85 `5` [evidence]
+  figure '(`1`, `5`, `20 tx/s`' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `5`
+
+### docs/operations/cobalt-v2-operator.md:85 `20 tx/s` [evidence]
+  figure '20 tx/s' in docs/evidence/cobalt-v2-load-2026-12-30.md:9 @base: - **Load Generator:** 120 pre-funded ML-DSA-65 senders (funded before measurement window), open-loop arrival schedule at `1`, `5`, and `20 tx/s` acros
+VERDICT MATCH L85 `20 tx/s`
+
+### docs/operations/cobalt-v2-operator.md:85 `9,750 / 9,750` [evidence]
+  figure '9,750 / 9,750' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `9,750 / 9,750`
+
+### docs/operations/cobalt-v2-operator.md:85 `0` [evidence]
+  figure '(`0` refused)' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `0`
+
+### docs/operations/cobalt-v2-operator.md:85 `2/2` [evidence]
+  figure '2/2' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `2/2`
+
+### docs/operations/cobalt-v2-operator.md:85 `< +20%` [evidence]
+  figure '< +20%' in docs/evidence/cobalt-v2-load-2026-12-30.md:17 @base: ### Executive Verdict Against the `< +20%` Readiness Bar & `#950` Constant-Cost Check
+VERDICT MATCH L85 `< +20%`
+
+### docs/operations/cobalt-v2-operator.md:85 `-3.2%` [evidence]
+  figure '-3.2%' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `-3.2%`
+
+### docs/operations/cobalt-v2-operator.md:85 `+7.9%` [evidence]
+  figure '+7.9%' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `+7.9%`
+
+### docs/operations/cobalt-v2-operator.md:85 `-10.8%` [evidence]
+  figure '-10.8%' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `-10.8%`
+
+### docs/operations/cobalt-v2-operator.md:85 `+17.0%` [evidence]
+  figure '+17.0%' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L85 `+17.0%`
+
+### docs/operations/cobalt-v2-operator.md:85 `~1.53 KB/s` [evidence]
+  figure '1.53 KB/s' in docs/evidence/cobalt-v2-load-2026-12-30.md:94 @base: 1. **Committed wire bandwidth matched predictions closely:** quiet `191 KB / 125 s = 1.53 KB/s` (predicted `~1.6 KB/s`); `1 amend/min` `1,222 KB / 125
+VERDICT MATCH L85 `~1.53 KB/s`
+
+### docs/operations/cobalt-v2-operator.md:85 `~9.77 KB/s` [evidence]
+  figure '9.77 KB/s' in docs/evidence/cobalt-v2-load-2026-12-30.md:94 @base: 1. **Committed wire bandwidth matched predictions closely:** quiet `191 KB / 125 s = 1.53 KB/s` (predicted `~1.6 KB/s`); `1 amend/min` `1,222 KB / 125
+VERDICT MATCH L85 `~9.77 KB/s`
+
+### docs/operations/cobalt-v2-operator.md:85 `0.83–0.90 MB` [evidence]
+  figure '0.83–0.90 MB' in docs/evidence/cobalt-v2-load-2026-12-30.md:94 @base: 1. **Committed wire bandwidth matched predictions closely:** quiet `191 KB / 125 s = 1.53 KB/s` (predicted `~1.6 KB/s`); `1 amend/min` `1,222 KB / 125
+VERDICT MATCH L85 `0.83–0.90 MB`
+
+### docs/operations/cobalt-v2-operator.md:85 `3.36–7.32 MB` [evidence]
+  figure '3.36–7.32 MB' in docs/evidence/cobalt-v2-load-2026-12-30.md:94 @base: 1. **Committed wire bandwidth matched predictions closely:** quiet `191 KB / 125 s = 1.53 KB/s` (predicted `~1.6 KB/s`); `1 amend/min` `1,222 KB / 125
+VERDICT MATCH L85 `3.36–7.32 MB`
+
+### docs/operations/cobalt-v2-operator.md:85 `GET-MESSAGES` [frame]
+  frame name in docs/specs/cobalt-v2.md:110 @base: 3. To confirm the handshake, the listener must authenticate the dialer's first protected frame. Require a valid request of type 20, 22, 24 o
+VERDICT MATCH L85 `GET-MESSAGES`
+
+### docs/operations/cobalt-v2-operator.md:86 `20 tx/s` [evidence]
+  figure '20 tx/s' in docs/evidence/cobalt-v2-load-2026-12-30.md:9 @base: - **Load Generator:** 120 pre-funded ML-DSA-65 senders (funded before measurement window), open-loop arrival schedule at `1`, `5`, and `20 tx/s` acros
+VERDICT MATCH L86 `20 tx/s`
+
+### docs/operations/cobalt-v2-operator.md:87 `DownAndBack` [ident]
+  def DownAndBack crates/node/tests/cobalt_v2_load_benchmark.rs:1862: DownAndBack,
+VERDICT MATCH L87 `DownAndBack`
+
+### docs/operations/cobalt-v2-operator.md:87 `validator-5` [evidence]
+  figure 'validator-5' in docs/evidence/cobalt-v2-load-2026-12-30.md:7 @base: - **Six Separate Validator Sets:** Each of `validator-0..validator-5` runs its own isolated data directory, key file, TCP ports, `postfiat-node transp
+VERDICT MATCH L87 `validator-5`
+
+### docs/operations/cobalt-v2-operator.md:87 `2,500 / 2,500` [evidence]
+  figure '2,500/2,500' in docs/evidence/cobalt-v2-load-2026-12-30.md:23 @base: - **Down & Back (`v5` killed `t=30..75s`, restarted from disk):** `2,500/2,500` final (`0` refused), `2/2` amendments ratified & listed on all 6 valid
+VERDICT MATCH L87 `2,500 / 2,500`
+
+### docs/operations/cobalt-v2-operator.md:87 `2/2` [evidence]
+  figure '2/2' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L87 `2/2`
+
+### docs/operations/cobalt-v2-operator.md:87 `+35.7%` [evidence]
+  figure '+35.7%' in docs/evidence/cobalt-v2-load-2026-12-30.md:23 @base: - **Down & Back (`v5` killed `t=30..75s`, restarted from disk):** `2,500/2,500` final (`0` refused), `2/2` amendments ratified & listed on all 6 valid
+VERDICT MATCH L87 `+35.7%`
+
+### docs/operations/cobalt-v2-operator.md:88 `Equivocator` [ident]
+  def Equivocator crates/node/tests/cobalt_v2_load_benchmark.rs:600: Equivocator,
+VERDICT MATCH L88 `Equivocator`
+
+### docs/operations/cobalt-v2-operator.md:88 `Silent` [literal]
+  literal /^\s*Silent,/ @base crates/node/tests/cobalt_v2_load_benchmark.rs:599: Silent, (test code only)
+VERDICT MATCH L88 `Silent`
+
+### docs/operations/cobalt-v2-operator.md:88 `2,500 / 2,500` [evidence]
+  figure '2,500/2,500' in docs/evidence/cobalt-v2-load-2026-12-30.md:23 @base: - **Down & Back (`v5` killed `t=30..75s`, restarted from disk):** `2,500/2,500` final (`0` refused), `2/2` amendments ratified & listed on all 6 valid
+VERDICT MATCH L88 `2,500 / 2,500`
+
+### docs/operations/cobalt-v2-operator.md:88 `2/2` [evidence]
+  figure '2/2' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L88 `2/2`
+
+### docs/operations/cobalt-v2-operator.md:88 `< +20%` [evidence]
+  figure '< +20%' in docs/evidence/cobalt-v2-load-2026-12-30.md:17 @base: ### Executive Verdict Against the `< +20%` Readiness Bar & `#950` Constant-Cost Check
+VERDICT MATCH L88 `< +20%`
+
+### docs/operations/cobalt-v2-operator.md:88 `+12.7%` [evidence]
+  figure '+12.7%` p50 / `+19.2%' in docs/evidence/cobalt-v2-load-2026-12-30.md:27 @base: 1. *Pre-confirmation flood (`fault_max_flood_20tps`):* COB-5's `1 MiB` confirmation frame cap dropped `v5` immediately (`2,222` reconnects across `8,0
+VERDICT MATCH L88 `+12.7%`
+
+### docs/operations/cobalt-v2-operator.md:88 `+4.1%` [evidence]
+  figure '+4.1%' in docs/evidence/cobalt-v2-load-2026-12-30.md:24 @base: - **Equivocator (`v5` sends conflicting `INIT`/`ECHO`/`READY` split `{0,1,2}` vs `{3,4}`):** `2,500/2,500` final (`0` refused), `2/2` listed & ratifie
+VERDICT MATCH L88 `+4.1%`
+
+### docs/operations/cobalt-v2-operator.md:88 `+10.2%` [evidence]
+  figure '+10.2%' in docs/evidence/cobalt-v2-load-2026-12-30.md:25 @base: - **Silent (`v5` emits no Cobalt votes/checks):** `2,500/2,500` final (`0` refused), `2/2` listed & ratified, finality `+10.2%` p50 / `+11.3%` p95 (**
+VERDICT MATCH L88 `+10.2%`
+
+### docs/operations/cobalt-v2-operator.md:88 `+11.3%` [evidence]
+  figure '+11.3%' in docs/evidence/cobalt-v2-load-2026-12-30.md:25 @base: - **Silent (`v5` emits no Cobalt votes/checks):** `2,500/2,500` final (`0` refused), `2/2` listed & ratified, finality `+10.2%` p50 / `+11.3%` p95 (**
+VERDICT MATCH L88 `+11.3%`
+
+### docs/operations/cobalt-v2-operator.md:89 `MAX_CHECK_BYTES` [ident]
+  def MAX_CHECK_BYTES crates/consensus_cobalt/src/v2/wire.rs:24: pub const MAX_CHECK_BYTES: usize = 4_795 + 56 * (u16::MAX as usize);
+VERDICT MATCH L89 `MAX_CHECK_BYTES`
+
+### docs/operations/cobalt-v2-operator.md:89 `3,674,755` [evidence]
+  figure '3,674,755' in docs/evidence/cobalt-v2-load-2026-12-30.md:26 @base: - **Max-Size Allowed Message Flood (`v5` blasting validly signed `MAX_CHECK_BYTES = 3,674,755 B` / `65,535`-pair `CHECK`s):**
+VERDICT MATCH L89 `3,674,755`
+
+### docs/operations/cobalt-v2-operator.md:89 `+12.7%` [evidence]
+  figure '+12.7%` p50 / `+19.2%' in docs/evidence/cobalt-v2-load-2026-12-30.md:27 @base: 1. *Pre-confirmation flood (`fault_max_flood_20tps`):* COB-5's `1 MiB` confirmation frame cap dropped `v5` immediately (`2,222` reconnects across `8,0
+VERDICT MATCH L89 `+12.7%`
+
+### docs/operations/cobalt-v2-operator.md:89 `+19.2%` [evidence]
+  figure '+19.2%' in docs/evidence/cobalt-v2-load-2026-12-30.md:27 @base: 1. *Pre-confirmation flood (`fault_max_flood_20tps`):* COB-5's `1 MiB` confirmation frame cap dropped `v5` immediately (`2,222` reconnects across `8,0
+VERDICT MATCH L89 `+19.2%`
+
+### docs/operations/cobalt-v2-operator.md:89 `2/2` [evidence]
+  figure '2/2' in docs/evidence/cobalt-v2-load-2026-12-30.md:18 @base: - **Fresh Store (`1`, `5`, `20 tx/s` × OFF / ON quiet / ON 1 amend/min): PASSES `< +20%` BAR.** All `9,750 / 9,750` ordinary payments offered were acc
+VERDICT MATCH L89 `2/2`
+
+### docs/operations/cobalt-v2-operator.md:90 `82ada8a9` [evidence]
+  figure '82ada8a9' in docs/evidence/cobalt-v2-load-2026-12-30.md:4 @base: - **Tested Commit (unmodified production code):** `82ada8a942f0ca9a6a230052c75fe62bd2c613da` (`postfiatorg/postfiatl1v2:main`, release build `--releas
+VERDICT MATCH L90 `82ada8a9`
+
+### docs/operations/cobalt-v2-operator.md:90 `O(finished_slots)` [evidence]
+  figure 'scans all retained `stored_frames`' in docs/evidence/cobalt-v2-load-2026-12-30.md:20 @base: - Even after `#950` made `SlotsEngine::stage()` `O(1)`, **`SlotsEngine::prune_finalized()` (`crates/consensus_cobalt/src/v2/sync.rs:706-788`)** is cal
+VERDICT MATCH L90 `O(finished_slots)`
+
+### docs/operations/cobalt-v2-operator.md:90 `prune_finalized()` [ident]
+  def prune_finalized crates/consensus_cobalt/src/v2/sync.rs:847: pub fn prune_finalized(&mut self) -> Result<(), Error> {
+VERDICT MATCH L90 `prune_finalized()`
+
+### docs/operations/cobalt-v2-operator.md:90 `148.6–151.2 s` [evidence]
+  figure '148.6–151.2 s' in docs/evidence/cobalt-v2-load-2026-12-30.md:21 @base: - Result on the running `20 tx/s` (`~4.4 blocks/s`) chain: Cobalt CPU per validator jumped **43×** at 50 pruned slots (`3.45 s` -> `148.6–151.2 s`, **
+VERDICT MATCH L90 `148.6–151.2 s`
+
+### docs/operations/cobalt-v2-operator.md:90 `241.8 s` [evidence]
+  figure '241.8 s' in docs/evidence/cobalt-v2-load-2026-12-30.md:21 @base: - Result on the running `20 tx/s` (`~4.4 blocks/s`) chain: Cobalt CPU per validator jumped **43×** at 50 pruned slots (`3.45 s` -> `148.6–151.2 s`, **
+VERDICT MATCH L90 `241.8 s`
+
+### docs/operations/cobalt-v2-operator.md:90 `101–225 s` [evidence]
+  figure '101–225 s' in docs/evidence/cobalt-v2-load-2026-12-30.md:28 @base: 2. *Post-confirmation flood (`fault_max_flood_confirmed_20tps`, sending a tiny `GetKey` confirm first, then 4 validly signed `3.67 MiB` `CHECK`s):* **
+VERDICT MATCH L90 `101–225 s`
+
+### docs/operations/cobalt-v2-operator.md:90 `3.50 MiB` [notation]
+  notation/prose, not a code token: 3,674,755 B = 3.504 MiB; the evidence report labels the same CHECKs '3.67 MiB' (that is 3.67 MB decimal)
+VERDICT UNVERIFIABLE L90 `3.50 MiB`
+
+### docs/operations/cobalt-v2-operator.md:90 `3,674,755` [evidence]
+  figure '3,674,755' in docs/evidence/cobalt-v2-load-2026-12-30.md:26 @base: - **Max-Size Allowed Message Flood (`v5` blasting validly signed `MAX_CHECK_BYTES = 3,674,755 B` / `65,535`-pair `CHECK`s):**
+VERDICT MATCH L90 `3,674,755`
+
+### docs/operations/cobalt-v2-operator.md:90 `CHECK` [frame]
+  frame name in docs/specs/cobalt-v2.md:15 @base: | Do payments wait for Cobalt? | Normally not. Blocks stop only if an accepted proposal stays undecided, or too many validators send no CHEC
+VERDICT MATCH L90 `CHECK`
+
+### docs/operations/cobalt-v2-operator.md:90 `ChecksDropped` [ident]
+  def ChecksDropped crates/consensus_cobalt/src/v2/sync.rs:28: ChecksDropped,
+VERDICT MATCH L90 `ChecksDropped`
+
+### docs/operations/cobalt-v2-operator.md:90 `MetadataOnly` [ident]
+  def MetadataOnly crates/consensus_cobalt/src/v2/sync.rs:25: MetadataOnly,
+VERDICT MATCH L90 `MetadataOnly`
+
+### docs/operations/cobalt-v2-operator.md:90 `main` [notation]
+  notation/prose, not a code token: git branch name (pinned base = merged main)
+VERDICT UNVERIFIABLE L90 `main`
+
+### docs/operations/cobalt-v2-operator.md:90 `per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book` [ident]
+  def per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book crates/node/src/cobalt_v2_runtime.rs:5147: fn per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book() {
+VERDICT MATCH L90 `per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book`
+
+### docs/operations/cobalt-v2-operator.md:111 `Status.coin_shares_still_needed` [member]
+  field Status::coin_shares_still_needed @base crates/node/src/cobalt_v2_runtime.rs:1793: pub coin_shares_still_needed: bool, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L111 `Status.coin_shares_still_needed`
+
+### docs/operations/cobalt-v2-operator.md:111 `Status.missing_local_coin_keys` [member]
+  field Status::missing_local_coin_keys @base crates/node/src/cobalt_v2_runtime.rs:1795: pub missing_local_coin_keys: Vec<String>, (in struct at crates/node/src/cobalt_v2_runtime.rs:1781)
+VERDICT MATCH L111 `Status.missing_local_coin_keys`
+
+COUNT added lines=74 lines-with-tokens=48 tokens=306 rows=306
+COUNT verdicts MATCH=288 MISMATCH=0 NOT-FOUND=0 UNVERIFIABLE=18
+COUNT kinds evidence=39 frame=21 ident=70 literal=30 member=86 notation=18 path=18 value=24
+COUNT pr964-only=0 
+COUNT field-written-with-colons=3 L44 `TransportConfig::handshake_timeout`, L54 `NodeConfig::sync_interval`, L54 `NodeConfig::initial_now_ms`
+COUNT stale-after-964=1 L52 `PFT-Cobalt-v2\x04`
+CHECK ok   reconcile: grep count of backticked tokens on added lines=306, table rows=306
+
+TABLE line	token	kind	verdict	base citation
+TABLE L7	StartContent	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:919
+TABLE L7	SHARE	frame	MATCH	docs/specs/cobalt-v2.md:167
+TABLE L7	verify_start_shares	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:194
+TABLE L7	crates/consensus_cobalt/src/v2/start_state.rs	path	MATCH	crates/consensus_cobalt/src/v2/start_state.rs
+TABLE L7	start_coin_tag	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:636
+TABLE L7	crates/consensus_cobalt/src/v2/wire.rs	path	MATCH	crates/consensus_cobalt/src/v2/wire.rs
+TABLE L7	postfiat-testnet-1	literal	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:155
+TABLE L7	require_all_start_shares	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:154
+TABLE L7	validate_testnet_start_layout	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:160
+TABLE L7	t = 1	literal	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:172
+TABLE L7	q = 5	literal	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:172
+TABLE L8	CoinNodeConfig	ident	MATCH	crates/node/src/cobalt_v2_runtime.rs:245
+TABLE L8	crates/node/src/cobalt_v2_runtime.rs	path	MATCH	crates/node/src/cobalt_v2_runtime.rs
+TABLE L8	CoinSecretStore	ident	MATCH	crates/node/src/cobalt_v2_coin_store.rs:22
+TABLE L8	crates/node/src/cobalt_v2_coin_store.rs	path	MATCH	crates/node/src/cobalt_v2_coin_store.rs
+TABLE L8	CoinSecretStore::save	member	MATCH	crates/node/src/cobalt_v2_coin_store.rs:33
+TABLE L8	cobalt-v2.coin-secrets	literal	MATCH	crates/node/src/cobalt_v2_coin_store.rs:12
+TABLE L8	PFT-COIN\x01	literal	MATCH	crates/node/src/cobalt_v2_coin_store.rs:13
+TABLE L8	0600	literal	MATCH	crates/node/src/cobalt_v2_coin_store.rs:61
+TABLE L9	CoinNodeConfig.specs	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:246
+TABLE L9	StartContent.coin_keys	member	MATCH	crates/consensus_cobalt/src/v2/wire.rs:922
+TABLE L9	CobaltV2BlockNode::create_new	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:325
+TABLE L9	CobaltV2BlockNode::open_existing	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:336
+TABLE L9	crates/node/src/cobalt_v2_blocks.rs	path	MATCH	crates/node/src/cobalt_v2_blocks.rs
+TABLE L9	Status.missing_local_coin_keys	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1795
+TABLE L13	cobalt.state	literal	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:770
+TABLE L13	COBALT_STATE_TAG = 0x43	value	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:26
+TABLE L13	crates/consensus_cobalt/src/v2/start_state.rs	path	MATCH	crates/consensus_cobalt/src/v2/start_state.rs
+TABLE L13	crates/consensus_cobalt/src/v2/handover.rs	path	MATCH	crates/consensus_cobalt/src/v2/handover.rs
+TABLE L15	verify_start_shares	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:194
+TABLE L15	SHARE	frame	MATCH	docs/specs/cobalt-v2.md:167
+TABLE L15	StartContent	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:919
+TABLE L15	validate_testnet_start_layout	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:160
+TABLE L15	postfiat-testnet-1	literal	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:155
+TABLE L17	CobaltNameBatch	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:114
+TABLE L17	StartContent	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:919
+TABLE L17	CobaltState::apply_name_decision	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1277
+TABLE L18	StartContent	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:919
+TABLE L18	StartPart	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:128
+TABLE L18	CobaltState::apply_start_part	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1325
+TABLE L18	START_PART_CHUNK_BYTES = 393_216	value	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:28
+TABLE L18	MAX_START_PARTS = 171	value	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:27
+TABLE L18	MAX_START_CONTENT_BYTES = 64 MiB	value	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:29
+TABLE L18	START_UPLOAD_EXPIRY_BLOCKS = 1_024	value	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:30
+TABLE L18	CobaltState::expire_upload_before_block	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1261
+TABLE L19	CobaltStartBatch	ident	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:121
+TABLE L19	CobaltState::apply_start_decision	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1449
+TABLE L19	CommitteeTarget::Next	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:67
+TABLE L19	CommitteeTarget::Deferred	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:68
+TABLE L19	SHA3-256(cobalt_pk)	literal	MATCH	crates/consensus_cobalt/src/v2/wire.rs:893
+TABLE L19	CommitteeInfo::with_cobalt_ids	member	MATCH	crates/consensus_cobalt/src/v2/handover.rs:224
+TABLE L20	CobaltState::discard_start_approval	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1545
+TABLE L20	CommitteeInfo::with_former_ids	member	MATCH	crates/consensus_cobalt/src/v2/handover.rs:259
+TABLE L21	CobaltState::advance_handover	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1557
+TABLE L21	validate_blk3_blk8_block	ident	MATCH	crates/consensus_cobalt/src/v2/handover.rs:756
+TABLE L21	StartContent	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:919
+TABLE L22	Z_C	literal	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:58
+TABLE L22	CHECK_INTERVAL_MS = 15_000	value	MATCH	crates/consensus_cobalt/src/v2/slots.rs:44
+TABLE L22	X_C - W	literal	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:56
+TABLE L23	first_check_t_ms	ident	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:71
+TABLE L23	X_C	literal	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:59
+TABLE L24	CobaltState::set_block_c_predecessor	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1674
+TABLE L25	carry_over_fpay4_quotes	ident	MATCH	crates/consensus_cobalt/src/v2/handover.rs:376
+TABLE L26	C + 1	notation	UNVERIFIABLE	-
+TABLE L26	CobaltState::apply_post_c_block	member	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:1684
+TABLE L27	CobaltV2BlockNode::create_new	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:325
+TABLE L27	crates/node/src/cobalt_v2_blocks.rs	path	MATCH	crates/node/src/cobalt_v2_blocks.rs
+TABLE L27	StartBlock	ident	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:22
+TABLE L27	ProgramCapabilities	ident	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:127
+TABLE L27	CoinNodeConfig	ident	MATCH	crates/node/src/cobalt_v2_runtime.rs:245
+TABLE L27	StartContent.validators	member	MATCH	crates/consensus_cobalt/src/v2/wire.rs:921
+TABLE L27	cobalt-v2.blocks/	literal	MATCH	crates/node/src/cobalt_v2_blocks.rs:47
+TABLE L27	start	literal	MATCH	crates/node/src/cobalt_v2_blocks.rs:49
+TABLE L27	tip	literal	MATCH	crates/node/src/cobalt_v2_blocks.rs:50
+TABLE L31	Status.binary_coins	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1791
+TABLE L31	Status.value_coins	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1792
+TABLE L31	Status.pending_coin_keys	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1794
+TABLE L31	CoinWait	ident	MATCH	crates/consensus_cobalt/src/v2/coin.rs:430
+TABLE L31	crates/consensus_cobalt/src/v2/coin.rs	path	MATCH	crates/consensus_cobalt/src/v2/coin.rs
+TABLE L31	Status.missing_local_coin_keys	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1795
+TABLE L35	Control::PrepareViewChange	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1759
+TABLE L35	crates/node/src/cobalt_v2_runtime.rs	path	MATCH	crates/node/src/cobalt_v2_runtime.rs
+TABLE L35	Status.view_change_report	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1782
+TABLE L35	Control::ViewChangeReport	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1760
+TABLE L35	Vec<ViewLinkImpact>	member	MATCH	crates/consensus_cobalt/src/v2/view.rs:181
+TABLE L35	Control::ConfirmViewChange	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1761
+TABLE L44	crates/network/src/cobalt_v2.rs	path	MATCH	crates/network/src/cobalt_v2.rs
+TABLE L44	TransportConfig::handshake_timeout	member	MATCH	crates/network/src/cobalt_v2.rs:239
+TABLE L44	GET-VIEW	frame	MATCH	docs/specs/cobalt-v2.md:483
+TABLE L44	GET-AMENDMENT	frame	MATCH	docs/specs/cobalt-v2.md:485
+TABLE L44	GET-MESSAGES	frame	MATCH	docs/specs/cobalt-v2.md:110
+TABLE L44	GET-KEY	frame	MATCH	docs/specs/cobalt-v2.md:489
+TABLE L44	COBALT_V2_MAX_CONFIRM_FRAME_BYTES	ident	MATCH	crates/network/src/cobalt_v2.rs:27
+TABLE L44	idle_timeout	ident	MATCH	crates/network/src/cobalt_v2.rs:243
+TABLE L44	timeout	member	MATCH	crates/network/src/cobalt_v2.rs:242
+TABLE L44	frame_total_timeout	ident	MATCH	crates/network/src/cobalt_v2.rs:44
+TABLE L44	COBALT_V2_MAX_FRAME_BYTES	ident	MATCH	crates/network/src/cobalt_v2.rs:26
+TABLE L46	MAX_OPEN_SINGLES	ident	MATCH	crates/network/src/cobalt_v2/requests.rs:53
+TABLE L52	create_new	ident	MATCH	crates/node/src/cobalt_v2_blocks.rs:325
+TABLE L52	CobaltV2DiskStore::create_new	member	MATCH	crates/storage/src/cobalt_v2_store.rs:315
+TABLE L52	CobaltV2BlockNode::create_new	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:325
+TABLE L52	open_existing	ident	MATCH	crates/node/src/cobalt_v2_blocks.rs:336
+TABLE L52	main	notation	UNVERIFIABLE	-
+TABLE L52	PFT-Cobalt-v2\x04	literal	MATCH STALE-AFTER-964	crates/storage/src/cobalt_v2_store.rs:14
+TABLE L52	MAGIC	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:14
+TABLE L52	crates/storage/src/cobalt_v2_store.rs	path	MATCH	crates/storage/src/cobalt_v2_store.rs
+TABLE L52	CHECKSUM = 32	value	MATCH	crates/storage/src/cobalt_v2_store.rs:15
+TABLE L52	cobalt-v2.snapshot	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:11
+TABLE L52	cobalt-v2.lock	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:13
+TABLE L53	cobalt-v2.snapshot.tmp	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:12
+TABLE L53	sync_all	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:428
+TABLE L53	cobalt-v2.snapshot	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:11
+TABLE L53	CobaltV2DiskStore::commit	member	MATCH	crates/storage/src/cobalt_v2_store.rs:400
+TABLE L53	.tmp	literal	MATCH	crates/storage/src/cobalt_v2_store.rs:358
+TABLE L53	CobaltV2Node::mark_block_final_and_prune	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:950
+TABLE L53	PreparedMarkAndPrune	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:82
+TABLE L53	SlotsEngine::prepare_mark_block_final_and_prune	member	MATCH	crates/consensus_cobalt/src/v2/sync.rs:931
+TABLE L53	CobaltV2Node::commit_prepared	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:716
+TABLE L53	PreparedPersistence::None	member	MATCH	crates/consensus_cobalt/src/v2/sync.rs:38
+TABLE L53	SlotsEngine	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:878
+TABLE L53	halted = true	value	MATCH	crates/node/src/cobalt_v2_blocks.rs:553
+TABLE L53	CobaltV2BlockNode::may_vote	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:568
+TABLE L53	VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired)	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:700
+TABLE L53	open_existing	ident	MATCH	crates/node/src/cobalt_v2_blocks.rs:336
+TABLE L53	cobalt-v2.blocks/	literal	MATCH	crates/node/src/cobalt_v2_blocks.rs:47
+TABLE L53	start	literal	MATCH	crates/node/src/cobalt_v2_blocks.rs:49
+TABLE L53	tip	literal	MATCH	crates/node/src/cobalt_v2_blocks.rs:50
+TABLE L54	NodeConfig::sync_interval	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:261
+TABLE L54	NodeConfig::initial_now_ms	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:255
+TABLE L54	Control::AdvanceTime	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1754
+TABLE L54	DEFAULT_MAX_CLOCK_JUMP_MS = 86_400_000	value	MATCH	crates/consensus_cobalt/src/v2/slots.rs:46
+TABLE L54	Control::ConfirmClockJump	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1755
+TABLE L54	MAX_CHECKS_PER_BATCH	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:45
+TABLE L56	GET-KEY	frame	MATCH	docs/specs/cobalt-v2.md:489
+TABLE L56	GET-MESSAGES	frame	MATCH	docs/specs/cobalt-v2.md:110
+TABLE L56	GET-MESSAGES	frame	MATCH	docs/specs/cobalt-v2.md:110
+TABLE L56	PORTION	frame	MATCH	docs/specs/cobalt-v2.md:110
+TABLE L56	DEFAULT_GET_MESSAGES_PORTION_BYTES	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:170
+TABLE L58	MAX_FUTURE_SLOTS = 8	value	MATCH	crates/consensus_cobalt/src/v2/slots.rs:49
+TABLE L58	MAX_FUTURE_CHECK_MS = 120_000	value	MATCH	crates/consensus_cobalt/src/v2/slots.rs:50
+TABLE L58	MAX_SPECULATIVE_BYTES_PER_SIGNER	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:48
+TABLE L59	PeerChargeConfig	ident	MATCH	crates/network/src/cobalt_v2.rs:103
+TABLE L59	crates/network/src/cobalt_v2.rs	path	MATCH	crates/network/src/cobalt_v2.rs
+TABLE L59	drop_threshold = 512	value	MATCH	crates/network/src/cobalt_v2.rs:119
+TABLE L59	decay_per_sec = 128	value	MATCH	crates/network/src/cobalt_v2.rs:120
+TABLE L59	valid = 1	value	MATCH	crates/network/src/cobalt_v2.rs:123
+TABLE L59	duplicate = 16	value	MATCH	crates/network/src/cobalt_v2.rs:124
+TABLE L59	malformed = 128	value	MATCH	crates/network/src/cobalt_v2.rs:125
+TABLE L59	bad_signature = 256	value	MATCH	crates/network/src/cobalt_v2.rs:127
+TABLE L59	oversized = 513	value	MATCH	crates/network/src/cobalt_v2.rs:126
+TABLE L59	bytes_per_point = 256 KiB	value	MATCH	crates/network/src/cobalt_v2.rs:129
+TABLE L59	PeerChargeConfig::for_coin_keys	member	MATCH	crates/network/src/cobalt_v2.rs:138
+TABLE L59	CobaltV2Transport::set_active_coin_keys	member	MATCH	crates/network/src/cobalt_v2.rs:575
+TABLE L59	CobaltV2Node	ident	MATCH	crates/node/src/cobalt_v2_runtime.rs:406
+TABLE L59	+8	value	MATCH	crates/network/src/cobalt_v2.rs:121
+TABLE L59	drop_threshold	ident	MATCH	crates/network/src/cobalt_v2.rs:104
+TABLE L59	drop_threshold_per_coin_key	ident	MATCH	crates/network/src/cobalt_v2.rs:106
+TABLE L59	+2	value	MATCH	crates/network/src/cobalt_v2.rs:122
+TABLE L59	decay_per_sec	ident	MATCH	crates/network/src/cobalt_v2.rs:105
+TABLE L59	decay_per_sec_per_coin_key	ident	MATCH	crates/network/src/cobalt_v2.rs:107
+TABLE L59	K - 1	literal	MATCH	crates/network/src/cobalt_v2.rs:140
+TABLE L59	drop_threshold	ident	MATCH	crates/network/src/cobalt_v2.rs:104
+TABLE L59	CobaltV2Transport::active_coin_keys()	member	MATCH	crates/network/src/cobalt_v2.rs:564
+TABLE L59	effective_charges()	ident	MATCH	crates/network/src/cobalt_v2.rs:568
+TABLE L59	SHARE	frame	MATCH	docs/specs/cobalt-v2.md:167
+TABLE L59	COIN	frame	MATCH	docs/specs/cobalt-v2.md:167
+TABLE L59	PORTION	frame	MATCH	docs/specs/cobalt-v2.md:110
+TABLE L59	STRANGER_MEMORY	ident	MATCH	crates/network/src/cobalt_v2.rs:28
+TABLE L59	MAX_STRANGER_IPS = 4096	value	MATCH	crates/network/src/cobalt_v2.rs:29
+TABLE L59	Status.traffic	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1796
+TABLE L59	Traffic	ident	MATCH	crates/node/src/cobalt_v2_runtime.rs:293
+TABLE L59	crates/node/src/cobalt_v2_runtime.rs	path	MATCH	crates/node/src/cobalt_v2_runtime.rs
+TABLE L59	charge_drops	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:301
+TABLE L59	disconnects	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:302
+TABLE L59	duplicates	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:297
+TABLE L59	malformed	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:298
+TABLE L59	bad_signatures	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:299
+TABLE L59	unsolicited	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:300
+TABLE L59	backpressure	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:303
+TABLE L59	resumed_portions	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:304
+TABLE L59	continued_portions	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:305
+TABLE L59	peak_text_fetches	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:306
+TABLE L59	MAX_IN_FLIGHT_TEXTS = 8	value	MATCH	crates/node/src/cobalt_v2_runtime.rs:252
+TABLE L60	ACCEPT	frame	MATCH	docs/specs/cobalt-v2.md:251
+TABLE L60	FINISH	frame	MATCH	docs/specs/cobalt-v2.md:119
+TABLE L60	ACCEPT	frame	MATCH	docs/specs/cobalt-v2.md:251
+TABLE L60	FINISH	frame	MATCH	docs/specs/cobalt-v2.md:119
+TABLE L60	Z	notation	UNVERIFIABLE	-
+TABLE L60	T	notation	UNVERIFIABLE	-
+TABLE L62	T ≤ Z	notation	UNVERIFIABLE	-
+TABLE L62	BlockVoteRefusal::ChainDivergence	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:692
+TABLE L62	Incomplete	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:693
+TABLE L62	ListMismatch	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:694
+TABLE L64	ACCEPT	frame	MATCH	docs/specs/cobalt-v2.md:251
+TABLE L64	Z	notation	UNVERIFIABLE	-
+TABLE L64	Z	notation	UNVERIFIABLE	-
+TABLE L65	main	notation	UNVERIFIABLE	-
+TABLE L65	SlotsEngine::prepare_mark_block_final_and_prune	member	MATCH	crates/consensus_cobalt/src/v2/sync.rs:931
+TABLE L65	crates/consensus_cobalt/src/v2/sync.rs	path	MATCH	crates/consensus_cobalt/src/v2/sync.rs
+TABLE L65	PruneOutcome	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:19
+TABLE L66	Unchanged	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:22
+TABLE L66	Z	notation	UNVERIFIABLE	-
+TABLE L66	listed_amendments	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:472
+TABLE L66	used_through	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:1922
+TABLE L66	PreparedPersistence::None	member	MATCH	crates/consensus_cobalt/src/v2/sync.rs:38
+TABLE L67	MetadataOnly	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:25
+TABLE L67	pruned_checks_through	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:1930
+TABLE L68	ChecksDropped	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:28
+TABLE L68	CHECK	frame	MATCH	docs/specs/cobalt-v2.md:15
+TABLE L68	check_frames	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:895
+TABLE L68	SlotsEngine	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:878
+TABLE L68	final_matches	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:2746
+TABLE L69	Compacted	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:31
+TABLE L70	CobaltV2DiskStore::written_bytes()	member	MATCH	crates/storage/src/cobalt_v2_store.rs:370
+TABLE L70	CobaltV2BlockNode::store_written_bytes()	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:524
+TABLE L74	BlockStatus	ident	MATCH	crates/node/src/cobalt_v2_blocks.rs:296
+TABLE L74	remaining_block_time_ms	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:302
+TABLE L74	first_incomplete	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:304
+TABLE L74	clock_offset_ms	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:309
+TABLE L74	runtime	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:299
+TABLE L74	Status	literal	MATCH	crates/node/src/cobalt_v2_runtime.rs:1781
+TABLE L74	crates/node/src/cobalt_v2_blocks.rs	path	MATCH	crates/node/src/cobalt_v2_blocks.rs
+TABLE L76	first_incomplete.check_signers	member	MATCH	crates/consensus_cobalt/src/v2/slots.rs:61
+TABLE L76	clock_offset_ms	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:309
+TABLE L76	X	notation	UNVERIFIABLE	-
+TABLE L76	X > 0	literal	MATCH	crates/node/src/cobalt_v2_runtime.rs:1857
+TABLE L76	X	notation	UNVERIFIABLE	-
+TABLE L76	0	notation	UNVERIFIABLE	-
+TABLE L76	+15,000	value	MATCH	crates/consensus_cobalt/src/v2/slots.rs:44
+TABLE L76	clock_offset_ms	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:309
+TABLE L76	-5,000	notation	UNVERIFIABLE	-
+TABLE L76	+20,000	notation	UNVERIFIABLE	-
+TABLE L77	None	notation	UNVERIFIABLE	-
+TABLE L77	first_incomplete	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:304
+TABLE L77	IncompleteMarkStatus { time_ms, check_signers, blocking_slot }	member	MATCH	crates/consensus_cobalt/src/v2/slots.rs:58
+TABLE L77	remaining_block_time_ms	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:302
+TABLE L77	Z	notation	UNVERIFIABLE	-
+TABLE L77	blocking_slot	ident	MATCH	crates/consensus_cobalt/src/v2/slots.rs:63
+TABLE L77	remaining_block_time_ms	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:302
+TABLE L78	ProgramCapabilities	ident	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:127
+TABLE L78	CobaltV2BlockNode::may_vote	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:568
+TABLE L78	VoteOutcome::AbstainUnknownChange	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:701
+TABLE L78	UnknownAmendmentReport	ident	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:180
+TABLE L78	slot	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:181
+TABLE L78	time_ms	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:182
+TABLE L78	change	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:183
+TABLE L78	slot	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:181
+TABLE L79	CobaltV2BlockNode::may_vote	member	MATCH	crates/node/src/cobalt_v2_blocks.rs:568
+TABLE L79	VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired)	member	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:700
+TABLE L79	open_existing	ident	MATCH	crates/node/src/cobalt_v2_blocks.rs:336
+TABLE L83	postfiat-node	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:7
+TABLE L83	rpc-serve	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:7
+TABLE L83	CobaltV2BlockNode	ident	MATCH	crates/node/src/cobalt_v2_blocks.rs:312
+TABLE L83	benchmarks/cobalt-v2-load-2026-12-30/	path	MATCH	benchmarks/cobalt-v2-load-2026-12-30/
+TABLE L83	crates/node/tests/cobalt_v2_load_benchmark.rs	path	MATCH	crates/node/tests/cobalt_v2_load_benchmark.rs
+TABLE L85	1	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	5	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	20 tx/s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:9
+TABLE L85	9,750 / 9,750	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	0	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	2/2	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	< +20%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:17
+TABLE L85	-3.2%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	+7.9%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	-10.8%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	+17.0%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L85	~1.53 KB/s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:94
+TABLE L85	~9.77 KB/s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:94
+TABLE L85	0.83–0.90 MB	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:94
+TABLE L85	3.36–7.32 MB	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:94
+TABLE L85	GET-MESSAGES	frame	MATCH	docs/specs/cobalt-v2.md:110
+TABLE L86	20 tx/s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:9
+TABLE L87	DownAndBack	ident	MATCH	crates/node/tests/cobalt_v2_load_benchmark.rs:1862
+TABLE L87	validator-5	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:7
+TABLE L87	2,500 / 2,500	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:23
+TABLE L87	2/2	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L87	+35.7%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:23
+TABLE L88	Equivocator	ident	MATCH	crates/node/tests/cobalt_v2_load_benchmark.rs:600
+TABLE L88	Silent	literal	MATCH	crates/node/tests/cobalt_v2_load_benchmark.rs:599
+TABLE L88	2,500 / 2,500	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:23
+TABLE L88	2/2	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L88	< +20%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:17
+TABLE L88	+12.7%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:27
+TABLE L88	+4.1%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:24
+TABLE L88	+10.2%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:25
+TABLE L88	+11.3%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:25
+TABLE L89	MAX_CHECK_BYTES	ident	MATCH	crates/consensus_cobalt/src/v2/wire.rs:24
+TABLE L89	3,674,755	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:26
+TABLE L89	+12.7%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:27
+TABLE L89	+19.2%	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:27
+TABLE L89	2/2	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:18
+TABLE L90	82ada8a9	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:4
+TABLE L90	O(finished_slots)	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:20
+TABLE L90	prune_finalized()	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:847
+TABLE L90	148.6–151.2 s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:21
+TABLE L90	241.8 s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:21
+TABLE L90	101–225 s	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:28
+TABLE L90	3.50 MiB	notation	UNVERIFIABLE	-
+TABLE L90	3,674,755	evidence	MATCH	docs/evidence/cobalt-v2-load-2026-12-30.md:26
+TABLE L90	CHECK	frame	MATCH	docs/specs/cobalt-v2.md:15
+TABLE L90	ChecksDropped	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:28
+TABLE L90	MetadataOnly	ident	MATCH	crates/consensus_cobalt/src/v2/sync.rs:25
+TABLE L90	main	notation	UNVERIFIABLE	-
+TABLE L90	per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book	ident	MATCH	crates/node/src/cobalt_v2_runtime.rs:5147
+TABLE L111	Status.coin_shares_still_needed	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1793
+TABLE L111	Status.missing_local_coin_keys	member	MATCH	crates/node/src/cobalt_v2_runtime.rs:1795
+RESULT fails=0
+CHECK ok   docclaims.py tokens exit 0 (rc=0)
+CHECK ok   token count: 'COUNT added lines=74 lines-with-tokens=48 tokens=306 rows=306'
+CHECK ok   token verdicts: 'COUNT verdicts MATCH=288 MISMATCH=0 NOT-FOUND=0 UNVERIFIABLE=18'
+CHECK ok   guide lines that go stale when #964 merges: 'COUNT stale-after-964=1 L52 `PFT-Cobalt-v2\x04`'
+CHECK ok   no token depends on #964-only code: 'COUNT pr964-only=0 '
+CHECK ok   struct fields written as Type::field (style nit): 'COUNT field-written-with-colons=3 L44 `TransportConfig::handshake_timeout`, L54 `NodeConfig::sync_interval`, L54 `NodeConfig::initial_now_ms`'
+CHECK ok   tokens.tsv fully used, rows reconciled: 'RESULT fails=0'
+CHECK ok   independent shell count of backticked tokens on '+' lines = 306 = TABLE rows 306
+CHECK ok   no MISMATCH / NOT-FOUND token (counted 0)
+CHECK ok   every non-path MATCH row cites a base file:line (0 without)
+
+## 3. prose / behaviour claims (docclaims.py claims claims.tsv)
+$ python3 -I -B <bundle>/docclaims.py claims <l1v2> <bundle>/claims.tsv
+
+### P01 docs/operations/cobalt-v2-operator.md:7 [MATCH] testnet layout: exactly 6 validators, one all-six subset t=1 q=5
+doc docs/operations/cobalt-v2-operator.md:7 @head: "require all six validators in one all-six subset"
+  ok   present /chain\.chain_id\(\) == "postfiat-testnet-1"/ in crates/consensus_cobalt/src/v2/start_state.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/start_state.rs:155: chain.chain_id() == "postfiat-testnet-1"
+  ok   present /content\.validators\.len\(\) != 6/ in crates/consensus_cobalt/src/v2/start_state.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/start_state.rs:164: if content.validators.len() != 6 {
+  ok   present /EssentialSubset::new\(all_six, 1, 5\)/ in crates/consensus_cobalt/src/v2/start_state.rs @base: 2 hit(s)
+         base crates/consensus_cobalt/src/v2/start_state.rs:172: let expected = EssentialSubset::new(all_six, 1, 5)?;
+         base crates/consensus_cobalt/src/v2/start_state.rs:951: let expected = EssentialSubset::new(all_six, 1, 5)
+CHECK ok   P01 MATCH
+
+### P02 docs/operations/cobalt-v2-operator.md:8 [MATCH] coin store verifies a SHA3-256 checksum on load
+doc docs/operations/cobalt-v2-operator.md:8 @head: "SHA3-256 checksum"
+  ok   present /sha3_256_bytes\(data\) != checksum/ in crates/node/src/cobalt_v2_coin_store.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_coin_store.rs:110: if sha3_256_bytes(data) != checksum {
+CHECK ok   P02 MATCH
+
+### P03 docs/operations/cobalt-v2-operator.md:8 [MATCH] created 0600, refused unless 0600 and a regular file
+doc docs/operations/cobalt-v2-operator.md:8 @head: "use a regular file with mode `0600` on Unix"
+  ok   present /options\.mode\(0o600\)/ in crates/node/src/cobalt_v2_coin_store.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_coin_store.rs:61: options.mode(0o600);
+  ok   present /permissions\(\)\.mode\(\) & 0o777 != 0o600/ in crates/node/src/cobalt_v2_coin_store.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_coin_store.rs:95: if metadata.permissions().mode() & 0o777 != 0o600 {
+  ok   present /!metadata\.is_file\(\)/ in crates/node/src/cobalt_v2_coin_store.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_coin_store.rs:104: if !metadata.is_file() || !(OVERHEAD..=max).contains(&len) {
+CHECK ok   P03 MATCH
+
+### P04 docs/operations/cobalt-v2-operator.md:9 [MATCH] startup compares CoinNodeConfig.specs with StartContent.coin_keys
+doc docs/operations/cobalt-v2-operator.md:9 @head: "that disagree with `StartContent.coin_keys`"
+  ok   present /coin\.specs\.len\(\) != content\.coin_keys\.len\(\)/ in crates/node/src/cobalt_v2_blocks.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_blocks.rs:381: if coin.specs.len() != content.coin_keys.len()
+CHECK ok   P04 MATCH
+
+### P05 docs/operations/cobalt-v2-operator.md:9 [MATCH] warning on open + Status field
+doc docs/operations/cobalt-v2-operator.md:9 @head: "The node warns and lists each affected active public key"
+  ok   present /Cobalt warning: missing local holder share for coin key/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:557: eprintln!("Cobalt warning: missing local holder share for coin key {}. COB-21 (2) counts a holder missing its share as faulty.", postfiat_crypto_provi
+  ok   present /missing_local_coin_keys: e/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:1930: missing_local_coin_keys: e
+CHECK ok   P05 MATCH
+
+### P06 docs/operations/cobalt-v2-operator.md:19 [MATCH] Cobalt ID = SHA3-256 of the Cobalt public key
+doc docs/operations/cobalt-v2-operator.md:19 @head: "assigns Cobalt IDs (`SHA3-256(cobalt_pk)`)"
+  ok   present /ValidatorId\(sha3_256_bytes\(&self\.cobalt_public_key\)\)/ in crates/consensus_cobalt/src/v2/wire.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/wire.rs:893: ValidatorId(sha3_256_bytes(&self.cobalt_public_key))
+CHECK ok   P06 MATCH
+
+### P07 docs/operations/cobalt-v2-operator.md:22 [MATCH] Z_C = floor_step(X_C - W)
+doc docs/operations/cobalt-v2-operator.md:22 @head: "is the last 15-second multiple"
+  ok   present /let diff = x_ms\.checked_sub\(content\.w_ms\)/ in crates/consensus_cobalt/src/v2/blocks.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/blocks.rs:56: let diff = x_ms.checked_sub(content.w_ms).ok_or(Error::InvalidTime)?;
+  ok   present /let z_ms = floor_step\(diff\)/ in crates/consensus_cobalt/src/v2/blocks.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/blocks.rs:58: let z_ms = floor_step(diff);
+  ok   present /fn floor_step/ in crates/consensus_cobalt/src/v2/blocks.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/blocks.rs:30: fn floor_step(x: u64) -> u64 {
+CHECK ok   P07 MATCH
+
+### P08 docs/operations/cobalt-v2-operator.md:23 [MATCH] floor_step(X_C) + 15 s is the first multiple strictly after X_C
+doc docs/operations/cobalt-v2-operator.md:23 @head: "strictly after `X_C`"
+  ok   present /let first_check_t_ms = floor_step\(x_ms\)/ in crates/consensus_cobalt/src/v2/blocks.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/blocks.rs:59: let first_check_t_ms = floor_step(x_ms)
+  ok   present /\.checked_add\(STEP\)/ in crates/consensus_cobalt/src/v2/blocks.rs @base: 2 hit(s)
+         base crates/consensus_cobalt/src/v2/blocks.rs:60: .checked_add(STEP)
+         base crates/consensus_cobalt/src/v2/blocks.rs:758: t = t.checked_add(STEP)?;
+CHECK ok   P08 MATCH
+
+### P09 docs/operations/cobalt-v2-operator.md:44 [MATCH] TransportConfig default
+doc docs/operations/cobalt-v2-operator.md:44 @head: "Complete the key exchange within ten seconds"
+  ok   present /handshake_timeout: Duration::from_secs\(10\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:252: handshake_timeout: Duration::from_secs(10),
+CHECK ok   P09 MATCH
+
+### P10 docs/operations/cobalt-v2-operator.md:44 [MATCH] TransportConfig default
+doc docs/operations/cobalt-v2-operator.md:44 @head: "Quiet connections expire after 45 seconds"
+  ok   present /idle_timeout: Duration::from_secs\(45\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:256: idle_timeout: Duration::from_secs(45),
+CHECK ok   P10 MATCH
+
+### P11 docs/operations/cobalt-v2-operator.md:44 [MATCH] TransportConfig default
+doc docs/operations/cobalt-v2-operator.md:44 @head: "expire after ten seconds without progress"
+  ok   present /^\s+timeout: Duration::from_secs\(10\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:255: timeout: Duration::from_secs(10),
+CHECK ok   P11 MATCH
+
+### P12 docs/operations/cobalt-v2-operator.md:44 [MATCH] frame_total_timeout
+doc docs/operations/cobalt-v2-operator.md:44 @head: "plus one second per 65,536 declared bytes, rounded up"
+  ok   present /\(declared_len as u64\)\.div_ceil\(65_536\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:45: let extra_secs = (declared_len as u64).div_ceil(65_536);
+  ok   present /base\.saturating_add\(Duration::from_secs\(extra_secs\)\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:46: base.saturating_add(Duration::from_secs(extra_secs))
+CHECK ok   P12 MATCH
+
+### P13 docs/operations/cobalt-v2-operator.md:44 [MATCH] confirmation frame cap
+doc docs/operations/cobalt-v2-operator.md:44 @head: "of at most 1 MiB"
+  ok   present /COBALT_V2_MAX_CONFIRM_FRAME_BYTES: usize = 1024 \* 1024/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:27: pub const COBALT_V2_MAX_CONFIRM_FRAME_BYTES: usize = 1024 * 1024;
+CHECK ok   P13 MATCH
+
+### P14 docs/operations/cobalt-v2-operator.md:46 [MATCH] MAX_OPEN_SINGLES
+doc docs/operations/cobalt-v2-operator.md:46 @head: "Keep at most 64 single requests"
+  ok   present /MAX_OPEN_SINGLES: usize = 64/ in crates/network/src/cobalt_v2/requests.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2/requests.rs:53: pub const MAX_OPEN_SINGLES: usize = 64;
+CHECK ok   P14 MATCH
+
+### P15 docs/operations/cobalt-v2-operator.md:52 [MATCH] true on merged main; PR #964 moves MAGIC to \x05, so this sentence goes stale when #964 merges
+doc docs/operations/cobalt-v2-operator.md:52 @head: "Current `main` uses snapshot format 4"
+  ok   present /^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x04"/ in crates/storage/src/cobalt_v2_store.rs @base: 1 hit(s)
+         base crates/storage/src/cobalt_v2_store.rs:14: const MAGIC: &[u8] = b"PFT-Cobalt-v2\x04";
+  ok   present /^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"/ in crates/storage/src/cobalt_v2_store.rs @pr964: 1 hit(s)
+         pr964 crates/storage/src/cobalt_v2_store.rs:15: const MAGIC: &[u8] = b"PFT-Cobalt-v2\x05";
+CHECK ok   P15 MATCH
+
+### P16 docs/operations/cobalt-v2-operator.md:53 [MATCH] write tmp, fsync file, rename, fsync directory
+doc docs/operations/cobalt-v2-operator.md:53 @head: "calls `sync_all`, renames atomically"
+  ok   present /file\.sync_all\(\)\?/ in crates/storage/src/cobalt_v2_store.rs @base: 1 hit(s)
+         base crates/storage/src/cobalt_v2_store.rs:428: file.sync_all()?;
+  ok   present /fs::rename\(&temp, self\.root\.join\(SNAPSHOT\)\)/ in crates/storage/src/cobalt_v2_store.rs @base: 1 hit(s)
+         base crates/storage/src/cobalt_v2_store.rs:430: fs::rename(&temp, self.root.join(SNAPSHOT))
+  ok   present /File::open\(&self\.root\)\?\.sync_all\(\)/ in crates/storage/src/cobalt_v2_store.rs @base: 1 hit(s)
+         base crates/storage/src/cobalt_v2_store.rs:436: File::open(&self.root)?.sync_all()
+CHECK ok   P16 MATCH
+
+### P17 docs/operations/cobalt-v2-operator.md:53 [MATCH] open removes TEMP
+doc docs/operations/cobalt-v2-operator.md:53 @head: "Any leftover `.tmp` file is deleted on open"
+  ok   present /match fs::remove_file\(store\.root\.join\(TEMP\)\)/ in crates/storage/src/cobalt_v2_store.rs @base: 1 hit(s)
+         base crates/storage/src/cobalt_v2_store.rs:358: match fs::remove_file(store.root.join(TEMP)) {
+CHECK ok   P17 MATCH
+
+### P18 docs/operations/cobalt-v2-operator.md:53 [MATCH] halt latch -> ReloadRequired
+doc docs/operations/cobalt-v2-operator.md:53 @head: "the runtime sets its halt latch"
+  ok   present /self\.halted = true/ in crates/node/src/cobalt_v2_blocks.rs @base: 2 hit(s)
+         base crates/node/src/cobalt_v2_blocks.rs:553: self.halted = true;
+         base crates/node/src/cobalt_v2_blocks.rs:583: self.halted = true;
+  ok   present /return VoteOutcome::Refuse\(BlockVoteRefusal::ReloadRequired\)/ in crates/node/src/cobalt_v2_blocks.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_blocks.rs:570: return VoteOutcome::Refuse(BlockVoteRefusal::ReloadRequired);
+CHECK ok   P18 MATCH
+
+### P19 docs/operations/cobalt-v2-operator.md:54 [MATCH] NodeConfig default
+doc docs/operations/cobalt-v2-operator.md:54 @head: "every ten seconds (`NodeConfig::sync_interval`)"
+  ok   present /sync_interval: Duration::from_secs\(10\)/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:286: sync_interval: Duration::from_secs(10),
+CHECK ok   P19 MATCH
+
+### P20 docs/operations/cobalt-v2-operator.md:54 [MATCH] one day in ms
+doc docs/operations/cobalt-v2-operator.md:54 @head: "For jumps greater than one day"
+  ok   present /DEFAULT_MAX_CLOCK_JUMP_MS: u64 = 24 \* 60 \* 60 \* 1_000/ in crates/consensus_cobalt/src/v2/slots.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/slots.rs:46: pub const DEFAULT_MAX_CLOCK_JUMP_MS: u64 = 24 * 60 * 60 * 1_000;
+CHECK ok   P20 MATCH
+
+### P21 docs/operations/cobalt-v2-operator.md:54 [MATCH] MAX_CHECKS_PER_BATCH
+doc docs/operations/cobalt-v2-operator.md:54 @head: "up to 64 per batch"
+  ok   present /MAX_CHECKS_PER_BATCH: usize = 64/ in crates/consensus_cobalt/src/v2/slots.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/slots.rs:45: pub const MAX_CHECKS_PER_BATCH: usize = 64;
+CHECK ok   P21 MATCH
+
+### P22 docs/operations/cobalt-v2-operator.md:56 [MATCH] portion size = MAX_MESSAGE_BYTES = 64 MiB
+doc docs/operations/cobalt-v2-operator.md:56 @head: "up to 64 MiB of plaintext"
+  ok   present /DEFAULT_GET_MESSAGES_PORTION_BYTES: usize = MAX_MESSAGE_BYTES/ in crates/consensus_cobalt/src/v2/sync.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/sync.rs:170: pub const DEFAULT_GET_MESSAGES_PORTION_BYTES: usize = MAX_MESSAGE_BYTES;
+  ok   present /MAX_MESSAGE_BYTES: usize = 64 \* 1024 \* 1024/ in crates/consensus_cobalt/src/v2/wire.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/wire.rs:22: pub const MAX_MESSAGE_BYTES: usize = 64 * 1024 * 1024;
+CHECK ok   P22 MATCH
+
+### P23 docs/operations/cobalt-v2-operator.md:58 [MATCH] speculative cap
+doc docs/operations/cobalt-v2-operator.md:58 @head: "at most 64 MiB of distinct future"
+  ok   present /MAX_SPECULATIVE_BYTES_PER_SIGNER: usize = 64 \* 1024 \* 1024/ in crates/consensus_cobalt/src/v2/slots.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/slots.rs:48: pub const MAX_SPECULATIVE_BYTES_PER_SIGNER: usize = 64 * 1024 * 1024;
+CHECK ok   P23 MATCH
+
+### P24 docs/operations/cobalt-v2-operator.md:59 [MATCH] scaling by K - 1
+doc docs/operations/cobalt-v2-operator.md:59 @head: "for each active coin key beyond the first"
+  ok   present /let extra_keys = active_coin_keys\.saturating_sub\(1\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:140: let extra_keys = active_coin_keys.saturating_sub(1) as u64;
+  ok   present /extra_keys\.saturating_mul\(self\.drop_threshold_per_coin_key\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:144: .saturating_add(extra_keys.saturating_mul(self.drop_threshold_per_coin_key));
+  ok   present /extra_keys\.saturating_mul\(self\.decay_per_sec_per_coin_key\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:154: .saturating_add(extra_keys.saturating_mul(self.decay_per_sec_per_coin_key));
+CHECK ok   P24 MATCH
+
+### P25 docs/operations/cobalt-v2-operator.md:59 [MATCH] weights that were fatal stay > scaled threshold
+doc docs/operations/cobalt-v2-operator.md:59 @head: "while keeping single-shot fatal weights above"
+  ok   present /let fatal = self\.drop_threshold\.saturating_add\(1\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:156: let fatal = self.drop_threshold.saturating_add(1);
+  ok   present /if \*weight > base_threshold \{/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:163: if *weight > base_threshold {
+CHECK ok   P25 MATCH
+
+### P26 docs/operations/cobalt-v2-operator.md:59 [MATCH] runtime pushes K after commits
+doc docs/operations/cobalt-v2-operator.md:59 @head: "updated automatically by `CobaltV2Node` as coin keys are removed"
+  ok   present /set_active_coin_keys\(self\.engine\.slot_state\(\)\.coin_keys\.len\(\)\)/ in crates/node/src/cobalt_v2_runtime.rs @base: 2 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:687: .set_active_coin_keys(self.engine.slot_state().coin_keys.len());
+         base crates/node/src/cobalt_v2_runtime.rs:737: .set_active_coin_keys(self.engine.slot_state().coin_keys.len());
+CHECK ok   P26 MATCH
+
+### P27 docs/operations/cobalt-v2-operator.md:59 [MATCH] STRANGER_MEMORY
+doc docs/operations/cobalt-v2-operator.md:59 @head: "follow the IP address for 60 seconds"
+  ok   present /STRANGER_MEMORY: Duration = Duration::from_secs\(60\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:28: const STRANGER_MEMORY: Duration = Duration::from_secs(60);
+CHECK ok   P27 MATCH
+
+### P28 docs/operations/cobalt-v2-operator.md:76 [MATCH] X > 0, strict peer majority, marks within 120 s, median
+doc docs/operations/cobalt-v2-operator.md:76 @head: "median latest CHECK time of distinct trusted peers"
+  ok   present /if now_ms == 0 \{/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:1857: if now_ms == 0 {
+  ok   present /if latest\.len\(\) <= peers\.len\(\) / 2 \{/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:1880: if latest.len() <= peers.len() / 2 {
+  ok   present /const MAX_AGE: Duration = Duration::from_secs\(120\)/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:343: const MAX_AGE: Duration = Duration::from_secs(120);
+  ok   present /let median = times/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:1885: let median = times[(times.len() - 1) / 2].midpoint(times[times.len() / 2]);
+CHECK ok   P28 MATCH
+
+### P29 docs/operations/cobalt-v2-operator.md:76 [UNVERIFIABLE] alert thresholds (-5 s / +20 s) are operator guidance, not code
+doc docs/operations/cobalt-v2-operator.md:76 @head: "alert if `clock_offset_ms` falls below"
+CHECK ok   P29 UNVERIFIABLE
+
+### P30 docs/operations/cobalt-v2-operator.md:90 [MATCH] 3,674,755 B = 3.504 MiB, so the guide is right; the evidence report calls the same CHECKs '3.67 MiB' (3.67 MB decimal)
+doc docs/operations/cobalt-v2-operator.md:90 @head: "4 confirmed `3.50 MiB`"
+  ok   present /MAX_CHECK_BYTES: usize = 4_795 \+ 56 \* \(u16::MAX as usize\)/ in crates/consensus_cobalt/src/v2/wire.rs @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/wire.rs:24: pub const MAX_CHECK_BYTES: usize = 4_795 + 56 * (u16::MAX as usize);
+  ok   present /4 validly signed `3\.67 MiB` `CHECK`s/ in docs/evidence/cobalt-v2-load-2026-12-30.md @base: 1 hit(s)
+         base docs/evidence/cobalt-v2-load-2026-12-30.md:28: 2. *Post-confirmation flood (`fault_max_flood_confirmed_20tps`, sending a tiny `GetKey` confirm first, then 4 validly signed `3.67 MiB` `CHECK`s):* **
+CHECK ok   P30 MATCH
+
+### P31 docs/operations/cobalt-v2-operator.md:96 [MATCH] integration target + #[ignore], so --ignored is required (as written)
+doc docs/operations/cobalt-v2-operator.md:96 @head: "--test cobalt_v2_load_benchmark run_cobalt_v2_load_benchmark"
+  ok   present /^#\[ignore = "six-process load benchmark/ in crates/node/tests/cobalt_v2_load_benchmark.rs @base: 1 hit(s)
+         base crates/node/tests/cobalt_v2_load_benchmark.rs:2797: #[ignore = "six-process load benchmark; run explicitly in release mode"]
+  ok   present /^fn run_cobalt_v2_load_benchmark\(\)/ in crates/node/tests/cobalt_v2_load_benchmark.rs @base: 1 hit(s)
+         base crates/node/tests/cobalt_v2_load_benchmark.rs:2798: fn run_cobalt_v2_load_benchmark() {
+CHECK ok   P31 MATCH
+
+### P32 docs/operations/cobalt-v2-operator.md:104 [MATCH] the test is in the lib target at the cited module path
+doc docs/operations/cobalt-v2-operator.md:104 @head: "cobalt_v2_runtime::tests::per_block_work_is_constant"
+  ok   present /^pub mod cobalt_v2_runtime;/ in crates/node/src/lib.rs @base: 1 hit(s)
+         base crates/node/src/lib.rs:296: pub mod cobalt_v2_runtime;
+  ok   present /^mod tests \{/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:1941: mod tests {
+  ok   present /fn per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book\(\)/ in crates/node/src/cobalt_v2_runtime.rs @base: 1 hit(s)
+         base crates/node/src/cobalt_v2_runtime.rs:5147: fn per_block_work_is_constant_at_0_50_100_slots_with_z_advancing_and_coin_book() {
+CHECK ok   P32 MATCH
+
+### P33 docs/operations/cobalt-v2-operator.md:52 [MATCH] PR exclusion claim: #964-only names (present at #964 head, absent on main) do not appear in the guide
+doc docs/operations/cobalt-v2-operator.md:52 @head: "Current `main` uses snapshot format 4"
+  ok   absent /final_block_x|rescale_for_config|PFT-Cobalt-v2\\x05/ in docs/operations/cobalt-v2-operator.md @head: 0 hit(s)
+  ok   absent /final_block_x|rescale_for_config/ in crates @base: 0 hit(s)
+  ok   present /final_block_x/ in crates @pr964: 16 hit(s)
+         pr964 crates/node/src/cobalt_v2_runtime.rs:125: final_block_x: state.final_x_ms,
+         pr964 crates/node/src/cobalt_v2_runtime.rs:217: final_x_ms: snapshot.final_block_x,
+         pr964 crates/node/tests/cobalt_v2_catchup.rs:32: final_block_x: state.final_x_ms,
+         pr964 crates/node/tests/cobalt_v2_catchup.rs:85: final_x_ms: loaded.final_block_x,
+         pr964 crates/storage/src/cobalt_v2_store.rs:41: pub final_block_x: Option<u64>,
+         pr964 crates/storage/src/cobalt_v2_store.rs:153: if self.final_block_z.is_none() && self.final_block_x.is_some() {
+         ... 10 more
+  ok   present /rescale_for_config/ in crates @pr964: 3 hit(s)
+         pr964 crates/network/src/cobalt_v2.rs:231: fn rescale_for_config(&mut self, config: PeerChargeConfig, now_ms: u64) {
+         pr964 crates/network/src/cobalt_v2.rs:371: carried.rescale_for_config(charges.config, ms);
+         pr964 crates/network/src/cobalt_v2.rs:946: charges.rescale_for_config(target_cfg, ms);
+CHECK ok   P33 MATCH
+
+CTABLE id	line	claim	verdict	citations
+CTABLE P01	L7	require all six validators in one all-six subset	MATCH	crates/consensus_cobalt/src/v2/start_state.rs:155 @base; crates/consensus_cobalt/src/v2/start_state.rs:164 @base; crates/consensus_cobalt/src/v2/start_state.rs:172 @base; crates/consensus_cobalt/src/v2/start_state.rs:951 @base
+CTABLE P02	L8	SHA3-256 checksum	MATCH	crates/node/src/cobalt_v2_coin_store.rs:110 @base
+CTABLE P03	L8	use a regular file with mode `0600` on Unix	MATCH	crates/node/src/cobalt_v2_coin_store.rs:61 @base; crates/node/src/cobalt_v2_coin_store.rs:95 @base; crates/node/src/cobalt_v2_coin_store.rs:104 @base
+CTABLE P04	L9	that disagree with `StartContent.coin_keys`	MATCH	crates/node/src/cobalt_v2_blocks.rs:381 @base
+CTABLE P05	L9	The node warns and lists each affected active public key	MATCH	crates/node/src/cobalt_v2_runtime.rs:557 @base; crates/node/src/cobalt_v2_runtime.rs:1930 @base
+CTABLE P06	L19	assigns Cobalt IDs (`SHA3-256(cobalt_pk)`)	MATCH	crates/consensus_cobalt/src/v2/wire.rs:893 @base
+CTABLE P07	L22	is the last 15-second multiple	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:56 @base; crates/consensus_cobalt/src/v2/blocks.rs:58 @base; crates/consensus_cobalt/src/v2/blocks.rs:30 @base
+CTABLE P08	L23	strictly after `X_C`	MATCH	crates/consensus_cobalt/src/v2/blocks.rs:59 @base; crates/consensus_cobalt/src/v2/blocks.rs:60 @base; crates/consensus_cobalt/src/v2/blocks.rs:758 @base
+CTABLE P09	L44	Complete the key exchange within ten seconds	MATCH	crates/network/src/cobalt_v2.rs:252 @base
+CTABLE P10	L44	Quiet connections expire after 45 seconds	MATCH	crates/network/src/cobalt_v2.rs:256 @base
+CTABLE P11	L44	expire after ten seconds without progress	MATCH	crates/network/src/cobalt_v2.rs:255 @base
+CTABLE P12	L44	plus one second per 65,536 declared bytes, rounded up	MATCH	crates/network/src/cobalt_v2.rs:45 @base; crates/network/src/cobalt_v2.rs:46 @base
+CTABLE P13	L44	of at most 1 MiB	MATCH	crates/network/src/cobalt_v2.rs:27 @base
+CTABLE P14	L46	Keep at most 64 single requests	MATCH	crates/network/src/cobalt_v2/requests.rs:53 @base
+CTABLE P15	L52	Current `main` uses snapshot format 4	MATCH	crates/storage/src/cobalt_v2_store.rs:14 @base; crates/storage/src/cobalt_v2_store.rs:15 @pr964
+CTABLE P16	L53	calls `sync_all`, renames atomically	MATCH	crates/storage/src/cobalt_v2_store.rs:428 @base; crates/storage/src/cobalt_v2_store.rs:430 @base; crates/storage/src/cobalt_v2_store.rs:436 @base
+CTABLE P17	L53	Any leftover `.tmp` file is deleted on open	MATCH	crates/storage/src/cobalt_v2_store.rs:358 @base
+CTABLE P18	L53	the runtime sets its halt latch	MATCH	crates/node/src/cobalt_v2_blocks.rs:553 @base; crates/node/src/cobalt_v2_blocks.rs:583 @base; crates/node/src/cobalt_v2_blocks.rs:570 @base
+CTABLE P19	L54	every ten seconds (`NodeConfig::sync_interval`)	MATCH	crates/node/src/cobalt_v2_runtime.rs:286 @base
+CTABLE P20	L54	For jumps greater than one day	MATCH	crates/consensus_cobalt/src/v2/slots.rs:46 @base
+CTABLE P21	L54	up to 64 per batch	MATCH	crates/consensus_cobalt/src/v2/slots.rs:45 @base
+CTABLE P22	L56	up to 64 MiB of plaintext	MATCH	crates/consensus_cobalt/src/v2/sync.rs:170 @base; crates/consensus_cobalt/src/v2/wire.rs:22 @base
+CTABLE P23	L58	at most 64 MiB of distinct future	MATCH	crates/consensus_cobalt/src/v2/slots.rs:48 @base
+CTABLE P24	L59	for each active coin key beyond the first	MATCH	crates/network/src/cobalt_v2.rs:140 @base; crates/network/src/cobalt_v2.rs:144 @base; crates/network/src/cobalt_v2.rs:154 @base
+CTABLE P25	L59	while keeping single-shot fatal weights above	MATCH	crates/network/src/cobalt_v2.rs:156 @base; crates/network/src/cobalt_v2.rs:163 @base
+CTABLE P26	L59	updated automatically by `CobaltV2Node` as coin keys are removed	MATCH	crates/node/src/cobalt_v2_runtime.rs:687 @base; crates/node/src/cobalt_v2_runtime.rs:737 @base
+CTABLE P27	L59	follow the IP address for 60 seconds	MATCH	crates/network/src/cobalt_v2.rs:28 @base
+CTABLE P28	L76	median latest CHECK time of distinct trusted peers	MATCH	crates/node/src/cobalt_v2_runtime.rs:1857 @base; crates/node/src/cobalt_v2_runtime.rs:1880 @base; crates/node/src/cobalt_v2_runtime.rs:343 @base; crates/node/src/cobalt_v2_runtime.rs:1885 @base
+CTABLE P29	L76	alert if `clock_offset_ms` falls below	UNVERIFIABLE	-
+CTABLE P30	L90	4 confirmed `3.50 MiB`	MATCH	crates/consensus_cobalt/src/v2/wire.rs:24 @base; docs/evidence/cobalt-v2-load-2026-12-30.md:28 @base
+CTABLE P31	L96	--test cobalt_v2_load_benchmark run_cobalt_v2_load_benchmark	MATCH	crates/node/tests/cobalt_v2_load_benchmark.rs:2797 @base; crates/node/tests/cobalt_v2_load_benchmark.rs:2798 @base
+CTABLE P32	L104	cobalt_v2_runtime::tests::per_block_work_is_constant	MATCH	crates/node/src/lib.rs:296 @base; crates/node/src/cobalt_v2_runtime.rs:1941 @base; crates/node/src/cobalt_v2_runtime.rs:5147 @base
+CTABLE P33	L52	Current `main` uses snapshot format 4	MATCH	crates/node/src/cobalt_v2_runtime.rs:125 @pr964; crates/node/src/cobalt_v2_runtime.rs:217 @pr964; crates/node/tests/cobalt_v2_catchup.rs:32 @pr964; crates/node/tests/cobalt_v2_catchup.rs:85 @pr964
+
+COUNT claims=33 MATCH=32 MISMATCH=0 UNVERIFIABLE=1 PR964-ONLY=0
+RESULT fails=0
+CHECK ok   docclaims.py claims exit 0 (rc=0)
+CHECK ok   claim verdicts: 'COUNT claims=33 MATCH=32 MISMATCH=0 UNVERIFIABLE=1 PR964-ONLY=0'
+CHECK ok   every claims.tsv row holds: 'RESULT fails=0'
+CHECK ok   33 claim rows CHECK ok (counted 33)
+
+## 4. deliberately wrong tokens (docclaims.py controls controls.tsv)
+$ python3 -I -B <bundle>/docclaims.py controls <l1v2> <bundle>/controls.tsv
+
+### control K1 `START_PART_CHUNK_BYTES = 393_217` [value] wrong constant (real 393_216)
+  doc  : START_PART_CHUNK_BYTES = 393_217  (= 393217)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:28: pub const START_PART_CHUNK_BYTES: usize = 393_216;  (= 393216)
+  re-check at PR #964 head: MISMATCH too
+CONTROL K1 verdict MISMATCH
+CHECK ok   control K1 expected MISMATCH, got MISMATCH
+
+### control K2 `MAX_START_CONTENT_BYTES = 32 MiB` [value] wrong unit-scaled constant (real 64 MiB)
+  doc  : MAX_START_CONTENT_BYTES = 32 MiB  (= 33554432)
+  code : crates/consensus_cobalt/src/v2/start_state.rs:29: pub const MAX_START_CONTENT_BYTES: usize = 64 * 1024 * 1024;  (= 67108864)
+  re-check at PR #964 head: MISMATCH too
+CONTROL K2 verdict MISMATCH
+CHECK ok   control K2 expected MISMATCH, got MISMATCH
+
+### control K3 `drop_threshold = 511` [value] wrong struct-literal default (real 512)
+  doc  : drop_threshold = 511  (= 511)
+  code : crates/network/src/cobalt_v2.rs:119: drop_threshold: 512,  (= 512)
+  re-check at PR #964 head: MISMATCH too
+CONTROL K3 verdict MISMATCH
+CHECK ok   control K3 expected MISMATCH, got MISMATCH
+
+### control K4 `verify_start_sharez` [ident] nonexistent identifier
+  no definition of verify_start_sharez @base
+  re-check at PR #964 head: NOT-FOUND too
+CONTROL K4 verdict NOT-FOUND
+CHECK ok   control K4 expected NOT-FOUND, got NOT-FOUND
+
+### control K5 `CobaltState::apply_start_parts` [member] nonexistent method on a real type
+  member CobaltState::apply_start_parts not defined in any CobaltState block @base (struct crates/consensus_cobalt/src/v2/start_state.rs:775, impl crates/consensus_cobalt/src/v2/start_state.rs:1087)
+  re-check at PR #964 head: NOT-FOUND too
+CONTROL K5 verdict NOT-FOUND
+CHECK ok   control K5 expected NOT-FOUND, got NOT-FOUND
+
+### control K6 `Traffic.charge_drop` [member] nonexistent field on a real struct
+  member Traffic::charge_drop not defined in any Traffic block @base (struct crates/node/src/cobalt_v2_runtime.rs:293)
+  re-check at PR #964 head: NOT-FOUND too
+CONTROL K6 verdict NOT-FOUND
+CHECK ok   control K6 expected NOT-FOUND, got NOT-FOUND
+
+### control K7 `crates/node/src/cobalt_v2_coinstore.rs` [path] nonexistent path
+  no such path @base: crates/node/src/cobalt_v2_coinstore.rs
+  re-check at PR #964 head: NOT-FOUND too
+CONTROL K7 verdict NOT-FOUND
+CHECK ok   control K7 expected NOT-FOUND, got NOT-FOUND
+
+### control K8 `0600` [literal] wrong file mode
+  literal /options\.mode\(0o644\)/ not found in crates/node/src/cobalt_v2_coin_store.rs @base
+  re-check at PR #964 head: NOT-FOUND too
+CONTROL K8 verdict NOT-FOUND
+CHECK ok   control K8 expected NOT-FOUND, got NOT-FOUND
+
+### control K9 `+35.8%` [evidence] figure not in the evidence report (real +35.7%)
+  figure '+35.8%' not in docs/evidence/cobalt-v2-load-2026-12-30.md @base
+CONTROL K9 verdict NOT-FOUND
+CHECK ok   control K9 expected NOT-FOUND, got NOT-FOUND
+
+### control K10 `PFT-Cobalt-v2\x05` [literal] #964-only value is tagged, not matched
+  literal /^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"/ not found in crates/storage/src/cobalt_v2_store.rs @base
+  re-check at PR #964 head:
+    literal /^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"/ @pr964 crates/storage/src/cobalt_v2_store.rs:15: const MAGIC: &[u8] = b"PFT-Cobalt-v2\x05";
+CONTROL K10 verdict NOT-FOUND PR964-ONLY
+CHECK ok   control K10 expected NOT-FOUND PR964-ONLY, got NOT-FOUND PR964-ONLY
+
+### control K11 `MAX_OPEN_SINGLES` [ident] presence control: the same lookup finds a real constant
+  def MAX_OPEN_SINGLES crates/network/src/cobalt_v2/requests.rs:53: pub const MAX_OPEN_SINGLES: usize = 64;
+CONTROL K11 verdict MATCH
+CHECK ok   control K11 expected MATCH, got MATCH
+
+### control K12 `CoinNodeConfig::specs()` [member] call syntax on a field: a fn is required, the field does not count
+  member CoinNodeConfig::specs not defined in any CoinNodeConfig block @base (struct crates/node/src/cobalt_v2_runtime.rs:245)
+  re-check at PR #964 head: NOT-FOUND too
+CONTROL K12 verdict NOT-FOUND
+CHECK ok   control K12 expected NOT-FOUND, got NOT-FOUND
+
+COUNT controls=12 as-expected=12
+RESULT fails=0
+CHECK ok   docclaims.py controls exit 0 (rc=0)
+CHECK ok   token controls: 'COUNT controls=12 as-expected=12'
+CHECK ok   wrong constant caught: 'CONTROL K1 verdict MISMATCH'
+CHECK ok   nonexistent identifier caught: 'CONTROL K4 verdict NOT-FOUND'
+CHECK ok   call syntax on a field is not matched to the field: 'CONTROL K12 verdict NOT-FOUND'
+
+## 5. deliberately wrong claim rows (docclaims.py ccontrols claim-controls.tsv)
+$ python3 -I -B <bundle>/docclaims.py ccontrols <l1v2> <bundle>/claim-controls.tsv
+
+### claim control Q1 docs/operations/cobalt-v2-operator.md:44 wrong: says the default is 5 s
+doc docs/operations/cobalt-v2-operator.md:44 @head: "Complete the key exchange within ten seconds"
+  FAIL present /handshake_timeout: Duration::from_secs\(5\)/ in crates/network/src/cobalt_v2.rs @base: 0 hit(s)
+CONTROL FAIL Q1: check failed: present /handshake_timeout: Duration::from_secs\(5\)/ in crates/network/src/cobalt_v2.rs @base: 0 hit(s)
+CHECK ok   claim control Q1 FAILs for the expected reason
+
+### claim control Q2 docs/operations/cobalt-v2-operator.md:52 wrong: #964 format expected on main
+doc docs/operations/cobalt-v2-operator.md:52 @head: "Current `main` uses snapshot format 4"
+  FAIL present /^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"/ in crates/storage/src/cobalt_v2_store.rs @base: 0 hit(s)
+CONTROL FAIL Q2: check failed: present /^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"/ in crates/storage/src/cobalt_v2_store.rs @base: 0 hit(s)
+CHECK ok   claim control Q2 FAILs for the expected reason
+
+### claim control Q3 docs/operations/cobalt-v2-operator.md:52 wrong anchor text (not in the guide)
+
+CONTROL FAIL Q3: anchor not on docs/operations/cobalt-v2-operator.md:52 at head
+CHECK ok   claim control Q3 FAILs for the expected reason
+
+### claim control Q4 docs/operations/cobalt-v2-operator.md:36 line not changed by the PR
+doc docs/operations/cobalt-v2-operator.md:36 @head: "Check the shared subsets"
+  ok   present /fn validate_testnet_start_layout/ in crates @base: 1 hit(s)
+         base crates/consensus_cobalt/src/v2/start_state.rs:160: pub fn validate_testnet_start_layout(content: &StartContent) -> Result<(), Error> {
+CONTROL FAIL Q4: line 36 is not an added/changed line
+CHECK ok   claim control Q4 FAILs for the expected reason
+
+### claim control Q5 docs/operations/cobalt-v2-operator.md:59 wrong: says the K - 1 code is absent
+doc docs/operations/cobalt-v2-operator.md:59 @head: "for each active coin key beyond the first"
+  FAIL absent /saturating_sub\(1\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+         base crates/network/src/cobalt_v2.rs:140: let extra_keys = active_coin_keys.saturating_sub(1) as u64;
+CONTROL FAIL Q5: check failed: absent /saturating_sub\(1\)/ in crates/network/src/cobalt_v2.rs @base: 1 hit(s)
+CHECK ok   claim control Q5 FAILs for the expected reason
+
+COUNT claim-controls=5 failed-as-expected=5
+RESULT fails=0
+CHECK ok   docclaims.py ccontrols exit 0 (rc=0)
+CHECK ok   claim controls: 'COUNT claim-controls=5 failed-as-expected=5'
+CHECK ok   5 CONTROL FAIL lines (counted 5)
+
+## 6. verdict table (TABLE + CTABLE rows of steps 2-3)
+CHECK ok   table.tsv rows = 306 tokens + 33 claims + 2 headers (341)
+TABLE-SHA256 20a738a275aafaaf12ab9bce583a0a88296c43a9c80a0a06ebc1859ff8203dd2  table.tsv
+
+RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 81 ok, 0 FAIL
+verdict table sha256: cloned run 20a738a275aafaaf12ab9bce583a0a88296c43a9c80a0a06ebc1859ff8203dd2 | committed data/table.tsv 20a738a275aafaaf12ab9bce583a0a88296c43a9c80a0a06ebc1859ff8203dd2
+CHECK ok   cloned run reproduces the committed verdict table hash
+## C. raw URLs pinned to 65b68086d2a5ed574768d332e119297ca9d728b7 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/claim-controls.tsv
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/claims.tsv
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/controls.tsv
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/data/review-6574574062.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/data/review-6574574062.meta
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/data/table.tsv
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/docclaims.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/pins.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/65b68086d2a5ed574768d332e119297ca9d728b7/reviews/pr967/tokens.tsv
+# raw URLs checked: 14
+## D. PR #967 review 6574574062 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/967#pullrequestreview-6574574062
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/967/reviews/6574574062
+review state=COMMENTED user=darkmatter-sudo commit_id=b0223ea76f157c931f1dcaae453e6783e06567e7 submitted_at=2026-12-31T13:31:35Z
+
+FRESH CLONE 65b68086d2a5ed574768d332e119297ca9d728b7 failures=0
