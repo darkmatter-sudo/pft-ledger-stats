@@ -1,0 +1,8 @@
+id	kind	class	anchor	checks	note	expect_reason
+K1	claim	CONTRADICTED	The pending mark, too, exists today.	base~crates/storage/src/transactional.rs~absent~const ENGINE_PENDING	wrong: says the pending mark is absent at base	check failed: absent /const ENGINE_PENDING/ in crates/storage/src/transactional.rs @base: 1 hit(s)
+K2	rule	implemented	exists only in the engine	head~.~testfn-present~owner_opens_store_once	wrong: says a planned OWN test exists at head	check failed: testfn-present fn owner_opens_store_once @head: 0 hit(s)
+K3	claim	SUPPORTED	but the node configures none	base~crates/node/src~present~Engine::open_wait\(&dir, config, verify, Some	wrong: says the node passes Some(witness)	check failed: present /Engine::open_wait
+K4	claim	SUPPORTED	gets "try again". It is never judged by the old view.	base~crates/state_engine/src/api.rs~present~pub trait Witness	wrong: base wording that the PR removed, expected at head	anchor not in
+K5	rule	ahead-of-code	No waiting request holds a lock that steps 1 to 5 need.	base~crates/storage/src/transactional.rs~present~const ENGINE_PENDING	wrong: ahead-of-code backed only by a present check	needs a absent check
+K6	claim	SUPPORTED	The node also asks for a root in every block (`due = true`)	base~crates/node/src~absent~due: false	wrong: widened pathspec includes the offline replay probe's due: false	check failed: absent /due: false/ in crates/node/src @base: 1 hit(s)
+K7	claim	SUPPORTED	but the node configures none	base~crates/state_engine/tests~lastarg=None~Engine::(create|open|open_wait)	wrong: engine tests that configure a witness, read as if they were the node	check failed: lastarg=None
