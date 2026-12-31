@@ -1,0 +1,770 @@
+pr960 fresh clone - 2026-12-31T06:14:53Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 370d532f75605010cbb393900573c85b915dd604
+## A. anonymous clone of the review repo, checksums
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/stats && git -C <tmp>/stats checkout -q 370d532f75605010cbb393900573c85b915dd604
+CHECK ok   HEAD = 370d532f75605010cbb393900573c85b915dd604
+$ (cd reviews/pr960 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+claims.tsv: OK
+consist.py: OK
+data/pr962-body.md: OK
+data/pr962-body.meta: OK
+fresh-clone.sh: OK
+logs/01-review-run.log: OK
+logs/02-merge-check.log: OK
+pins.sh: OK
+rederive.py: OK
+review-run.sh: OK
+tests/test_pr960.py: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+## B. anonymous postfiatl1v2 clone, cloned review-run.sh (fresh scratch)
+$ git clone -q https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1v2
+$ reviews/pr960/review-run.sh <tmp>/l1v2 <tmp>/scratch
+pr960 benchmark re-derivation run - 2026-12-31T06:16:23Z
+card head 160571cfdf7ba13cf2ed31bfd8480b4934292ff5
+host: Python 3.10.12 | pytest 9.1.1 | git version 2.34.1
+bundle: c9e55603ae947263850bcd7cce3296b156aefdd7b82a2417590698e6056dcff7  pins.sh
+bundle: f466bebade626039c242e85345dbd1698b7566016674fa8a82d81e1e7da9f52f  consist.py
+bundle: 7f4b8fa3a19dd87dff7b82c31abca81e93a60ee65a42b3c4cdc83f65b4305335  rederive.py
+bundle: 4fb044a2489ad7e85b38e67a993086c8bbeaf88472a75b5313dd6535b70e12d2  tests/test_pr960.py
+bundle: 7f2d69785df15fd2c20c3c3dcd00e1a773a16e145bc699259da11e32fc1f8dbf  data/pr962-body.md
+
+## 1. pins (pins.sh)
+$ bash <bundle>/pins.sh <l1v2>
+pr960 pins - 2026-12-31T06:16:23Z
+card pins: head 160571cfdf7ba13cf2ed31bfd8480b4934292ff5 base 7ab5b1a8b00f258e249d877b927b1880b7f7113f
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/heads/main refs/pull/960/head
+8287d3884db6763f35c2c62394a06934049b47aa	refs/heads/main
+160571cfdf7ba13cf2ed31bfd8480b4934292ff5	refs/pull/960/head
+CHECK ok   ls-remote returned PR head and main
+CHECK ok   both card pins fetched
+live PR head == card head
+$ git merge-base HEAD BASE
+7ab5b1a8b00f258e249d877b927b1880b7f7113f
+CHECK ok   merge base == card base
+$ git log --format='%H %P %s' BASE..HEAD
+160571cfdf7ba13cf2ed31bfd8480b4934292ff5 4a344cbf19cc8570ec0319a1f1cf4ef698955474 cobalt v2: attach 17 raw JSON run outputs under benchmarks/cobalt-v2-load-2026-12-30
+4a344cbf19cc8570ec0319a1f1cf4ef698955474 7ab5b1a8b00f258e249d877b927b1880b7f7113f cobalt v2: add reproducible 6-process load benchmark harness and Issue #925 Item #2 evidence
+commits in BASE..HEAD: 2
+$ git diff --stat BASE HEAD
+ .../cobalt-v2-load-2026-12-30/amend_1tps.json      |  221 ++
+ .../cobalt-v2-load-2026-12-30/amend_20tps.json     |  221 ++
+ .../cobalt-v2-load-2026-12-30/amend_5tps.json      |  221 ++
+ .../fault_down_and_back_20tps.json                 |  221 ++
+ .../fault_equivocator_20tps.json                   |  221 ++
+ .../fault_max_flood_20tps.json                     |  221 ++
+ .../fault_max_flood_confirmed_20tps.json           |  221 ++
+ .../fault_silent_20tps.json                        |  221 ++
+ .../full_pruned_100_amend_20tps.json               |  221 ++
+ .../full_pruned_50_amend_20tps.json                |  221 ++
+ .../full_pruned_50_quiet_20tps.json                |  221 ++
+ benchmarks/cobalt-v2-load-2026-12-30/off_1tps.json |  221 ++
+ .../cobalt-v2-load-2026-12-30/off_20tps.json       |  221 ++
+ benchmarks/cobalt-v2-load-2026-12-30/off_5tps.json |  221 ++
+ .../cobalt-v2-load-2026-12-30/quiet_1tps.json      |  221 ++
+ .../cobalt-v2-load-2026-12-30/quiet_20tps.json     |  221 ++
+ .../cobalt-v2-load-2026-12-30/quiet_5tps.json      |  221 ++
+ crates/node/tests/cobalt_v2_load_benchmark.rs      | 2856 ++++++++++++++++++++
+ docs/evidence/cobalt-v2-load-2026-12-30.md         |  106 +
+ 19 files changed, 6719 insertions(+)
+CHECK ok   diffstat = 19 files +6719 -0
+$ sha256 of every benchmark JSON at the head pin (git show HEAD:path | sha256sum)
+0b268ef262ef79fb5bba6336dff4b82df8da2028bda83af17a27b172388a3db5  benchmarks/cobalt-v2-load-2026-12-30/amend_1tps.json
+d3f4c2df6043a0ef24fcc2560a38dfe0edd31d0678320711e0bc8ee585f32425  benchmarks/cobalt-v2-load-2026-12-30/amend_20tps.json
+fd4b62e1b20f7ff94de6c533ed59d38766665e0d024fa1bb54b16fe0d5cf43e2  benchmarks/cobalt-v2-load-2026-12-30/amend_5tps.json
+ce05ccad2897bc18ba023ce99623fe2191cf5c85c8d292b8db4cac79f641827f  benchmarks/cobalt-v2-load-2026-12-30/fault_down_and_back_20tps.json
+8c4d0364a0fda57c53d1bb85b86a1ddd8b1ecb476422a417085b219e24ca1e79  benchmarks/cobalt-v2-load-2026-12-30/fault_equivocator_20tps.json
+0c62d812e958cc50b1133b146f0bb2823f6a1d47305ca8b1da00a83f55928f8a  benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_20tps.json
+c67d4300d5b37045bc7438b99184d1d85c8fbbef8f983fcd19410bdf678affb0  benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_confirmed_20tps.json
+4c4cd6ea6385b74423a24084559603d658df3d5fea81a80431e7484ab0239aea  benchmarks/cobalt-v2-load-2026-12-30/fault_silent_20tps.json
+75ef6ec88dafc76ea98e5daf678676c0320e207547c16e97bff49e8f01424cf3  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_100_amend_20tps.json
+49f29636152e8077d9764f30a11ec4d3e7c7aa41f2f9a479908708bedf8c42df  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_amend_20tps.json
+9d4573a9b785a557a6ce440c5ab624ec3334c19a7f4644be5cf1ae20a50ebcf5  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_quiet_20tps.json
+ec543236b44a98091cf1b635bf0580eda246575cea9bd16f3e4a96a74ad8ae3d  benchmarks/cobalt-v2-load-2026-12-30/off_1tps.json
+73f7dfe2b2daec67cd7ddea53ae361870f6d40be55779eadf812cf85579dc9cb  benchmarks/cobalt-v2-load-2026-12-30/off_20tps.json
+e32e9e6f9c1c837c1b7da3a67a06c005971181ac94d43351175bf97125ac0a16  benchmarks/cobalt-v2-load-2026-12-30/off_5tps.json
+309db9f1c1faaab4c8ab75f7fba4735dc0f7935f3e09977b53e80064a20857a5  benchmarks/cobalt-v2-load-2026-12-30/quiet_1tps.json
+9e5c5fb37ac67e150170030692df4276c8e1f0d946fee6d592094bd0935a4cdf  benchmarks/cobalt-v2-load-2026-12-30/quiet_20tps.json
+274bd146a21b6a9905d333f269d52b22cb09d8b8bdd2e27c7c8b3f14dda66e35  benchmarks/cobalt-v2-load-2026-12-30/quiet_5tps.json
+CHECK ok   17 benchmark JSON files at head (found 17)
+CHECK ok   evidence document docs/evidence/cobalt-v2-load-2026-12-30.md is a PR file
+932f6efa3df2f7c46e308da64fbf48f78374efc9e868d12a0741676f31bdc7ec  docs/evidence/cobalt-v2-load-2026-12-30.md
+$ main drift since base: git diff --name-only BASE MAIN
+main 8287d3884db6763f35c2c62394a06934049b47aa; files changed on main since base: 20
+PR files also changed on main since base: benchmarks/cobalt-v2-load-2026-12-30/amend_1tps.json
+benchmarks/cobalt-v2-load-2026-12-30/amend_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/amend_5tps.json
+benchmarks/cobalt-v2-load-2026-12-30/fault_down_and_back_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/fault_equivocator_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_confirmed_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/fault_silent_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/full_pruned_100_amend_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_amend_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_quiet_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/off_1tps.json
+benchmarks/cobalt-v2-load-2026-12-30/off_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/off_5tps.json
+benchmarks/cobalt-v2-load-2026-12-30/quiet_1tps.json
+benchmarks/cobalt-v2-load-2026-12-30/quiet_20tps.json
+benchmarks/cobalt-v2-load-2026-12-30/quiet_5tps.json
+crates/node/tests/cobalt_v2_load_benchmark.rs
+docs/evidence/cobalt-v2-load-2026-12-30.md
+$ gh pr view 960 state/reviews/comments
+state=MERGED author=secondfmaster head=160571cfdf7ba13cf2ed31bfd8480b4934292ff5 reviews=1 comments=0
+
+RESULT fails=0
+CHECK ok   pins.sh exit 0 (rc=0)
+
+## 2. export the 17 JSON files and the evidence document from the head pin
+CHECK ok   17 JSON files exported from 160571cfdf7ba13cf2ed31bfd8480b4934292ff5:benchmarks/cobalt-v2-load-2026-12-30 (got 17)
+932f6efa3df2f7c46e308da64fbf48f78374efc9e868d12a0741676f31bdc7ec  docs/evidence/cobalt-v2-load-2026-12-30.md
+CHECK ok   evidence document sha256 = pinned 932f6efa3df2f7c46e308da64fbf48f78374efc9e868d12a0741676f31bdc7ec
+CHECK ok   data/pr962-body.md sha256 = data/pr962-body.meta (7f2d69785df15fd2c20c3c3dcd00e1a773a16e145bc699259da11e32fc1f8dbf)
+
+## 3. schema census, consistency checks, mutated-copy controls (consist.py)
+$ python3 -I -B <bundle>/consist.py census <scratch>/json
+files=17 key_paths=67
+path	types	files	values	min	max
+.accepted	int	17	17	125	2500
+.achieved_final_tps	float	17	17	0.999984000255996	19.934614464556255
+.actual_duration_ms	int	17	17	125002	133486
+.block_interval.count	int	17	17	124	589
+.block_interval.max_ms	float	17	17	464.0	15899.0
+.block_interval.mean_ms	float	17	17	213.40747028862478	1000.75
+.block_interval.min_ms	float	17	17	0.0	889.0
+.block_interval.p50_ms	float	17	17	197.0	1005.0
+.block_interval.p95_ms	float	17	17	302.0	1072.0
+.block_interval.p99_ms	float	17	17	377.0	1143.0
+.blocks_produced	int	17	17	125	590
+.cobalt_mode	str	17	17	-	-
+.commit	str	17	17	-	-
+.distance	str	17	17	-	-
+.down_and_back_caught_up_cobalt	NoneType,bool	17	17	-	-
+.down_and_back_caught_up_l1	NoneType,bool	17	17	-	-
+.duration_secs	int	17	17	125	125
+.fault_mode	str	17	17	-	-
+.finalized	int	17	17	125	2500
+.loadavg_after	str	17	17	-	-
+.loadavg_before	str	17	17	-	-
+.machine	str	17	17	-	-
+.offered	int	17	17	125	2500
+.payment_finality.count	int	17	17	125	2500
+.payment_finality.max_ms	float	17	17	367.423245	18146.195452
+.payment_finality.mean_ms	float	17	17	241.564572264	1477.4609694883986
+.payment_finality.min_ms	float	17	17	130.611188	185.211264
+.payment_finality.p50_ms	float	17	17	238.083022	620.10068
+.payment_finality.p95_ms	float	17	17	292.669503	3616.8342089999996
+.payment_finality.p99_ms	float	17	17	309.115367	16704.683327000002
+.prepop_pruned_slots	int	17	17	0	100
+.prepop_snapshot_bytes	int	17	17	0	8692584
+.prepop_stored_frames	int	17	17	0	1800
+.rate_tps	int	17	17	1	20
+.refused	int	17	17	0	0
+.scenario	str	17	17	-	-
+.start_block_id	str	17	17	-	-
+.start_content_digest	str	17	17	-	-
+.store_kind	str	17	17	-	-
+.validators	list	17	17	-	-
+.validators[].chain_cpu_ms	float	17	102	13830.0	97570.0
+.validators[].chain_io_wchar	int	17	102	247015441	1918201850
+.validators[].chain_io_write_bytes	int	17	102	0	0
+.validators[].cobalt_amendments_listed	int	17	102	0	2
+.validators[].cobalt_bad_signatures	int	17	102	0	0
+.validators[].cobalt_blocks_committed	int	17	102	0	582
+.validators[].cobalt_charge_drops	int	17	102	0	0
+.validators[].cobalt_committed_wire_bytes	int	17	102	0	29412570936
+.validators[].cobalt_cpu_ms	float	17	102	0.0	280157.545
+.validators[].cobalt_duplicates	int	17	102	0	1197
+.validators[].cobalt_io_wchar	int	17	102	0	323998872
+.validators[].cobalt_io_write_bytes	int	17	102	0	0
+.validators[].cobalt_malformed	int	17	102	0	0
+.validators[].cobalt_pruned_slots	int	17	102	0	100
+.validators[].cobalt_ratified_slots	int	17	102	0	100
+.validators[].cobalt_snapshot_bytes	int	17	102	0	14791443
+.validators[].cobalt_stored_frames	int	17	102	0	1864
+.validators[].equiv_batches_sent	int	17	102	0	2
+.validators[].flood_bytes_sent	int	17	102	0	29412570936
+.validators[].flood_frames_sent	int	17	102	0	8004
+.validators[].flood_reconnects	int	17	102	0	2222
+.validators[].rss_kb_total	int	17	102	168644	728328
+.validators[].tcp_bytes_sent_chain	int	17	102	18247922	121722153
+.validators[].tcp_bytes_sent_cobalt	int	17	102	0	8395352
+.validators[].tcp_bytes_sent_total	int	17	102	19322689	130117505
+.validators[].total_cpu_ms	float	17	102	14770.0	354137.545
+.validators[].validator	str	17	102	-	-
+paths missing from some files: 0 []
+paths with mixed types: 2 ['.down_and_back_caught_up_cobalt', '.down_and_back_caught_up_l1']
+CHECK ok   consist.py census exit 0 (rc=0)
+$ python3 -I -B <bundle>/consist.py check <scratch>/json
+CHECK ok   17 JSON files loaded (found 17)
+I01 scenario == filename stem: consistent 17/17
+  I01 amend_1tps.json: CONSISTENT
+  I01 amend_20tps.json: CONSISTENT
+  I01 amend_5tps.json: CONSISTENT
+  I01 fault_down_and_back_20tps.json: CONSISTENT
+  I01 fault_equivocator_20tps.json: CONSISTENT
+  I01 fault_max_flood_20tps.json: CONSISTENT
+  I01 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I01 fault_silent_20tps.json: CONSISTENT
+  I01 full_pruned_100_amend_20tps.json: CONSISTENT
+  I01 full_pruned_50_amend_20tps.json: CONSISTENT
+  I01 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I01 off_1tps.json: CONSISTENT
+  I01 off_20tps.json: CONSISTENT
+  I01 off_5tps.json: CONSISTENT
+  I01 quiet_1tps.json: CONSISTENT
+  I01 quiet_20tps.json: CONSISTENT
+  I01 quiet_5tps.json: CONSISTENT
+I02 rate_tps == filename <N>tps: consistent 17/17
+  I02 amend_1tps.json: CONSISTENT
+  I02 amend_20tps.json: CONSISTENT
+  I02 amend_5tps.json: CONSISTENT
+  I02 fault_down_and_back_20tps.json: CONSISTENT
+  I02 fault_equivocator_20tps.json: CONSISTENT
+  I02 fault_max_flood_20tps.json: CONSISTENT
+  I02 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I02 fault_silent_20tps.json: CONSISTENT
+  I02 full_pruned_100_amend_20tps.json: CONSISTENT
+  I02 full_pruned_50_amend_20tps.json: CONSISTENT
+  I02 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I02 off_1tps.json: CONSISTENT
+  I02 off_20tps.json: CONSISTENT
+  I02 off_5tps.json: CONSISTENT
+  I02 quiet_1tps.json: CONSISTENT
+  I02 quiet_20tps.json: CONSISTENT
+  I02 quiet_5tps.json: CONSISTENT
+I03 offered == rate_tps * duration_secs: consistent 17/17
+  I03 amend_1tps.json: CONSISTENT
+  I03 amend_20tps.json: CONSISTENT
+  I03 amend_5tps.json: CONSISTENT
+  I03 fault_down_and_back_20tps.json: CONSISTENT
+  I03 fault_equivocator_20tps.json: CONSISTENT
+  I03 fault_max_flood_20tps.json: CONSISTENT
+  I03 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I03 fault_silent_20tps.json: CONSISTENT
+  I03 full_pruned_100_amend_20tps.json: CONSISTENT
+  I03 full_pruned_50_amend_20tps.json: CONSISTENT
+  I03 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I03 off_1tps.json: CONSISTENT
+  I03 off_20tps.json: CONSISTENT
+  I03 off_5tps.json: CONSISTENT
+  I03 quiet_1tps.json: CONSISTENT
+  I03 quiet_20tps.json: CONSISTENT
+  I03 quiet_5tps.json: CONSISTENT
+I04 offered == accepted + refused: consistent 17/17
+  I04 amend_1tps.json: CONSISTENT
+  I04 amend_20tps.json: CONSISTENT
+  I04 amend_5tps.json: CONSISTENT
+  I04 fault_down_and_back_20tps.json: CONSISTENT
+  I04 fault_equivocator_20tps.json: CONSISTENT
+  I04 fault_max_flood_20tps.json: CONSISTENT
+  I04 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I04 fault_silent_20tps.json: CONSISTENT
+  I04 full_pruned_100_amend_20tps.json: CONSISTENT
+  I04 full_pruned_50_amend_20tps.json: CONSISTENT
+  I04 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I04 off_1tps.json: CONSISTENT
+  I04 off_20tps.json: CONSISTENT
+  I04 off_5tps.json: CONSISTENT
+  I04 quiet_1tps.json: CONSISTENT
+  I04 quiet_20tps.json: CONSISTENT
+  I04 quiet_5tps.json: CONSISTENT
+I05 finalized <= accepted: consistent 17/17
+  I05 amend_1tps.json: CONSISTENT
+  I05 amend_20tps.json: CONSISTENT
+  I05 amend_5tps.json: CONSISTENT
+  I05 fault_down_and_back_20tps.json: CONSISTENT
+  I05 fault_equivocator_20tps.json: CONSISTENT
+  I05 fault_max_flood_20tps.json: CONSISTENT
+  I05 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I05 fault_silent_20tps.json: CONSISTENT
+  I05 full_pruned_100_amend_20tps.json: CONSISTENT
+  I05 full_pruned_50_amend_20tps.json: CONSISTENT
+  I05 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I05 off_1tps.json: CONSISTENT
+  I05 off_20tps.json: CONSISTENT
+  I05 off_5tps.json: CONSISTENT
+  I05 quiet_1tps.json: CONSISTENT
+  I05 quiet_20tps.json: CONSISTENT
+  I05 quiet_5tps.json: CONSISTENT
+I06 achieved_final_tps == finalized / (actual_duration_ms/1000): consistent 17/17
+  I06 amend_1tps.json: CONSISTENT
+  I06 amend_20tps.json: CONSISTENT
+  I06 amend_5tps.json: CONSISTENT
+  I06 fault_down_and_back_20tps.json: CONSISTENT
+  I06 fault_equivocator_20tps.json: CONSISTENT
+  I06 fault_max_flood_20tps.json: CONSISTENT
+  I06 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I06 fault_silent_20tps.json: CONSISTENT
+  I06 full_pruned_100_amend_20tps.json: CONSISTENT
+  I06 full_pruned_50_amend_20tps.json: CONSISTENT
+  I06 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I06 off_1tps.json: CONSISTENT
+  I06 off_20tps.json: CONSISTENT
+  I06 off_5tps.json: CONSISTENT
+  I06 quiet_1tps.json: CONSISTENT
+  I06 quiet_20tps.json: CONSISTENT
+  I06 quiet_5tps.json: CONSISTENT
+I07 block_interval.count == blocks_produced - 1: consistent 17/17
+  I07 amend_1tps.json: CONSISTENT
+  I07 amend_20tps.json: CONSISTENT
+  I07 amend_5tps.json: CONSISTENT
+  I07 fault_down_and_back_20tps.json: CONSISTENT
+  I07 fault_equivocator_20tps.json: CONSISTENT
+  I07 fault_max_flood_20tps.json: CONSISTENT
+  I07 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I07 fault_silent_20tps.json: CONSISTENT
+  I07 full_pruned_100_amend_20tps.json: CONSISTENT
+  I07 full_pruned_50_amend_20tps.json: CONSISTENT
+  I07 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I07 off_1tps.json: CONSISTENT
+  I07 off_20tps.json: CONSISTENT
+  I07 off_5tps.json: CONSISTENT
+  I07 quiet_1tps.json: CONSISTENT
+  I07 quiet_20tps.json: CONSISTENT
+  I07 quiet_5tps.json: CONSISTENT
+I08 payment_finality.count == finalized: consistent 17/17
+  I08 amend_1tps.json: CONSISTENT
+  I08 amend_20tps.json: CONSISTENT
+  I08 amend_5tps.json: CONSISTENT
+  I08 fault_down_and_back_20tps.json: CONSISTENT
+  I08 fault_equivocator_20tps.json: CONSISTENT
+  I08 fault_max_flood_20tps.json: CONSISTENT
+  I08 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I08 fault_silent_20tps.json: CONSISTENT
+  I08 full_pruned_100_amend_20tps.json: CONSISTENT
+  I08 full_pruned_50_amend_20tps.json: CONSISTENT
+  I08 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I08 off_1tps.json: CONSISTENT
+  I08 off_20tps.json: CONSISTENT
+  I08 off_5tps.json: CONSISTENT
+  I08 quiet_1tps.json: CONSISTENT
+  I08 quiet_20tps.json: CONSISTENT
+  I08 quiet_5tps.json: CONSISTENT
+I09 min<=p50<=p95<=p99<=max and min<=mean<=max (both distributions): consistent 17/17
+  I09 amend_1tps.json: CONSISTENT
+  I09 amend_20tps.json: CONSISTENT
+  I09 amend_5tps.json: CONSISTENT
+  I09 fault_down_and_back_20tps.json: CONSISTENT
+  I09 fault_equivocator_20tps.json: CONSISTENT
+  I09 fault_max_flood_20tps.json: CONSISTENT
+  I09 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I09 fault_silent_20tps.json: CONSISTENT
+  I09 full_pruned_100_amend_20tps.json: CONSISTENT
+  I09 full_pruned_50_amend_20tps.json: CONSISTENT
+  I09 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I09 off_1tps.json: CONSISTENT
+  I09 off_20tps.json: CONSISTENT
+  I09 off_5tps.json: CONSISTENT
+  I09 quiet_1tps.json: CONSISTENT
+  I09 quiet_20tps.json: CONSISTENT
+  I09 quiet_5tps.json: CONSISTENT
+I10 per validator total_cpu_ms == chain_cpu_ms + cobalt_cpu_ms: consistent 17/17
+  I10 amend_1tps.json: CONSISTENT
+  I10 amend_20tps.json: CONSISTENT
+  I10 amend_5tps.json: CONSISTENT
+  I10 fault_down_and_back_20tps.json: CONSISTENT
+  I10 fault_equivocator_20tps.json: CONSISTENT
+  I10 fault_max_flood_20tps.json: CONSISTENT
+  I10 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I10 fault_silent_20tps.json: CONSISTENT
+  I10 full_pruned_100_amend_20tps.json: CONSISTENT
+  I10 full_pruned_50_amend_20tps.json: CONSISTENT
+  I10 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I10 off_1tps.json: CONSISTENT
+  I10 off_20tps.json: CONSISTENT
+  I10 off_5tps.json: CONSISTENT
+  I10 quiet_1tps.json: CONSISTENT
+  I10 quiet_20tps.json: CONSISTENT
+  I10 quiet_5tps.json: CONSISTENT
+I11 per validator tcp_bytes_sent_total == chain + cobalt: consistent 17/17
+  I11 amend_1tps.json: CONSISTENT
+  I11 amend_20tps.json: CONSISTENT
+  I11 amend_5tps.json: CONSISTENT
+  I11 fault_down_and_back_20tps.json: CONSISTENT
+  I11 fault_equivocator_20tps.json: CONSISTENT
+  I11 fault_max_flood_20tps.json: CONSISTENT
+  I11 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I11 fault_silent_20tps.json: CONSISTENT
+  I11 full_pruned_100_amend_20tps.json: CONSISTENT
+  I11 full_pruned_50_amend_20tps.json: CONSISTENT
+  I11 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I11 off_1tps.json: CONSISTENT
+  I11 off_20tps.json: CONSISTENT
+  I11 off_5tps.json: CONSISTENT
+  I11 quiet_1tps.json: CONSISTENT
+  I11 quiet_20tps.json: CONSISTENT
+  I11 quiet_5tps.json: CONSISTENT
+I12 validators == validator-0..validator-5 in order: consistent 17/17
+  I12 amend_1tps.json: CONSISTENT
+  I12 amend_20tps.json: CONSISTENT
+  I12 amend_5tps.json: CONSISTENT
+  I12 fault_down_and_back_20tps.json: CONSISTENT
+  I12 fault_equivocator_20tps.json: CONSISTENT
+  I12 fault_max_flood_20tps.json: CONSISTENT
+  I12 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I12 fault_silent_20tps.json: CONSISTENT
+  I12 full_pruned_100_amend_20tps.json: CONSISTENT
+  I12 full_pruned_50_amend_20tps.json: CONSISTENT
+  I12 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I12 off_1tps.json: CONSISTENT
+  I12 off_20tps.json: CONSISTENT
+  I12 off_5tps.json: CONSISTENT
+  I12 quiet_1tps.json: CONSISTENT
+  I12 quiet_20tps.json: CONSISTENT
+  I12 quiet_5tps.json: CONSISTENT
+I13 per validator cobalt_blocks_committed <= blocks_produced: consistent 17/17
+  I13 amend_1tps.json: CONSISTENT
+  I13 amend_20tps.json: CONSISTENT
+  I13 amend_5tps.json: CONSISTENT
+  I13 fault_down_and_back_20tps.json: CONSISTENT
+  I13 fault_equivocator_20tps.json: CONSISTENT
+  I13 fault_max_flood_20tps.json: CONSISTENT
+  I13 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I13 fault_silent_20tps.json: CONSISTENT
+  I13 full_pruned_100_amend_20tps.json: CONSISTENT
+  I13 full_pruned_50_amend_20tps.json: CONSISTENT
+  I13 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I13 off_1tps.json: CONSISTENT
+  I13 off_20tps.json: CONSISTENT
+  I13 off_5tps.json: CONSISTENT
+  I13 quiet_1tps.json: CONSISTENT
+  I13 quiet_20tps.json: CONSISTENT
+  I13 quiet_5tps.json: CONSISTENT
+I14 cobalt_mode Off => every cobalt_* counter is 0: consistent 17/17
+  I14 amend_1tps.json: CONSISTENT
+  I14 amend_20tps.json: CONSISTENT
+  I14 amend_5tps.json: CONSISTENT
+  I14 fault_down_and_back_20tps.json: CONSISTENT
+  I14 fault_equivocator_20tps.json: CONSISTENT
+  I14 fault_max_flood_20tps.json: CONSISTENT
+  I14 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I14 fault_silent_20tps.json: CONSISTENT
+  I14 full_pruned_100_amend_20tps.json: CONSISTENT
+  I14 full_pruned_50_amend_20tps.json: CONSISTENT
+  I14 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I14 off_1tps.json: CONSISTENT
+  I14 off_20tps.json: CONSISTENT
+  I14 off_5tps.json: CONSISTENT
+  I14 quiet_1tps.json: CONSISTENT
+  I14 quiet_20tps.json: CONSISTENT
+  I14 quiet_5tps.json: CONSISTENT
+I15 actual_duration_ms >= duration_secs * 1000: consistent 17/17
+  I15 amend_1tps.json: CONSISTENT
+  I15 amend_20tps.json: CONSISTENT
+  I15 amend_5tps.json: CONSISTENT
+  I15 fault_down_and_back_20tps.json: CONSISTENT
+  I15 fault_equivocator_20tps.json: CONSISTENT
+  I15 fault_max_flood_20tps.json: CONSISTENT
+  I15 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I15 fault_silent_20tps.json: CONSISTENT
+  I15 full_pruned_100_amend_20tps.json: CONSISTENT
+  I15 full_pruned_50_amend_20tps.json: CONSISTENT
+  I15 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I15 off_1tps.json: CONSISTENT
+  I15 off_20tps.json: CONSISTENT
+  I15 off_5tps.json: CONSISTENT
+  I15 quiet_1tps.json: CONSISTENT
+  I15 quiet_20tps.json: CONSISTENT
+  I15 quiet_5tps.json: CONSISTENT
+I16 store_kind PrunedSlots(N)/Fresh <=> prepop_pruned_slots N/0: consistent 17/17
+  I16 amend_1tps.json: CONSISTENT
+  I16 amend_20tps.json: CONSISTENT
+  I16 amend_5tps.json: CONSISTENT
+  I16 fault_down_and_back_20tps.json: CONSISTENT
+  I16 fault_equivocator_20tps.json: CONSISTENT
+  I16 fault_max_flood_20tps.json: CONSISTENT
+  I16 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I16 fault_silent_20tps.json: CONSISTENT
+  I16 full_pruned_100_amend_20tps.json: CONSISTENT
+  I16 full_pruned_50_amend_20tps.json: CONSISTENT
+  I16 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I16 off_1tps.json: CONSISTENT
+  I16 off_20tps.json: CONSISTENT
+  I16 off_5tps.json: CONSISTENT
+  I16 quiet_1tps.json: CONSISTENT
+  I16 quiet_20tps.json: CONSISTENT
+  I16 quiet_5tps.json: CONSISTENT
+I17 commit is one 40-hex SHA shared by all files: consistent 17/17
+  I17 amend_1tps.json: CONSISTENT
+  I17 amend_20tps.json: CONSISTENT
+  I17 amend_5tps.json: CONSISTENT
+  I17 fault_down_and_back_20tps.json: CONSISTENT
+  I17 fault_equivocator_20tps.json: CONSISTENT
+  I17 fault_max_flood_20tps.json: CONSISTENT
+  I17 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I17 fault_silent_20tps.json: CONSISTENT
+  I17 full_pruned_100_amend_20tps.json: CONSISTENT
+  I17 full_pruned_50_amend_20tps.json: CONSISTENT
+  I17 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I17 off_1tps.json: CONSISTENT
+  I17 off_20tps.json: CONSISTENT
+  I17 off_5tps.json: CONSISTENT
+  I17 quiet_1tps.json: CONSISTENT
+  I17 quiet_20tps.json: CONSISTENT
+  I17 quiet_5tps.json: CONSISTENT
+I18 fault_mode None => flood/equivocation counters are 0: consistent 17/17
+  I18 amend_1tps.json: CONSISTENT
+  I18 amend_20tps.json: CONSISTENT
+  I18 amend_5tps.json: CONSISTENT
+  I18 fault_down_and_back_20tps.json: CONSISTENT
+  I18 fault_equivocator_20tps.json: CONSISTENT
+  I18 fault_max_flood_20tps.json: CONSISTENT
+  I18 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I18 fault_silent_20tps.json: CONSISTENT
+  I18 full_pruned_100_amend_20tps.json: CONSISTENT
+  I18 full_pruned_50_amend_20tps.json: CONSISTENT
+  I18 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I18 off_1tps.json: CONSISTENT
+  I18 off_20tps.json: CONSISTENT
+  I18 off_5tps.json: CONSISTENT
+  I18 quiet_1tps.json: CONSISTENT
+  I18 quiet_20tps.json: CONSISTENT
+  I18 quiet_5tps.json: CONSISTENT
+I19 down_and_back_caught_up_* bool iff fault_mode DownAndBack, else null: consistent 17/17
+  I19 amend_1tps.json: CONSISTENT
+  I19 amend_20tps.json: CONSISTENT
+  I19 amend_5tps.json: CONSISTENT
+  I19 fault_down_and_back_20tps.json: CONSISTENT
+  I19 fault_equivocator_20tps.json: CONSISTENT
+  I19 fault_max_flood_20tps.json: CONSISTENT
+  I19 fault_max_flood_confirmed_20tps.json: CONSISTENT
+  I19 fault_silent_20tps.json: CONSISTENT
+  I19 full_pruned_100_amend_20tps.json: CONSISTENT
+  I19 full_pruned_50_amend_20tps.json: CONSISTENT
+  I19 full_pruned_50_quiet_20tps.json: CONSISTENT
+  I19 off_1tps.json: CONSISTENT
+  I19 off_20tps.json: CONSISTENT
+  I19 off_5tps.json: CONSISTENT
+  I19 quiet_1tps.json: CONSISTENT
+  I19 quiet_20tps.json: CONSISTENT
+  I19 quiet_5tps.json: CONSISTENT
+CHECK ok   no structure errors (0)
+CHECK ok   323 invariant results = 19 x 17
+RESULT fails=0 invariants=19 results=323 inconsistent=0
+CHECK ok   consist.py check exit 0 (rc=0)
+CHECK ok   consist.py check: 0 harness failures, 0 inconsistent results
+$ python3 -I -B <bundle>/consist.py controls <scratch>/json
+CHECK ok   one control per invariant (19/19)
+control I01 on quiet_20tps.json: newly failing ['I01']; reason: scenario='quiet_5tps' filename stem='quiet_20tps'
+CHECK ok   I01 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I01 mutation changed quiet_20tps.json
+CHECK ok   I01 mutated copy fails exactly I01
+control I02 on quiet_20tps.json: newly failing ['I02']; reason: rate_tps=25 filename says 20
+CHECK ok   I02 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I02 mutation changed quiet_20tps.json
+CHECK ok   I02 mutated copy fails exactly I02
+control I03 on quiet_20tps.json: newly failing ['I03']; reason: offered=2501 rate_tps*duration_secs=2500
+CHECK ok   I03 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I03 mutation changed quiet_20tps.json
+CHECK ok   I03 mutated copy fails exactly I03
+control I04 on quiet_20tps.json: newly failing ['I04']; reason: offered=2500 accepted+refused=2501
+CHECK ok   I04 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I04 mutation changed quiet_20tps.json
+CHECK ok   I04 mutated copy fails exactly I04
+control I05 on quiet_20tps.json: newly failing ['I05']; reason: finalized=2500 > accepted=2499
+CHECK ok   I05 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I05 mutation changed quiet_20tps.json
+CHECK ok   I05 mutated copy fails exactly I05
+control I06 on quiet_20tps.json: newly failing ['I06']; reason: achieved_final_tps=19.87246680642907 finalized/actual_s=19.852614192236835
+CHECK ok   I06 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I06 mutation changed quiet_20tps.json
+CHECK ok   I06 mutated copy fails exactly I06
+control I07 on quiet_20tps.json: newly failing ['I07']; reason: block_interval.count=519 blocks_produced-1=518
+CHECK ok   I07 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I07 mutation changed quiet_20tps.json
+CHECK ok   I07 mutated copy fails exactly I07
+control I08 on quiet_20tps.json: newly failing ['I08']; reason: payment_finality.count=2499 finalized=2500
+CHECK ok   I08 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I08 mutation changed quiet_20tps.json
+CHECK ok   I08 mutated copy fails exactly I08
+control I09 on quiet_20tps.json: newly failing ['I09']; reason: payment_finality: min_ms<=p50_ms<=p95_ms<=p99_ms<=max_ms violated: [180.999918, 580.3832, 5000.0, 4547.965829, 6957.135085]
+CHECK ok   I09 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I09 mutation changed quiet_20tps.json
+CHECK ok   I09 mutated copy fails exactly I09
+control I10 on quiet_20tps.json: newly failing ['I10']; reason: validator-4: total_cpu_ms-chain-cobalt=0.499999999998181
+CHECK ok   I10 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I10 mutation changed quiet_20tps.json
+CHECK ok   I10 mutated copy fails exactly I10
+control I11 on quiet_20tps.json: newly failing ['I11']; reason: validator-5: tcp_bytes_sent_total=68057115 chain+cobalt=68057114
+CHECK ok   I11 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I11 mutation changed quiet_20tps.json
+CHECK ok   I11 mutated copy fails exactly I11
+control I12 on quiet_20tps.json: newly failing ['I12']; reason: validators=['validator-1', 'validator-0', 'validator-2', 'validator-3', 'validator-4', 'validator-5']
+CHECK ok   I12 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I12 mutation changed quiet_20tps.json
+CHECK ok   I12 mutated copy fails exactly I12
+control I13 on quiet_20tps.json: newly failing ['I13']; reason: validator-1: cobalt_blocks_committed=520 > blocks_produced=519
+CHECK ok   I13 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I13 mutation changed quiet_20tps.json
+CHECK ok   I13 mutated copy fails exactly I13
+control I14 on off_20tps.json: newly failing ['I14']; reason: cobalt_mode=Off but validator-2 has nonzero ['cobalt_stored_frames']
+CHECK ok   I14 control target off_20tps.json is CONSISTENT unmutated
+CHECK ok   I14 mutation changed off_20tps.json
+CHECK ok   I14 mutated copy fails exactly I14
+control I15 on quiet_1tps.json: newly failing ['I15']; reason: actual_duration_ms=124999 < duration_secs*1000=125000
+CHECK ok   I15 control target quiet_1tps.json is CONSISTENT unmutated
+CHECK ok   I15 mutation changed quiet_1tps.json
+CHECK ok   I15 mutated copy fails exactly I15
+control I16 on full_pruned_50_quiet_20tps.json: newly failing ['I16']; reason: store_kind='PrunedSlots(50)' prepop_pruned_slots=49
+CHECK ok   I16 control target full_pruned_50_quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I16 mutation changed full_pruned_50_quiet_20tps.json
+CHECK ok   I16 mutated copy fails exactly I16
+control I17 on quiet_20tps.json: newly failing ['I17']; reason: files carry 2 different commits
+CHECK ok   I17 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I17 mutation changed quiet_20tps.json
+CHECK ok   I17 mutated copy fails exactly I17
+control I18 on quiet_20tps.json: newly failing ['I18']; reason: fault_mode=None but validator-3 has nonzero ['flood_reconnects']
+CHECK ok   I18 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I18 mutation changed quiet_20tps.json
+CHECK ok   I18 mutated copy fails exactly I18
+control I19 on quiet_20tps.json: newly failing ['I19']; reason: fault_mode=None down_and_back_caught_up_(l1,cobalt)=(False, None)
+CHECK ok   I19 control target quiet_20tps.json is CONSISTENT unmutated
+CHECK ok   I19 mutation changed quiet_20tps.json
+CHECK ok   I19 mutated copy fails exactly I19
+RESULT fails=0 controls=19
+CHECK ok   consist.py controls exit 0 (rc=0)
+CHECK ok   19/19 mutated copies fail exactly their own invariant (counted 19)
+
+## 4. claim table and controls (rederive.py)
+$ python3 -I -B <bundle>/rederive.py claims <scratch>/json <scratch>/doc.md <bundle>/data/pr962-body.md <scratch>/claims.tsv
+json files: 17; claim rows: 892
+COUNTS doc   total=827 MATCH=819 ROUNDING=1 MISMATCH=5 NOT-IN-DATA=2
+COUNTS pr962 total=65 MATCH=57 ROUNDING=0 MISMATCH=5 NOT-IN-DATA=3
+COUNTS all   total=892 MATCH=876 ROUNDING=1 MISMATCH=10 NOT-IN-DATA=5
+
+MISMATCH rows (id source:line | scenario | item | printed | derived | JSON path | note):
+  C397 doc:56 | fault_max_flood_20tps | ratified | 2 | 1 | fault_max_flood_20tps.validators[0..4].cobalt_ratified_slots min | ratified per validator [2, 2, 2, 2, 1, 0]
+  C768 doc:21 | - | 100-slot prepopulated snapshot MiB | 8.49 | 8.29 | full_pruned_100_amend_20tps.prepop_snapshot_bytes /2^20 | prepop = 8.29 MiB / 8.69 MB; mean end snapshot = 8.48 MiB
+  C805 doc:28 | - | honest stored snapshot max MiB | 14.4 | 14.1 | fault_max_flood_confirmed_20tps .validators[0..4].cobalt_snapshot_bytes max /2^20 | equals KiB/1000 14.44 (the per-validator table prints 14445 KB)
+  C809 doc:28 | - | honest RSS min MB | 679 | 473 | fault_max_flood_confirmed_20tps .validators[0..4].rss_kb_total min /1024 | honest RSS sorted [473, 679, 689, 701, 711]: 679 is the 2nd lowest; validator-0 is 473
+  C823 doc:94 | - | TCP/wire ratio min (6 fresh ON) | 4 | 3 | min over 6 fresh ON of mean tcp_bytes_sent_cobalt / mean wire | ratios quiet_1tps 4.33, amend_1tps 2.75, quiet_5tps 4.45, amend_5tps 2.96, quiet_20tps 4.70, amend_20tps 6.00
+  C833 pr962:49 | full_pruned_50_quiet_20tps | cobalt_cpu_median_s | 148.69 | 148.67 | full_pruned_50_quiet_20tps.validators[*].cobalt_cpu_ms median /1000 | equals statistics.median_high (upper middle of 6) 148.69
+  C847 pr962:54 | full_pruned_50_amend_20tps | cobalt_cpu_median_s | 151.21 | 151.18 | full_pruned_50_amend_20tps.validators[*].cobalt_cpu_ms median /1000 | equals statistics.median_high (upper middle of 6) 151.21
+  C863 pr962:60 | full_pruned_100_amend_20tps | cobalt_cpu_median_s | 241.96 | 241.90 | full_pruned_100_amend_20tps.validators[*].cobalt_cpu_ms median /1000 | equals statistics.median_high (upper middle of 6) 241.96
+  C885 pr962:68 | fault_max_flood_confirmed_20tps | snapshot_min_MiB | 7.4 | 7.1 | fault_max_flood_confirmed_20tps.validators[0..4].cobalt_snapshot_bytes min /2^20 | equals decimal MB 7.42
+  C886 pr962:68 | fault_max_flood_confirmed_20tps | snapshot_max_MiB | 14.8 | 14.1 | fault_max_flood_confirmed_20tps.validators[0..4].cobalt_snapshot_bytes max /2^20 | equals decimal MB 14.79
+
+ROUNDING rows (id source:line | scenario | item | printed | derived | JSON path | note):
+  C778 doc:21 | - | blocks/s at 20 tx/s (amend_20tps) | 4.4 | 4.5 | amend_20tps.blocks_produced / .actual_duration_ms | the doc does not say which run; amend_20tps used
+
+NOT-IN-DATA rows (id source:line | scenario | item | printed | derived | JSON path | note):
+  C798 doc:23 | - | v5 outage seconds | 45 | - | - | the kill window t=30..75s is not a JSON field
+  C827 doc:96 | - | 4 x 3.67 MiB CHECKs = MiB | 14.4 | - | - | MAX_CHECK_BYTES is a code constant: 4 x 3,674,755 B = 14.02 MiB = 14.70 MB
+  C853 pr962:56 | full_pruned_50_amend_20tps | expected_amendments | 2 | - | - | the scheduled amendment count (1/min over 125 s) is not a JSON field
+  C869 pr962:62 | full_pruned_100_amend_20tps | expected_amendments | 2 | - | - | the scheduled amendment count (1/min over 125 s) is not a JSON field
+  C888 pr962:69 | fault_max_flood_confirmed_20tps | expected_amendments | 2 | - | - | the scheduled amendment count (1/min over 125 s) is not a JSON field
+
+RESULT fails=0
+CHECK ok   rederive.py claims exit 0 (rc=0)
+CHECK ok   rederive.py printed the all-sources COUNTS line
+claims.tsv: 892 rows, sha256 12203d917f8df605ca10568812843fc2ff02cfd094ad43fa53757593f916fb08
+classes counted from claims.tsv column 9:
+  MATCH 876
+  MISMATCH 10
+  NOT-IN-DATA 5
+  ROUNDING 1
+CHECK ok   every MISMATCH row has a line number, a JSON path and a note (0 without)
+CHECK ok   re-derived claims.tsv is byte-identical to the committed claims.tsv
+$ python3 -I -B <bundle>/rederive.py controls <scratch>/json <scratch>/doc.md <bundle>/data/pr962-body.md
+CHECK ok   control A C001 doc:33 off_1tps loadavg_before_1m: MATCH -> MISMATCH (derived 7.75 -> 8.86)
+CHECK ok   control A C002 doc:33 off_1tps loadavg_after_1m: MATCH -> MISMATCH (derived 2.53 -> 3.64)
+CHECK ok   control A C003 doc:33 off_1tps offered: MATCH -> MISMATCH (derived 125 -> 172)
+CHECK ok   control A C004 doc:33 off_1tps accepted: MATCH -> MISMATCH (derived 125 -> 172)
+CHECK ok   control A C006 doc:33 off_1tps finalized: MATCH -> MISMATCH (derived 125 -> 172)
+CHECK ok   control A C007 doc:33 off_1tps achieved_final_tps: MATCH -> MISMATCH (derived 1.00 -> 2.37)
+CHECK ok   control A C008 doc:33 off_1tps blocks: MATCH -> MISMATCH (derived 125 -> 172)
+CHECK ok   control A C009 doc:33 off_1tps block_interval_p50: MATCH -> MISMATCH (derived 999 -> 1370)
+CHECK ok   control A C010 doc:33 off_1tps block_interval_p95: MATCH -> MISMATCH (derived 1056 -> 1448)
+CHECK ok   control A C011 doc:33 off_1tps finality_p50: MATCH -> MISMATCH (derived 238.1 -> 327.2)
+CHECK ok   control A C012 doc:33 off_1tps finality_p95: MATCH -> MISMATCH (derived 292.7 -> 402.0)
+CHECK ok   control A C013 doc:33 off_1tps slowdown baseline: MATCH -> MISMATCH (derived cobalt_mode=Off -> cobalt_mode=Off-mutated)
+CHECK ok   control A C014 doc:33 off_1tps total_cpu_min_s: MATCH -> MISMATCH (derived 14.8 -> 20.2)
+CHECK ok   control A C015 doc:33 off_1tps total_cpu_max_s: MATCH -> MISMATCH (derived 19.8 -> 27.2)
+CHECK ok   control A C018 doc:33 off_1tps tcp_total_min_MB: MATCH -> MISMATCH (derived 19.3 -> 26.5)
+CHECK ok   control A C019 doc:33 off_1tps tcp_total_max_MB: MATCH -> MISMATCH (derived 20.5 -> 28.1)
+CHECK ok   control A C022 doc:33 off_1tps max_rss_MB: MATCH -> MISMATCH (derived 177 -> 243)
+CHECK ok   control A C037 doc:34 quiet_1tps slowdown_p50_pct: MATCH -> MISMATCH (derived 3.1 -> 41.7)
+CHECK ok   control A C038 doc:34 quiet_1tps slowdown_p95_pct: MATCH -> MISMATCH (derived 5.3 -> 44.6)
+CHECK ok   control A C041 doc:34 quiet_1tps cobalt_cpu_min_s: MATCH -> MISMATCH (derived 5.0 -> 6.8)
+CHECK ok   control A C042 doc:34 quiet_1tps cobalt_cpu_max_s: MATCH -> MISMATCH (derived 5.1 -> 7.0)
+CHECK ok   control A C045 doc:34 quiet_1tps tcp_cobalt_mean_MB: MATCH -> MISMATCH (derived 0.83 -> 1.13)
+CHECK ok   control A C046 doc:34 quiet_1tps wire_mean_KB: MATCH -> MISMATCH (derived 191 -> 262)
+CHECK ok   control A C073 doc:35 amend_1tps listed: MATCH -> MISMATCH (derived 2 -> 4)
+CHECK ok   control A C074 doc:35 amend_1tps ratified: MATCH -> MISMATCH (derived 2 -> 4)
+CHECK ok   control A C423 doc:62 off_20tps validator-0 chain_cpu_s: MATCH -> MISMATCH (derived 94.4 -> 129.3)
+CHECK ok   control A C425 doc:62 off_20tps validator-0 total_cpu_s: MATCH -> MISMATCH (derived 94.4 -> 129.3)
+CHECK ok   control A C426 doc:62 off_20tps validator-0 chain_tcp_MB: MATCH -> MISMATCH (derived 104.10 -> 142.61)
+CHECK ok   control A C433 doc:62 off_20tps validator-0 rss_MB: MATCH -> MISMATCH (derived 266 -> 364)
+CHECK ok   control A C490 doc:68 quiet_20tps validator-0 cobalt_cpu_s: MATCH -> MISMATCH (derived 3.3 -> 4.5)
+CHECK ok   control A C493 doc:68 quiet_20tps validator-0 cobalt_tcp_MB: MATCH -> MISMATCH (derived 0.88 -> 1.20)
+CHECK ok   control A C494 doc:68 quiet_20tps validator-0 wire_KB: MATCH -> MISMATCH (derived 191.0 -> 261.6)
+CHECK ok   control A C495 doc:68 quiet_20tps validator-0 cobalt_blocks: MATCH -> MISMATCH (derived 519 -> 712)
+CHECK ok   control A C498 doc:68 quiet_20tps validator-0 snapshot_KiB: MATCH -> MISMATCH (derived 48 -> 66)
+CHECK ok   control A C828 pr962:48 full_pruned_50_quiet_20tps offered: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C829 pr962:48 full_pruned_50_quiet_20tps accepted: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C831 pr962:48 full_pruned_50_quiet_20tps finalized: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C832 pr962:48 full_pruned_50_quiet_20tps achieved_final_tps: MATCH -> MISMATCH (derived 19.65 -> 27.92)
+CHECK ok   control A C834 pr962:49 full_pruned_50_quiet_20tps cobalt_cpu_min_s: MATCH -> MISMATCH (derived 148.01 -> 202.77)
+CHECK ok   control A C835 pr962:49 full_pruned_50_quiet_20tps cobalt_cpu_max_s: MATCH -> MISMATCH (derived 148.93 -> 204.03)
+CHECK ok   control A C836 pr962:50 full_pruned_50_quiet_20tps cobalt_blocks_min: MATCH -> MISMATCH (derived 415 -> 570)
+CHECK ok   control A C837 pr962:50 full_pruned_50_quiet_20tps l1_blocks: MATCH -> MISMATCH (derived 554 -> 760)
+CHECK ok   control A C838 pr962:51 full_pruned_50_quiet_20tps loadavg_before_1m: MATCH -> MISMATCH (derived 2.95 -> 4.06)
+CHECK ok   control A C839 pr962:51 full_pruned_50_quiet_20tps loadavg_after_1m: MATCH -> MISMATCH (derived 14.41 -> 15.52)
+CHECK ok   control A C840 pr962:52 full_pruned_50_quiet_20tps finality_p50: MATCH -> MISMATCH (derived 548.3 -> 752.1)
+CHECK ok   control A C841 pr962:52 full_pruned_50_quiet_20tps finality_p95: MATCH -> MISMATCH (derived 2499.6 -> 3425.4)
+CHECK ok   control A C879 pr962:66 fault_max_flood_confirmed_20tps cobalt_cpu_median_s: MATCH -> MISMATCH (derived 223.05 -> 305.57)
+CHECK ok   control A C883 pr962:67 fault_max_flood_confirmed_20tps cobalt_blocks_max: MATCH -> MISMATCH (derived 542 -> 744)
+CHECK ok   control B: 877 MATCH/ROUNDING rows -> 877 MISMATCH on the all-leaf mutated copy
+CHECK ok   control C: 873 MATCH rows, printed number +10 last-digit units -> 873 MISMATCH
+CHECK ok   control D classify('1.53', 1.5277) = MATCH (want MATCH)
+CHECK ok   control D classify('148.6', 148.672) = ROUNDING (want ROUNDING)
+CHECK ok   control D classify('148.6', 148.72) = MISMATCH (want MISMATCH)
+CHECK ok   control D classify('0', 0) = MATCH (want MATCH)
+CHECK ok   control D classify('2,500', 2500) = MATCH (want MATCH)
+CHECK ok   control D classify('2', 1) = MISMATCH (want MISMATCH)
+CHECK ok   control D classify('-3.2', -3.24) = MATCH (want MATCH)
+CHECK ok   control D classify('+17.0', 17.04) = MATCH (want MATCH)
+CHECK ok   control D classify('14.4', 14.106) = MISMATCH (want MISMATCH)
+CHECK ok   control D classify('45', None) = NOT-IN-DATA (want NOT-IN-DATA)
+JSON-mutation controls run: 48
+
+RESULT fails=0
+CHECK ok   rederive.py controls exit 0 (rc=0)
+control CHECK lines: 60 ok, 0 FAIL
+
+## 5. pytest suite on the exported inputs
+$ env PR960_JSON=<scratch>/json PR960_DOC=<scratch>/doc.md python3 -B -m pytest -q -p no:cacheprovider -rfE <bundle>/tests
+......................................                                   [100%]
+38 passed in 0.79s
+CHECK ok   pytest exit 0 (rc=0)
+CHECK ok   pytest: only passed tests (no failed/error/skipped in the summary line)
+
+RESULT fails=0
+CHECK ok   cloned review-run.sh exit 0
+CHECK ok   cloned review-run.sh RESULT fails=0
+# CHECK lines in the cloned run: 143 ok, 0 FAIL
+## C. raw URLs pinned to 370d532f75605010cbb393900573c85b915dd604 (unauthenticated)
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/.gitignore
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/README.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/SHA256SUMS
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/claims.tsv
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/consist.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/data/pr962-body.md
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/data/pr962-body.meta
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/fresh-clone.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/logs/01-review-run.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/logs/02-merge-check.log
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/pins.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/rederive.py
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/review-run.sh
+200 https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/370d532f75605010cbb393900573c85b915dd604/reviews/pr960/tests/test_pr960.py
+# raw URLs checked: 14
+## D. PR #960 review 6570986935 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/960#pullrequestreview-6570986935
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/960/reviews/6570986935
+review state=COMMENTED user=darkmatter-sudo commit_id=160571cfdf7ba13cf2ed31bfd8480b4934292ff5 submitted_at=2026-12-31T06:14:41Z
+
+FRESH CLONE 370d532f75605010cbb393900573c85b915dd604 failures=0
