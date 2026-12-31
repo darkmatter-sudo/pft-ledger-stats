@@ -1,0 +1,97 @@
+pr962 timing stage - 2026-12-31T05:12:15Z
+head 163138462d652d44fac59dfb20dd2d243d5b3563
+base 7ab5b1a8b00f258e249d877b927b1880b7f7113f
+bundle: timing.sh=036eeb10e501bdc9 timing_harness.rs=bc8665c8181db414
+containers: --network none --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1; runs: 5 per pin, alternating
+host: 4 cpus, load 6.84 8.21 7.62
+
+## 1. release builds with the harness appended (base, head)
+CHECK ok   base workspace + harness
+CHECK ok   head workspace + harness
+  build base: rc=0 wall=1008s compiled=64
+CHECK ok   release build base exits 0
+CHECK ok   build base compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build base test binary copied
+  build head: rc=0 wall=518s compiled=1
+CHECK ok   release build head exits 0
+CHECK ok   build head compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build head test binary copied
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+
+## 2. 5 alternating runs per pin
+CHECK ok   run 1 base exits 0 (4 TIMING lines, load 6.00)
+CHECK ok   run 1 base: harness test passed
+  base 1 | TIMING setup_ms=3023.329 slots=50
+  base 1 | TIMING first_prune_ms=532.828 pruned_slots=50 frames=750 frame_bytes=3588500
+  base 1 | TIMING noop_iter_ms median=698.398 min=454.145 max=1734.650 iters=20
+  base 1 | TIMING check_prune_ms=656.195 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 1 head exits 0 (4 TIMING lines, load 6.16)
+CHECK ok   run 1 head: harness test passed
+  head 1 | TIMING setup_ms=4002.083 slots=50
+  head 1 | TIMING first_prune_ms=14.018 pruned_slots=50 frames=750 frame_bytes=3588500
+  head 1 | TIMING noop_iter_ms median=0.006 min=0.006 max=0.030 iters=20
+  head 1 | TIMING check_prune_ms=7.676 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 2 base exits 0 (4 TIMING lines, load 6.33)
+CHECK ok   run 2 base: harness test passed
+  base 2 | TIMING setup_ms=4028.312 slots=50
+  base 2 | TIMING first_prune_ms=581.441 pruned_slots=50 frames=750 frame_bytes=3588500
+  base 2 | TIMING noop_iter_ms median=680.877 min=486.085 max=2897.440 iters=20
+  base 2 | TIMING check_prune_ms=1121.856 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 2 head exits 0 (4 TIMING lines, load 7.08)
+CHECK ok   run 2 head: harness test passed
+  head 2 | TIMING setup_ms=4192.483 slots=50
+  head 2 | TIMING first_prune_ms=22.031 pruned_slots=50 frames=750 frame_bytes=3588500
+  head 2 | TIMING noop_iter_ms median=0.006 min=0.005 max=0.022 iters=20
+  head 2 | TIMING check_prune_ms=11.602 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 3 base exits 0 (4 TIMING lines, load 7.14)
+CHECK ok   run 3 base: harness test passed
+  base 3 | TIMING setup_ms=4934.782 slots=50
+  base 3 | TIMING first_prune_ms=2167.176 pruned_slots=50 frames=750 frame_bytes=3588500
+  base 3 | TIMING noop_iter_ms median=758.088 min=560.820 max=1021.306 iters=20
+  base 3 | TIMING check_prune_ms=518.150 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 3 head exits 0 (4 TIMING lines, load 7.37)
+CHECK ok   run 3 head: harness test passed
+  head 3 | TIMING setup_ms=2897.117 slots=50
+  head 3 | TIMING first_prune_ms=11.121 pruned_slots=50 frames=750 frame_bytes=3588500
+  head 3 | TIMING noop_iter_ms median=0.006 min=0.006 max=0.026 iters=20
+  head 3 | TIMING check_prune_ms=10.017 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 4 base exits 0 (4 TIMING lines, load 9.46)
+CHECK ok   run 4 base: harness test passed
+  base 4 | TIMING setup_ms=3063.803 slots=50
+  base 4 | TIMING first_prune_ms=624.835 pruned_slots=50 frames=750 frame_bytes=3588500
+  base 4 | TIMING noop_iter_ms median=1135.314 min=518.236 max=5302.992 iters=20
+  base 4 | TIMING check_prune_ms=1418.034 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 4 head exits 0 (4 TIMING lines, load 9.72)
+CHECK ok   run 4 head: harness test passed
+  head 4 | TIMING setup_ms=3951.371 slots=50
+  head 4 | TIMING first_prune_ms=12.131 pruned_slots=50 frames=750 frame_bytes=3588500
+  head 4 | TIMING noop_iter_ms median=0.006 min=0.005 max=0.025 iters=20
+  head 4 | TIMING check_prune_ms=6.912 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 5 base exits 0 (4 TIMING lines, load 8.04)
+CHECK ok   run 5 base: harness test passed
+  base 5 | TIMING setup_ms=8633.212 slots=50
+  base 5 | TIMING first_prune_ms=841.452 pruned_slots=50 frames=750 frame_bytes=3588500
+  base 5 | TIMING noop_iter_ms median=667.478 min=501.058 max=1911.447 iters=20
+  base 5 | TIMING check_prune_ms=1205.218 frames=750 pruned_checks_through=Some(765000)
+CHECK ok   run 5 head exits 0 (4 TIMING lines, load 7.55)
+CHECK ok   run 5 head: harness test passed
+  head 5 | TIMING setup_ms=3032.740 slots=50
+  head 5 | TIMING first_prune_ms=12.852 pruned_slots=50 frames=750 frame_bytes=3588500
+  head 5 | TIMING noop_iter_ms median=0.006 min=0.005 max=0.116 iters=20
+  head 5 | TIMING check_prune_ms=6.408 frames=750 pruned_checks_through=Some(765000)
+
+## 3. medians over runs and direction (head vs base)
+DIRECTION first_prune_ms: base median 624.835 ms (min 532.828 max 2167.176) | head median 12.852 ms (min 11.121 max 22.031) | head FASTER, ranges disjoint
+DIRECTION noop_iter_ms: base median 698.398 ms (min 667.478 max 1135.314) | head median 0.006 ms (min 0.006 max 0.006) | head FASTER, ranges disjoint
+DIRECTION check_prune_ms: base median 1121.856 ms (min 518.150 max 1418.034) | head median 7.676 ms (min 6.408 max 11.602) | head FASTER, ranges disjoint
+CHECK ok   every metric has 5 base and 5 head values
+
+## 4. binaries
+  2daa07ee0a6195caa2fea975719fdff865101730a1ddfe0c8ec1510187fbbe64  ./base
+  302e2d3297bbca57fbf73eb30da2e8e7efb1145b5a6521e2edbdc2fb8c5fd8f5  ./head
+CHECK ok   base and head binaries differ
+
+RESULT fails=0

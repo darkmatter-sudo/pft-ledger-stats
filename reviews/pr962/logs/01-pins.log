@@ -1,0 +1,38 @@
+bundle commit ee96e90439fd551956fb71d253c81d63bdcd803d pins.sh=d05af895ae905f38
+pr962 pins - 2026-12-31T09:40:22Z
+card pins: head 163138462d652d44fac59dfb20dd2d243d5b3563 base 7ab5b1a8b00f258e249d877b927b1880b7f7113f
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/heads/main refs/pull/962/head
+118ce33dd0051efae45965aa07097620af468a2e	refs/heads/main
+0e0c8913f19869a50286e037019819f9f5d277c1	refs/pull/962/head
+CHECK ok   ls-remote returned PR head and main
+CHECK ok   both card pins fetched
+CHECK ok   card head is the live PR head or an ancestor of it (live 0e0c8913f19869a50286e037019819f9f5d277c1)
+NOTE live PR head moved past the card head; commits after the card head (NOT covered by this review):
+  0e0c8913f19869a50286e037019819f9f5d277c1 2026-12-31T09:36:56Z cobalt v2: remove v5 manifest/tail store and keep single-piece snapshot with O(1) CHECK pruning
+  699f10777ca59c398dbe47d8d65a52b6e2f90426 2026-12-31T07:17:43Z cobalt v2: make steady-state CHECK pruning and persistence O(1) and pre-commit safe
+  06d0b76c58db8a4a84cd6c60f445e2254b8ce236 2026-12-31T03:40:41Z cobalt v2: add 0/50/100 finished-slot sig-check and mid-prune restart test
+$ git merge-base HEAD BASE
+7ab5b1a8b00f258e249d877b927b1880b7f7113f
+CHECK ok   merge base == card base
+$ git log --format='%H %P %s' BASE..HEAD
+163138462d652d44fac59dfb20dd2d243d5b3563 7ab5b1a8b00f258e249d877b927b1880b7f7113f cobalt v2: eliminate per-block prune rebuilds and redundant ML-DSA-87 re-verification
+commits in BASE..HEAD: 1
+$ git diff --stat BASE HEAD
+ crates/consensus_cobalt/src/v2/slots.rs      | 135 +++++++++++++++-
+ crates/consensus_cobalt/src/v2/sync.rs       | 131 +++++++++++++---
+ crates/consensus_cobalt/src/v2/sync_tests.rs | 223 +++++++++++++++++++++++++++
+ crates/node/src/cobalt_v2_runtime.rs         |  93 +++++++++--
+ 4 files changed, 541 insertions(+), 41 deletions(-)
+CHECK ok   diffstat = 4 files +541 -41 (card/PR text)
+$ main drift since base: git diff --name-only BASE MAIN
+main 118ce33dd0051efae45965aa07097620af468a2e; files changed on main since base: 20
+PR files also changed on main since base: none
+$ gh pr view 962 state/reviews/comments
+state=OPEN author=secondfmaster head=0e0c8913f19869a50286e037019819f9f5d277c1 reviews=0 comments=4
+
+RESULT fails=0
+exit=0
+
+## control: the same ancestry predicate with a non-ancestor (live head as 'card head', card head as 'live') must exit 1
+is-ancestor 0e0c8913f19869a50286e037019819f9f5d277c1 16313846 rc=1
+CHECK ok   control rejected (rc=1)

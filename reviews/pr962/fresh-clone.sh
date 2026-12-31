@@ -25,7 +25,7 @@ NEWHEAD=06d0b76c58db8a4a84cd6c60f445e2254b8ce236 # PR head pushed 2026-12-31T03:
 NEWHEAD2=699f10777ca59c398dbe47d8d65a52b6e2f90426 # PR head pushed 2026-12-31T07:17Z (8 files; NOT covered by this review)
 NEWHEAD3=0e0c8913f19869a50286e037019819f9f5d277c1 # PR head pushed 2026-12-31T09:36Z (NOT covered by this review)
 # recorded logs that must end 'RESULT fails=0' (08-claims-controls must end 'CONTROL RESULT ok' instead)
-RECLOGS=${RECLOGS:-01-pins 02-callsites 03-build 04-tests 05-timing 06-mutants 07-claims}
+RECLOGS=${RECLOGS:-01-pins 02-callsites 03-build 04-tests 05-timing 06-mutants 07-claims 09-m8-kill}
 for tool in git curl sha256sum awk sed grep diff python3 cmp; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
@@ -56,7 +56,7 @@ check "logs/08-claims-controls.log ends CONTROL RESULT ok" grep -q '^CONTROL RES
 # Each log header names the scripts it ran as <file>=<first 16 hex of sha256>; they must match the files at PIN.
 bundle_matches() { # <log>
   local pairs n=0 name hex f
-  pairs=$(grep -m1 '^bundle' "$1" | grep -oE '[A-Za-z_.]+\.(sh|py|rs)=[0-9a-f]{16}') || return 1
+  pairs=$(grep '^bundle' "$1" | grep -oE '[A-Za-z0-9_.-]+\.(sh|py|rs)=[0-9a-f]{16}') || return 1
   for pr in $pairs; do
     name=${pr%%=*}; hex=${pr#*=}; f=$D/$name; [ -f "$f" ] || f=$D/edge/$name
     [ "$(sha256sum "$f" | cut -c1-16)" = "$hex" ] || { echo "  $name: log $hex != file $(sha256sum "$f" | cut -c1-16)"; return 1; }

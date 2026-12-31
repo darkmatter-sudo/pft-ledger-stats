@@ -1,0 +1,12 @@
+bundle commit ee96e90439fd551956fb71d253c81d63bdcd803d claims.sh=6833ffbd1065e744
+controls: 3 deliberately wrong rows; every row must FAIL and claims.sh must exit 1
+pr962 claim audit - 2026-12-31T09:41:02Z
+head 163138462d652d44fac59dfb20dd2d243d5b3563 base 7ab5b1a8b00f258e249d877b927b1880b7f7113f
+claims.tsv sha256 97d1e829780e750f408470b9a19cf1893f67d7ca684e3a27b0ec73ec036bd33e
+CHECK FAIL X01 consensus_cobalt/src/v2/slots.rs: head hit '4084' base hit '4005' | control: exists at base too -> must FAIL
+CHECK FAIL X02 consensus_cobalt/src/v2/sync.rs: pattern not found | control: absent -> must FAIL
+CHECK FAIL X03 git diff base..head -- crates/consensus_cobalt/src/v2/sync.rs not empty | control: changed file -> must FAIL
+claims ok=0 unsupported=0
+RESULT fails=3
+exit=1
+CONTROL RESULT ok (exit 1, 3/3 wrong rows FAIL)

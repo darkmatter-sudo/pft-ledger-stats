@@ -1,0 +1,319 @@
+bundle commit ee96e90439fd551956fb71d253c81d63bdcd803d callsites.sh=28ac8cc88586d0e5
+pr962 trust-boundary call-site map - 2026-12-31T09:41:03Z
+head 163138462d652d44fac59dfb20dd2d243d5b3563 base 7ab5b1a8b00f258e249d877b927b1880b7f7113f
+
+## 1. TrustStored / AlreadyVerified / VerifyAll (head)
+crates/consensus_cobalt/src/v2/slots.rs:677:pub(super) enum TrustStored {
+crates/consensus_cobalt/src/v2/slots.rs:678:    VerifyAll,
+crates/consensus_cobalt/src/v2/slots.rs:679:    AlreadyVerified,
+crates/consensus_cobalt/src/v2/slots.rs:3763:        self.verify_frame(parsed, TrustStored::VerifyAll)
+crates/consensus_cobalt/src/v2/slots.rs:3766:    fn verify_frame(&self, parsed: ParsedFrame<'_>, trust: TrustStored) -> Result<Message, Error> {
+crates/consensus_cobalt/src/v2/slots.rs:3784:        if trust == TrustStored::VerifyAll {
+crates/consensus_cobalt/src/v2/slots.rs:4069:            TrustStored::AlreadyVerified,
+crates/consensus_cobalt/src/v2/slots.rs:4111:            TrustStored::VerifyAll,
+crates/consensus_cobalt/src/v2/slots.rs:4122:        trust: TrustStored,
+crates/consensus_cobalt/src/v2/slots.rs:4158:                TrustStored::AlreadyVerified,
+crates/consensus_cobalt/src/v2/slots.rs:4177:        trust: TrustStored,
+crates/consensus_cobalt/src/v2/sync.rs:4:use super::{SlotsEngine, StoredState, TrustStored, Validators, CHECK_INTERVAL_MS};
+crates/consensus_cobalt/src/v2/sync.rs:279:        trust: TrustStored,
+crates/consensus_cobalt/src/v2/sync.rs:283:            if trust == TrustStored::VerifyAll && ValidatorId::from_public_key(pk.as_ref())? != id {
+crates/consensus_cobalt/src/v2/sync.rs:293:            if trust == TrustStored::VerifyAll {
+AlreadyVerified call expressions: 2
+CHECK ok   AlreadyVerified passed in exactly 2 call expressions
+CHECK ok   TrustStored does not exist at base (new in this PR)
+CHECK ok   TrustStored is pub(super) (not reachable from outside the v2 module)
+
+## 2. Who passes AlreadyVerified (enclosing fn of each call expression, head)
+crates/consensus_cobalt/src/v2/slots.rs:4069 <- in 4056: fn rebuild_from_snapshot(
+crates/consensus_cobalt/src/v2/slots.rs:4158 <- in 4115: fn from_stored_state_with_trust(
+CHECK ok   both AlreadyVerified call expressions are in slots.rs
+crates/consensus_cobalt/src/v2/slots.rs:4056:     fn rebuild_from_snapshot(
+crates/consensus_cobalt/src/v2/slots.rs:4057:         &self,
+crates/consensus_cobalt/src/v2/slots.rs:4058:         snapshot: &StoredState,
+crates/consensus_cobalt/src/v2/slots.rs:4059:     ) -> Result<(Self, Vec<Outbound>), Error> {
+crates/consensus_cobalt/src/v2/slots.rs:4060:         // Every frame, key, and signed view in `snapshot` originates from this
+crates/consensus_cobalt/src/v2/slots.rs:4061:         // live engine's already-authenticated in-memory log (or local signer).
+crates/consensus_cobalt/src/v2/slots.rs:4062:         let (mut engine, mut sends) = Self::from_stored_state_with_trust(
+crates/consensus_cobalt/src/v2/slots.rs:4063:             self.genesis.as_ref().clone(),
+crates/consensus_cobalt/src/v2/slots.rs:4064:             self.signer,
+crates/consensus_cobalt/src/v2/slots.rs:4065:             &[],
+crates/consensus_cobalt/src/v2/slots.rs:4066:             snapshot,
+crates/consensus_cobalt/src/v2/slots.rs:4067:             self.check,
+crates/consensus_cobalt/src/v2/slots.rs:4068:             self.now_ms,
+crates/consensus_cobalt/src/v2/slots.rs:4069:             TrustStored::AlreadyVerified,
+crates/consensus_cobalt/src/v2/slots.rs:4070:         )?;
+crates/consensus_cobalt/src/v2/slots.rs:4115:     fn from_stored_state_with_trust(
+crates/consensus_cobalt/src/v2/slots.rs:4116:         genesis: GenesisConfig,
+crates/consensus_cobalt/src/v2/slots.rs:4117:         signer: &'a SignatureKeyPair,
+crates/consensus_cobalt/src/v2/slots.rs:4118:         known_keys: &[PublicKey],
+crates/consensus_cobalt/src/v2/slots.rs:4119:         stored: &StoredState,
+crates/consensus_cobalt/src/v2/slots.rs:4120:         check: CheckCoinKey<'a>,
+crates/consensus_cobalt/src/v2/slots.rs:4121:         now_ms: u64,
+crates/consensus_cobalt/src/v2/slots.rs:4122:         trust: TrustStored,
+crates/consensus_cobalt/src/v2/slots.rs:4123:     ) -> Result<(Self, Vec<Outbound>), Error> {
+crates/consensus_cobalt/src/v2/slots.rs:4124:         let (mut engine, mut out) =
+crates/consensus_cobalt/src/v2/slots.rs:4125:             Self::recover(genesis, signer, known_keys, stored, check, trust)?;
+crates/consensus_cobalt/src/v2/slots.rs:4126:         loop {
+crates/consensus_cobalt/src/v2/slots.rs:4127:             engine.now_ms = engine.now_ms.max(now_ms);
+crates/consensus_cobalt/src/v2/slots.rs:4128:             // Recovery is unordered. Count distinct frames only after
+crates/consensus_cobalt/src/v2/slots.rs:4129:             // rebuilding all views, questions, approvals and valid values.
+crates/consensus_cobalt/src/v2/slots.rs:4130:             let excess: BTreeSet<_> = (0..engine.frames.len())
+crates/consensus_cobalt/src/v2/slots.rs:4131:                 .filter(|&index| !engine.track_frame(index))
+crates/consensus_cobalt/src/v2/slots.rs:4132:                 .collect();
+crates/consensus_cobalt/src/v2/slots.rs:4133:             if excess.is_empty() {
+crates/consensus_cobalt/src/v2/slots.rs:4134:                 engine.rebuild_waiting_for_open();
+crates/consensus_cobalt/src/v2/slots.rs:4135:                 engine.index_ratifications();
+crates/consensus_cobalt/src/v2/slots.rs:4136:                 return Ok((engine, out));
+crates/consensus_cobalt/src/v2/slots.rs:4137:             }
+crates/consensus_cobalt/src/v2/slots.rs:4138:             // A legacy snapshot or loss of peer support can put previously
+crates/consensus_cobalt/src/v2/slots.rs:4139:             // exempt votes over budget. Rebuild indexes from the kept log.
+crates/consensus_cobalt/src/v2/slots.rs:4140:             let frames = std::mem::take(&mut engine.frames)
+crates/consensus_cobalt/src/v2/slots.rs:4141:                 .into_iter()
+crates/consensus_cobalt/src/v2/slots.rs:4142:                 .enumerate()
+crates/consensus_cobalt/src/v2/slots.rs:4143:                 .filter_map(|(i, frame)| (!excess.contains(&i)).then_some(frame))
+crates/consensus_cobalt/src/v2/slots.rs:4144:                 .collect();
+crates/consensus_cobalt/src/v2/slots.rs:4145:             let bounded = engine.snapshot(frames);
+crates/consensus_cobalt/src/v2/slots.rs:4146:             let config = engine.genesis.as_ref().clone();
+crates/consensus_cobalt/src/v2/slots.rs:4147:             #[cfg(test)]
+crates/consensus_cobalt/src/v2/slots.rs:4148:             let verified_so_far = engine.sig_verify_count.get();
+crates/consensus_cobalt/src/v2/slots.rs:4149:             drop(engine);
+crates/consensus_cobalt/src/v2/slots.rs:4150:             // Every surviving frame, key, and signed view passed full
+crates/consensus_cobalt/src/v2/slots.rs:4151:             // verification on the initial recover pass above.
+crates/consensus_cobalt/src/v2/slots.rs:4152:             let (restored, due) = Self::recover(
+crates/consensus_cobalt/src/v2/slots.rs:4153:                 config,
+crates/consensus_cobalt/src/v2/slots.rs:4154:                 signer,
+crates/consensus_cobalt/src/v2/slots.rs:4155:                 &[],
+crates/consensus_cobalt/src/v2/slots.rs:4156:                 &bounded,
+crates/consensus_cobalt/src/v2/slots.rs:4157:                 check,
+crates/consensus_cobalt/src/v2/slots.rs:4158:                 TrustStored::AlreadyVerified,
+crates/consensus_cobalt/src/v2/slots.rs:4159:             )?;
+crates/consensus_cobalt/src/v2/slots.rs:4160:             engine = restored;
+crates/consensus_cobalt/src/v2/slots.rs:4161:             #[cfg(test)]
+crates/consensus_cobalt/src/v2/slots.rs:4162:             engine
+crates/consensus_cobalt/src/v2/slots.rs:4163:                 .sig_verify_count
+crates/consensus_cobalt/src/v2/slots.rs:4164:                 .set(verified_so_far + engine.sig_verify_count.get());
+crates/consensus_cobalt/src/v2/slots.rs:4165:             engine.log_revision = 1;
+crates/consensus_cobalt/src/v2/slots.rs:4166:             out.retain(|s| s.recipient.is_none());
+crates/consensus_cobalt/src/v2/slots.rs:4167:             out.extend(due);
+crates/consensus_cobalt/src/v2/slots.rs:4168:         }
+crates/consensus_cobalt/src/v2/slots.rs:4169:     }
+
+## 3. Public cold-recovery entry points (head) always VerifyAll
+crates/consensus_cobalt/src/v2/slots.rs:4084 pub fn from_stored_state: Self::from_stored_state_at 
+CHECK ok   pub fn from_stored_state enters with VerifyAll (directly or via from_stored_state_at)
+crates/consensus_cobalt/src/v2/slots.rs:4096 pub fn from_stored_state_at: TrustStored::VerifyAll 
+CHECK ok   pub fn from_stored_state_at enters with VerifyAll (directly or via from_stored_state_at)
+CHECK ok   rebuild_from_snapshot / from_stored_state_with_trust / recover / verify_frame are private
+
+## 4. rebuild_from_snapshot callers (base and head)
+base:
+crates/consensus_cobalt/src/v2/slots.rs:1477:            let (mut restored, due) = commit_guard.engine.rebuild_from_snapshot(&snapshot)?;
+crates/consensus_cobalt/src/v2/slots.rs:3981:        let (mut engine, sends) = self.rebuild_from_snapshot(&snapshot)?;
+crates/consensus_cobalt/src/v2/sync.rs:769:        let (mut restored, sends) = self.rebuild_from_snapshot(&snapshot)?;
+  crates/consensus_cobalt/src/v2/slots.rs:1477 in fn stage
+  crates/consensus_cobalt/src/v2/slots.rs:3981 in pub fn install_view
+  crates/consensus_cobalt/src/v2/sync.rs:769 in pub fn prune_finalized
+head:
+crates/consensus_cobalt/src/v2/slots.rs:1515:            let (mut restored, due) = commit_guard.engine.rebuild_from_snapshot(&snapshot)?;
+crates/consensus_cobalt/src/v2/slots.rs:4050:        let (mut engine, sends) = self.rebuild_from_snapshot(&snapshot)?;
+crates/consensus_cobalt/src/v2/sync.rs:851:        let (mut restored, sends) = self.rebuild_from_snapshot(&snapshot)?;
+  crates/consensus_cobalt/src/v2/slots.rs:1515 in fn stage
+  crates/consensus_cobalt/src/v2/slots.rs:4050 in pub fn install_view
+  crates/consensus_cobalt/src/v2/sync.rs:851 in pub fn prune_finalized_outcome
+CHECK ok   rebuild_from_snapshot has exactly 3 callers at head
+base rebuild_from_snapshot body:
+crates/consensus_cobalt/src/v2/slots.rs:3987:     fn rebuild_from_snapshot(
+crates/consensus_cobalt/src/v2/slots.rs:3988:         &self,
+crates/consensus_cobalt/src/v2/slots.rs:3989:         snapshot: &StoredState,
+crates/consensus_cobalt/src/v2/slots.rs:3990:     ) -> Result<(Self, Vec<Outbound>), Error> {
+crates/consensus_cobalt/src/v2/slots.rs:3991:         let (mut engine, mut sends) = Self::from_stored_state_at(
+crates/consensus_cobalt/src/v2/slots.rs:3992:             self.genesis.as_ref().clone(),
+crates/consensus_cobalt/src/v2/slots.rs:3993:             self.signer,
+crates/consensus_cobalt/src/v2/slots.rs:3994:             &[],
+crates/consensus_cobalt/src/v2/slots.rs:3995:             snapshot,
+crates/consensus_cobalt/src/v2/slots.rs:3996:             self.check,
+crates/consensus_cobalt/src/v2/slots.rs:3997:             self.now_ms,
+crates/consensus_cobalt/src/v2/slots.rs:3998:         )?;
+crates/consensus_cobalt/src/v2/slots.rs:3999:         sends.extend(engine.resume_coin_book(self.state.coin_book.clone())?);
+CHECK ok   at base rebuild_from_snapshot went through pub from_stored_state_at (full ML-DSA-87 re-verify)
+
+## 5. What AlreadyVerified skips (head)
+crates/consensus_cobalt/src/v2/slots.rs:3766:     fn verify_frame(&self, parsed: ParsedFrame<'_>, trust: TrustStored) -> Result<Message, Error> {
+crates/consensus_cobalt/src/v2/slots.rs:3767:         let msg = &parsed.message;
+crates/consensus_cobalt/src/v2/slots.rs:3768:         if msg.chain != self.state.views[0].chain {
+crates/consensus_cobalt/src/v2/slots.rs:3769:             return Err(Error::WrongChain);
+crates/consensus_cobalt/src/v2/slots.rs:3770:         }
+crates/consensus_cobalt/src/v2/slots.rs:3771:         let invalid = |t: u64| t < self.genesis.first_time || !t.is_multiple_of(CHECK_INTERVAL_MS);
+crates/consensus_cobalt/src/v2/slots.rs:3772:         let invalid_time = match &msg.body {
+crates/consensus_cobalt/src/v2/slots.rs:3773:             MessageBody::Check { time, .. } | MessageBody::Accept { time, .. } => invalid(*time),
+crates/consensus_cobalt/src/v2/slots.rs:3774:             MessageBody::ValueInit { value, .. }
+crates/consensus_cobalt/src/v2/slots.rs:3775:             | MessageBody::ValueElect { value, .. }
+crates/consensus_cobalt/src/v2/slots.rs:3776:             | MessageBody::ValueFinish { value, .. } => invalid(value.time),
+crates/consensus_cobalt/src/v2/slots.rs:3777:             MessageBody::ValueCont { values, .. } => values.iter().any(|v| invalid(v.time)),
+crates/consensus_cobalt/src/v2/slots.rs:3778:             _ => false,
+crates/consensus_cobalt/src/v2/slots.rs:3779:         };
+crates/consensus_cobalt/src/v2/slots.rs:3780:         if invalid_time {
+crates/consensus_cobalt/src/v2/slots.rs:3781:             return Err(Error::InvalidTime);
+crates/consensus_cobalt/src/v2/slots.rs:3782:         }
+crates/consensus_cobalt/src/v2/slots.rs:3783:         let key = self.keys.get(&msg.sender).ok_or(Error::WrongSigner)?;
+crates/consensus_cobalt/src/v2/slots.rs:3784:         if trust == TrustStored::VerifyAll {
+crates/consensus_cobalt/src/v2/slots.rs:3785:             #[cfg(test)]
+crates/consensus_cobalt/src/v2/slots.rs:3786:             self.sig_verify_count
+crates/consensus_cobalt/src/v2/slots.rs:3787:                 .set(self.sig_verify_count.get().saturating_add(1));
+crates/consensus_cobalt/src/v2/slots.rs:3788:             parsed.verify(key.as_ref())?;
+crates/consensus_cobalt/src/v2/slots.rs:3789:         }
+crates/consensus_cobalt/src/v2/slots.rs:3790:         Ok(parsed.message)
+crates/consensus_cobalt/src/v2/slots.rs:3791:     }
+CHECK ok   verify_frame keeps chain, time and key-existence checks on both trust levels
+CHECK ok   verify_frame gates only parsed.verify on VerifyAll
+crates/consensus_cobalt/src/v2/sync.rs:276:     pub(super) fn restore_sync(
+crates/consensus_cobalt/src/v2/sync.rs:277:         &mut self,
+crates/consensus_cobalt/src/v2/sync.rs:278:         stored: &StoredState,
+crates/consensus_cobalt/src/v2/sync.rs:279:         trust: TrustStored,
+crates/consensus_cobalt/src/v2/sync.rs:280:     ) -> Result<(), Error> {
+crates/consensus_cobalt/src/v2/sync.rs:281:         let keys = Arc::make_mut(&mut self.keys);
+crates/consensus_cobalt/src/v2/sync.rs:282:         for (&id, pk) in &stored.known_keys {
+crates/consensus_cobalt/src/v2/sync.rs:283:             if trust == TrustStored::VerifyAll && ValidatorId::from_public_key(pk.as_ref())? != id {
+crates/consensus_cobalt/src/v2/sync.rs:284:                 return Err(Error::InvalidKey);
+crates/consensus_cobalt/src/v2/sync.rs:285:             }
+crates/consensus_cobalt/src/v2/sync.rs:286:             keys.insert(id, pk.clone());
+crates/consensus_cobalt/src/v2/sync.rs:287:         }
+crates/consensus_cobalt/src/v2/sync.rs:288:         for (&id, signed) in &stored.signed_views {
+crates/consensus_cobalt/src/v2/sync.rs:289:             if signed.view().owner != id || signed.view().chain != self.state.views[0].chain {
+crates/consensus_cobalt/src/v2/sync.rs:290:                 return Err(Error::InvalidView);
+crates/consensus_cobalt/src/v2/sync.rs:291:             }
+crates/consensus_cobalt/src/v2/sync.rs:292:             let key = keys.get(&id).ok_or(Error::WrongSigner)?;
+crates/consensus_cobalt/src/v2/sync.rs:293:             if trust == TrustStored::VerifyAll {
+crates/consensus_cobalt/src/v2/sync.rs:294:                 SignedTrustView::decode(&signed.encode(), key.as_ref())?;
+crates/consensus_cobalt/src/v2/sync.rs:295:             }
+crates/consensus_cobalt/src/v2/sync.rs:296:         }
+crates/consensus_cobalt/src/v2/sync.rs:297:         self.state.signed_views = Arc::new(stored.signed_views.clone());
+crates/consensus_cobalt/src/v2/sync.rs:298:         if stored.pruned_checks_through > stored.final_block_z
+crates/consensus_cobalt/src/v2/sync.rs:299:             || stored.last_pruned_check > stored.pruned_checks_through
+crates/consensus_cobalt/src/v2/sync.rs:300:             || [stored.pruned_checks_through, stored.last_pruned_check]
+crates/consensus_cobalt/src/v2/sync.rs:301:                 .into_iter()
+crates/consensus_cobalt/src/v2/sync.rs:302:                 .flatten()
+crates/consensus_cobalt/src/v2/sync.rs:303:                 .any(|t| !t.is_multiple_of(CHECK_INTERVAL_MS))
+crates/consensus_cobalt/src/v2/sync.rs:304:         {
+crates/consensus_cobalt/src/v2/sync.rs:305:             return Err(Error::InconsistentLog);
+crates/consensus_cobalt/src/v2/sync.rs:306:         }
+crates/consensus_cobalt/src/v2/sync.rs:307:         if stored.pruned_slots.iter().any(|(k, (v, _))| {
+crates/consensus_cobalt/src/v2/sync.rs:308:             stored.listed_amendments.get(k) != Some(v)
+crates/consensus_cobalt/src/v2/sync.rs:309:                 || stored
+crates/consensus_cobalt/src/v2/sync.rs:310:                     .retained_texts
+crates/consensus_cobalt/src/v2/sync.rs:311:                     .get(&v.amendment_digest)
+CHECK ok   restore_sync gates exactly 2 checks on VerifyAll (key id, SignedTrustView signature)
+CHECK ok   restore_sync keeps owner/chain, key-existence and pruned-metadata checks on both trust levels
+
+## 6. Live intake: frame signature checks before storing (head)
+crates/consensus_cobalt/src/v2/slots.rs:3729:            return self.verify(parsed).ok();
+crates/consensus_cobalt/src/v2/slots.rs:3788:            parsed.verify(key.as_ref())?;
+crates/consensus_cobalt/src/v2/slots.rs:3852:            let msg = self.verify(parsed)?;
+crates/consensus_cobalt/src/v2/slots.rs:3876:        let msg = self.verify(parsed)?;
+crates/consensus_cobalt/src/v2/sync.rs:193:                parsed.verify(answerer_key)?;
+crates/consensus_cobalt/src/v2/sync.rs:217:                parsed.verify(key)?;
+crates/consensus_cobalt/src/v2/sync.rs:499:            parsed.verify(key)?;
+crates/consensus_cobalt/src/v2/sync.rs:547:        parsed.verify_with_view_key(key.as_ref(), owner_key)?;
+
+## 6b. Every place that adds a frame, key or signed view (head)
+crates/consensus_cobalt/src/v2/slots.rs:2678:                engine.frames.push(send.frame.clone());
+crates/consensus_cobalt/src/v2/slots.rs:2858:            self.frames.push(send.frame.clone());
+crates/consensus_cobalt/src/v2/slots.rs:3945:                self.frames.push(frame.to_vec());
+crates/consensus_cobalt/src/v2/slots.rs:3952:                self.frames.push(frame.to_vec());
+crates/consensus_cobalt/src/v2/slots.rs:3971:                self.frames.push(frame.to_vec());
+crates/consensus_cobalt/src/v2/slots.rs:4043:            Arc::make_mut(&mut self.state.signed_views).insert(view.owner, signed);
+crates/consensus_cobalt/src/v2/slots.rs:4226:                    engine.frames.push(frame.clone());
+crates/consensus_cobalt/src/v2/slots.rs:4238:                engine.frames.push(frame.clone());
+crates/consensus_cobalt/src/v2/slots.rs:4256:                engine.frames.push(frame.clone());
+crates/consensus_cobalt/src/v2/slots.rs:4380:                engine.frames.push(frame.clone());
+crates/consensus_cobalt/src/v2/sync.rs:281:        let keys = Arc::make_mut(&mut self.keys);
+crates/consensus_cobalt/src/v2/sync.rs:286:            keys.insert(id, pk.clone());
+crates/consensus_cobalt/src/v2/sync.rs:454:            self.requested_keys.insert(id);
+crates/consensus_cobalt/src/v2/sync.rs:534:                    Arc::make_mut(&mut self.keys).insert(id, pk.clone());
+crates/consensus_cobalt/src/v2/sync.rs:571:                    Arc::make_mut(&mut self.state.signed_views).insert(v.owner, signed);
+crates/consensus_cobalt/src/v2/sync.rs:619:            self.frames.push(frame.to_vec());
+crates/consensus_cobalt/src/v2/sync.rs:622:                self.frames.push(send.frame.clone());
+crates/consensus_cobalt/src/v2/sync.rs:651:        self.frames.push(frame.to_vec());
+crates/consensus_cobalt/src/v2/sync.rs:660:                self.frames.push(send.frame.clone());
+crates/consensus_cobalt/src/v2/sync.rs:709:                frames.push(frame.clone());
+crates/consensus_cobalt/src/v2/sync.rs:834:            snapshot.stored_frames.push(frame);
+crates/consensus_cobalt/src/v2/sync.rs:528:             Key(pk) => {
+crates/consensus_cobalt/src/v2/sync.rs:529:                 let id = ValidatorId::from_public_key(pk.as_ref())?;
+crates/consensus_cobalt/src/v2/sync.rs:530:                 if !self.keys.contains_key(&id)
+crates/consensus_cobalt/src/v2/sync.rs:531:                     && (self.requested_keys.remove(&id)
+crates/consensus_cobalt/src/v2/sync.rs:532:                         || self.state.views.iter().any(|v| v.trusts(id)))
+crates/consensus_cobalt/src/v2/sync.rs:533:                 {
+crates/consensus_cobalt/src/v2/sync.rs:534:                     Arc::make_mut(&mut self.keys).insert(id, pk.clone());
+crates/consensus_cobalt/src/v2/sync.rs:535:                 }
+crates/consensus_cobalt/src/v2/sync.rs:536:                 return Ok(Vec::new());
+CHECK ok   peer Key(pk) derives the id from the key itself (key-id invariant holds for every stored key)
+crates/consensus_cobalt/src/v2/wire.rs:2321:     pub fn verify_with_view_key(&self, key: &[u8], owner_key: Option<&[u8]>) -> Result<(), Error> {
+crates/consensus_cobalt/src/v2/wire.rs:2322:         let Some((payload, signature)) = self.pending else {
+crates/consensus_cobalt/src/v2/wire.rs:2323:             return Ok(());
+crates/consensus_cobalt/src/v2/wire.rs:2324:         };
+crates/consensus_cobalt/src/v2/wire.rs:2325:         verify(self.message.sender, key, MESSAGE_TAG, payload, signature)?;
+crates/consensus_cobalt/src/v2/wire.rs:2326:         if let MessageBody::View(v) = &self.message.body {
+crates/consensus_cobalt/src/v2/wire.rs:2327:             verify(
+crates/consensus_cobalt/src/v2/wire.rs:2328:                 v.view.owner,
+crates/consensus_cobalt/src/v2/wire.rs:2329:                 owner_key.ok_or(Error::WrongSigner)?,
+crates/consensus_cobalt/src/v2/wire.rs:2330:                 VIEW_TAG,
+crates/consensus_cobalt/src/v2/wire.rs:2331:                 &v.view.encode(),
+crates/consensus_cobalt/src/v2/wire.rs:2332:                 &v.signature,
+crates/consensus_cobalt/src/v2/wire.rs:2333:             )?;
+crates/consensus_cobalt/src/v2/wire.rs:2334:         }
+crates/consensus_cobalt/src/v2/wire.rs:2335:         Ok(())
+crates/consensus_cobalt/src/v2/wire.rs:2336:     }
+CHECK ok   peer View(signed) is stored only after the owner's VIEW_TAG signature verifies (no owner key -> WrongSigner)
+crates/consensus_cobalt/src/v2/slots.rs:3836:     fn receive_parsed(
+crates/consensus_cobalt/src/v2/slots.rs:3837:         &mut self,
+crates/consensus_cobalt/src/v2/slots.rs:3838:         frame: &[u8],
+crates/consensus_cobalt/src/v2/slots.rs:3839:         parsed: ParsedFrame<'_>,
+crates/consensus_cobalt/src/v2/slots.rs:3840:     ) -> Result<Vec<Outbound>, Error> {
+crates/consensus_cobalt/src/v2/slots.rs:3841:         let msg = &parsed.message;
+crates/consensus_cobalt/src/v2/slots.rs:3842:         if msg.chain != self.state.views[0].chain {
+crates/consensus_cobalt/src/v2/slots.rs:3843:             return Err(Error::WrongChain);
+crates/consensus_cobalt/src/v2/slots.rs:3844:         }
+crates/consensus_cobalt/src/v2/slots.rs:3845:         if matches!(msg.body.type_code(), 20..=22 | 24..=27) {
+crates/consensus_cobalt/src/v2/slots.rs:3846:             return self.receive_sync(parsed, None);
+crates/consensus_cobalt/src/v2/slots.rs:3847:         }
+crates/consensus_cobalt/src/v2/slots.rs:3848:         if matches!(
+crates/consensus_cobalt/src/v2/slots.rs:3849:             msg.body,
+crates/consensus_cobalt/src/v2/slots.rs:3850:             MessageBody::Share { .. } | MessageBody::Coin { .. }
+crates/consensus_cobalt/src/v2/slots.rs:3851:         ) {
+crates/consensus_cobalt/src/v2/slots.rs:3852:             let msg = self.verify(parsed)?;
+crates/consensus_cobalt/src/v2/slots.rs:3853:             return self.receive_coin(&msg, frame);
+crates/consensus_cobalt/src/v2/slots.rs:3854:         }
+crates/consensus_cobalt/src/v2/slots.rs:3855:         let late = self.is_proof(msg);
+crates/consensus_cobalt/src/v2/slots.rs:3856:         if (!late && self.is_pruned(msg.slot))
+crates/consensus_cobalt/src/v2/slots.rs:3857:             || matches!(msg.body, MessageBody::Check { time, .. }
+crates/consensus_cobalt/src/v2/slots.rs:3858:                 if self.state.pruned_checks_through.is_some_and(|z| time <= z))
+crates/consensus_cobalt/src/v2/slots.rs:3859:         {
+crates/consensus_cobalt/src/v2/slots.rs:3860:             return Ok(Vec::new());
+crates/consensus_cobalt/src/v2/slots.rs:3861:         }
+crates/consensus_cobalt/src/v2/slots.rs:3862:         if late {
+crates/consensus_cobalt/src/v2/slots.rs:3863:             if msg.sender != self.owner() && !self.trusts_in_any_view(msg.sender) {
+crates/consensus_cobalt/src/v2/slots.rs:3864:                 return Ok(Vec::new());
+crates/consensus_cobalt/src/v2/slots.rs:3865:             }
+crates/consensus_cobalt/src/v2/slots.rs:3866:         } else if msg.sender == self.owner() || !self.listens(msg) {
+crates/consensus_cobalt/src/v2/slots.rs:3867:             return Ok(Vec::new());
+crates/consensus_cobalt/src/v2/slots.rs:3868:         }
+crates/consensus_cobalt/src/v2/slots.rs:3869:         // COB-20 (4) applies equally to gossip and forwarded portion frames.
+crates/consensus_cobalt/src/v2/slots.rs:3870:         if self.beyond_window(msg)
+crates/consensus_cobalt/src/v2/slots.rs:3871:             || (self.exceeds_budget(msg.slot, msg.sender, frame)
+crates/consensus_cobalt/src/v2/slots.rs:3872:                 && self.speculative(msg) == Some(true))
+crates/consensus_cobalt/src/v2/slots.rs:3873:         {
+crates/consensus_cobalt/src/v2/slots.rs:3874:             return Ok(Vec::new());
+crates/consensus_cobalt/src/v2/slots.rs:3875:         }
+crates/consensus_cobalt/src/v2/slots.rs:3876:         let msg = self.verify(parsed)?;
+crates/consensus_cobalt/src/v2/slots.rs:3877:         if late {
+crates/consensus_cobalt/src/v2/slots.rs:3878:             return self.late_proof(&msg, frame);
+crates/consensus_cobalt/src/v2/slots.rs:3879:         }
+crates/consensus_cobalt/src/v2/slots.rs:3880:         if self.cross_slot_broadcast(&msg) || (msg.slot != 0 && !self.active(msg.slot)) {
+crates/consensus_cobalt/src/v2/slots.rs:3881:             return Ok(Vec::new());
+crates/consensus_cobalt/src/v2/slots.rs:3882:         }
+crates/consensus_cobalt/src/v2/slots.rs:3883:         self.stage(|engine| engine.authenticated(msg, frame))
+crates/consensus_cobalt/src/v2/slots.rs:3884:     }
+CHECK ok   receive_parsed calls self.verify before late_proof / stage (the paths that push peer frames)
+
+RESULT fails=0
+exit=0

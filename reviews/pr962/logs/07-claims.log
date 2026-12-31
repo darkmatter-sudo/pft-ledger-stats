@@ -1,0 +1,37 @@
+bundle commit ee96e90439fd551956fb71d253c81d63bdcd803d claims.sh=6833ffbd1065e744
+pr962 claim audit - 2026-12-31T09:40:59Z
+head 163138462d652d44fac59dfb20dd2d243d5b3563 base 7ab5b1a8b00f258e249d877b927b1880b7f7113f
+claims.tsv sha256 258e42d021dee4138cd80e1c59f1473d29803786314e7dcddcc176f9d8acd824
+CHECK ok   C01 consensus_cobalt/src/v2/sync.rs:16 (absent at base) | PruneOutcome enum added
+CHECK ok   C02 consensus_cobalt/src/v2/sync.rs:18 | PruneOutcome::Unchanged variant
+CHECK ok   C03 consensus_cobalt/src/v2/sync.rs:21 | PruneOutcome::MetadataOnly variant
+CHECK ok   C04 consensus_cobalt/src/v2/sync.rs:24 | PruneOutcome::Compacted variant
+CHECK ok   C05 consensus_cobalt/src/v2/sync.rs:729 (absent at base) | SlotsEngine::prune_finalized_outcome() added
+CHECK ok   C06 consensus_cobalt/src/v2/sync.rs:725 | prune_finalized() preserved as wrapper
+CHECK ok   C07 consensus_cobalt/src/v2/sync.rs:787 | no-op return gated on no prunable CHECKs, no newly prunable slots, !prune_amendments_dirty
+CHECK ok   C08 consensus_cobalt/src/v2/sync.rs:791 | MetadataOnly fast path when only pruned_checks_through advances
+CHECK ok   C09 consensus_cobalt/src/v2/sync.rs:276 | restore_sync updated (accepts private TrustStored)
+CHECK ok   C10 consensus_cobalt/src/v2/slots.rs:2464 (absent at base) | SlotsEngine::mark_block_final_changed() added
+CHECK ok   C11 consensus_cobalt/src/v2/slots.rs:2456 | mark_block_final() preserved as wrapper
+CHECK ok   C12 consensus_cobalt/src/v2/slots.rs:677 (absent at base) | private pub(super) enum TrustStored
+CHECK ok   C13 consensus_cobalt/src/v2/slots.rs:4111 | public from_stored_state/_at enter with VerifyAll (call-site map: callsites.sh)
+CHECK ok   C14 consensus_cobalt/src/v2/slots.rs:4056 | private rebuild_from_snapshot uses AlreadyVerified
+CHECK ok   C15 consensus_cobalt/src/v2/slots.rs:4115 | 2nd+ budget-eviction pass of from_stored_state_with_trust uses AlreadyVerified
+CHECK ok   C16 consensus_cobalt/src/v2/slots.rs:3784 | AlreadyVerified skips only the ML-DSA-87 verify call
+CHECK ok   C17 consensus_cobalt/src/v2/slots.rs:688 | fetched_amendments tracked
+CHECK ok   C18 consensus_cobalt/src/v2/slots.rs:4027 | install_view() calls rebuild_from_snapshot (GLM static check)
+CHECK ok   C19 node/src/cobalt_v2_runtime.rs:876 | CobaltV2Node::mark_block_final consumes mark_block_final_changed
+CHECK ok   C20 node/src/cobalt_v2_runtime.rs:889 | CobaltV2Node::prune_finalized consumes prune_finalized_outcome
+CHECK ok   C21 consensus_cobalt/src/v2/sync_tests.rs:1668 (absent at base) | new test 1
+CHECK ok   C22 consensus_cobalt/src/v2/sync_tests.rs:1706 (absent at base) | new test 2
+CHECK ok   C23 consensus_cobalt/src/v2/sync_tests.rs:1808 (absent at base) | new test 3
+CHECK ok   C24 consensus_cobalt/src/v2/sync_tests.rs:1853 (absent at base) | new test 4
+CHECK ok   C25 node/src/cobalt_v2_runtime.rs:5002 (absent at base) | new test 5
+CHECK ok   C26 git diff base..head -- Cargo.toml Cargo.lock crates/consensus_cobalt/Cargo.toml crates/node/Cargo.toml is empty | zero Cargo.toml/Cargo.lock changes
+UNSUPPORTED U01 | 6-process release load benchmark table (pfrp2, 16 cores): not re-run (card: 4-core host, six-process benchmark omitted)
+UNSUPPORTED U02 | baseline per-call time split table (ms per case): no committed raw data; direction checked by timing.sh only
+UNSUPPORTED U03 | triple adversarial review (Neon/Kimi/GLM GO): no public artifact
+UNSUPPORTED U04 | pre-run predictions recorded before coding: no public artifact
+claims ok=26 unsupported=4
+RESULT fails=0
+exit=0

@@ -1,0 +1,184 @@
+pr962 edge and mutant stage - 2026-12-31T09:14:07Z
+head 163138462d652d44fac59dfb20dd2d243d5b3563
+bundle: mutants.sh=f24159a0a7c27963 mutate.py=1fb5a550992643f8 trust_edge.rs=fa1275f14d0524a9
+containers: --network none --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1
+
+## A. review-only edge cases (head + edge/trust_edge.rs; not part of the PR)
+CHECK ok   edge module appended to crates/consensus_cobalt/src/v2/sync_tests.rs
+  build edge: rc=0 wall=110s compiled=1
+CHECK ok   build edge exits 0
+CHECK ok   build edge compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build edge test binary copied
+  run edge v2::: rc=101 wall=363s | test result: FAILED. 291 passed; 1 failed; 0 ignored; 0 measured; 110 filtered out; finished in 361.18s
+  LOAD-ONLY edge v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order failed in the parallel run, passed alone: 2500 nested CONTs, scrambled=false, 1.282117006s thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (286) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9: scrambled=false: 1.282117006s
+  PR tests passing at head+edge: 289; TIMING-ONLY (wall-clock, fail alone at base too): 0; PR tests failing: 0
+CHECK ok   all 289 PR v2:: tests pass at head with the edge module appended (TIMING-ONLY counted apart, <= 1)
+  edge review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild: PASS
+  edge review_edge_e2_tampered_peer_signed_view_rejected_on_restore: PASS
+  edge review_edge_e3_noop_prune_is_byte_identical_on_50_pruned_slots: PASS
+
+## B. eight safety-check mutants (edge workspace; apply, build, run v2::, revert, compare)
+
+### M1: from_stored_state_at: cold/disk load enters with AlreadyVerified (public entry skips ML-DSA-87)
+CHECK ok   M1 applied to crates/consensus_cobalt/src/v2/slots.rs:4110 (exactly one occurrence replaced)
+  diff | -            TrustStored::VerifyAll,
+  diff | +            TrustStored::AlreadyVerified,
+  build M1: rc=0 wall=70s compiled=1
+CHECK ok   build M1 exits 0
+CHECK ok   build M1 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M1 test binary copied
+  run M1 v2::: rc=101 wall=282s | test result: FAILED. 286 passed; 6 failed; 0 ignored; 0 measured; 110 filtered out; finished in 280.25s
+  M1 v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys fails alone too
+  M1 v2::slots_tests::cob_5_fetched_amendment_survives_loss_of_the_requesting_echo fails alone too
+  M1 v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery fails alone too
+  M1 v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild fails alone too
+  M1 v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore fails alone too
+  M1 v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys fails alone too
+  M1: killed by 4 PR test(s) and 2 review-only edge test(s)
+    killer v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys :: thread 'v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys' (148) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:1835:5: assertion failed: matches!(restore(0, &stored), Err(Error::Signature(_)))
+    killer v2::slots_tests::cob_5_fetched_amendment_survives_loss_of_the_requesting_echo :: thread 'v2::slots_tests::cob_5_fetched_amendment_survives_loss_of_the_requesting_echo' (149) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:1719:5: assertion failed: matches!(restore(0, &stored), Err(Error::Signature(_)))
+    killer v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery :: thread 'v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery' (210) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1763:5: cold recovery must still verify every stored frame signature
+    killer v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild :: thread 'v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild' (214) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1978:17: at: frame 0 byte 176
+    killer v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore :: thread 'v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore' (215) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:2010:9: assertion failed: matches!(cold(&a, z), Err(Error::Signature(_)))
+    killer v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys :: thread 'v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys' (217) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:273:5: assertion failed: matches!(restore(0, &bad), Err(Error::InvalidKey))
+CHECK ok   M1 reverted
+CHECK ok   M1: crates/consensus_cobalt/src/v2/slots.rs byte-identical to the unmutated copy after revert
+
+### M2: verify: live peer intake skips ML-DSA-87 (verify_frame called with AlreadyVerified)
+CHECK ok   M2 applied to crates/consensus_cobalt/src/v2/slots.rs:3763 (exactly one occurrence replaced)
+  diff | -        self.verify_frame(parsed, TrustStored::VerifyAll)
+  diff | +        self.verify_frame(parsed, TrustStored::AlreadyVerified)
+  build M2: rc=0 wall=54s compiled=1
+CHECK ok   build M2 exits 0
+CHECK ok   build M2 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M2 test binary copied
+  run M2 v2::: rc=101 wall=278s | test result: FAILED. 284 passed; 8 failed; 0 ignored; 0 measured; 110 filtered out; finished in 275.92s
+  M2 v2::blocks_tests::only_verified_future_checks_identify_a_peer_for_diagnostics fails alone too
+  M2 v2::slots::coin_tests::checked_coin_frames_bind_the_envelope_and_enforce_the_exact_slot_window fails alone too
+  M2 v2::slots::coin_tests::discarded_coin_mail_checks_the_envelope_but_skips_pairing fails alone too
+  M2 v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys fails alone too
+  M2 v2::slots_tests::speculative_open_slot_reclaims_only_its_signers_unpruned_non_proofs fails alone too
+  M2 v2::slots_tests::sync_tests::later_view_votes_survive_restart_and_pruning_without_changing_the_original_run fails alone too
+  M2 v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild fails alone too
+  TIMING-ONLY M2 v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order fails alone too on a wall-clock assertion, excluded from kills: 2500 nested CONTs, scrambled=false, 1.380652556s thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (286) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9: scrambled=false: 1.380652556s
+  M2: killed by 6 PR test(s) and 1 review-only edge test(s)
+    killer v2::blocks_tests::only_verified_future_checks_identify_a_peer_for_diagnostics :: thread 'v2::blocks_tests::only_verified_future_checks_identify_a_peer_for_diagnostics' (60) panicked at crates/consensus_cobalt/src/v2/blocks_tests.rs:973:5: assertion failed: n.discarded_gossip(relay, &bytes).is_none()
+    killer v2::slots::coin_tests::checked_coin_frames_bind_the_envelope_and_enforce_the_exact_slot_window :: thread 'v2::slots::coin_tests::checked_coin_frames_bind_the_envelope_and_enforce_the_exact_slot_window' (100) panicked at crates/consensus_cobalt/src/v2/coin_tests.rs:399:17: assertion failed: matches!(n.receive_checked(&altered, forged), Err(Error::Signature(_)))
+    killer v2::slots::coin_tests::discarded_coin_mail_checks_the_envelope_but_skips_pairing :: thread 'v2::slots::coin_tests::discarded_coin_mail_checks_the_envelope_but_skips_pairing' (101) panicked at crates/consensus_cobalt/src/v2/coin_tests.rs:1072:13: assertion failed: matches!(n.receive(&forged), Err(Error::Signature(_)))
+    killer v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys :: thread 'v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys' (148) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:1809:5: assertion failed: matches!(n.receive(&bad), Err(Error::Signature(_)))
+    killer v2::slots_tests::speculative_open_slot_reclaims_only_its_signers_unpruned_non_proofs :: thread 'v2::slots_tests::speculative_open_slot_reclaims_only_its_signers_unpruned_non_proofs' (178) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:3379:5: assertion failed: n.receive(&invalid).is_err()
+    killer v2::slots_tests::sync_tests::later_view_votes_survive_restart_and_pruning_without_changing_the_original_run :: thread 'v2::slots_tests::sync_tests::later_view_votes_survive_restart_and_pruning_without_changing_the_original_run' (194) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1615:9: assertion failed: n.receive(&invalid).is_err()
+    killer v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild :: thread 'v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild' (214) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1962:9: assertion failed: matches!(n.receive(&bad), Err(Error::Signature(_)))
+CHECK ok   M2 reverted
+CHECK ok   M2: crates/consensus_cobalt/src/v2/slots.rs byte-identical to the unmutated copy after revert
+
+### M3: from_stored_state_with_trust: first recover pass always AlreadyVerified (trust arg ignored)
+CHECK ok   M3 applied to crates/consensus_cobalt/src/v2/slots.rs:4125 (exactly one occurrence replaced)
+  diff | -            Self::recover(genesis, signer, known_keys, stored, check, trust)?;
+  diff | +            Self::recover(genesis, signer, known_keys, stored, check, TrustStored::AlreadyVerified)?;
+  build M3: rc=0 wall=56s compiled=1
+CHECK ok   build M3 exits 0
+CHECK ok   build M3 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M3 test binary copied
+  run M3 v2::: rc=101 wall=280s | test result: FAILED. 285 passed; 7 failed; 0 ignored; 0 measured; 110 filtered out; finished in 279.03s
+  M3 v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys fails alone too
+  M3 v2::slots_tests::cob_5_fetched_amendment_survives_loss_of_the_requesting_echo fails alone too
+  M3 v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery fails alone too
+  M3 v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild fails alone too
+  M3 v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore fails alone too
+  M3 v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys fails alone too
+  TIMING-ONLY M3 v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order fails alone too on a wall-clock assertion, excluded from kills: 2500 nested CONTs, scrambled=false, 1.022169719s thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (286) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9: scrambled=false: 1.022169719s
+  M3: killed by 4 PR test(s) and 2 review-only edge test(s)
+    killer v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys :: thread 'v2::slots_tests::cob_5_cob_20_authenticate_duplicates_caps_and_recover_with_expanded_keys' (148) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:1835:5: assertion failed: matches!(restore(0, &stored), Err(Error::Signature(_)))
+    killer v2::slots_tests::cob_5_fetched_amendment_survives_loss_of_the_requesting_echo :: thread 'v2::slots_tests::cob_5_fetched_amendment_survives_loss_of_the_requesting_echo' (149) panicked at crates/consensus_cobalt/src/v2/slots_tests.rs:1719:5: assertion failed: matches!(restore(0, &stored), Err(Error::Signature(_)))
+    killer v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery :: thread 'v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery' (210) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1763:5: cold recovery must still verify every stored frame signature
+    killer v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild :: thread 'v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild' (214) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1978:17: at: frame 0 byte 176
+    killer v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore :: thread 'v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore' (215) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:2010:9: assertion failed: matches!(cold(&a, z), Err(Error::Signature(_)))
+    killer v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys :: thread 'v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys' (217) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:273:5: assertion failed: matches!(restore(0, &bad), Err(Error::InvalidKey))
+CHECK ok   M3 reverted
+CHECK ok   M3: crates/consensus_cobalt/src/v2/slots.rs byte-identical to the unmutated copy after revert
+
+### M4: restore_sync: known_keys id/public-key binding never checked
+CHECK ok   M4 applied to crates/consensus_cobalt/src/v2/sync.rs:283 (exactly one occurrence replaced)
+  diff | -            if trust == TrustStored::VerifyAll && ValidatorId::from_public_key(pk.as_ref())? != id {
+  diff | +            if false && ValidatorId::from_public_key(pk.as_ref())? != id {
+  build M4: rc=0 wall=74s compiled=1
+CHECK ok   build M4 exits 0
+CHECK ok   build M4 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M4 test binary copied
+  run M4 v2::: rc=101 wall=310s | test result: FAILED. 289 passed; 3 failed; 0 ignored; 0 measured; 110 filtered out; finished in 307.65s
+  M4 v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery fails alone too
+  M4 v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys fails alone too
+  TIMING-ONLY M4 v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order fails alone too on a wall-clock assertion, excluded from kills: 2500 nested CONTs, scrambled=false, 1.748246443s thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (285) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9: scrambled=false: 1.748246443s
+  M4: killed by 2 PR test(s) and 0 review-only edge test(s)
+    killer v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery :: thread 'v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery' (209) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1800:5: assertion `left == right` failed left: Some(WrongSigner) right: Some(InvalidKey)
+    killer v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys :: thread 'v2::slots_tests::sync_tests::unsigned_key_discovery_cannot_install_unreferenced_keys' (216) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:273:5: assertion failed: matches!(restore(0, &bad), Err(Error::InvalidKey))
+CHECK ok   M4 reverted
+CHECK ok   M4: crates/consensus_cobalt/src/v2/sync.rs byte-identical to the unmutated copy after revert
+
+### M5: restore_sync: stored SignedTrustView signatures never verified
+CHECK ok   M5 applied to crates/consensus_cobalt/src/v2/sync.rs:293 (exactly one occurrence replaced)
+  diff | -            if trust == TrustStored::VerifyAll {
+  diff | +            if false {
+  build M5: rc=0 wall=53s compiled=1
+CHECK ok   build M5 exits 0
+CHECK ok   build M5 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M5 test binary copied
+  run M5 v2::: rc=101 wall=256s | test result: FAILED. 290 passed; 2 failed; 0 ignored; 0 measured; 110 filtered out; finished in 254.70s
+  M5 v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery fails alone too
+  M5 v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore fails alone too
+  M5: killed by 1 PR test(s) and 1 review-only edge test(s)
+    killer v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery :: thread 'v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery' (210) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1788:5: assertion failed: matches!(SlotsEngine::from_stored_state(genesis(), &six().keys[0], &[], &forged_view_state, &|_| { true }), Err(Error::Signature(_)))
+    killer v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore :: thread 'v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore' (215) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:2010:9: assertion failed: matches!(cold(&a, z), Err(Error::Signature(_)))
+CHECK ok   M5 reverted
+CHECK ok   M5: crates/consensus_cobalt/src/v2/sync.rs byte-identical to the unmutated copy after revert
+
+### M6: recover: a recovered fetched Amendment frame no longer marks prune_amendments_dirty
+CHECK ok   M6 applied to crates/consensus_cobalt/src/v2/slots.rs:4254 (exactly one occurrence replaced)
+  diff | -                    engine.prune_amendments_dirty = true;
+  diff | +                    // review mutant M6: recovered amendment no longer dirties
+  build M6: rc=0 wall=59s compiled=1
+CHECK ok   build M6 exits 0
+CHECK ok   build M6 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M6 test binary copied
+  run M6 v2::: rc=101 wall=285s | test result: FAILED. 291 passed; 1 failed; 0 ignored; 0 measured; 110 filtered out; finished in 283.57s
+  M6 v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop fails alone too
+  M6: killed by 1 PR test(s) and 0 review-only edge test(s)
+    killer v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop :: thread 'v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop' (205) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1875:5: assertion `left == right` failed left: Unchanged right: Compacted
+CHECK ok   M6 reverted
+CHECK ok   M6: crates/consensus_cobalt/src/v2/slots.rs byte-identical to the unmutated copy after revert
+
+### M7: prune_finalized_outcome: Unchanged fast path ignores prune_amendments_dirty
+CHECK ok   M7 applied to crates/consensus_cobalt/src/v2/sync.rs:782 (exactly one occurrence replaced)
+  diff | -            && !self.prune_amendments_dirty
+  build M7: rc=0 wall=61s compiled=1
+CHECK ok   build M7 exits 0
+CHECK ok   build M7 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M7 test binary copied
+  run M7 v2::: rc=101 wall=315s | test result: FAILED. 290 passed; 2 failed; 0 ignored; 0 measured; 110 filtered out; finished in 312.61s
+  M7 v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop fails alone too
+  TIMING-ONLY M7 v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order fails alone too on a wall-clock assertion, excluded from kills: 2500 nested CONTs, scrambled=false, 1.011153195s thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (285) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9: scrambled=false: 1.011153195s
+  M7: killed by 1 PR test(s) and 0 review-only edge test(s)
+    killer v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop :: thread 'v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop' (204) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:1875:5: assertion `left == right` failed left: Unchanged right: Compacted
+CHECK ok   M7 reverted
+CHECK ok   M7: crates/consensus_cobalt/src/v2/sync.rs byte-identical to the unmutated copy after revert
+
+### M8: prune_finalized_outcome: Unchanged fast path ignores already-expired CHECKs (has_prunable_checks)
+CHECK ok   M8 applied to crates/consensus_cobalt/src/v2/sync.rs:780 (exactly one occurrence replaced)
+  diff | -            && !has_prunable_checks
+  build M8: rc=0 wall=71s compiled=1
+CHECK ok   build M8 exits 0
+CHECK ok   build M8 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build M8 test binary copied
+  run M8 v2::: rc=0 wall=307s | test result: ok. 292 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 303.42s
+  M8: killed by 0 PR test(s) and 0 review-only edge test(s)
+  SURVIVES-PR-SUITE M8 at crates/consensus_cobalt/src/v2/sync.rs:780
+  SURVIVES-ALL M8 at crates/consensus_cobalt/src/v2/sync.rs:780
+CHECK ok   M8 reverted
+CHECK ok   M8: crates/consensus_cobalt/src/v2/sync.rs byte-identical to the unmutated copy after revert
+
+## C. workspace and binaries
+CHECK ok   mutant workspace identical to the edge workspace after all reverts
+  833071e533b9a57e32555520a3d2d19d7cb859c0e7974e73c1c3f9c8c4b07c8d  ./edge
+
+RESULT fails=0

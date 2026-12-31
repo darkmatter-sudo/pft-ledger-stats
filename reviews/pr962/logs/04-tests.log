@@ -1,0 +1,99 @@
+pr962 test stage - 2026-12-31T07:41:38Z
+bundle: tests.sh=7f9ac3fb3b9159cd
+test container: --memory 4500m --memory-swap 4500m --cpus 3 --network none, timeout 1800s per suite run
+
+## 1. binaries (from build.sh) and container limits
+CHECK ok   binary head-cobalt-lib present
+CHECK ok   binary head-node-lib present
+CHECK ok   binary head-node-blocks present
+CHECK ok   binary base-cobalt-lib present
+CHECK ok   binary base-node-lib present
+CHECK ok   binary base-node-blocks present
+  ee54bbd44beebd7e401a7dd53ce48abebce31a5527ce380875367ddac0ed79ef  ./base-cobalt-lib
+  b6308a3d721f0eace3651557ff2e99db98cf513e28b6eb7321954cb14c70081f  ./base-node-blocks
+  261e0bb1f29649295a46bd319b31c1cb7f318ea2a73f6e29cdf624d2a52ccccb  ./base-node-lib
+  64499c6331ca1a5aa1d7c5e625070a0a1ff5421f4b15c6327f94b1ee9da62a23  ./head-cobalt-lib
+  470c0182b49bb5ca607431d936e0a748ac64e62e72d3723753ba7b518ac1dbdf  ./head-node-blocks
+  46403d24e42dbff7060dd80aead825fb32ff181d3ffee195da4467d0cfc03721  ./head-node-lib
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 network=lo 
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+CHECK ok   only the loopback interface (--network none)
+
+## 2. suites at head and base
+head-cobalt-v2 lists 289 tests under 'v2::'
+  head-cobalt-v2: rc=101 wall=295s | test result: FAILED. 288 passed; 1 failed; 0 ignored; 0 measured; 110 filtered out; finished in 293.60s
+    test v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order ... FAILED
+    thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (283) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9:
+    wall-clock assertion (scrambled=false: 2.829408711s) re-run alone, try 1/3: rc=0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 398 filtered out; finished in 1.83s
+CHECK ok   head-cobalt-v2: v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order passes alone
+CHECK ok   head-cobalt-v2 'v2::' exits 0, or every failure is a wall-clock assertion that passes alone (1)
+CHECK ok   head-cobalt-v2: 0 failed other than wall-clock re-runs that pass alone (failed 1, alone-ok 1)
+CHECK ok   head-cobalt-v2: passed (288 + 1 alone) = listed tests
+CHECK ok   head-cobalt-v2: passed 288 + 1 alone = expected 289 (PR claims 289)
+base-cobalt-v2 lists 285 tests under 'v2::'
+  base-cobalt-v2: rc=101 wall=313s | test result: FAILED. 284 passed; 1 failed; 0 ignored; 0 measured; 110 filtered out; finished in 310.01s
+    test v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order ... FAILED
+    thread 'v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order' (280) panicked at crates/consensus_cobalt/src/v2/value_tests.rs:264:9:
+    wall-clock assertion (scrambled=false: 1.800275696s) re-run alone, try 1/3: rc=0 | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 394 filtered out; finished in 1.78s
+CHECK ok   base-cobalt-v2: v2::value_tests::cob_20_nested_cont_chains_scale_in_arrival_and_scrambled_order passes alone
+CHECK ok   base-cobalt-v2 'v2::' exits 0, or every failure is a wall-clock assertion that passes alone (1)
+CHECK ok   base-cobalt-v2: 0 failed other than wall-clock re-runs that pass alone (failed 1, alone-ok 1)
+CHECK ok   base-cobalt-v2: passed (284 + 1 alone) = listed tests
+  cobalt-v2: 4 tests new at head, 0 base tests absent at head
+    new | v2::slots_tests::sync_tests::noop_mark_block_final_and_prune_do_zero_rebuilds_and_zero_verifies
+    new | v2::slots_tests::sync_tests::prune_finalized_advancing_only_checks_through_skips_rebuild_and_matches_cold_recovery
+    new | v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop
+    new | v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery
+head-node-runtime lists 50 tests under 'cobalt_v2_runtime'
+  head-node-runtime: rc=0 wall=21s | test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 19.91s
+CHECK ok   head-node-runtime 'cobalt_v2_runtime' exits 0, or every failure is a wall-clock assertion that passes alone (0)
+CHECK ok   head-node-runtime: 0 failed other than wall-clock re-runs that pass alone (failed 0, alone-ok 0)
+CHECK ok   head-node-runtime: passed (50 + 0 alone) = listed tests
+CHECK ok   head-node-runtime: passed 50 + 0 alone = expected 50 (PR claims 50)
+base-node-runtime lists 49 tests under 'cobalt_v2_runtime'
+  base-node-runtime: rc=0 wall=22s | test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 20.70s
+CHECK ok   base-node-runtime 'cobalt_v2_runtime' exits 0, or every failure is a wall-clock assertion that passes alone (0)
+CHECK ok   base-node-runtime: 0 failed other than wall-clock re-runs that pass alone (failed 0, alone-ok 0)
+CHECK ok   base-node-runtime: passed (49 + 0 alone) = listed tests
+  node-runtime: 1 tests new at head, 0 base tests absent at head
+    new | cobalt_v2_runtime::tests::noop_mark_block_final_and_prune_skip_disk_commit
+head-node-lib-blocks lists 0 tests under 'cobalt_v2_blocks'
+  head-node-lib-blocks: rc=0 wall=1s | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1421 filtered out; finished in 0.00s
+CHECK ok   head-node-lib-blocks 'cobalt_v2_blocks' exits 0, or every failure is a wall-clock assertion that passes alone (0)
+CHECK ok   head-node-lib-blocks: 0 failed other than wall-clock re-runs that pass alone (failed 0, alone-ok 0)
+CHECK ok   head-node-lib-blocks: passed (0 + 0 alone) = listed tests
+CHECK ok   head-node-lib-blocks: passed 0 + 0 alone = expected 0 (PR claims 17)
+base-node-lib-blocks lists 0 tests under 'cobalt_v2_blocks'
+  base-node-lib-blocks: rc=0 wall=0s | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1420 filtered out; finished in 0.00s
+CHECK ok   base-node-lib-blocks 'cobalt_v2_blocks' exits 0, or every failure is a wall-clock assertion that passes alone (0)
+CHECK ok   base-node-lib-blocks: 0 failed other than wall-clock re-runs that pass alone (failed 0, alone-ok 0)
+CHECK ok   base-node-lib-blocks: passed (0 + 0 alone) = listed tests
+  node-lib-blocks: 0 tests new at head, 0 base tests absent at head
+head-node-blocks lists 17 tests under '<all>'
+  head-node-blocks: rc=0 wall=37s | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.06s
+CHECK ok   head-node-blocks '<all>' exits 0, or every failure is a wall-clock assertion that passes alone (0)
+CHECK ok   head-node-blocks: 0 failed other than wall-clock re-runs that pass alone (failed 0, alone-ok 0)
+CHECK ok   head-node-blocks: passed (17 + 0 alone) = listed tests
+CHECK ok   head-node-blocks: passed 17 + 0 alone = expected 17 (PR claims 17)
+base-node-blocks lists 17 tests under '<all>'
+  base-node-blocks: rc=0 wall=60s | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.26s
+CHECK ok   base-node-blocks '<all>' exits 0, or every failure is a wall-clock assertion that passes alone (0)
+CHECK ok   base-node-blocks: 0 failed other than wall-clock re-runs that pass alone (failed 0, alone-ok 0)
+CHECK ok   base-node-blocks: passed (17 + 0 alone) = listed tests
+  node-blocks: 0 tests new at head, 0 base tests absent at head
+
+## 3. the PR's new tests: listed and passed at head, absent at base
+CHECK ok   new at head (absent at base): v2::slots_tests::sync_tests::noop_mark_block_final_and_prune_do_zero_rebuilds_and_zero_verifies
+CHECK ok   passed at head: v2::slots_tests::sync_tests::noop_mark_block_final_and_prune_do_zero_rebuilds_and_zero_verifies
+CHECK ok   new at head (absent at base): v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery
+CHECK ok   passed at head: v2::slots_tests::sync_tests::real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery
+CHECK ok   new at head (absent at base): v2::slots_tests::sync_tests::prune_finalized_advancing_only_checks_through_skips_rebuild_and_matches_cold_recovery
+CHECK ok   passed at head: v2::slots_tests::sync_tests::prune_finalized_advancing_only_checks_through_skips_rebuild_and_matches_cold_recovery
+CHECK ok   new at head (absent at base): v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop
+CHECK ok   passed at head: v2::slots_tests::sync_tests::prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop
+CHECK ok   new at head (absent at base): cobalt_v2_runtime::tests::noop_mark_block_final_and_prune_skip_disk_commit
+CHECK ok   passed at head: cobalt_v2_runtime::tests::noop_mark_block_final_and_prune_skip_disk_commit
+
+RESULT fails=0

@@ -1,0 +1,45 @@
+bundle commit 986c075fe94d1309326a5d878490acab421de223
+pr962 M8 survivor stage - 2026-12-31T10:13:53Z
+head 163138462d652d44fac59dfb20dd2d243d5b3563
+bundle: m8-kill.sh=c95a603aaad0fe6b mutate.py=1fb5a550992643f8 trust_edge.rs=fa1275f14d0524a9 e4_m8.rs=b143e134d11d5b71
+containers: --network none --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1
+
+## A. head + edge tests E1-E4 (unmutated)
+CHECK ok   workspace e4: head + trust_edge.rs + e4_m8.rs appended to crates/consensus_cobalt/src/v2/sync_tests.rs
+  build e4: rc=0 wall=60s compiled=1
+CHECK ok   build e4 exits 0
+CHECK ok   build e4 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build e4 test binary copied
+  run e4 review_edge: rc=0 | test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 399 filtered out; finished in 11.44s
+    test v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild ... ok
+    test v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore ... ok
+    test v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e3_noop_prune_is_byte_identical_on_50_pruned_slots ... ok
+    test v2::slots_tests::sync_tests::review_edge_pr962_e4::review_edge_e4_restored_expired_check_is_compacted_not_unchanged ... ok
+CHECK ok   E1-E4 all pass at head (passed 4 of 4)
+
+## B. head + M8 + edge tests E1-E4
+CHECK ok   M8 applied to crates/consensus_cobalt/src/v2/sync.rs:780 (exactly one occurrence replaced)
+  diff | -            && !has_prunable_checks
+  build e4m8: rc=0 wall=70s compiled=1
+CHECK ok   build e4m8 exits 0
+CHECK ok   build e4m8 compiled postfiat-consensus-cobalt from this workspace (not served stale)
+CHECK ok   build e4m8 test binary copied
+  run e4m8 review_edge: rc=101 | test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 399 filtered out; finished in 13.33s
+    test v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e1_tampered_signatures_rejected_after_already_verified_rebuild ... ok
+    test v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e2_tampered_peer_signed_view_rejected_on_restore ... ok
+    test v2::slots_tests::sync_tests::review_edge_pr962::review_edge_e3_noop_prune_is_byte_identical_on_50_pruned_slots ... ok
+    test v2::slots_tests::sync_tests::review_edge_pr962_e4::review_edge_e4_restored_expired_check_is_compacted_not_unchanged ... FAILED
+CHECK ok   E4 fails under M8
+  E4 under M8 :: thread 'v2::slots_tests::sync_tests::review_edge_pr962_e4::review_edge_e4_restored_expired_check_is_compacted_not_unchanged' (10) panicked at crates/consensus_cobalt/src/v2/sync_tests.rs:2117:9: assertion `left == right` failed: a restored CHECK at or below pruned_checks_through must be compacted, not skipped as Unchanged left: Unchanged right: Compacted note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+CHECK ok   E4 fails under M8 on its Compacted assertion ('must be compacted, not skipped as Unchanged'), not in setup
+CHECK ok   review_edge_e1 still passes under M8 (M8 is specific to the CHECK guard)
+CHECK ok   review_edge_e2 still passes under M8 (M8 is specific to the CHECK guard)
+CHECK ok   review_edge_e3 still passes under M8 (M8 is specific to the CHECK guard)
+CHECK ok   M8 reverted
+CHECK ok   M8: crates/consensus_cobalt/src/v2/sync.rs byte-identical to the unmutated copy after revert
+
+## C. binaries
+  73b6aec9cdc0b6cde1c826420fe9beb07353dcd6275e0337fd3ea624392bb5b6  ./e4
+  32b6dd6393aca1124e35db9c6d695492ca48364a2299a8a8d8b47959e061bc64  ./e4m8
+
+RESULT fails=0
