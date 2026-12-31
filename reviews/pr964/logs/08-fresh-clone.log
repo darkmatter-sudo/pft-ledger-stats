@@ -1,0 +1,125 @@
+pr964 fresh clone - 2026-12-31T22:08:52Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 32938f725dbe3d821ab2dcba2c41834ee7555747
+## A. anonymous clone of the review repo, checksums, recorded results, result-table hash
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/pls && git -C <tmp>/pls checkout -q 32938f725dbe3d821ab2dcba2c41834ee7555747
+CHECK ok   HEAD = 32938f725dbe3d821ab2dcba2c41834ee7555747
+$ (cd reviews/pr964 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+build.sh: OK
+edge/k_edge.rs: OK
+fresh-clone.sh: OK
+logs/01-pins.log: OK
+logs/02-map.log: OK
+logs/03-build.log: OK
+logs/04-redgreen.log: OK
+logs/05-tests.log: OK
+logs/06-mutants.log: OK
+logs/07-timing.log: OK
+logs/counts.tsv: OK
+logs/redgreen.tsv: OK
+logs/timing-summary.tsv: OK
+map.tsv: OK
+map_pr964.py: OK
+mutants.sh: OK
+mutate.py: OK
+pins.sh: OK
+redgreen.sh: OK
+results.md: OK
+splice.py: OK
+tables_pr964.py: OK
+tests.sh: OK
+tests/test_tables_pr964.py: OK
+timing.sh: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+CHECK ok   logs/01-pins.log ends RESULT fails=0
+CHECK ok   logs/02-map.log ends RESULT fails=0
+CHECK ok   logs/03-build.log ends RESULT fails=0
+CHECK ok   logs/04-redgreen.log ends RESULT fails=0
+CHECK ok   logs/05-tests.log ends RESULT fails=0
+CHECK ok   logs/06-mutants.log ends RESULT fails=0
+CHECK ok   logs/07-timing.log ends RESULT fails=0
+  03-build.log: 1 script hash(es) match
+CHECK ok   logs/03-build.log ran the scripts committed at PIN
+  04-redgreen.log: 2 script hash(es) match
+CHECK ok   logs/04-redgreen.log ran the scripts committed at PIN
+  05-tests.log: 1 script hash(es) match
+CHECK ok   logs/05-tests.log ran the scripts committed at PIN
+  06-mutants.log: 3 script hash(es) match
+CHECK ok   logs/06-mutants.log ran the scripts committed at PIN
+  07-timing.log: 1 script hash(es) match
+CHECK ok   logs/07-timing.log ran the scripts committed at PIN
+$ python3 -I reviews/pr964/tables_pr964.py reviews/pr964 <tmp>/results.md
+CHECK ok   map.tsv covers items 1-7 (1,2,3,4,5,6,7)
+CHECK ok   redgreen.tsv: 20 rows, every row well-formed and green at head
+CHECK ok   every mapped regression test has a red-green row
+CHECK ok   counts.tsv header has the 11 expected columns
+CHECK ok   counts net: listed = passed + failed (57 57 0)
+CHECK ok   counts net-all: listed = passed + failed (80 79 1)
+CHECK ok   counts cobalt: listed = passed + failed (303 303 0)
+CHECK ok   counts cobalt-all: listed = passed + failed (413 413 0)
+CHECK ok   counts runtime: listed = passed + failed (54 54 0)
+CHECK ok   counts blocks: listed = passed + failed (18 18 0)
+CHECK ok   counts catchup: listed = passed + failed (1 1 0)
+CHECK ok   counts six_process: listed = passed + failed (7 7 0)
+CHECK ok   mutants log: 3 edge tests, each with a control line
+CHECK ok   mutants log: 7 mutants, each with a kill line
+results sha256 3214324ccbf0948662dcc42e9db46875dcd93dcc1d6ce31385c236e4e9cfc12e (104 lines)
+
+RESULT fails=0
+CHECK ok   tables_pr964.py over the committed stage outputs exits 0
+  committed results.md sha256 3214324ccbf0948662dcc42e9db46875dcd93dcc1d6ce31385c236e4e9cfc12e
+  rebuilt   results.md sha256 3214324ccbf0948662dcc42e9db46875dcd93dcc1d6ce31385c236e4e9cfc12e
+CHECK ok   rebuilt result tables are byte-identical to the committed results.md
+## B. anonymous postfiatl1v2 clone: pins, diff, merge
+$ git clone -q --filter=blob:none https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1
+CHECK ok   commit 1e5eec933113491f38e8627f893045993298547b present
+CHECK ok   commit e066ca43528ac9e77a64a7e3576026af0212b0f9 present
+CHECK ok   commit 5c500a6ae16cd13f1f40fc0e876cafd46164c79d present
+CHECK ok   merge-base(card head, card base) = card base
+$ git diff --shortstat e066ca43528ac9e77a64a7e3576026af0212b0f9 1e5eec933113491f38e8627f893045993298547b
+ 16 files changed, 3753 insertions(+), 147 deletions(-)
+CHECK ok   base..head = 16 files, +3753 -147
+CHECK ok   merge commit's second parent = card head
+CHECK ok   every PR file is byte-identical at card head and merge commit
+  live refs/pull/964/head = 1e5eec933113491f38e8627f893045993298547b
+## C. raw URLs pinned to 32938f725dbe3d821ab2dcba2c41834ee7555747 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/.gitignore
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/build.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/edge/k_edge.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/01-pins.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/02-map.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/03-build.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/04-redgreen.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/05-tests.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/06-mutants.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/07-timing.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/counts.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/redgreen.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/logs/timing-summary.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/map.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/map_pr964.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/mutants.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/mutate.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/pins.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/redgreen.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/results.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/splice.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/tables_pr964.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/tests.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/tests/test_tables_pr964.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/32938f725dbe3d821ab2dcba2c41834ee7555747/reviews/pr964/timing.sh
+# raw URLs checked: 28
+## D. PR #964 review 6579037477 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/964#pullrequestreview-6579037477
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/964/reviews/6579037477
+review state=COMMENTED user=darkmatter-sudo commit_id=1e5eec933113491f38e8627f893045993298547b submitted_at=2026-12-31T21:44:00Z
+review body L1: Independent Linux review of this PR at `1e5eec93` (merge base `e066ca43`). This review was prepared by an AI coding agent operated by darkmatter-sudo. It is a COMMENT only and blocks nothing. The PR was merged (`5c500a6a`) while the runs were in progress; the merge commit's second parent is `1e5eec93` and every PR file is byte-identical at head and merge, so the results apply to main as merged.
+CHECK ok   PR #964 review is COMMENTED by darkmatter-sudo
+CHECK ok   review body discloses the AI coding agent
+
+FRESH CLONE 32938f725dbe3d821ab2dcba2c41834ee7555747 fails=0
+exit=0
