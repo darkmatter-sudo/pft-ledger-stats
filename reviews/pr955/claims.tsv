@@ -1,0 +1,32 @@
+# id	kind	file	pattern	claim (PR #955 description, card head 74d2ef0a)
+C01	grep	crates/network/src/cobalt_v2.rs	drop_threshold_per_coin_key: 8,	PeerChargeConfig default drop_threshold_per_coin_key 8
+C02	grep	crates/network/src/cobalt_v2.rs	decay_per_sec_per_coin_key: 2,	PeerChargeConfig default decay_per_sec_per_coin_key 2
+C03	grep	crates/network/src/cobalt_v2.rs	drop_threshold: 512,	base burst 512 (ratio 512/128 = 4 s)
+C04	grep	crates/network/src/cobalt_v2.rs	decay_per_sec: 128,	base decay 128/s
+C05	grep	crates/network/src/cobalt_v2.rs	pub fn for_coin_keys(mut self, active_coin_keys: usize) -> Self {	PeerChargeConfig::for_coin_keys(active_coin_keys)
+C06	grep	crates/network/src/cobalt_v2.rs	let extra_keys = active_coin_keys.saturating_sub(1) as u64;	extra = K.saturating_sub(1)
+C07	grep	crates/network/src/cobalt_v2.rs	if self.drop_threshold > 0 {	explicit drop_threshold == 0 override preserved
+C08	grep	crates/network/src/cobalt_v2.rs	if self.decay_per_sec > 0 {	explicit decay_per_sec == 0 override preserved
+C09	grep	crates/network/src/cobalt_v2.rs	scaled.min(u64::MAX - 1)	scaled threshold capped at u64::MAX - 1 when base < u64::MAX
+C10	grep	crates/network/src/cobalt_v2.rs	if *weight > base_threshold {	strictly fatal weight (weight > base threshold) detected
+C11	grep	crates/network/src/cobalt_v2.rs	*weight = (*weight).max(fatal);	fatal weight raised to scaled threshold + 1, non-fatal untouched
+C12	grep	crates/network/src/cobalt_v2.rs	fn decay_to(&mut self, now_ms: u64) {	PeerChargeTracker shares decay_to(now_ms)
+C13	grep	crates/network/src/cobalt_v2.rs	pub fn update_config(&mut self, config: PeerChargeConfig, now_ms: u64) {	update_config(config, now_ms) added
+C14	grep	crates/network/src/cobalt_v2.rs	pub fn set_active_coin_keys(&mut self, active_coin_keys: usize) {	CobaltV2Transport::set_active_coin_keys(k)
+C15	grep	crates/network/src/cobalt_v2.rs	pub fn active_coin_keys(&self) -> usize {	CobaltV2Transport::active_coin_keys()
+C16	grep	crates/network/src/cobalt_v2.rs	pub fn effective_charges(&self) -> PeerChargeConfig {	CobaltV2Transport::effective_charges()
+C17	grep	crates/network/src/cobalt_v2.rs	let active_coin_keys = active_coin_keys.max(1);	clamp 0 -> 1
+C18	grep	crates/network/src/cobalt_v2.rs	if self.active_coin_keys == active_coin_keys {	no-op on unchanged K
+C19	grep	crates/network/src/cobalt_v2.rs	peer.charges.update_config(scaled, ms);	live peer.charges updated
+C20	grep	crates/network/src/cobalt_v2.rs	peer.member_answers.update_config(scaled, ms);	live peer.member_answers updated
+C21	grep	crates/network/src/cobalt_v2.rs	tracker.update_config(scaled, ms);	remembered stranger_charges updated
+C22	grep	crates/network/src/cobalt_v2.rs	charges.update_config(self.config.charges, ms);	inbound stranger restore during authenticate rescaled
+C23	grep	crates/node/src/cobalt_v2_runtime.rs	transport.set_active_coin_keys(engine.slot_state().coin_keys.len());	runtime open_inner syncs K (fresh start and restart)
+C24	grep	crates/node/src/cobalt_v2_runtime.rs	.set_active_coin_keys(self.engine.slot_state().coin_keys.len());	runtime commit syncs K after every committed transition
+C25	grep	crates/node/src/cobalt_v2_runtime.rs	fn connection_point_allowances_scale_with_active_coin_keys_removal_and_restart() {	new runtime test
+C26	grep	crates/network/src/cobalt_v2/tests.rs	fn coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties() {	new network test 1
+C27	grep	crates/network/src/cobalt_v2/tests.rs	fn transport_updates_live_member_and_stranger_allowances_when_coin_keys_change() {	new network test 2
+C28	grep	crates/node/tests/cobalt_v2_six_process.rs	config.transport.charges.bad_signature = config.transport.charges.drop_threshold + 1;	cobalt_v2_six_process.rs:814 custom fatal bad_signature
+C29	nodiff	-	Cargo.lock Cargo.toml crates/network/Cargo.toml crates/node/Cargo.toml	zero Cargo.toml / Cargo.lock edits
+C30	nodiff	-	crates/node/tests/cobalt_v2_six_process.rs crates/node/tests	six-process and node integration tests unchanged by the PR
+C31	unsupported	-	-	pre-push GO from Kimi, GLM-5.4 and Hostile Neon (no public artifact)
