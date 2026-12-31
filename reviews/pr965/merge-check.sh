@@ -42,8 +42,8 @@ grep -Fq " head=$HEAD " <<<"$PRJ"; check $? "final PR head == card head (no head
 
 git fetch -q "$UPSTREAM" "$HEAD" "$BASE" "$MERGE" main 2>/dev/null
 git cat-file -e "$MERGE^{commit}"; check $? "merge commit fetched"
-echo "\$ git log -1 --format='%H parents=%P committer=%cI author=%aI %s' MERGE"
-git log -1 --format='%H parents=%P committer=%cI author=%aI %s' "$MERGE"
+echo "\$ git log -1 --date=iso-strict-local --format='%H parents=%P committer=%cd author=%ad %s' MERGE   (TZ=UTC)"
+git log -1 --date=iso-strict-local --format='%H parents=%P committer=%cd author=%ad %s' "$MERGE"
 PARENTS=$(git log -1 --format=%P "$MERGE")
 [ "$PARENTS" = "$BASE" ]; check $? "merge commit has one parent == card base (squash merge onto the base)"
 MAIN=$(git ls-remote "$UPSTREAM" refs/heads/main | cut -f1)
