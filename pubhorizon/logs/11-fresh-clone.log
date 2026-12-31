@@ -1,0 +1,109 @@
+# task_50297 pubhorizon fresh anonymous clone (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-31T01:43:52Z | PIN 0a1e6975adc5277f01ef39fb5b5d0a01406b9202
+$ git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git repo
+(exit 0)
+CHECK ok   anonymous clone
+$ git checkout -q 0a1e6975adc5277f01ef39fb5b5d0a01406b9202 && git rev-parse HEAD
+0a1e6975adc5277f01ef39fb5b5d0a01406b9202
+(exit 0)
+CHECK ok   checkout PIN
+CHECK ok   HEAD == PIN
+$ git log -1 --format='%H %ad %an' --date=iso-strict
+0a1e6975adc5277f01ef39fb5b5d0a01406b9202 2026-12-31T01:43:08+00:00 darkmatter-sudo
+(exit 0)
+$ cd pubhorizon && sha256sum -c SHA256SUMS | tail -3 && sha256sum -c --quiet SHA256SUMS
+ruff.toml: OK
+summarize_horizon.py: OK
+tests/test_pubhorizon.py: OK
+(exit 0)
+CHECK ok   SHA256SUMS: every file OK
+$ wc -l pubhorizon/data/*.jsonl
+   145 pubhorizon/data/horizon.jsonl
+    79 pubhorizon/data/probes-mid.jsonl
+    18 pubhorizon/data/probes-reprobe.jsonl
+   123 pubhorizon/data/probes.jsonl
+     3 pubhorizon/data/spotchecks.jsonl
+   368 total
+(exit 0)
+$ cd pubhorizon && python3 -I -m unittest discover -s tests 2>&1 | tail -3
+Ran 29 tests in 0.058s
+
+OK
+(exit 0)
+CHECK ok   unit tests pass (fresh clone)
+$ bash pubhorizon/mutants.sh | grep -E '^CHECK|RESULT fails='
+CHECK ok   control: whole suite passes on the unmutated copy
+CHECK ok   M1 floor-off-by-one killed by test_held_bounds_are_inclusive_and_gaps_are_not_held
+CHECK ok   M2 first-segment-only killed by test_floor_tip_uses_lowest_and_highest_segment
+CHECK ok   M3 error-as-present killed by test_probe_edges_floor_minus_one_missing_floor_present
+CHECK ok   M4 match-swapped killed by test_verdict
+CHECK ok   M5 reask-below-floor killed by test_in_range_lgrnotfound_is_reasked_and_every_answer_kept
+2026-12-31T01:44:10Z RESULT fails=0
+(exit 0)
+CHECK ok   mutants M1-M5 killed (fresh clone)
+$ shellcheck pubhorizon/reproduce.sh pubhorizon/mutants.sh
+(exit 0)
+CHECK ok   shellcheck clean (fresh clone)
+$ bash pubhorizon/reproduce.sh
+pubhorizon reproduce (offline) - 2026-12-31T01:44:11Z
+HEAD 0a1e6975adc5277f01ef39fb5b5d0a01406b9202
+python 3.10.12
+data/horizon.jsonl rows: 145
+
+== unit tests
+  | ...............2026-12-31T01:44:11Z edge   floor=100 ledger=99 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:44:11Z edge   floor=100 ledger=100 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:44:11Z edge   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None reask=1
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1 reask=1
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1 reask=2
+  | .2026-12-31T01:44:11Z edge   floor=100 ledger=99 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:44:11Z edge   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None
+  | 2026-12-31T01:44:11Z edge   floor=100 ledger=101 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000065 txs=None
+  | 2026-12-31T01:44:11Z scan   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None
+  | 2026-12-31T01:44:11Z scan   floor=100 ledger=101 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000065 txs=None
+  | 2026-12-31T01:44:11Z scan   floor=100 ledger=102 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000066 txs=None
+  | 2026-12-31T01:44:11Z txnear floor=100 ledger=102 tx=1 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000066 txs=2
+  | 2026-12-31T01:44:11Z gap sample: 5 ledgers in [100, 200] seed=1
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=108 tx=0 -> present attempts=1 hash=000000000000000000000000000000000000000000000000000000000000006C txs=None
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=117 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000075 txs=None
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=132 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000084 txs=None
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=172 tx=0 -> present attempts=1 hash=00000000000000000000000000000000000000000000000000000000000000AC txs=None
+  | 2026-12-31T01:44:11Z gap    floor=100 ledger=197 tx=0 -> present attempts=1 hash=00000000000000000000000000000000000000000000000000000000000000C5 txs=None
+  | .2026-12-31T01:44:11Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1
+  | ............
+  | ----------------------------------------------------------------------
+  | Ran 29 tests in 0.054s
+  | 
+  | OK
+CHECK ok   unit tests pass
+
+== horizon summary
+  | rows=145 samples=145 missed=0 public_ok=145 public_failed=0 retries=0 floors=[9250054, 9300054] max_segments=1 tip=9341566..9370144 own_ok=145 both_ok=145
+CHECK ok   summarize_horizon.py exit 0
+  sha256 committed report/horizon-summary.json: b2a38ac7f9364e6010faf8d6ea7f18970c654f75ae94384d3f80561327cdc7b7
+  sha256 rebuilt   <tmp>/horizon-summary.json: b2a38ac7f9364e6010faf8d6ea7f18970c654f75ae94384d3f80561327cdc7b7
+CHECK ok   report/horizon-summary.json byte-identical
+  sha256 committed report/horizon-summary.md: 3a67915134caa7af3d878aacb6c80df51c87d3cefd11b0dd37da498a2b9171e6
+  sha256 rebuilt   <tmp>/horizon-summary.md: 3a67915134caa7af3d878aacb6c80df51c87d3cefd11b0dd37da498a2b9171e6
+CHECK ok   report/horizon-summary.md byte-identical
+
+== report map (--offline)
+  | 2026-12-31T01:44:11Z folders=39 PUBLIC_RECHECKABLE=0 PARTIAL=1 COMMITTED_DATA_ONLY=34 NO_LEDGER_REFS=4 spotchecks=3 not_match=0 offline=True
+CHECK ok   map_reports.py --offline exit 0
+CHECK ok   --offline left the spot-check file unchanged
+  sha256 committed report/map.json: f9936f3c1c7e53c164bba8f851a1074afb3e1a6eb8f7dccb3f41c3f625c9c462
+  sha256 rebuilt   <tmp>/map.json: f9936f3c1c7e53c164bba8f851a1074afb3e1a6eb8f7dccb3f41c3f625c9c462
+CHECK ok   report/map.json byte-identical
+  sha256 committed report/map.md: ce3023a3f757860152bc215b7f30216e37d57b87e96f09ed06e0cca4a318c734
+  sha256 rebuilt   <tmp>/map.md: ce3023a3f757860152bc215b7f30216e37d57b87e96f09ed06e0cca4a318c734
+CHECK ok   report/map.md byte-identical
+
+RESULT fails=0
+(exit 0)
+CHECK ok   reproduce.sh offline byte-identical (fresh clone)
+$ git status --short | wc -l
+0
+(exit 0)
+end 2026-12-31T01:44:12Z
+RESULT fails=0
