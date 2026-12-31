@@ -13,9 +13,11 @@
 # The binaries are debug builds (the PR ran --release). A failed test whose panic message ends in a duration (a
 # wall-clock assertion) or that is the network tests' until() 5 s deadline ("transport did not progress" at
 # crates/network/src/cobalt_v2/tests.rs:92:9) is re-run alone with --exact --test-threads=1, up to 3 tries, and is labelled TIMING-ONLY if a
-# try passes; every try stays in the transcript. Any other failure is a failure.
+# try passes; every try stays in the transcript. A network test that still hits only the 5 s deadline alone is run
+# (up to 3 tries) with timing.sh's review-only build of the same head where only that deadline is 60 s (5th argument =
+# timing.sh out dir); it is labelled TIMING-ONLY (60 s deadline) only if it passes there. Any other failure is a failure.
 # Each run mounts build.sh's head git-archive workspace read-only at /src (the path the binaries were built from).
-# Usage: tests.sh <postfiatl1v2 clone> <build.sh scratch dir> <build.sh out dir> <out dir>
+# Usage: tests.sh <postfiatl1v2 clone> <build.sh scratch dir> <build.sh out dir> <out dir> [<timing.sh out dir>]
 # No network, no live node, key, wallet or RPC is touched. Prints CHECK ok/FAIL lines, ends with "RESULT fails=N".
 set -uo pipefail
 export TZ=UTC LC_ALL=C.UTF-8
@@ -38,13 +40,18 @@ blocks|head-node-blocks||17|crates/node/tests/cobalt_v2_blocks.rs
 catchup|head-node-catchup||1|crates/node/tests/cobalt_v2_catchup.rs
 six_process|head-node-six_process||7|crates/node/tests/cobalt_v2_six_process.rs"
 
-[ $# -eq 4 ] || { echo "usage: $0 <postfiatl1v2 clone> <build scratch> <build out> <out dir>" >&2; exit 2; }
+[ $# -eq 4 ] || [ $# -eq 5 ] || { echo "usage: $0 <postfiatl1v2 clone> <build scratch> <build out> <out dir> [<timing out>]" >&2; exit 2; }
 for tool in git docker sha256sum awk sed grep sort comm timeout; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
 docker image inspect "$IMG" >/dev/null 2>&1 || { echo "missing local docker image: $IMG" >&2; exit 2; }
 REPO=$(cd "$1" && pwd) && SCR=$(cd "$2" && pwd) && BIN=$(cd "$3/bin" && pwd) || exit 2
 [ -f "$SCR/head/Cargo.toml" ] || { echo "missing head workspace: $SCR/head" >&2; exit 2; }
+DL= # timing.sh's 60 s deadline binary (optional)
+if [ $# -eq 5 ]; then
+  DL=$(cd "$5/bin" && pwd)/deadline || exit 2
+  if [ ! -x "$DL" ] || [ ! -f "$SCR/deadline/Cargo.toml" ]; then echo "missing $DL or $SCR/deadline" >&2; exit 2; fi
+fi
 mkdir -p "$4" && OUT=$(cd "$4" && pwd) || exit 2
 [ -z "$(ls -A "$OUT")" ] || { echo "not empty: $OUT" >&2; exit 2; }
 
@@ -81,10 +88,24 @@ passes_alone() { # <pin label> <binary> <test> <n>: re-run alone up to 3 tries; 
   done
   return 1
 }
+passes_60s() { # <pin label> <test> <n>: run with the 60 s deadline binary alone up to 3 tries; rc 0 if one passes
+  local try arc
+  for try in 1 2 3; do
+    docker run --rm --network none --memory "$MEM" --memory-swap "$MEM" --cpus "$CPUS" --user "$(id -u):$(id -g)" \
+      -e HOME=/tmp -e RUST_BACKTRACE=0 -v "$DL:/d/deadline:ro" -v "$SCR/deadline:/src:ro" -w /tmp "$IMG" \
+      /d/deadline --exact "$2" --test-threads=1 > "$OUT/d60-$1-$3-$try.raw" 2>&1 </dev/null
+    arc=$?
+    red < "$OUT/d60-$1-$3-$try.raw" > "$OUT/d60-$1-$3-$try.txt" && rm -f "$OUT/d60-$1-$3-$try.raw"
+    echo "    60 s deadline build, alone, try $try/3: rc=$arc | $(grep '^test result:' "$OUT/d60-$1-$3-$try.txt" | tail -1)"
+    if [ "$arc" -eq 0 ] && grep -qE '^test result: ok\. 1 passed; 0 failed' "$OUT/d60-$1-$3-$try.txt"; then return 0; fi
+  done
+  return 1
+}
 
 echo "pr964 test-count stage - $(date -u +%FT%TZ)"
 echo "head $HEAD | PR description GREEN block at $CLAIM"
 echo "bundle: tests.sh=$(sha256sum "$0" | cut -c1-16)"
+[ -n "$DL" ] && echo "60 s deadline binary (timing.sh): sha256 $(sha256sum "$DL" | cut -c1-16)"
 echo "test container: --memory $MEM --memory-swap $MEM --cpus $CPUS --network none, timeout ${TIMEOUT}s per suite run"
 
 step "1. binaries (from build.sh) and container limits"
@@ -136,6 +157,10 @@ for s in $SUITES; do
     echo "    wall-clock assertion: $t | $msg"
     if passes_alone "$n" "$b" "$t" "$k"; then
       timing=$((timing + 1)); echo "    TIMING-ONLY $n $t"
+    elif [ -n "$DL" ] && [ "$b" = head-network-lib ] && [ "$at" = "$NETTESTS:92:9" ] \
+      && ! grep -h -A1 -F "thread '$t' " "$OUT/alone-$n-$k-"*.txt | grep -F 'panicked at' | grep -vF "$NETTESTS:92:9" >/dev/null \
+      && passes_60s "$n" "$t" "$k"; then
+      timing=$((timing + 1)); echo "    TIMING-ONLY $n $t (alone: only the 5 s deadline; passes with the 60 s deadline build)"
     else
       other=$((other + 1)); echo "    FAILS ALONE TOO $n $t"
     fi

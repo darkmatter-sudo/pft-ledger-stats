@@ -7,7 +7,11 @@
 # COMPILE-RED (their first rustc errors kept) and dropped round by round; the rest are built and every test is run
 # alone on base and on head. Result per test: ASSERT-RED (compiles at base, fails there by panic/assertion),
 # COMPILE-RED, or GREEN-AT-BASE; the head result must be PASS for every test.
-# Usage: redgreen.sh <postfiatl1v2 clone> <build.sh scratch dir> <build.sh out dir> <out dir>
+# A run whose only panic is the network tests' until() 5 s wall-clock deadline ("transport did not progress" at
+# crates/network/src/cobalt_v2/tests.rs:92:9) is not an assertion: it is retried alone up to 3 times; if every try
+# hits the deadline, base gets TIMING-AT-BASE (no fail-before claim), and head is run with timing.sh's review-only
+# build where only that deadline is 60 s (5th argument = timing.sh out dir): PASS-60S if it passes there.
+# Usage: redgreen.sh <postfiatl1v2 clone> <build.sh scratch dir> <build.sh out dir> <out dir> [<timing.sh out dir>]
 # Every container: --network none --memory 4500m --memory-swap 4500m, CARGO_BUILD_JOBS=1; builds --cpus 3, test runs
 # --cpus 2. No live node, key, wallet or RPC is touched. Prints CHECK lines, ends with "RESULT fails=N".
 set -uo pipefail
@@ -64,7 +68,7 @@ review_964_r2_point2b_runtime_drops_removed_coin_key_allowance_on_final_block_be
 # shellcheck disable=SC2034
 ITEMS_it="review_964_r3_point1_two_pq_changes_in_one_or_two_blocks_vote_next_ten_across_restart"
 
-[ $# -eq 4 ] || { echo "usage: $0 <postfiatl1v2 clone> <build scratch> <build out> <out dir>" >&2; exit 2; }
+[ $# -eq 4 ] || [ $# -eq 5 ] || { echo "usage: $0 <postfiatl1v2 clone> <build scratch> <build out> <out dir> [<timing out>]" >&2; exit 2; }
 for tool in git docker python3 sha256sum awk sed grep touch tar timeout; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
@@ -72,6 +76,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$HERE/splice.py" ] || { echo "missing bundle file: splice.py" >&2; exit 2; }
 REPO=$(cd "$1" && pwd) && SCR=$(cd "$2" && pwd) && BOUT=$(cd "$3" && pwd) || exit 2
 for d in cargo rustup target; do [ -d "$SCR/$d" ] || { echo "not a build.sh scratch dir: $SCR" >&2; exit 2; }; done
+DL= # timing.sh's 60 s deadline binary (optional)
+if [ $# -eq 5 ]; then
+  DL=$(cd "$5/bin" && pwd)/deadline || exit 2
+  if [ ! -x "$DL" ] || [ ! -f "$SCR/deadline/Cargo.toml" ]; then echo "missing $DL or $SCR/deadline" >&2; exit 2; fi
+fi
 for b in head-network-lib head-cobalt-lib head-node-lib head-node-blocks; do
   [ -x "$BOUT/bin/$b" ] || { echo "missing $BOUT/bin/$b" >&2; exit 2; }
 done
@@ -145,12 +154,21 @@ spec.loader.exec_module(m)
 s = open(sys.argv[2]).read(); sp = m.item_span(s, sys.argv[3])
 print(s.count("\n", 0, sp[0]) + 1, s.count("\n", 0, sp[1]) + 1)' "$HERE/splice.py" "$1" "$2"
 }
-run_one() { # <binary> <workspace> <test path>: prints "PASS" or "FAIL <reason>"
-  local o rc
-  o=$(runbin "$1" "$2" --exact "$3" --test-threads 1 2>&1); rc=$?
-  if [ "$rc" -eq 0 ] && grep -q '^test result: ok. 1 passed' <<<"$o"; then echo PASS; return; fi
-  if grep -q '^test result: ok. 0 passed' <<<"$o"; then echo "FAIL not-found"; return; fi
-  echo "FAIL rc=$rc $(grep -m1 -A1 'panicked at' <<<"$o" | tr '\n' ' ' | sed 's/ *$//' | red | cut -c1-300)"
+run_one() { # <binary> <workspace> <test path>: prints "PASS", "DEADLINE <reason>" or "FAIL <reason>"
+  local o rc try why
+  for try in 1 2 3; do
+    o=$(runbin "$1" "$2" --exact "$3" --test-threads 1 2>&1); rc=$?
+    if [ "$rc" -eq 0 ] && grep -q '^test result: ok. 1 passed' <<<"$o"; then echo "PASS${why:+ (try $try; earlier:$why)}"; return; fi
+    if grep -q '^test result: ok. 0 passed' <<<"$o"; then echo "FAIL not-found"; return; fi
+    # retry only when every panic is the until() 5 s deadline
+    if [ "$(grep -c 'panicked at' <<<"$o")" -ge 1 ] && ! grep 'panicked at' <<<"$o" | grep -vF "$NETF:92:9:" >/dev/null \
+      && grep -qx 'transport did not progress' <<<"$o"; then
+      why="$why try $try 5 s deadline;"; continue
+    fi
+    echo "FAIL rc=$rc $(grep -m1 -A1 'panicked at' <<<"$o" | tr '\n' ' ' | sed 's/ *$//' | red | cut -c1-300)"
+    return
+  done
+  echo "DEADLINE rc=$rc 3/3 tries panicked only at $NETF:92:9 'transport did not progress' (until() 5 s deadline)"
 }
 
 echo "pr964 red-green stage - $(date -u +%FT%TZ)"
@@ -264,13 +282,25 @@ if [ "$ok" -eq 1 ]; then
     items=ITEMS_$key
     for n in ${!items}; do
       hr=$(run_one "$BOUT/bin/$hbin" head "$prefix$n")
+      if [ "${hr%% *}" = DEADLINE ] && [ -n "$DL" ] && [ "$hbin" = head-network-lib ]; then
+        echo "    head: ${hr#DEADLINE }"
+        d60=$(run_one "$DL" deadline "$prefix$n")
+        echo "    head, 60 s deadline build: $d60"
+        [ "${d60%% *}" = PASS ] && hr="PASS-60S"
+      fi
       if grep -qx "$n" "$OUT/compile-red.txt"; then br=COMPILE-RED
       else br=$(run_one "${bin[$tag]}" basered "$prefix$n"); fi
-      case "$br" in PASS) v=GREEN-AT-BASE ;; COMPILE-RED) v=COMPILE-RED ;; "FAIL not-found") v=HARNESS ;; *) v=ASSERT-RED ;; esac
+      case "$br" in
+        PASS*) v=GREEN-AT-BASE ;; COMPILE-RED) v=COMPILE-RED ;; "FAIL not-found") v=HARNESS ;;
+        DEADLINE*) v=TIMING-AT-BASE ;; *) v=ASSERT-RED ;;
+      esac
       printf '%-14s %-10s %-10s %s\n' "$v" "${br%% *}" "${hr%% *}" "$prefix$n" | tee -a "$OUT/redgreen.tsv"
-      case "$br" in FAIL*) echo "    base: ${br#FAIL }" ;; esac
-      case "$hr" in FAIL*) echo "    head: ${hr#FAIL }" ;; esac
-      [ "$hr" = PASS ]; check $? "head green: $n"
+      case "$br" in FAIL* | DEADLINE* | "PASS "*) echo "    base: $br" ;; esac
+      case "$hr" in FAIL* | DEADLINE* | "PASS "*) echo "    head: $hr" ;; esac
+      case "$hr" in
+        PASS-60S) check 0 "head green: $n (with the 60 s deadline build; 5 s deadline only, TIMING-ONLY)" ;;
+        PASS*) check 0 "head green: $n" ;; *) check 1 "head green: $n" ;;
+      esac
       [ "$v" != HARNESS ]; check $? "base run found $n"
     done
   done <<<"$UNITS"

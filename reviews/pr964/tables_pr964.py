@@ -14,7 +14,9 @@ import re
 import sys
 
 INPUTS = ["map.tsv", "logs/redgreen.tsv", "logs/counts.tsv", "logs/06-mutants.log"]
-VERDICTS = {"ASSERT-RED", "COMPILE-RED", "GREEN-AT-BASE", "HARNESS"}
+VERDICTS = {"ASSERT-RED", "COMPILE-RED", "GREEN-AT-BASE", "HARNESS", "TIMING-AT-BASE"}
+# PASS-60S: only the 5 s until() deadline at head (3 tries), passed with the 60 s deadline build
+HEAD_GREEN = {"PASS", "PASS-60S"}
 
 fails = 0
 
@@ -82,7 +84,7 @@ def redgreen(text, tests):
             verdict_shown = verdict
         out.append("| %s | %s | %s | %s | %s | `%s` |" % (item, kind, verdict_shown, base, headr, name))
         tally[verdict] = tally.get(verdict, 0) + 1
-        if headr != "PASS":
+        if headr not in HEAD_GREEN:
             bad.append("head not PASS: " + name)
     check(
         not bad,
@@ -98,6 +100,13 @@ def redgreen(text, tests):
     )
     out.append("")
     out.append("Summary: " + ", ".join("%s %d" % (k, tally[k]) for k in sorted(tally)) + ".")
+    if any(len(r) == 4 and (r[0] == "TIMING-AT-BASE" or r[2] == "PASS-60S") for r in rows):
+        out.append("")
+        out.append(
+            "TIMING-AT-BASE / PASS-60S: the run hit only the network tests' until() 5 s wall-clock deadline"
+            " (tests.rs:92, 3 tries alone); no fail-before claim is made for it, and PASS-60S means it passed"
+            " with the review-only build whose only change is that deadline (5 s -> 60 s, timing.sh)."
+        )
     return out
 
 

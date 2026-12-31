@@ -128,3 +128,18 @@ def test_mutant_parser_reads_survivors():
     md = "\n".join(t.mutants(MUTLOG))
     assert "| M1 | drop the members-only guard | 2 | 1 | no |" in md
     assert "| E2 | PASS | M2 |" in md
+
+
+def test_timing_rows_are_green_and_footnoted(tmp_path):
+    row = f"{'TIMING-AT-BASE':<14} {'DEADLINE':<10} {'PASS-60S':<10} mod::tests::test_2"
+    r = run(folder(tmp_path, rg=redgreen_tsv((2, row))), tmp_path / "o.md")
+    assert r.returncode == 0, r.stdout
+    md = (tmp_path / "o.md").read_text(encoding="utf-8")
+    assert "TIMING-AT-BASE (test-only item)" in md and "PASS-60S" in md and "5 s -> 60 s" in md
+
+
+def test_control_head_deadline_without_60s_pass_fails(tmp_path):
+    bad = f"{'TIMING-AT-BASE':<14} {'DEADLINE':<10} {'DEADLINE':<10} mod::tests::test_2"
+    r = run(folder(tmp_path, rg=redgreen_tsv((2, bad))), tmp_path / "o.md")
+    assert r.returncode == 1
+    assert "head not PASS: mod::tests::test_2" in r.stdout

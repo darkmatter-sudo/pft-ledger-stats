@@ -4,7 +4,10 @@
 # reuses its scratch dir (toolchain, crate cache, shared target dir).
 #   A. review-only edge cases (3): head + edge/k_edge.rs appended to crates/network/src/cobalt_v2/tests.rs ("edge"
 #      workspace); the postfiat-network lib tests are built once and every cobalt_v2:: test is run, so the baseline
-#      lists which tests pass at head+edge; each review_edge test result is printed.
+#      lists which tests pass at head+edge; each review_edge test result is printed. The until() wall-clock deadline
+#      in that file is raised from 5 s to 60 s in this review-only workspace (exactly one line, diff printed; same
+#      patch as timing.sh B), so a debug build on a capped CPU cannot turn the 5 s deadline into a false kill or a
+#      false baseline failure; a mutant that stops the transport from progressing still fails after 60 s.
 #   B. seven K-scaled allowance mutants (mutate.py), each applied to the edge workspace as one exact single-occurrence
 #      replacement, built, run over the whole cobalt_v2:: suite (the PR's 57 tests plus the review_edge tests), then
 #      reverted and the file compared byte for byte with the unmutated copy. A mutant is killed by every test that
@@ -37,6 +40,8 @@ EDGE="review_edge_e1_exact_budget_boundary_survives_downward_rescale
 review_edge_e2_k_removal_to_one_rescales_and_clamps
 review_edge_e3_restart_setter_order_parity"
 EDGEMOD=cobalt_v2::tests::review_edge_pr964
+OLD='let end = Instant::now() + Duration::from_secs(5);'
+NEW='let end = Instant::now() + Duration::from_secs(60); // review-only: deadline 5 s -> 60 s'
 
 [ $# -eq 3 ] || { echo "usage: $0 <postfiatl1v2 clone> <build scratch> <out dir>" >&2; exit 2; }
 for tool in git docker python3 sha256sum awk sed grep touch tar timeout cmp comm; do
@@ -135,6 +140,17 @@ echo "containers: --network none --memory $MEM --memory-swap $MEM --cpus 3, CARG
 step "A. review-only edge cases (head + edge/k_edge.rs; not part of the PR)"
 workspace edge
 cat "$HERE/edge/k_edge.rs" >> "$SCR/edge/$EDGEF"; check $? "edge module appended to $EDGEF"
+c=$(grep -cF "$OLD" "$SCR/edge/$EDGEF")
+[ "$c" -eq 1 ]; check $? "until() 5 s deadline line occurs exactly once in $EDGEF ($c)"
+cp "$SCR/edge/$EDGEF" "$OUT/tests.rs.pre-deadline"
+python3 -I -c 'import sys
+p, old, new = sys.argv[1:4]
+s = open(p).read()
+open(p, "w").write(s.replace(old, new, 1))' "$SCR/edge/$EDGEF" "$OLD" "$NEW"
+diff -u "$OUT/tests.rs.pre-deadline" "$SCR/edge/$EDGEF" | sed -n '3,$p' | grep -E '^[-+]' | sed 's/^/  diff | /'
+[ "$(diff "$OUT/tests.rs.pre-deadline" "$SCR/edge/$EDGEF" | grep -c '^[<>]')" -eq 2 ]
+check $? "deadline patch changed exactly one line (5 s -> 60 s)"
+rm -f "$OUT/tests.rs.pre-deadline"
 build edge edge
 [ -x "$OUT/bin/edge" ] || { echo "RESULT fails=$((fails + 1)) (no edge binary)"; exit 1; }
 suite edge edge
