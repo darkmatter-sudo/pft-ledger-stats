@@ -1,0 +1,194 @@
+# task_d96d recorded run - code pin 333b6fded6e32cc55b227bdbf714f479c0c74736 (darkmatter-sudo/pft-ledger-stats reviews/pr955) - start 2026-12-31T01:33:01Z
+$ bash reviews/pr955/mutants.sh <l1v2> <scratch-rec> <mut-rec>
+pr955 vector, mutant and edge stage - 2026-12-31T01:33:01Z
+head 74d2ef0ad8854d3b5b589220584cdf6eba72ba2e
+bundle: mutants.sh=36139e17e5e5f9d6 mutate.py=6dd5d3c1a9bde565 vectors.py=b745849abb61f362 charges_edge.rs=de68135f27d044db pr955_vectors.rs=cfb25044b495f508
+containers: --network none --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1
+
+## V. PR's for_coin_keys() vs independent Python vectors (head + edge/pr955_vectors.rs; not part of the PR)
+CHECK ok   vector harness copied to crates/network/tests/pr955_vectors.rs
+  build vectors-rust: rc=0 wall=13s compiled=1
+CHECK ok   build vectors-rust exits 0
+CHECK ok   build vectors-rust compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build vectors-rust test binary copied
+CHECK ok   Rust vector harness exits 0 (54 VEC lines)
+  rust | VEC default k=0 drop=512 decay=128 duplicate=16 malformed=128 oversized=513 bad_signature=256
+  rust | VEC default k=1 drop=512 decay=128 duplicate=16 malformed=128 oversized=513 bad_signature=256
+  rust | VEC default k=300 drop=2904 decay=726 duplicate=16 malformed=128 oversized=2905 bad_signature=256
+  rust | VEC default k=18446744073709551615 drop=18446744073709551614 decay=18446744073709551615 duplicate=16 malformed=128 oversized=18446744073709551615 bad_signature=256
+  rust | VEC zero k=0 drop=0 decay=0 duplicate=16 malformed=128 oversized=513 bad_signature=256
+  rust | VEC zero k=1 drop=0 decay=0 duplicate=16 malformed=128 oversized=513 bad_signature=256
+  rust | VEC zero k=300 drop=0 decay=0 duplicate=16 malformed=128 oversized=513 bad_signature=256
+  rust | VEC zero k=18446744073709551615 drop=0 decay=0 duplicate=16 malformed=128 oversized=513 bad_signature=256
+  py | CHECK ok   ratio drop/decay stays 4 s at K=1: got 4.0
+  py | CHECK ok   per-key ratio 8/2 = 4 s (2K points per round x 4 rounds): got 4.0
+  py | CHECK ok   oversized 513 stays fatal-at-base and is raised to K=300 threshold+1: got 2905
+  py | CHECK ok   bad_signature 256 (non-fatal) unchanged at K=300: got 256
+  py | CHECK ok   custom bad_signature=513 stays fatal at K=2 (521 > 520): got (521, 'drop')
+  py | CHECK ok   zero threshold / zero decay overrides stay zero at K=300: got (0, 0)
+  py | CHECK ok   base threshold u64::MAX is kept at u64::MAX: got 18446744073709551615
+  py | CHECK ok   Rust harness vector count: got 54
+  py | CHECK ok   Python vectors identical to Rust for_coin_keys() output: got 0
+  py | RESULT fails=0
+CHECK ok   vectors.py --compare: every PR claim holds and Python == Rust for every vector
+
+## A. review-only edge cases (head + edge/charges_edge.rs; not part of the PR)
+CHECK ok   edge module appended to crates/network/src/cobalt_v2/tests.rs
+  build edge: rc=0 wall=10s compiled=1
+CHECK ok   build edge exits 0
+CHECK ok   build edge compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build edge test binary copied
+  run edge cobalt_v2: rc=0 wall=6s | test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 4.57s
+  PR tests passing at head+edge: 51; PR tests failing: 0
+CHECK ok   all 51 PR cobalt_v2 tests pass at head with the edge module appended
+  edge review_edge_e1_weight_equal_to_base_threshold_stays_non_fatal_after_scaling: PASS
+  edge review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst: PASS
+  edge review_edge_e3_answer_byte_allowance_scales_with_k: PASS
+  edge review_edge_e4_extreme_k_decay_and_charge_do_not_overflow: PASS
+  edge review_edge_e5_k_round_trip_restores_the_base_config_exactly: PASS
+  edge review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch: PASS
+
+## B. eight safety-check mutants (edge workspace; apply, build, run cobalt_v2, revert, compare)
+
+### M1: for_coin_keys: u64::MAX - 1 cap removed (threshold may reach u64::MAX, fatal weight not > it)
+CHECK ok   M1 applied to crates/network/src/cobalt_v2.rs:146 (exactly one occurrence replaced)
+  diff | -                scaled.min(u64::MAX - 1)
+  diff | +                scaled
+  build M1: rc=0 wall=13s compiled=1
+CHECK ok   build M1 exits 0
+CHECK ok   build M1 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M1 test binary copied
+  run M1 cobalt_v2: rc=101 wall=8s | test result: FAILED. 55 passed; 2 failed; 0 ignored; 0 measured; 23 filtered out; finished in 6.02s
+  M1 cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties fails alone too
+  M1 cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow fails alone too
+  M1: killed by 1 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties :: thread 'cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties' (24) panicked at crates/network/src/cobalt_v2/tests.rs:2513:5: assertion `left == right` failed left: 18446744073709551615 right: 18446744073709551614 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+    killer cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow :: thread 'cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow' (115) panicked at crates/network/src/cobalt_v2/tests.rs:2746:9: assertion `left == right` failed left: Keep right: ShouldDrop 
+CHECK ok   M1 reverted
+CHECK ok   M1: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M2: for_coin_keys: fatal weights not raised to scaled threshold + 1 (fatal charges survivable)
+CHECK ok   M2 applied to crates/network/src/cobalt_v2.rs:163 (exactly one occurrence replaced)
+  diff | -            if *weight > base_threshold {
+  diff | +            if false && *weight > base_threshold {
+  build M2: rc=0 wall=10s compiled=1
+CHECK ok   build M2 exits 0
+CHECK ok   build M2 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M2 test binary copied
+  run M2 cobalt_v2: rc=101 wall=6s | test result: FAILED. 55 passed; 2 failed; 0 ignored; 0 measured; 23 filtered out; finished in 4.65s
+  M2 cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties fails alone too
+  M2 cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow fails alone too
+  M2: killed by 1 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties :: thread 'cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties' (24) panicked at crates/network/src/cobalt_v2/tests.rs:2420:5: assertion `left == right` failed left: 513 right: 2905 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+    killer cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow :: thread 'cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow' (113) panicked at crates/network/src/cobalt_v2/tests.rs:2746:9: assertion `left == right` failed left: Keep right: ShouldDrop 
+CHECK ok   M2 reverted
+CHECK ok   M2: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M3: for_coin_keys: weight equal to the base threshold treated as fatal (> becomes >=)
+CHECK ok   M3 applied to crates/network/src/cobalt_v2.rs:163 (exactly one occurrence replaced)
+  diff | -            if *weight > base_threshold {
+  diff | +            if *weight >= base_threshold {
+  build M3: rc=0 wall=8s compiled=1
+CHECK ok   build M3 exits 0
+CHECK ok   build M3 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M3 test binary copied
+  run M3 cobalt_v2: rc=101 wall=5s | test result: FAILED. 56 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 3.57s
+  M3 cobalt_v2::tests::review_edge::review_edge_e1_weight_equal_to_base_threshold_stays_non_fatal_after_scaling fails alone too
+  M3: killed by 0 PR test(s) and 1 review-only edge test(s)
+    killer cobalt_v2::tests::review_edge::review_edge_e1_weight_equal_to_base_threshold_stays_non_fatal_after_scaling :: thread 'cobalt_v2::tests::review_edge::review_edge_e1_weight_equal_to_base_threshold_stays_non_fatal_after_scaling' (109) panicked at crates/network/src/cobalt_v2/tests.rs:2685:13: assertion `left == right` failed: K=1 left: 513 right: 512 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+  SURVIVES-PR-SUITE M3 at crates/network/src/cobalt_v2.rs:163
+CHECK ok   M3 reverted
+CHECK ok   M3: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M4: update_config: no decay up to the switch (old penalty decays at the new rate retroactively)
+CHECK ok   M4 applied to crates/network/src/cobalt_v2.rs:206 (exactly one occurrence replaced)
+  diff | -        self.decay_to(now_ms);
+  build M4: rc=0 wall=9s compiled=1
+CHECK ok   build M4 exits 0
+CHECK ok   build M4 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M4 test binary copied
+  run M4 cobalt_v2: rc=101 wall=11s | test result: FAILED. 53 passed; 4 failed; 0 ignored; 0 measured; 23 filtered out; finished in 7.74s
+  M4 cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties fails alone too
+  M4 cobalt_v2::tests::review_edge::review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst fails alone too
+  M4 cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow fails alone too
+  M4 cobalt_v2::tests::review_edge::review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch fails alone too
+  M4: killed by 1 PR test(s) and 3 review-only edge test(s)
+    killer cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties :: thread 'cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties' (26) panicked at crates/network/src/cobalt_v2/tests.rs:2454:5: assertion `left == right` failed left: 1000000 right: 637000 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+    killer cobalt_v2::tests::review_edge::review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst :: thread 'cobalt_v2::tests::review_edge::review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst' (111) panicked at crates/network/src/cobalt_v2/tests.rs:2707:9: assertion `left == right` failed left: 2401000 right: 0 
+    killer cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow :: thread 'cobalt_v2::tests::review_edge::review_edge_e4_extreme_k_decay_and_charge_do_not_overflow' (113) panicked at crates/network/src/cobalt_v2/tests.rs:2743:9: assertion `left == right` failed left: 1000 right: 0 
+    killer cobalt_v2::tests::review_edge::review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch :: thread 'cobalt_v2::tests::review_edge::review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch' (115) panicked at crates/network/src/cobalt_v2/tests.rs:2774:9: assertion `left == right` failed left: 1000000 right: 744000 
+CHECK ok   M4 reverted
+CHECK ok   M4: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M5: set_active_coin_keys: K = 0 no longer clamped to 1
+CHECK ok   M5 applied to crates/network/src/cobalt_v2.rs:576 (exactly one occurrence replaced)
+  diff | -        let active_coin_keys = active_coin_keys.max(1);
+  diff | +        let active_coin_keys = active_coin_keys;
+  build M5: rc=0 wall=13s compiled=1
+CHECK ok   build M5 exits 0
+CHECK ok   build M5 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M5 test binary copied
+  run M5 cobalt_v2: rc=101 wall=8s | test result: FAILED. 56 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 6.28s
+  M5 cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change fails alone too
+  M5: killed by 1 PR test(s) and 0 review-only edge test(s)
+    killer cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change :: thread 'cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change' (152) panicked at crates/network/src/cobalt_v2/tests.rs:2570:5: assertion `left == right` failed left: 0 right: 1 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+CHECK ok   M5 reverted
+CHECK ok   M5: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M6: authenticate: restored stranger tracker keeps its old allowance (update_config on restore removed)
+CHECK ok   M6 applied to crates/network/src/cobalt_v2.rs:870 (exactly one occurrence replaced)
+  diff | -                        charges.update_config(self.config.charges, ms);
+  diff | +                        // review mutant M6: update_config on restore removed
+  build M6: rc=0 wall=12s compiled=1
+CHECK ok   build M6 exits 0
+CHECK ok   build M6 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M6 test binary copied
+  run M6 cobalt_v2: rc=0 wall=10s | test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 7.00s
+  M6: killed by 0 PR test(s) and 0 review-only edge test(s)
+  SURVIVES-PR-SUITE M6 at crates/network/src/cobalt_v2.rs:870
+  SURVIVES-ALL M6 at crates/network/src/cobalt_v2.rs:870
+CHECK ok   M6 reverted
+CHECK ok   M6: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M7: for_coin_keys: decay rate no longer scaled with K (burst grows, fade time grows)
+CHECK ok   M7 applied to crates/network/src/cobalt_v2.rs:151 (exactly one occurrence replaced)
+  diff | -        if self.decay_per_sec > 0 {
+  diff | +        if false && self.decay_per_sec > 0 {
+  build M7: rc=0 wall=11s compiled=1
+CHECK ok   build M7 exits 0
+CHECK ok   build M7 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M7 test binary copied
+  run M7 cobalt_v2: rc=101 wall=7s | test result: FAILED. 53 passed; 4 failed; 0 ignored; 0 measured; 23 filtered out; finished in 5.78s
+  M7 cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties fails alone too
+  M7 cobalt_v2::tests::review_edge::review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst fails alone too
+  M7 cobalt_v2::tests::review_edge::review_edge_e3_answer_byte_allowance_scales_with_k fails alone too
+  M7 cobalt_v2::tests::review_edge::review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch fails alone too
+  M7: killed by 1 PR test(s) and 3 review-only edge test(s)
+    killer cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties :: thread 'cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties' (26) panicked at crates/network/src/cobalt_v2/tests.rs:2419:5: assertion `left == right` failed left: 128 right: 726 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+    killer cobalt_v2::tests::review_edge::review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst :: thread 'cobalt_v2::tests::review_edge::review_edge_e2_single_key_removal_keeps_a_peer_inside_the_honest_burst' (112) panicked at crates/network/src/cobalt_v2/tests.rs:2707:9: assertion `left == right` failed left: 1889000 right: 0 
+    killer cobalt_v2::tests::review_edge::review_edge_e3_answer_byte_allowance_scales_with_k :: thread 'cobalt_v2::tests::review_edge::review_edge_e3_answer_byte_allowance_scales_with_k' (113) panicked at crates/network/src/cobalt_v2/tests.rs:2732:9: assertion `left == right` failed left: 33554432 right: 190316544 
+    killer cobalt_v2::tests::review_edge::review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch :: thread 'cobalt_v2::tests::review_edge::review_edge_e6_update_config_decays_at_the_old_rate_up_to_the_switch' (116) panicked at crates/network/src/cobalt_v2/tests.rs:2776:9: assertion `left == right` failed left: 616000 right: 18000 
+CHECK ok   M7 reverted
+CHECK ok   M7: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+### M8: set_active_coin_keys: member_answers meters not rescaled
+CHECK ok   M8 applied to crates/network/src/cobalt_v2.rs:586 (exactly one occurrence replaced)
+  diff | -            peer.member_answers.update_config(scaled, ms);
+  diff | +            // review mutant M8: member_answers rescale removed
+  build M8: rc=0 wall=8s compiled=1
+CHECK ok   build M8 exits 0
+CHECK ok   build M8 compiled postfiat-network from this workspace (not served stale)
+CHECK ok   build M8 test binary copied
+  run M8 cobalt_v2: rc=101 wall=6s | test result: FAILED. 56 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 4.42s
+  M8 cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change fails alone too
+  M8: killed by 1 PR test(s) and 0 review-only edge test(s)
+    killer cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change :: thread 'cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change' (153) panicked at crates/network/src/cobalt_v2/tests.rs:2581:5: assertion `left == right` failed left: 512 right: 2904 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace 
+CHECK ok   M8 reverted
+CHECK ok   M8: crates/network/src/cobalt_v2.rs byte-identical to the unmutated copy after revert
+
+## C. workspace and binaries
+CHECK ok   mutant workspace identical to the edge workspace after all reverts
+  11d5939bd3e8bca41bbecf21f50c2a561c0cd5a7b9afa3fd7bce979fce20a801  ./edge
+  af60d1d62bb3001f671bebb66f08ccdc75b185175f0242fb97bb0e63fe255cea  ./vectors-rust
+
+RESULT fails=0

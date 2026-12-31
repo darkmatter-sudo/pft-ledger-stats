@@ -1,0 +1,40 @@
+task_d96d pins - 2026-12-30T22:08:59Z
+$ git ls-remote origin refs/heads/main refs/pull/955/head
+82ada8a942f0ca9a6a230052c75fe62bd2c613da	refs/heads/main
+c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f	refs/pull/955/head
+card pins: head 74d2ef0ad8854d3b5b589220584cdf6eba72ba2e base acb8932a90c9736eb0ddf322a4538c7ee5c22747
+$ git merge-base CARDHEAD CARDBASE
+acb8932a90c9736eb0ddf322a4538c7ee5c22747
+$ git log --format="%H %P %s" -1 CARDHEAD
+74d2ef0ad8854d3b5b589220584cdf6eba72ba2e acb8932a90c9736eb0ddf322a4538c7ee5c22747 cobalt v2: scale COB-20 connection-point allowances with active coin keys K
+$ git diff --stat CARDBASE CARDHEAD
+ crates/network/src/cobalt_v2.rs       | 108 ++++++++++++-
+ crates/network/src/cobalt_v2/tests.rs | 276 ++++++++++++++++++++++++++++++++++
+ crates/node/src/cobalt_v2_runtime.rs  | 142 ++++++++++++++++-
+ 3 files changed, 521 insertions(+), 5 deletions(-)
+$ git diff --name-only CARDBASE CARDHEAD
+crates/network/src/cobalt_v2.rs
+crates/network/src/cobalt_v2/tests.rs
+crates/node/src/cobalt_v2_runtime.rs
+current: head c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f base(main) 82ada8a942f0ca9a6a230052c75fe62bd2c613da
+$ git merge-base NEWHEAD MAIN
+82ada8a942f0ca9a6a230052c75fe62bd2c613da
+$ git log --format="%H %P %s" -2 NEWHEAD
+c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f 82ada8a942f0ca9a6a230052c75fe62bd2c613da cobalt v2: scale COB-20 connection-point allowances with active coin keys K
+82ada8a942f0ca9a6a230052c75fe62bd2c613da acb8932a90c9736eb0ddf322a4538c7ee5c22747 cobalt v2: close PR #953 follow-ups (G1 filter proof, height-0 handover, post-C invariants & regressions) (#954)
+$ git range-diff CARDBASE..CARDHEAD NEWBASE..NEWHEAD
+1:  74d2ef0ad = 1:  c5dbe837c cobalt v2: scale COB-20 connection-point allowances with active coin keys K
+$ cmp patch-ids
+card 8c7f535e5e316011b03f958be4d29c33157fc3a8
+new  8c7f535e5e316011b03f958be4d29c33157fc3a8
+$ git diff --name-only CARDBASE NEWBASE (main drift = #954)
+ crates/consensus_cobalt/src/v2/handover.rs       |    9 +-
+ crates/consensus_cobalt/src/v2/handover_tests.rs | 1196 +++++++++++++++++++++-
+ crates/consensus_cobalt/src/v2/slots.rs          |   15 +
+ crates/consensus_cobalt/src/v2/start_state.rs    |   80 +-
+ crates/crypto_provider/src/cobalt_coin.rs        |   13 +-
+ 5 files changed, 1303 insertions(+), 10 deletions(-)
+$ overlap of PR files with main drift
+0
+$ gh pr view 955 state/reviews/comments
+state=OPEN author=secondfmaster reviews=0 comments=0

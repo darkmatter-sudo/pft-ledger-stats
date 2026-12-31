@@ -1,0 +1,20 @@
+pr955 pins update - 2026-12-31T03:09:43Z
+$ gh api repos/postfiatorg/postfiatl1v2/pulls/955 --jq '{state,merged,merged_at,merge_commit_sha,head:.head.sha}'
+{"head":"c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f","merge_commit_sha":"2416a3617e06a42c87e70db1bc8042105ae790d5","merged":true,"merged_at":"2026-12-30T23:18:55Z","state":"closed"}
+rc=0
+$ git -C <l1v2> fetch -q origin main pull/955/head:pr955-final
+rc=0
+$ git -C <l1v2> log -1 --format='%H %P %cI %s' 2416a3617e06a42c87e70db1bc8042105ae790d5
+2416a3617e06a42c87e70db1bc8042105ae790d5 82ada8a942f0ca9a6a230052c75fe62bd2c613da 2026-12-30T18:18:54-05:00 cobalt v2: scale COB-20 connection-point allowances with active coin keys K (#955)
+rc=0
+CHECK ok   pull/955/head = c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f
+CHECK ok   merge 2416a3617e06a42c87e70db1bc8042105ae790d5 is on origin/main
+CHECK ok   merge parent = rebased base 82ada8a9
+$ git -C <l1v2> diff --stat c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f 2416a3617e06a42c87e70db1bc8042105ae790d5
+rc=0
+CHECK ok   merge tree = rebased head tree (squash, no extra change)
+$ git -C <l1v2> diff --shortstat 74d2ef0ad8854d3b5b589220584cdf6eba72ba2e c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f -- crates/network/src/cobalt_v2.rs crates/network/src/cobalt_v2/tests.rs crates/node/src/cobalt_v2_runtime.rs
+rc=0
+CHECK ok   the 3 PR files are identical at card head and merge
+
+RESULT fails=0

@@ -1,0 +1,91 @@
+# task_d96d recorded run - code pin 333b6fded6e32cc55b227bdbf714f479c0c74736 (darkmatter-sudo/pft-ledger-stats reviews/pr955) - start 2026-12-31T02:54:29Z
+$ bash reviews/pr955/tests.sh <scratch-new> <out-new> <tests-new>
+pr955 test stage - 2026-12-31T02:54:29Z
+bundle: tests.sh=c8c0ecbc96caaf27
+test container: --memory 4500m --memory-swap 4500m --cpus 3 --network none, timeout 1800s per suite run
+
+## 1. binaries (from build.sh) and container limits
+CHECK ok   binary head-network-lib present
+CHECK ok   binary head-node-lib present
+CHECK ok   binary head-blocks present
+CHECK ok   binary head-sixproc present
+CHECK ok   binary base-network-lib present
+CHECK ok   binary base-node-lib present
+CHECK ok   binary base-blocks present
+CHECK ok   binary base-sixproc present
+  e47650a0f8ba2b818b214ac1e1a16fad69d366f95e13a6e8409bff912abe8fc6  ./base-blocks
+  ef9c9e554b9ed0e5a3042e7a2dac861f4d2f3375550398f7b91a7dff148149e2  ./base-network-lib
+  bc1dfbbaa15b2ae0aacf21fdd4ec182ed07b4b34f4302579650c6f61ff470fa8  ./base-node-lib
+  687d3dc8e064c38d59d496dead596e68d10a60627f5d55b67872d270cfdc1845  ./base-sixproc
+  0566dd7863abd256f4b7aa446fc5d6313f592ea89d4c16c8708c74ea400fcba9  ./head-blocks
+  6c75e290e411f3a63b3eb91accfad1735767b18bc7044c7d4379f80c070a348c  ./head-network-lib
+  627724fbbd5cecd4b591f4bc9ae70bab689392f6343eb7def1e830ea6ae2a854  ./head-node-lib
+  c08b2fa520c4eda91ca64b6c4ade1ea9b38b4a3d8cf3866b3c563b9acd93461a  ./head-sixproc
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 network=lo 
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+CHECK ok   only the loopback interface (--network none)
+
+## 2. suites at head and base
+head-network-lib lists 51 tests under 'cobalt_v2'
+  head-network-lib: rc=0 wall=5s | test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 3.49s
+CHECK ok   head-network-lib 'cobalt_v2' exits 0
+CHECK ok   head-network-lib: 0 failed
+CHECK ok   head-network-lib: passed (51) = listed tests
+CHECK ok   head-network-lib: passed 51 = PR claim 51
+base-network-lib lists 49 tests under 'cobalt_v2'
+  base-network-lib: rc=0 wall=6s | test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 4.16s
+CHECK ok   base-network-lib 'cobalt_v2' exits 0
+CHECK ok   base-network-lib: 0 failed
+CHECK ok   base-network-lib: passed (49) = listed tests
+  network-lib: 2 tests new at head, 0 base tests absent at head
+    new | cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties
+    new | cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change
+head-node-lib lists 49 tests under 'cobalt_v2_runtime'
+  head-node-lib: rc=0 wall=22s | test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 21.09s
+CHECK ok   head-node-lib 'cobalt_v2_runtime' exits 0
+CHECK ok   head-node-lib: 0 failed
+CHECK ok   head-node-lib: passed (49) = listed tests
+CHECK ok   head-node-lib: passed 49 = PR claim 49
+base-node-lib lists 48 tests under 'cobalt_v2_runtime'
+  base-node-lib: rc=0 wall=21s | test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 1371 filtered out; finished in 19.44s
+CHECK ok   base-node-lib 'cobalt_v2_runtime' exits 0
+CHECK ok   base-node-lib: 0 failed
+CHECK ok   base-node-lib: passed (48) = listed tests
+  node-lib: 1 tests new at head, 0 base tests absent at head
+    new | cobalt_v2_runtime::tests::connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+head-blocks lists 17 tests under '<all>'
+  head-blocks: rc=0 wall=42s | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.76s
+CHECK ok   head-blocks '<all>' exits 0
+CHECK ok   head-blocks: 0 failed
+CHECK ok   head-blocks: passed (17) = listed tests
+CHECK ok   head-blocks: passed 17 = PR claim 17
+base-blocks lists 17 tests under '<all>'
+  base-blocks: rc=0 wall=44s | test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.40s
+CHECK ok   base-blocks '<all>' exits 0
+CHECK ok   base-blocks: 0 failed
+CHECK ok   base-blocks: passed (17) = listed tests
+  blocks: 0 tests new at head, 0 base tests absent at head
+head-sixproc lists 1 tests under 'six_process_threshold_coins_survive_liar_dealer_loss_restarts_and_removal'
+  head-sixproc: rc=0 wall=72s | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 69.39s
+CHECK ok   head-sixproc 'six_process_threshold_coins_survive_liar_dealer_loss_restarts_and_removal' exits 0
+CHECK ok   head-sixproc: 0 failed
+CHECK ok   head-sixproc: passed (1) = listed tests
+CHECK ok   head-sixproc: passed 1 = PR claim 1
+base-sixproc lists 1 tests under 'six_process_threshold_coins_survive_liar_dealer_loss_restarts_and_removal'
+  base-sixproc: rc=0 wall=83s | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 80.93s
+CHECK ok   base-sixproc 'six_process_threshold_coins_survive_liar_dealer_loss_restarts_and_removal' exits 0
+CHECK ok   base-sixproc: 0 failed
+CHECK ok   base-sixproc: passed (1) = listed tests
+  sixproc: 0 tests new at head, 0 base tests absent at head
+
+## 3. the PR's new tests: listed and passed at head, absent at base
+CHECK ok   new at head (absent at base): cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties
+CHECK ok   passed at head: cobalt_v2::tests::coin_key_allowances_grow_with_k_fade_within_seconds_and_preserve_penalties
+CHECK ok   new at head (absent at base): cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change
+CHECK ok   passed at head: cobalt_v2::tests::transport_updates_live_member_and_stranger_allowances_when_coin_keys_change
+CHECK ok   new at head (absent at base): cobalt_v2_runtime::tests::connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+CHECK ok   passed at head: cobalt_v2_runtime::tests::connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+
+RESULT fails=0

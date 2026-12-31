@@ -1,0 +1,159 @@
+# task_d96d recorded run - code pin 333b6fded6e32cc55b227bdbf714f479c0c74736 (darkmatter-sudo/pft-ledger-stats reviews/pr955) - start 2026-12-31T01:36:47Z
+$ PR955_HEAD=c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f PR955_BASE=82ada8a942f0ca9a6a230052c75fe62bd2c613da bash reviews/pr955/build.sh <l1v2> <scratch-new> <out-new>
+pr955 build stage - 2026-12-31T01:36:47Z
+head c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f
+base 82ada8a942f0ca9a6a230052c75fe62bd2c613da
+bundle: build.sh=343b44bbfabf5fff
+host: Ubuntu 22.04.5 LTS, 4 cpus, 7.8 GiB, docker 29.1.3, image rust:1.95.0-bookworm sha256:6258907abe69
+build container: --memory 4500m --memory-swap 4500m --cpus 3, CARGO_BUILD_JOBS=1, debuginfo 0, --network none
+
+## 1. pins and workspaces
+CHECK ok   both pins present in the clone
+CHECK ok   merge-base(head, base) = base
+CHECK ok   head is one commit on top of base
+changed files: crates/network/src/cobalt_v2.rs crates/network/src/cobalt_v2/tests.rs crates/node/src/cobalt_v2_runtime.rs
+CHECK ok   base..head changes exactly the 3 PR files
+   crates/network/src/cobalt_v2.rs       | 108 ++++++++++++-
+   crates/network/src/cobalt_v2/tests.rs | 276 ++++++++++++++++++++++++++++++++++
+   crates/node/src/cobalt_v2_runtime.rs  | 142 ++++++++++++++++-
+   3 files changed, 521 insertions(+), 5 deletions(-)
+base workspace: 82ada8a942f0ca9a6a230052c75fe62bd2c613da 2026-12-30T16:16:54-05:00 cobalt v2: close PR #953 follow-ups (G1 filter proof, height-0 handover, post-C invariants & regressions) (#954)
+head workspace: c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f 2026-12-30T22:01:20+00:00 cobalt v2: scale COB-20 connection-point allowances with active coin keys K
+CHECK ok   Cargo.lock identical at base and head
+  toolchain file | [toolchain]
+  toolchain file | channel = "1.95.0"
+  toolchain file | profile = "minimal"
+  toolchain file | components = ["clippy", "rustfmt"]
+
+## 2. toolchain install + cargo fetch --locked (network, head workspace)
+fetch rc=0 (411 lines)
+    Downloaded wasm-bindgen-shared v0.2.126
+    Downloaded zeroize_derive v1.5.0
+    Downloaded aws-lc-sys v0.46.0
+  rustc 1.95.0 (59807616e 2026-04-14)
+  binary: rustc
+  commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+  commit-date: 2026-04-14
+  host: x86_64-unknown-linux-gnu
+  release: 1.95.0
+  LLVM version: 22.1.2
+  cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CHECK ok   offline toolchain present and dependencies fetched (--locked --offline)
+
+## 3. container limits read back from inside a build container
+  memory.max=4718592000 memory.swap.max=0 cpu.max=300000 100000 nproc=4
+CHECK ok   memory.max = 4718592000 (4500m)
+CHECK ok   memory.swap.max = 0 (--memory-swap = --memory)
+CHECK ok   cpu.max = 300000 100000 (3 cpus)
+
+## 3b. format and lint checks at head (description: fmt exit 0, clippy 0 warnings)
+cargo fmt --all -- --check: rc=0 (208 output lines)
+  Warning: can't set `indent_style = Block`, unstable features are only available in nightly channel.
+  Warning: can't set `wrap_comments = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_code_in_doc_comments = true`, unstable features are only available in nightly channel.
+  Warning: can't set `doc_comment_code_block_width = 100`, unstable features are only available in nightly channel.
+  Warning: can't set `comment_width = 80`, unstable features are only available in nightly channel.
+  Warning: can't set `normalize_comments = false`, unstable features are only available in nightly channel.
+  Warning: can't set `normalize_doc_attributes = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_strings = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_macro_matchers = false`, unstable features are only available in nightly channel.
+  Warning: can't set `format_macro_bodies = true`, unstable features are only available in nightly channel.
+  Warning: can't set `skip_macro_invocations = MacroSelectors([])`, unstable features are only available in nightly channel.
+  Warning: can't set `hex_literal_case = Preserve`, unstable features are only available in nightly channel.
+  Warning: can't set `empty_item_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `struct_lit_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `fn_single_line = true`, unstable features are only available in nightly channel.
+  Warning: can't set `where_single_line = false`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_indent = Block`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_layout = Mixed`, unstable features are only available in nightly channel.
+  Warning: can't set `imports_granularity = Preserve`, unstable features are only available in nightly channel.
+  Warning: can't set `group_imports = Preserve`, unstable features are only available in nightly channel.
+CHECK ok   head: cargo fmt --all -- --check passes
+cargo clippy (both touched crates, --lib --tests): rc=0 wall=934s warnings=0 errors=0
+      Checking tempfile v3.27.0
+      Finished `dev` profile [unoptimized] target(s) in 15m 31s
+CHECK ok   head: cargo clippy -p postfiat-network -p postfiat-node --lib --tests -- -D warnings exits 0
+CHECK ok   clippy checked postfiat-network (touched PR files force a re-check)
+CHECK ok   clippy checked postfiat-node (touched PR files force a re-check)
+
+## build head/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build head/network-lib: rc=0 wall=223s compiled=74
+CHECK ok   head/network-lib test binary built
+CHECK ok   head/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   head/network-lib test binary copied
+
+## build head/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build head/node-lib: rc=0 wall=1396s compiled=260
+CHECK ok   head/node-lib test binary built
+CHECK ok   head/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   head/node-lib test binary copied
+
+## build head/blocks: cargo test -p postfiat-node --test cobalt_v2_blocks --locked --offline --no-run
+build head/blocks: rc=0 wall=414s compiled=2
+CHECK ok   head/blocks test binary built
+CHECK ok   head/blocks build compiled postfiat-node (not served stale)
+CHECK ok   head/blocks test binary copied
+
+## build head/sixproc: cargo test -p postfiat-node --test cobalt_v2_six_process --locked --offline --no-run
+build head/sixproc: rc=0 wall=422s compiled=2
+CHECK ok   head/sixproc test binary built
+CHECK ok   head/sixproc build compiled postfiat-node (not served stale)
+CHECK ok   head/sixproc test binary copied
+
+## build base/network-lib: cargo test -p postfiat-network --lib --locked --offline --no-run
+build base/network-lib: rc=0 wall=12s compiled=1
+CHECK ok   base/network-lib test binary built
+CHECK ok   base/network-lib build compiled postfiat-network (not served stale)
+CHECK ok   base/network-lib test binary copied
+
+## build base/node-lib: cargo test -p postfiat-node --lib --locked --offline --no-run
+build base/node-lib: rc=0 wall=421s compiled=2
+CHECK ok   base/node-lib test binary built
+CHECK ok   base/node-lib build compiled postfiat-node (not served stale)
+CHECK ok   base/node-lib test binary copied
+
+## build base/blocks: cargo test -p postfiat-node --test cobalt_v2_blocks --locked --offline --no-run
+build base/blocks: rc=0 wall=417s compiled=2
+CHECK ok   base/blocks test binary built
+CHECK ok   base/blocks build compiled postfiat-node (not served stale)
+CHECK ok   base/blocks test binary copied
+
+## build base/sixproc: cargo test -p postfiat-node --test cobalt_v2_six_process --locked --offline --no-run
+build base/sixproc: rc=0 wall=327s compiled=2
+CHECK ok   base/sixproc test binary built
+CHECK ok   base/sixproc build compiled postfiat-node (not served stale)
+CHECK ok   base/sixproc test binary copied
+
+## 4. test binaries list the expected tests
+  head-network-lib lists 51 tests under 'cobalt_v2::'
+CHECK ok   head-network-lib is a test binary with tests under 'cobalt_v2::'
+  base-network-lib lists 49 tests under 'cobalt_v2::'
+CHECK ok   base-network-lib is a test binary with tests under 'cobalt_v2::'
+  head-node-lib lists 49 tests under 'cobalt_v2_runtime::'
+CHECK ok   head-node-lib is a test binary with tests under 'cobalt_v2_runtime::'
+  base-node-lib lists 48 tests under 'cobalt_v2_runtime::'
+CHECK ok   base-node-lib is a test binary with tests under 'cobalt_v2_runtime::'
+  head-blocks lists 17 tests under ''
+CHECK ok   head-blocks is a test binary with tests under ''
+  base-blocks lists 17 tests under ''
+CHECK ok   base-blocks is a test binary with tests under ''
+  head-sixproc lists 7 tests under ''
+CHECK ok   head-sixproc is a test binary with tests under ''
+  base-sixproc lists 7 tests under ''
+CHECK ok   base-sixproc is a test binary with tests under ''
+
+## 5. binary hashes
+  e47650a0f8ba2b818b214ac1e1a16fad69d366f95e13a6e8409bff912abe8fc6  ./base-blocks
+  ef9c9e554b9ed0e5a3042e7a2dac861f4d2f3375550398f7b91a7dff148149e2  ./base-network-lib
+  bc1dfbbaa15b2ae0aacf21fdd4ec182ed07b4b34f4302579650c6f61ff470fa8  ./base-node-lib
+  687d3dc8e064c38d59d496dead596e68d10a60627f5d55b67872d270cfdc1845  ./base-sixproc
+  0566dd7863abd256f4b7aa446fc5d6313f592ea89d4c16c8708c74ea400fcba9  ./head-blocks
+  6c75e290e411f3a63b3eb91accfad1735767b18bc7044c7d4379f80c070a348c  ./head-network-lib
+  627724fbbd5cecd4b591f4bc9ae70bab689392f6343eb7def1e830ea6ae2a854  ./head-node-lib
+  c08b2fa520c4eda91ca64b6c4ade1ea9b38b4a3d8cf3866b3c563b9acd93461a  ./head-sixproc
+CHECK ok   base and head network-lib binaries differ
+CHECK ok   base and head node-lib binaries differ
+CHECK ok   base and head blocks binaries differ
+CHECK ok   base and head sixproc binaries differ
+
+RESULT fails=0

@@ -1,0 +1,39 @@
+# task_d96d recorded run - code pin 333b6fded6e32cc55b227bdbf714f479c0c74736 (darkmatter-sudo/pft-ledger-stats reviews/pr955) - start 2026-12-31T02:09:11Z
+$ bash reviews/pr955/claims.sh <l1v2>
+pr955 claim audit - 2026-12-31T02:09:11Z
+head 74d2ef0ad8854d3b5b589220584cdf6eba72ba2e base acb8932a90c9736eb0ddf322a4538c7ee5c22747
+claims.tsv sha256 b5e9cab0a18870a5c434075124db352ed9f50b9cf758dd977519136cdbfa9c01
+CHECK ok   C01 network/src/cobalt_v2.rs:121 | PeerChargeConfig default drop_threshold_per_coin_key 8
+CHECK ok   C02 network/src/cobalt_v2.rs:122 | PeerChargeConfig default decay_per_sec_per_coin_key 2
+CHECK ok   C03 network/src/cobalt_v2.rs:119 | base burst 512 (ratio 512/128 = 4 s)
+CHECK ok   C04 network/src/cobalt_v2.rs:120 | base decay 128/s
+CHECK ok   C05 network/src/cobalt_v2.rs:138 | PeerChargeConfig::for_coin_keys(active_coin_keys)
+CHECK ok   C06 network/src/cobalt_v2.rs:140 | extra = K.saturating_sub(1)
+CHECK ok   C07 network/src/cobalt_v2.rs:141 | explicit drop_threshold == 0 override preserved
+CHECK ok   C08 network/src/cobalt_v2.rs:151 | explicit decay_per_sec == 0 override preserved
+CHECK ok   C09 network/src/cobalt_v2.rs:146 | scaled threshold capped at u64::MAX - 1 when base < u64::MAX
+CHECK ok   C10 network/src/cobalt_v2.rs:163 | strictly fatal weight (weight > base threshold) detected
+CHECK ok   C11 network/src/cobalt_v2.rs:164 | fatal weight raised to scaled threshold + 1, non-fatal untouched
+CHECK ok   C12 network/src/cobalt_v2.rs:194 | PeerChargeTracker shares decay_to(now_ms)
+CHECK ok   C13 network/src/cobalt_v2.rs:205 | update_config(config, now_ms) added
+CHECK ok   C14 network/src/cobalt_v2.rs:575 | CobaltV2Transport::set_active_coin_keys(k)
+CHECK ok   C15 network/src/cobalt_v2.rs:564 | CobaltV2Transport::active_coin_keys()
+CHECK ok   C16 network/src/cobalt_v2.rs:568 | CobaltV2Transport::effective_charges()
+CHECK ok   C17 network/src/cobalt_v2.rs:576 | clamp 0 -> 1
+CHECK ok   C18 network/src/cobalt_v2.rs:577 | no-op on unchanged K
+CHECK ok   C19 network/src/cobalt_v2.rs:585 | live peer.charges updated
+CHECK ok   C20 network/src/cobalt_v2.rs:586 | live peer.member_answers updated
+CHECK ok   C21 network/src/cobalt_v2.rs:589 | remembered stranger_charges updated
+CHECK ok   C22 network/src/cobalt_v2.rs:870 | inbound stranger restore during authenticate rescaled
+CHECK ok   C23 node/src/cobalt_v2_runtime.rs:572 | runtime open_inner syncs K (fresh start and restart)
+CHECK ok   C24 node/src/cobalt_v2_runtime.rs:682 | runtime commit syncs K after every committed transition
+CHECK ok   C25 node/src/cobalt_v2_runtime.rs:4854 | new runtime test
+CHECK ok   C26 network/src/cobalt_v2/tests.rs:2393 | new network test 1
+CHECK ok   C27 network/src/cobalt_v2/tests.rs:2522 | new network test 2
+CHECK ok   C28 node/tests/cobalt_v2_six_process.rs:814 | cobalt_v2_six_process.rs:814 custom fatal bad_signature
+CHECK ok   C29 git diff base..head -- Cargo.lock Cargo.toml crates/network/Cargo.toml crates/node/Cargo.toml is empty | zero Cargo.toml / Cargo.lock edits
+CHECK ok   C30 git diff base..head -- crates/node/tests/cobalt_v2_six_process.rs crates/node/tests is empty | six-process and node integration tests unchanged by the PR
+UNSUPPORTED C31 | pre-push GO from Kimi, GLM-5.4 and Hostile Neon (no public artifact)
+claims ok=30 unsupported=1
+RESULT fails=0
+(exit 0)
