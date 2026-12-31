@@ -1,0 +1,398 @@
+pr968 benchmark claim re-derivation run - 2026-12-31T15:00:16Z
+card head 53d416a4fa0d93cac61e2514d16862aac6445642 base e066ca43528ac9e77a64a7e3576026af0212b0f9
+host: Python 3.10.12 | pytest 9.1.1 | git version 2.34.1
+bundle: 5b7b0cd5612e81c5a91cf24795419630e8b1ed040399d5b909cc11754936d7b2  pins.sh
+bundle: 71c074cab14ca2d02cbe91b0d7a37989a7565908d773e423d4ff719e41eb6917  rederive.py
+bundle: 016abcf5b7ca5170e7dd9a9ded59bcac3fadf5224c06b63d6173c60ec10f5b8f  tests/test_pr968.py
+bundle: a8ec1dc8265f5ce8c06c247210fc0b1aa6a82d96989e159ee1c8813d94f8e0cf  data/pr968-body.md
+bundle: fc8f5cbc75e55eeb950317c9b669ea40ab4a0bf1a0067ff25f09edfe3068b332  data/pr968-body.meta
+
+## 1. pins (pins.sh)
+$ bash <bundle>/pins.sh <l1v2>
+pr968 pins - 2026-12-31T15:00:17Z
+card pins: head 53d416a4fa0d93cac61e2514d16862aac6445642 base e066ca43528ac9e77a64a7e3576026af0212b0f9
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/heads/main refs/pull/968/head
+e85df0bfe8e51b722b826aa8301ed566155f5b15	refs/heads/main
+53d416a4fa0d93cac61e2514d16862aac6445642	refs/pull/968/head
+CHECK ok   ls-remote returned PR head and main
+CHECK ok   both card pins fetched
+live PR head == card head
+$ git merge-base HEAD BASE
+e066ca43528ac9e77a64a7e3576026af0212b0f9
+CHECK ok   merge base == card base
+$ git log --format='%H %P %s' BASE..HEAD
+53d416a4fa0d93cac61e2514d16862aac6445642 86f1ba288f621684ef878005a7072c38ffff797f docs(evidence): fix binary/decimal units and absolute COBALT_LOAD_OUT_DIR
+86f1ba288f621684ef878005a7072c38ffff797f e066ca43528ac9e77a64a7e3576026af0212b0f9 docs(evidence): merged-main (e066ca43) real-ext4 Cobalt v2 before/after benchmark
+commits in BASE..HEAD: 2
+$ git diff --stat BASE HEAD
+ .../fault_max_flood_confirmed_20tps.json           | 221 +++++++++++++++++++++
+ .../full_pruned_100_amend_20tps.json               | 221 +++++++++++++++++++++
+ .../full_pruned_50_amend_20tps.json                | 221 +++++++++++++++++++++
+ .../off_20tps.json                                 | 221 +++++++++++++++++++++
+ .../evidence/cobalt-v2-main-e066ca43-2026-12-31.md |  82 ++++++++
+ 5 files changed, 966 insertions(+)
+CHECK ok   diffstat = 5 files +966 -0 ( 5 files changed, 966 insertions(+))
+$ sha256 of the 4 after-run JSON files at the head pin (git show HEAD:path | sha256sum)
+2ea9a89a3dcca27902885bef047c4f31a52847466d409338051e966a125eeff4  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/off_20tps.json
+dc0beb6ee377413333abc99cd66e409f09ca8e30c88441c0a95aa6ff951c043d  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/full_pruned_50_amend_20tps.json
+a743965796986c8829b734dd7bfe483c39f84c6957717a6666b3469e70b1a2f7  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/full_pruned_100_amend_20tps.json
+da45afffe30591d3e59a359a2c728d19cd0f7c4bd1648b53fde4c9ee5a87ebc2  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/fault_max_flood_confirmed_20tps.json
+CHECK ok   4 after-run JSON files are PR files (4)
+CHECK ok   evidence document docs/evidence/cobalt-v2-main-e066ca43-2026-12-31.md is a PR file
+c4a241534f465861f416b96a2ca06e114ac8f2d82624de8f1ceae5c98f034da9  docs/evidence/cobalt-v2-main-e066ca43-2026-12-31.md
+$ sha256 of the 4 before-run JSON files at the base pin, and at the head (must be identical)
+73f7dfe2b2daec67cd7ddea53ae361870f6d40be55779eadf812cf85579dc9cb  benchmarks/cobalt-v2-load-2026-12-30/off_20tps.json (base)
+73f7dfe2b2daec67cd7ddea53ae361870f6d40be55779eadf812cf85579dc9cb  benchmarks/cobalt-v2-load-2026-12-30/off_20tps.json (head)
+49f29636152e8077d9764f30a11ec4d3e7c7aa41f2f9a479908708bedf8c42df  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_amend_20tps.json (base)
+49f29636152e8077d9764f30a11ec4d3e7c7aa41f2f9a479908708bedf8c42df  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_amend_20tps.json (head)
+75ef6ec88dafc76ea98e5daf678676c0320e207547c16e97bff49e8f01424cf3  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_100_amend_20tps.json (base)
+75ef6ec88dafc76ea98e5daf678676c0320e207547c16e97bff49e8f01424cf3  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_100_amend_20tps.json (head)
+c67d4300d5b37045bc7438b99184d1d85c8fbbef8f983fcd19410bdf678affb0  benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_confirmed_20tps.json (base)
+c67d4300d5b37045bc7438b99184d1d85c8fbbef8f983fcd19410bdf678affb0  benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_confirmed_20tps.json (head)
+CHECK ok   4/4 before-run JSON files byte-identical at base and head (4)
+CHECK ok   the PR changes no file in benchmarks/cobalt-v2-load-2026-12-30/ (0)
+$ git log -1 --format='%H %s' BASE -- benchmarks/cobalt-v2-load-2026-12-30/
+8287d3884db6763f35c2c62394a06934049b47aa cobalt v2: reproducible 6-process load benchmark harness and Issue #925 Item #2 evidence (#960)
+$ main drift since base: git diff --name-only BASE MAIN
+main e85df0bfe8e51b722b826aa8301ed566155f5b15; files changed on main since base: 2
+PR files also changed on main since base: none
+baseline files changed on main since base: 0
+$ gh pr view 968 state/reviews/comments
+state=OPEN author=secondfmaster head=53d416a4fa0d93cac61e2514d16862aac6445642 reviews=0 comments=0
+
+RESULT fails=0
+CHECK ok   pins.sh exit 0 (rc=0)
+
+## 2. export the inputs from the pins (after JSON + document at head, before JSON + wire.rs at base)
+2ea9a89a3dcca27902885bef047c4f31a52847466d409338051e966a125eeff4  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/off_20tps.json @ 53d416a4
+CHECK ok   off_20tps.json @ 53d416a4 sha256 = pinned
+73f7dfe2b2daec67cd7ddea53ae361870f6d40be55779eadf812cf85579dc9cb  benchmarks/cobalt-v2-load-2026-12-30/off_20tps.json @ e066ca43
+CHECK ok   off_20tps.json @ e066ca43 sha256 = pinned
+dc0beb6ee377413333abc99cd66e409f09ca8e30c88441c0a95aa6ff951c043d  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/full_pruned_50_amend_20tps.json @ 53d416a4
+CHECK ok   full_pruned_50_amend_20tps.json @ 53d416a4 sha256 = pinned
+49f29636152e8077d9764f30a11ec4d3e7c7aa41f2f9a479908708bedf8c42df  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_50_amend_20tps.json @ e066ca43
+CHECK ok   full_pruned_50_amend_20tps.json @ e066ca43 sha256 = pinned
+a743965796986c8829b734dd7bfe483c39f84c6957717a6666b3469e70b1a2f7  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/full_pruned_100_amend_20tps.json @ 53d416a4
+CHECK ok   full_pruned_100_amend_20tps.json @ 53d416a4 sha256 = pinned
+75ef6ec88dafc76ea98e5daf678676c0320e207547c16e97bff49e8f01424cf3  benchmarks/cobalt-v2-load-2026-12-30/full_pruned_100_amend_20tps.json @ e066ca43
+CHECK ok   full_pruned_100_amend_20tps.json @ e066ca43 sha256 = pinned
+da45afffe30591d3e59a359a2c728d19cd0f7c4bd1648b53fde4c9ee5a87ebc2  benchmarks/cobalt-v2-main-e066ca43-2026-12-31/fault_max_flood_confirmed_20tps.json @ 53d416a4
+CHECK ok   fault_max_flood_confirmed_20tps.json @ 53d416a4 sha256 = pinned
+c67d4300d5b37045bc7438b99184d1d85c8fbbef8f983fcd19410bdf678affb0  benchmarks/cobalt-v2-load-2026-12-30/fault_max_flood_confirmed_20tps.json @ e066ca43
+CHECK ok   fault_max_flood_confirmed_20tps.json @ e066ca43 sha256 = pinned
+CHECK ok   8 JSON inputs exported (8): off_20tps full_pruned_50_amend_20tps full_pruned_100_amend_20tps fault_max_flood_confirmed_20tps
+c4a241534f465861f416b96a2ca06e114ac8f2d82624de8f1ceae5c98f034da9  docs/evidence/cobalt-v2-main-e066ca43-2026-12-31.md @ 53d416a4
+CHECK ok   cobalt-v2-main-e066ca43-2026-12-31.md @ 53d416a4 sha256 = pinned
+a31b274ff395033a43e8f13c553d0a6b68874ec569083fcba3d2113dc6c93a70  crates/consensus_cobalt/src/v2/wire.rs @ e066ca43
+CHECK ok   wire.rs @ e066ca43 sha256 = pinned
+24:pub const MAX_CHECK_BYTES: usize = 4_795 + 56 * (u16::MAX as usize);
+CHECK ok   data/pr968-body.md sha256 = data/pr968-body.meta (a8ec1dc8265f5ce8c06c247210fc0b1aa6a82d96989e159ee1c8813d94f8e0cf)
+updated_at: 2026-12-31T13:36:17Z
+head: 53d416a4fa0d93cac61e2514d16862aac6445642
+
+## 3. claim table (rederive.py claims)
+$ python3 -I -B <bundle>/rederive.py claims <scratch>/after <scratch>/before <scratch>/doc.md <bundle>/data/pr968-body.md <scratch>/wire.rs <scratch>/claims.tsv
+input A:off_20tps commit=e066ca43 scenario=off_20tps
+input A:full_pruned_50_amend_20tps commit=e066ca43 scenario=full_pruned_50_amend_20tps
+input A:full_pruned_100_amend_20tps commit=e066ca43 scenario=full_pruned_100_amend_20tps
+input A:fault_max_flood_confirmed_20tps commit=e066ca43 scenario=fault_max_flood_confirmed_20tps
+input B:off_20tps commit=82ada8a9 scenario=off_20tps
+input B:full_pruned_50_amend_20tps commit=82ada8a9 scenario=full_pruned_50_amend_20tps
+input B:full_pruned_100_amend_20tps commit=82ada8a9 scenario=full_pruned_100_amend_20tps
+input B:fault_max_flood_confirmed_20tps commit=82ada8a9 scenario=fault_max_flood_confirmed_20tps
+claim rows: 689; numbers on non-code lines marked not-a-claim (identifiers/units): 13
+COUNTS doc  total=592 MATCH=539 MISMATCH=1 UNVERIFIABLE=52
+COUNTS body total=97 MATCH=95 MISMATCH=0 UNVERIFIABLE=2
+COUNTS all  total=689 MATCH=634 MISMATCH=1 UNVERIFIABLE=54
+
+MISMATCH rows (id source:line | item | printed | derived | JSON path | note):
+  C585 doc:82 | B fault_max_flood_confirmed_20tps cobalt_cpu_s min | 100 | 101 | B:fault_max_flood_confirmed_20tps.honest.cobalt_cpu_ms min /1000 | off by 1 unit(s) of the last printed digit (exact 101.01)
+
+UNVERIFIABLE rows (id source:line | item | printed | derived | JSON path | note):
+  C366 doc:8 | not in the data | 1 thread/core | - | - | host fact, not in the JSON
+  C367 doc:8 | not in the data | 7.0.0-44 | - | - | host kernel, not in the JSON
+  C370 doc:8 | not in the data | 30 GiB | - | - | host fact, not in the JSON
+  C371 doc:9 | not in the data | 338G total, 99G available | - | - | host disk facts, not in the JSON
+  C372 doc:9 | not in the data | mode 0700 | - | - | directory mode, not in the JSON
+  C376 doc:11 | not in the data | t = 15 s and t = 75 s | - | - | schedule times, not in the JSON
+  C378 doc:11 | not in the data | 32 client threads | - | - | harness parameter, not in the JSON
+  C379 doc:11 | not in the data | 1 amendment/min | - | - | schedule rate (cobalt_mode OnAmendPerMin is a name, not a number)
+  C380 doc:11 | not in the data | 120 pre-funded | - | - | harness parameter (sender count), not in the JSON
+  C388 doc:15 | not in the data | blasts 4 validly signed | - | - | per-burst CHECK count (harness), not in the JSON; flood_frames_sent is the total
+  C389 doc:28 | not in the data | 2026-12-31T12:49:30Z | - | - | timestamp, not in the JSON
+  C390 doc:29 | prediction: finalized | 2,500 | - | - | pre-run prediction; measured 2500.00
+  C391 doc:29 | prediction: offered | 2,500 | - | - | pre-run prediction; measured 2500.00
+  C392 doc:29 | prediction: refused | 0 | - | - | pre-run prediction; measured 0.00
+  C393 doc:29 | prediction: blocks lo | 500 | - | - | pre-run prediction; measured 400.00
+  C394 doc:29 | prediction: blocks hi | 560 | - | - | pre-run prediction; measured 400.00
+  C395 doc:29 | prediction: p50 lo | 520 | - | - | pre-run prediction; measured 820.08
+  C396 doc:29 | prediction: p50 hi | 620 | - | - | pre-run prediction; measured 820.08
+  C397 doc:29 | prediction: p95 lo | 2,200 | - | - | pre-run prediction; measured 3318.57
+  C398 doc:29 | prediction: p95 hi | 3,000 | - | - | pre-run prediction; measured 3318.57
+  C399 doc:29 | prediction: honest CPU lo | 85 | - | - | pre-run prediction; measured 83.23
+  C400 doc:29 | prediction: honest CPU hi | 100 | - | - | pre-run prediction; measured 86.29
+  C403 doc:30 | prediction: new | 2 | - | - | pre-run prediction; measured 2.00
+  C404 doc:30 | prediction: scheduled | 2 | - | - | pre-run prediction; measured 2.00
+  C408 doc:30 | prediction: p50 delta | +10 | - | - | pre-run prediction; measured 7.79
+  C409 doc:30 | prediction: p95 delta | +20 | - | - | pre-run prediction; measured -0.39
+  C410 doc:30 | prediction: ratified total | 52 | - | - | pre-run prediction; measured 52.00
+  C411 doc:30 | prediction: before new | 0 | - | - | pre-run prediction; measured 0.00
+  C412 doc:30 | prediction: before scheduled | 2 | - | - | pre-run prediction; measured 2.00
+  C413 doc:30 | prediction: tracking % | 100 | - | - | pre-run prediction; measured 100.00
+  C414 doc:30 | prediction: cobalt CPU lo | 10 | - | - | pre-run prediction; measured 3.83
+  C415 doc:30 | prediction: cobalt CPU hi | 25 | - | - | pre-run prediction; measured 4.30
+  C416 doc:30 | prediction: speed-up | 6 | - | - | pre-run prediction; measured 35.01
+  C419 doc:31 | prediction: new | 2 | - | - | pre-run prediction; measured 2.00
+  C420 doc:31 | prediction: scheduled | 2 | - | - | pre-run prediction; measured 2.00
+  C423 doc:31 | prediction: p50 delta | +12 | - | - | pre-run prediction; measured 8.75
+  C424 doc:31 | prediction: p95 delta | +20 | - | - | pre-run prediction; measured -1.86
+  C425 doc:31 | prediction: ratified total | 102 | - | - | pre-run prediction; measured 102.00
+  C426 doc:31 | prediction: before new | 0 | - | - | pre-run prediction; measured 0.00
+  C427 doc:31 | prediction: before scheduled | 2 | - | - | pre-run prediction; measured 2.00
+  C428 doc:31 | prediction: write ratio 100/50 (honest mean) | 2 | - | - | pre-run prediction; measured 1.47
+  C429 doc:31 | prediction: 50 slots | 50 | - | - | pre-run prediction; measured 50.00
+  C430 doc:31 | prediction: tracking % | 100 | - | - | pre-run prediction; measured 100.00
+  C431 doc:31 | prediction: cobalt CPU lo | 12 | - | - | pre-run prediction; measured 5.42
+  C432 doc:31 | prediction: cobalt CPU hi | 30 | - | - | pre-run prediction; measured 6.13
+  C433 doc:31 | prediction: speed-up | 8 | - | - | pre-run prediction; measured 39.35
+  C437 doc:32 | not in the data | (4 confirmed 3.50 MiB CHECKs) | - | - | per-burst CHECK count and size class (harness); 3.50 MiB = MAX_CHECK_BYTES, checked on doc line 15
+  C438 doc:32 | prediction: cobalt CPU lo | 15 | - | - | pre-run prediction; measured 9.12
+  C439 doc:32 | prediction: cobalt CPU hi | 45 | - | - | pre-run prediction; measured 10.41
+  C440 doc:32 | prediction: new amendments | 2 | - | - | pre-run prediction; measured 0.00
+  C441 doc:32 | prediction: scheduled | 2 | - | - | pre-run prediction; measured 2.00
+  C549 doc:42 | not in the data | valid CHECKs up to 2 minutes ahead | - | - | protocol rule (code), not in the JSON
+  C687 body:20 | not in the data | 2026-12-31T12:49:30Z | - | - | timestamp, not in the JSON
+  C688 body:21 | not in the data | test_validator_doctor_invocations=ok failures=0 | - | - | a separate script run, not part of the benchmark JSON
+
+RESULT fails=0
+CHECK ok   rederive.py claims exit 0 (rc=0)
+CHECK ok   rederive.py printed the all-sources COUNTS line
+claims.tsv: 689 rows, sha256 414b1ce8e6675fc55def55bb69efc2554642804fbe6a1c1e7aff591035025fd7
+classes counted from claims.tsv column 9 (all / doc / body):
+  all  MATCH 634
+  all  MISMATCH 1
+  all  UNVERIFIABLE 54
+  body MATCH 95
+  body UNVERIFIABLE 2
+  doc MATCH 539
+  doc MISMATCH 1
+  doc UNVERIFIABLE 52
+CHECK ok   every MISMATCH row has a line number, a JSON path and a note (0 without)
+CHECK ok   every UNVERIFIABLE row says why (0 without)
+CHECK ok   re-derived claims.tsv is byte-identical to the committed claims.tsv
+
+## 4. controls (rederive.py controls): altered JSON, wrong figures, verdict edits, classifier
+$ python3 -I -B <bundle>/rederive.py controls <scratch>/after <scratch>/before <scratch>/doc.md <bundle>/data/pr968-body.md <scratch>/wire.rs
+CHECK ok   control A C001 doc:49 offered <- B:off_20tps.offered x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C002 doc:49 accepted <- B:off_20tps.accepted x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C004 doc:49 finalized <- B:off_20tps.finalized x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C005 doc:49 achieved_final_tps <- B:off_20tps.achieved_final_tps x1.37+1: MATCH -> MISMATCH (derived 19.80 -> 28.13)
+CHECK ok   control A C006 doc:49 blocks <- B:off_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 550 -> 755)
+CHECK ok   control A C008 doc:49 finality_p50_ms <- B:off_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 537.9 -> 738.0)
+CHECK ok   control A C009 doc:49 finality_p95_ms <- B:off_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 2664.6 -> 3651.4)
+CHECK ok   control A C015 doc:49 rss_MiB min <- B:off_20tps.rss_kb_total x1.37+1: MATCH -> MISMATCH (derived 238 -> 326)
+CHECK ok   control A C016 doc:49 rss_MiB max <- B:off_20tps.rss_kb_total x1.37+1: MATCH -> MISMATCH (derived 266 -> 364)
+CHECK ok   control A C019 doc:50 offered <- A:off_20tps.offered x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C020 doc:50 accepted <- A:off_20tps.accepted x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C022 doc:50 finalized <- A:off_20tps.finalized x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C023 doc:50 achieved_final_tps <- A:off_20tps.achieved_final_tps x1.37+1: MATCH -> MISMATCH (derived 19.54 -> 27.78)
+CHECK ok   control A C024 doc:50 blocks <- A:off_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 400 -> 549)
+CHECK ok   control A C026 doc:50 finality_p50_ms <- A:off_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 820.1 -> 1124.5)
+CHECK ok   control A C027 doc:50 finality_p95_ms <- A:off_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 3318.6 -> 4547.4)
+CHECK ok   control A C033 doc:50 rss_MiB min <- A:off_20tps.rss_kb_total x1.37+1: MATCH -> MISMATCH (derived 243 -> 333)
+CHECK ok   control A C034 doc:50 rss_MiB max <- A:off_20tps.rss_kb_total x1.37+1: MATCH -> MISMATCH (derived 266 -> 364)
+CHECK ok   control A C043 doc:51 cobalt_blocks (single) <- B:full_pruned_50_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 421 -> 578)
+CHECK ok   control A C046 doc:51 slowdown p50 % <- B:full_pruned_50_amend_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 8.0 -> 48.2)
+CHECK ok   control A C047 doc:51 slowdown p95 % <- B:full_pruned_50_amend_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 2.9 -> 41.1)
+CHECK ok   control A C048 doc:51 cobalt_cpu_s min <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 150.6 -> 206.3)
+CHECK ok   control A C049 doc:51 cobalt_cpu_s max <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 151.9 -> 208.1)
+CHECK ok   control A C052 doc:51 snapshot_KiB min <- B:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4283 -> 5867)
+CHECK ok   control A C053 doc:51 snapshot_KiB max <- B:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4422 -> 6058)
+CHECK ok   control A C057 doc:51 ratified (honest min) <- B:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 50 -> 70)
+CHECK ok   control A C065 doc:52 cobalt_blocks (single) <- A:full_pruned_50_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 375 -> 515)
+CHECK ok   control A C068 doc:52 slowdown p50 % <- A:full_pruned_50_amend_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 7.8 -> 47.8)
+CHECK ok   control A C069 doc:52 slowdown p95 % <- A:full_pruned_50_amend_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived -0.4 -> 36.5)
+CHECK ok   control A C070 doc:52 cobalt_cpu_s min <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 3.8 -> 5.2)
+CHECK ok   control A C071 doc:52 cobalt_cpu_s max <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 4.3 -> 5.9)
+CHECK ok   control A C072 doc:52 speedup min x <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 35 -> 48)
+CHECK ok   control A C073 doc:52 speedup max x <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 40 -> 54)
+CHECK ok   control A C074 doc:52 cobalt_write_MB min <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 449.4 -> 615.7)
+CHECK ok   control A C075 doc:52 cobalt_write_MB max <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 694.8 -> 951.8)
+CHECK ok   control A C076 doc:52 cobalt_tcp_MB min <- A:full_pruned_50_amend_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 5.77 -> 7.91)
+CHECK ok   control A C077 doc:52 cobalt_tcp_MB max <- A:full_pruned_50_amend_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 6.55 -> 8.98)
+CHECK ok   control A C078 doc:52 snapshot_KiB min <- A:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4443 -> 6086)
+CHECK ok   control A C079 doc:52 snapshot_KiB max <- A:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4447 -> 6093)
+CHECK ok   control A C082 doc:52 listed (honest min) <- A:full_pruned_50_amend_20tps.cobalt_amendments_listed x1.37+1: MATCH -> MISMATCH (derived 2 -> 4)
+CHECK ok   control A C083 doc:52 ratified (honest min) <- A:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 52 -> 72)
+CHECK ok   control A C139 doc:55 cobalt_blocks min <- B:fault_max_flood_confirmed_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 499 -> 685)
+CHECK ok   control A C140 doc:55 cobalt_blocks max <- B:fault_max_flood_confirmed_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 542 -> 744)
+CHECK ok   control A C182 doc:61 validator-0 chain_cpu_s <- A:full_pruned_50_amend_20tps.chain_cpu_ms[0] x1.37+1: MATCH -> MISMATCH (derived 83.2 -> 113.9)
+CHECK ok   control A C183 doc:61 validator-0 cobalt_cpu_s <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms[0] x1.37+1: MATCH -> MISMATCH (derived 4.3 -> 5.9)
+CHECK ok   control A C184 doc:61 validator-0 cobalt_blocks <- A:full_pruned_50_amend_20tps.cobalt_blocks_committed[0] x1.37+1: MATCH -> MISMATCH (derived 375 -> 515)
+CHECK ok   control A C185 doc:61 validator-0 cobalt_write_MB <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes[0] x1.37+1: MATCH -> MISMATCH (derived 508.0 -> 696.0)
+CHECK ok   control A C186 doc:61 validator-0 cobalt_tcp_MB <- A:full_pruned_50_amend_20tps.tcp_bytes_sent_cobalt[0] x1.37+1: MATCH -> MISMATCH (derived 6.09 -> 8.35)
+CHECK ok   control A C187 doc:61 validator-0 wire_KiB <- A:full_pruned_50_amend_20tps.cobalt_committed_wire_bytes[0] x1.37+1: MATCH -> MISMATCH (derived 1089.0 -> 1491.9)
+CHECK ok   control A C188 doc:61 validator-0 snapshot_KiB <- A:full_pruned_50_amend_20tps.cobalt_snapshot_bytes[0] x1.37+1: MATCH -> MISMATCH (derived 4447 -> 6093)
+CHECK ok   control A C189 doc:61 validator-0 rss_MiB <- A:full_pruned_50_amend_20tps.rss_kb_total[0] x1.37+1: MATCH -> MISMATCH (derived 318 -> 436)
+CHECK ok   control A C190 doc:61 validator-0 listed <- A:full_pruned_50_amend_20tps.cobalt_amendments_listed[0] x1.37+1: MATCH -> MISMATCH (derived 2 -> 4)
+CHECK ok   control A C191 doc:61 validator-0 ratified <- A:full_pruned_50_amend_20tps.cobalt_ratified_slots[0] x1.37+1: MATCH -> MISMATCH (derived 52 -> 72)
+CHECK ok   control A C362 doc:78 validator-5 flood_frames <- A:fault_max_flood_confirmed_20tps.flood_frames_sent[5] x1.37+1: MATCH -> MISMATCH (derived 1250 -> 1714)
+CHECK ok   control A C363 doc:78 validator-5 flood_MiB <- A:fault_max_flood_confirmed_20tps.flood_bytes_sent[5] x1.37+1: MATCH -> MISMATCH (derived 4380.6 -> 6001.5)
+CHECK ok   control A C364 doc:78 validator-5 flood_MB <- A:fault_max_flood_confirmed_20tps.flood_bytes_sent[5] x1.37+1: MATCH -> MISMATCH (derived 4593.4 -> 6293.0)
+CHECK ok   control A C365 doc:78 validator-5 flood_reconnects <- A:fault_max_flood_confirmed_20tps.flood_reconnects[5] x1.37+1: MATCH -> MISMATCH (derived 53 -> 74)
+CHECK ok   control A C382 doc:13 prepop_pruned_slots <- A:full_pruned_50_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 50 -> 70)
+CHECK ok   control A C383 doc:13 prepop snapshot MB <- A:full_pruned_50_amend_20tps.prepop_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4.35 -> 5.96)
+CHECK ok   control A C401 doc:30 50 slots <- A:full_pruned_50_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 50 -> 70)
+CHECK ok   control A C402 doc:30 B end snapshot MiB (honest max) <- B:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4.3 -> 5.9)
+CHECK ok   control A C405 doc:30 B full_pruned_50_amend_20tps cobalt_cpu_s min <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 150.6 -> 206.3)
+CHECK ok   control A C406 doc:30 B full_pruned_50_amend_20tps cobalt_cpu_s max <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 151.9 -> 208.1)
+CHECK ok   control A C417 doc:31 100 slots <- A:full_pruned_100_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 100 -> 138)
+CHECK ok   control A C421 doc:31 B full_pruned_100_amend_20tps cobalt_cpu_s min <- B:full_pruned_100_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 241.1 -> 330.4)
+CHECK ok   control A C422 doc:31 B full_pruned_100_amend_20tps cobalt_cpu_s max <- B:full_pruned_100_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 242.3 -> 331.9)
+CHECK ok   control A C435 doc:32 B fault_max_flood_confirmed_20tps cobalt_cpu_s min <- B:fault_max_flood_confirmed_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 101.0 -> 138.4)
+CHECK ok   control A C436 doc:32 B fault_max_flood_confirmed_20tps cobalt_cpu_s max <- B:fault_max_flood_confirmed_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 225.1 -> 308.4)
+CHECK ok   control A C442 doc:35 A 50 slots <- A:full_pruned_50_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 50 -> 70)
+CHECK ok   control A C443 doc:35 A 100 slots <- A:full_pruned_100_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 100 -> 138)
+CHECK ok   control A C447 doc:36 A full_pruned_100_amend_20tps cobalt_cpu_s min <- A:full_pruned_100_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 5.4 -> 7.4)
+CHECK ok   control A C448 doc:36 A full_pruned_100_amend_20tps cobalt_cpu_s max <- A:full_pruned_100_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 6.1 -> 8.4)
+CHECK ok   control A C453 doc:36 A full_pruned_50_amend_20tps cobalt_cpu_s min <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 3.8 -> 5.2)
+CHECK ok   control A C454 doc:36 A full_pruned_50_amend_20tps cobalt_cpu_s max <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 4.3 -> 5.9)
+CHECK ok   control A C459 doc:37 A full_pruned_50_amend_20tps cobalt blocks (honest min) <- A:full_pruned_50_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 375 -> 515)
+CHECK ok   control A C460 doc:37 A full_pruned_50_amend_20tps blocks <- A:full_pruned_50_amend_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 375 -> 515)
+CHECK ok   control A C461 doc:37 B full_pruned_50_amend_20tps cobalt blocks (honest min) <- B:full_pruned_50_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 421 -> 578)
+CHECK ok   control A C462 doc:37 B full_pruned_50_amend_20tps blocks <- B:full_pruned_50_amend_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 540 -> 741)
+CHECK ok   control A C463 doc:37 A full_pruned_100_amend_20tps cobalt blocks (honest min) <- A:full_pruned_100_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 369 -> 507)
+CHECK ok   control A C464 doc:37 A full_pruned_100_amend_20tps blocks <- A:full_pruned_100_amend_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 369 -> 507)
+CHECK ok   control A C465 doc:37 B full_pruned_100_amend_20tps cobalt blocks (honest min) <- B:full_pruned_100_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 341 -> 468)
+CHECK ok   control A C466 doc:37 B full_pruned_100_amend_20tps blocks <- B:full_pruned_100_amend_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 538 -> 738)
+CHECK ok   control A C467 doc:37 A full_pruned_50_amend_20tps new amendments <- A:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 2 -> 22)
+CHECK ok   control A C469 doc:37 A 50 ratified total <- A:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 52 -> 72)
+CHECK ok   control A C470 doc:37 A 100 ratified total <- A:full_pruned_100_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 102 -> 141)
+CHECK ok   control A C474 doc:38 A full_pruned_50_amend_20tps finality p50 delta % <- A:full_pruned_50_amend_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 7.8 -> 47.8)
+CHECK ok   control A C475 doc:38 A full_pruned_50_amend_20tps finality p95 delta % <- A:full_pruned_50_amend_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived -0.4 -> 36.5)
+CHECK ok   control A C476 doc:38 A full_pruned_100_amend_20tps finality p50 delta % <- A:full_pruned_100_amend_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 8.7 -> 49.1)
+CHECK ok   control A C477 doc:38 A full_pruned_100_amend_20tps finality p95 delta % <- A:full_pruned_100_amend_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived -1.9 -> 34.5)
+CHECK ok   control A C478 doc:38 A 50 finalized <- A:full_pruned_50_amend_20tps.finalized x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C479 doc:38 A 50 offered <- A:full_pruned_50_amend_20tps.offered x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C482 doc:38 B off blocks <- B:off_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 550 -> 755)
+CHECK ok   control A C483 doc:38 A off blocks <- A:off_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 400 -> 549)
+CHECK ok   control A C484 doc:38 B off p50 <- B:off_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 537.9 -> 738.0)
+CHECK ok   control A C485 doc:38 B off p95 <- B:off_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 2664.6 -> 3651.4)
+CHECK ok   control A C486 doc:38 A off p50 <- A:off_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 820.1 -> 1124.5)
+CHECK ok   control A C487 doc:38 A off p95 <- A:off_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 3318.6 -> 4547.4)
+CHECK ok   control A C488 doc:39 A full_pruned_100_amend_20tps cobalt_io_write_bytes min MB <- A:full_pruned_100_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 800.5 -> 1096.7)
+CHECK ok   control A C489 doc:39 A full_pruned_100_amend_20tps cobalt_io_write_bytes max MB <- A:full_pruned_100_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 949.1 -> 1300.2)
+CHECK ok   control A C490 doc:39 A full_pruned_100_amend_20tps cobalt_snapshot_bytes min MiB <- A:full_pruned_100_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 8.46 -> 11.59)
+CHECK ok   control A C491 doc:39 A full_pruned_100_amend_20tps cobalt_snapshot_bytes max MiB <- A:full_pruned_100_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 8.48 -> 11.62)
+CHECK ok   control A C492 doc:39 A full_pruned_100_amend_20tps cobalt_snapshot_bytes min MB <- A:full_pruned_100_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 8.87 -> 12.15)
+CHECK ok   control A C493 doc:39 A full_pruned_100_amend_20tps cobalt_snapshot_bytes max MB <- A:full_pruned_100_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 8.89 -> 12.19)
+CHECK ok   control A C495 doc:39 write rate min MB/s (A 50) <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 3.6 -> 4.9)
+CHECK ok   control A C496 doc:39 write rate max MB/s (A 100) <- A:full_pruned_100_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 7.6 -> 10.4)
+CHECK ok   control A C497 doc:39 A full_pruned_50_amend_20tps cobalt_io_write_bytes min MB <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 449.4 -> 615.7)
+CHECK ok   control A C498 doc:39 A full_pruned_50_amend_20tps cobalt_io_write_bytes max MB <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 694.8 -> 951.8)
+CHECK ok   control A C499 doc:39 A 50 snapshot MiB (single) <- A:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4.34 -> -1.00)
+CHECK ok   control A C500 doc:39 A 50 snapshot MB (single) <- A:full_pruned_50_amend_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 4.55 -> -1.00)
+CHECK ok   control A C504 doc:41 B fault_max_flood_confirmed_20tps cobalt_snapshot_bytes min MiB <- B:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7.07 -> 9.69)
+CHECK ok   control A C505 doc:41 B fault_max_flood_confirmed_20tps cobalt_snapshot_bytes max MiB <- B:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 14.11 -> 19.33)
+CHECK ok   control A C506 doc:41 B fault_max_flood_confirmed_20tps cobalt_snapshot_bytes min KiB <- B:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7245 -> 9925)
+CHECK ok   control A C507 doc:41 B fault_max_flood_confirmed_20tps cobalt_snapshot_bytes max KiB <- B:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 14445 -> 19789)
+CHECK ok   control A C508 doc:41 A fault_max_flood_confirmed_20tps cobalt_snapshot_bytes min MiB <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7.60 -> 10.41)
+CHECK ok   control A C509 doc:41 A fault_max_flood_confirmed_20tps cobalt_snapshot_bytes max MiB <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7.62 -> 10.45)
+CHECK ok   control A C510 doc:41 A fault_max_flood_confirmed_20tps cobalt_snapshot_bytes min KiB <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7779 -> 10657)
+CHECK ok   control A C511 doc:41 A fault_max_flood_confirmed_20tps cobalt_snapshot_bytes max KiB <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7808 -> 10696)
+CHECK ok   control A C513 doc:41 A fault_max_flood_confirmed_20tps finality p50 delta % <- A:fault_max_flood_confirmed_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 7.9 -> 47.9)
+CHECK ok   control A C514 doc:41 A fault_max_flood_confirmed_20tps finality p95 delta % <- A:fault_max_flood_confirmed_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 5.8 -> 45.0)
+CHECK ok   control A C515 doc:41 A fmc finalized <- A:fault_max_flood_confirmed_20tps.finalized x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C516 doc:41 A fmc offered <- A:fault_max_flood_confirmed_20tps.offered x1.37+1: MATCH -> MISMATCH (derived 2500 -> 3426)
+CHECK ok   control A C522 doc:41 A fault_max_flood_confirmed_20tps cobalt_cpu_s min <- A:fault_max_flood_confirmed_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 9.1 -> 12.5)
+CHECK ok   control A C523 doc:41 A fault_max_flood_confirmed_20tps cobalt_cpu_s max <- A:fault_max_flood_confirmed_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 10.4 -> 14.3)
+CHECK ok   control A C524 doc:41 A fmc tracking % <- A:fault_max_flood_confirmed_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 100 -> 137)
+CHECK ok   control A C525 doc:41 A fault_max_flood_confirmed_20tps cobalt blocks (honest min) <- A:fault_max_flood_confirmed_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 388 -> 533)
+CHECK ok   control A C526 doc:41 A fault_max_flood_confirmed_20tps blocks <- A:fault_max_flood_confirmed_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 388 -> 533)
+CHECK ok   control A C527 doc:42 flood_frames_sent <- A:fault_max_flood_confirmed_20tps.flood_frames_sent[5] x1.37+1: MATCH -> MISMATCH (derived 1250 -> 1714)
+CHECK ok   control A C528 doc:42 flood avg MiB <- A:fault_max_flood_confirmed_20tps.flood_bytes_sent[5] x1.37+1: MATCH -> MISMATCH (derived 3.50 -> 4.80)
+CHECK ok   control A C529 doc:42 flood avg B <- A:fault_max_flood_confirmed_20tps.flood_bytes_sent[5] x1.37+1: MATCH -> MISMATCH (derived 3674734 -> 5034386)
+CHECK ok   control A C530 doc:42 flood MB <- A:fault_max_flood_confirmed_20tps.flood_bytes_sent[5] x1.37+1: MATCH -> MISMATCH (derived 4593.4 -> 6293.0)
+CHECK ok   control A C532 doc:42 A fault_max_flood_confirmed_20tps cobalt_io_write_bytes min MB <- A:fault_max_flood_confirmed_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 772.0 -> 1057.7)
+CHECK ok   control A C533 doc:42 A fault_max_flood_confirmed_20tps cobalt_io_write_bytes max MB <- A:fault_max_flood_confirmed_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 865.9 -> 1186.3)
+CHECK ok   control A C534 doc:42 A fmc honest write sum GB <- A:fault_max_flood_confirmed_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 4.13 -> 5.66)
+CHECK ok   control A C537 doc:42 A fault_max_flood_confirmed_20tps tcp_bytes_sent_cobalt min MB <- A:fault_max_flood_confirmed_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 72.86 -> 99.82)
+CHECK ok   control A C538 doc:42 A fault_max_flood_confirmed_20tps tcp_bytes_sent_cobalt max MB <- A:fault_max_flood_confirmed_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 144.38 -> 197.80)
+CHECK ok   control A C539 doc:42 fmc honest mean / 50-slot mean <- A:fault_max_flood_confirmed_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 17 -> 23)
+CHECK ok   control A C540 doc:42 A 50 TCP mean MB <- A:full_pruned_50_amend_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 6.11 -> 8.37)
+CHECK ok   control A C541 doc:42 A 100 TCP mean MB <- A:full_pruned_100_amend_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 6.27 -> 8.59)
+CHECK ok   control A C542 doc:42 A fmc snapshot MiB (honest mean) <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7.6 -> 10.4)
+CHECK ok   control A C543 doc:42 A fmc snapshot MB (honest mean) <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7.98 -> 10.94)
+CHECK ok   control A C546 doc:42 A fault_max_flood_confirmed_20tps cobalt_stored_frames min frames <- A:fault_max_flood_confirmed_20tps.cobalt_stored_frames x1.37+1: MATCH -> MISMATCH (derived 125 -> 172)
+CHECK ok   control A C547 doc:42 A fault_max_flood_confirmed_20tps cobalt_stored_frames max frames <- A:fault_max_flood_confirmed_20tps.cobalt_stored_frames x1.37+1: MATCH -> MISMATCH (derived 131 -> 180)
+CHECK ok   control A C553 doc:42 A fault_max_flood_confirmed_20tps rss_kb_total min MiB <- A:fault_max_flood_confirmed_20tps.rss_kb_total x1.37+1: MATCH -> MISMATCH (derived 612 -> 838)
+CHECK ok   control A C554 doc:42 A fault_max_flood_confirmed_20tps rss_kb_total max MiB <- A:fault_max_flood_confirmed_20tps.rss_kb_total x1.37+1: MATCH -> MISMATCH (derived 632 -> 866)
+CHECK ok   control A C560 doc:81 A 100 write rate max MB/s <- A:full_pruned_100_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 8 -> 10)
+CHECK ok   control A C562 doc:81 prepop KiB per slot (A 100) <- A:full_pruned_100_amend_20tps.prepop_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 85 -> 116)
+CHECK ok   control A C593 body:9 slowdown p50 % <- B:full_pruned_50_amend_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 8.0 -> 48.2)
+CHECK ok   control A C594 body:9 slowdown p95 % <- B:full_pruned_50_amend_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived 2.9 -> 41.1)
+CHECK ok   control A C595 body:9 cobalt_cpu_s min <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 150.6 -> 206.3)
+CHECK ok   control A C596 body:9 cobalt_cpu_s max <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 151.9 -> 208.1)
+CHECK ok   control A C598 body:9 cobalt_blocks (single) <- B:full_pruned_50_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 421 -> 578)
+CHECK ok   control A C599 body:9 blocks <- B:full_pruned_50_amend_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 540 -> 741)
+CHECK ok   control A C601 body:9 ratified (honest min) <- B:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 50 -> 70)
+CHECK ok   control A C603 body:10 slowdown p50 % <- A:full_pruned_50_amend_20tps.payment_finality.p50_ms x1.37+1: MATCH -> MISMATCH (derived 7.8 -> 47.8)
+CHECK ok   control A C604 body:10 slowdown p95 % <- A:full_pruned_50_amend_20tps.payment_finality.p95_ms x1.37+1: MATCH -> MISMATCH (derived -0.4 -> 36.5)
+CHECK ok   control A C605 body:10 cobalt_cpu_s min <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 3.8 -> 5.2)
+CHECK ok   control A C606 body:10 cobalt_cpu_s max <- A:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 4.3 -> 5.9)
+CHECK ok   control A C607 body:10 speedup min x <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 35 -> 48)
+CHECK ok   control A C608 body:10 speedup max x <- B:full_pruned_50_amend_20tps.cobalt_cpu_ms x1.37+1: MATCH -> MISMATCH (derived 40 -> 54)
+CHECK ok   control A C609 body:10 cobalt_write_MB min <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 449.4 -> 615.7)
+CHECK ok   control A C610 body:10 cobalt_write_MB max <- A:full_pruned_50_amend_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 694.8 -> 951.8)
+CHECK ok   control A C611 body:10 cobalt_blocks (single) <- A:full_pruned_50_amend_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 375 -> 515)
+CHECK ok   control A C612 body:10 blocks <- A:full_pruned_50_amend_20tps.blocks_produced x1.37+1: MATCH -> MISMATCH (derived 375 -> 515)
+CHECK ok   control A C613 body:10 listed (honest min) <- A:full_pruned_50_amend_20tps.cobalt_amendments_listed x1.37+1: MATCH -> MISMATCH (derived 2 -> 4)
+CHECK ok   control A C614 body:10 ratified (honest min) <- A:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 52 -> 72)
+CHECK ok   control A C644 body:13 cobalt_blocks min <- B:fault_max_flood_confirmed_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 499 -> 685)
+CHECK ok   control A C645 body:13 cobalt_blocks max <- B:fault_max_flood_confirmed_20tps.cobalt_blocks_committed x1.37+1: MATCH -> MISMATCH (derived 542 -> 744)
+CHECK ok   control A C664 body:16 A full_pruned_50_amend_20tps new amendments <- A:full_pruned_50_amend_20tps.cobalt_ratified_slots x1.37+1: MATCH -> MISMATCH (derived 2 -> 22)
+CHECK ok   control A C667 body:16 A 50 slots <- A:full_pruned_50_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 50 -> 70)
+CHECK ok   control A C668 body:16 A 100 slots <- A:full_pruned_100_amend_20tps.prepop_pruned_slots x1.37+1: MATCH -> MISMATCH (derived 100 -> 138)
+CHECK ok   control A C671 body:17 A fmc snapshot MiB (honest mean) <- A:fault_max_flood_confirmed_20tps.cobalt_snapshot_bytes x1.37+1: MATCH -> MISMATCH (derived 7.6 -> 10.4)
+CHECK ok   control A C672 body:17 A fault_max_flood_confirmed_20tps cobalt_io_write_bytes min MB <- A:fault_max_flood_confirmed_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 772.0 -> 1057.7)
+CHECK ok   control A C673 body:17 A fault_max_flood_confirmed_20tps cobalt_io_write_bytes max MB <- A:fault_max_flood_confirmed_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 865.9 -> 1186.3)
+CHECK ok   control A C674 body:17 A fmc honest write sum GB <- A:fault_max_flood_confirmed_20tps.cobalt_io_write_bytes x1.37+1: MATCH -> MISMATCH (derived 4.13 -> 5.66)
+CHECK ok   control A C675 body:17 A fault_max_flood_confirmed_20tps tcp_bytes_sent_cobalt min MB <- A:fault_max_flood_confirmed_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 72.86 -> 99.82)
+CHECK ok   control A C676 body:17 A fault_max_flood_confirmed_20tps tcp_bytes_sent_cobalt max MB <- A:fault_max_flood_confirmed_20tps.tcp_bytes_sent_cobalt x1.37+1: MATCH -> MISMATCH (derived 144.38 -> 197.80)
+CHECK ok   control A C678 body:17 flood_frames_sent <- A:fault_max_flood_confirmed_20tps.flood_frames_sent[5] x1.37+1: MATCH -> MISMATCH (derived 1250 -> 1714)
+CHECK ok   control A C679 body:17 flood MB <- A:fault_max_flood_confirmed_20tps.flood_bytes_sent[5] x1.37+1: MATCH -> MISMATCH (derived 4593.4 -> 6293.0)
+CHECK ok   control A C680 body:17 flood_reconnects <- A:fault_max_flood_confirmed_20tps.flood_reconnects[5] x1.37+1: MATCH -> MISMATCH (derived 53 -> 74)
+CHECK ok   control B: 568 MATCH rows with a numeric JSON path -> 568 MISMATCH on the all-leaf altered copy
+CHECK ok   control C: 620 MATCH rows, printed figure +10 last-digit units written into the document copy -> 620 MISMATCH, no other row changed
+CHECK ok   control E1 A:50 finality p50 = 1.25 x off: 6 target rows -> 6 MISMATCH 
+CHECK ok   control E2 A:100 validator-2 ratified = 101: 2 target rows -> 2 MISMATCH 
+CHECK ok   control E3 B:50 all ratified 52 / listed 2 / blocks kept up: 2 target rows -> 2 MISMATCH 
+CHECK ok   control E4 A:fmc finality p95 = 1.3 x off: 2 target rows -> 2 MISMATCH 
+CHECK ok   control F1 C585 doc:82 printed 100 -> 101 in the document copy: MATCH (want MATCH)
+CHECK ok   control F2 C585 B:fault_max_flood_confirmed_20tps.validators[0].cobalt_cpu_ms := 100 x 1000: MATCH (want MATCH)
+CHECK ok   control F3 C585 other validator B:fault_max_flood_confirmed_20tps.validators[1].cobalt_cpu_ms moved 1% away from the min: MISMATCH derived 101 (want MISMATCH 101)
+CHECK ok   control D classify('3.8', 3.84) = MATCH (want MATCH)
+CHECK ok   control D classify('3.8', 3.86) = MISMATCH (want MISMATCH)
+CHECK ok   control D classify('39', 39.52) = MISMATCH (want MISMATCH)
+CHECK ok   control D classify('4.3', 4.15, True) = MISMATCH (want MISMATCH)
+CHECK ok   control D classify('4.3', 4.21, True) = MATCH (want MATCH)
+CHECK ok   control D classify('2,500', 2500) = MATCH (want MATCH)
+CHECK ok   control D classify('-0.4', -0.36) = MATCH (want MATCH)
+CHECK ok   control D classify('0', 0.0) = MATCH (want MATCH)
+CHECK ok   control D classify('-0.0', -0.01) = MATCH (want MATCH)
+CHECK ok   control D classify('16', None) = UNVERIFIABLE (want UNVERIFIABLE)
+CHECK ok   control D classify('PASS', 'stalled') = MISMATCH (want MISMATCH)
+single-field JSON controls run: 179
+
+RESULT fails=0
+CHECK ok   rederive.py controls exit 0 (rc=0)
+control CHECK lines: 199 ok, 0 FAIL
+
+## 5. pytest suite on the exported inputs
+$ env PR968_SCR=<scratch> PR968_BODY=<bundle>/data/pr968-body.md python3 -B -m pytest -q -p no:cacheprovider -rfE <bundle>/tests
+..............                                                           [100%]
+14 passed in 1.27s
+CHECK ok   pytest exit 0 (rc=0)
+CHECK ok   pytest: only passed tests (no failed/error/skipped in the summary line)
+
+RESULT fails=0
