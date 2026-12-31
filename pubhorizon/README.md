@@ -7,6 +7,9 @@ recheckable only against the data committed next to it. pubhorizon measures the 
 over 24 hours, probes its edges, and classifies every committed report by how much of it is still
 inside that horizon.
 
+Results of the 24 h window 2026-12-30T01:20Z .. 2026-12-31T01:20Z, the edge/gap probes and the per-folder map:
+[REPORT.md](REPORT.md).
+
 All scripts are read-only and use the Python 3 standard library only. They send `server_info` and
 `ledger` requests to the public endpoint (default `https://rpc.testnet.postfiat.org`) one at a time,
 and `server_info` to your own node. They submit nothing and change nothing on any node.
