@@ -1,0 +1,893 @@
+id	src	line	scenario	item	doc	derived	path	cls	note
+C001	doc	33	off_1tps	loadavg_before_1m	7.75	7.75	off_1tps.loadavg_before[0]	MATCH	-
+C002	doc	33	off_1tps	loadavg_after_1m	2.53	2.53	off_1tps.loadavg_after[0]	MATCH	-
+C003	doc	33	off_1tps	offered	125	125	off_1tps.offered	MATCH	-
+C004	doc	33	off_1tps	accepted	125	125	off_1tps.accepted	MATCH	-
+C005	doc	33	off_1tps	refused	0	0	off_1tps.refused	MATCH	-
+C006	doc	33	off_1tps	finalized	125	125	off_1tps.finalized	MATCH	-
+C007	doc	33	off_1tps	achieved_final_tps	1.00	1.00	off_1tps.achieved_final_tps	MATCH	-
+C008	doc	33	off_1tps	blocks	125	125	off_1tps.blocks_produced	MATCH	-
+C009	doc	33	off_1tps	block_interval_p50	999	999	off_1tps.block_interval.p50_ms	MATCH	-
+C010	doc	33	off_1tps	block_interval_p95	1056	1056	off_1tps.block_interval.p95_ms	MATCH	-
+C011	doc	33	off_1tps	finality_p50	238.1	238.1	off_1tps.payment_finality.p50_ms	MATCH	-
+C012	doc	33	off_1tps	finality_p95	292.7	292.7	off_1tps.payment_finality.p95_ms	MATCH	-
+C013	doc	33	off_1tps	slowdown baseline	baseline	cobalt_mode=Off	off_1tps.cobalt_mode	MATCH	-
+C014	doc	33	off_1tps	total_cpu_min_s	14.8	14.8	off_1tps.validators[*].total_cpu_ms min	MATCH	-
+C015	doc	33	off_1tps	total_cpu_max_s	19.8	19.8	off_1tps.validators[*].total_cpu_ms max	MATCH	-
+C016	doc	33	off_1tps	cobalt_cpu_min_s	0.0	0.0	off_1tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C017	doc	33	off_1tps	cobalt_cpu_max_s	0.0	0.0	off_1tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C018	doc	33	off_1tps	tcp_total_min_MB	19.3	19.3	off_1tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C019	doc	33	off_1tps	tcp_total_max_MB	20.5	20.5	off_1tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C020	doc	33	off_1tps	tcp_cobalt_mean_MB	0.00	0.00	off_1tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C021	doc	33	off_1tps	wire_mean_KB	0	0	off_1tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C022	doc	33	off_1tps	max_rss_MB	177	177	off_1tps.validators[*].rss_kb_total max /1024	MATCH	-
+C023	doc	33	off_1tps	listed	0	0	off_1tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C024	doc	33	off_1tps	ratified	0	0	off_1tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C025	doc	34	quiet_1tps	loadavg_before_1m	4.03	4.03	quiet_1tps.loadavg_before[0]	MATCH	-
+C026	doc	34	quiet_1tps	loadavg_after_1m	4.40	4.40	quiet_1tps.loadavg_after[0]	MATCH	-
+C027	doc	34	quiet_1tps	offered	125	125	quiet_1tps.offered	MATCH	-
+C028	doc	34	quiet_1tps	accepted	125	125	quiet_1tps.accepted	MATCH	-
+C029	doc	34	quiet_1tps	refused	0	0	quiet_1tps.refused	MATCH	-
+C030	doc	34	quiet_1tps	finalized	125	125	quiet_1tps.finalized	MATCH	-
+C031	doc	34	quiet_1tps	achieved_final_tps	1.00	1.00	quiet_1tps.achieved_final_tps	MATCH	-
+C032	doc	34	quiet_1tps	blocks	125	125	quiet_1tps.blocks_produced	MATCH	-
+C033	doc	34	quiet_1tps	block_interval_p50	1005	1005	quiet_1tps.block_interval.p50_ms	MATCH	-
+C034	doc	34	quiet_1tps	block_interval_p95	1061	1061	quiet_1tps.block_interval.p95_ms	MATCH	-
+C035	doc	34	quiet_1tps	finality_p50	245.5	245.5	quiet_1tps.payment_finality.p50_ms	MATCH	-
+C036	doc	34	quiet_1tps	finality_p95	308.2	308.2	quiet_1tps.payment_finality.p95_ms	MATCH	-
+C037	doc	34	quiet_1tps	slowdown_p50_pct	+3.1	3.1	quiet_1tps.payment_finality.p50_ms vs off	MATCH	-
+C038	doc	34	quiet_1tps	slowdown_p95_pct	+5.3	5.3	quiet_1tps.payment_finality.p95_ms vs off	MATCH	-
+C039	doc	34	quiet_1tps	total_cpu_min_s	19.4	19.4	quiet_1tps.validators[*].total_cpu_ms min	MATCH	-
+C040	doc	34	quiet_1tps	total_cpu_max_s	23.7	23.7	quiet_1tps.validators[*].total_cpu_ms max	MATCH	-
+C041	doc	34	quiet_1tps	cobalt_cpu_min_s	5.0	5.0	quiet_1tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C042	doc	34	quiet_1tps	cobalt_cpu_max_s	5.1	5.1	quiet_1tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C043	doc	34	quiet_1tps	tcp_total_min_MB	20.3	20.3	quiet_1tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C044	doc	34	quiet_1tps	tcp_total_max_MB	21.2	21.2	quiet_1tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C045	doc	34	quiet_1tps	tcp_cobalt_mean_MB	0.83	0.83	quiet_1tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C046	doc	34	quiet_1tps	wire_mean_KB	191	191	quiet_1tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C047	doc	34	quiet_1tps	max_rss_MB	215	215	quiet_1tps.validators[*].rss_kb_total max /1024	MATCH	-
+C048	doc	34	quiet_1tps	listed	0	0	quiet_1tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C049	doc	34	quiet_1tps	ratified	0	0	quiet_1tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C050	doc	35	amend_1tps	loadavg_before_1m	4.49	4.49	amend_1tps.loadavg_before[0]	MATCH	-
+C051	doc	35	amend_1tps	loadavg_after_1m	5.97	5.97	amend_1tps.loadavg_after[0]	MATCH	-
+C052	doc	35	amend_1tps	offered	125	125	amend_1tps.offered	MATCH	-
+C053	doc	35	amend_1tps	accepted	125	125	amend_1tps.accepted	MATCH	-
+C054	doc	35	amend_1tps	refused	0	0	amend_1tps.refused	MATCH	-
+C055	doc	35	amend_1tps	finalized	125	125	amend_1tps.finalized	MATCH	-
+C056	doc	35	amend_1tps	achieved_final_tps	1.00	1.00	amend_1tps.achieved_final_tps	MATCH	-
+C057	doc	35	amend_1tps	blocks	125	125	amend_1tps.blocks_produced	MATCH	-
+C058	doc	35	amend_1tps	block_interval_p50	997	997	amend_1tps.block_interval.p50_ms	MATCH	-
+C059	doc	35	amend_1tps	block_interval_p95	1072	1072	amend_1tps.block_interval.p95_ms	MATCH	-
+C060	doc	35	amend_1tps	finality_p50	239.4	239.4	amend_1tps.payment_finality.p50_ms	MATCH	-
+C061	doc	35	amend_1tps	finality_p95	305.0	305.0	amend_1tps.payment_finality.p95_ms	MATCH	-
+C062	doc	35	amend_1tps	slowdown_p50_pct	+0.5	0.5	amend_1tps.payment_finality.p50_ms vs off	MATCH	-
+C063	doc	35	amend_1tps	slowdown_p95_pct	+4.2	4.2	amend_1tps.payment_finality.p95_ms vs off	MATCH	-
+C064	doc	35	amend_1tps	total_cpu_min_s	24.6	24.6	amend_1tps.validators[*].total_cpu_ms min	MATCH	-
+C065	doc	35	amend_1tps	total_cpu_max_s	32.9	32.9	amend_1tps.validators[*].total_cpu_ms max	MATCH	-
+C066	doc	35	amend_1tps	cobalt_cpu_min_s	10.6	10.6	amend_1tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C067	doc	35	amend_1tps	cobalt_cpu_max_s	11.0	11.0	amend_1tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C068	doc	35	amend_1tps	tcp_total_min_MB	21.7	21.7	amend_1tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C069	doc	35	amend_1tps	tcp_total_max_MB	23.2	23.2	amend_1tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C070	doc	35	amend_1tps	tcp_cobalt_mean_MB	3.36	3.36	amend_1tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C071	doc	35	amend_1tps	wire_mean_KB	1222	1222	amend_1tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C072	doc	35	amend_1tps	max_rss_MB	214	214	amend_1tps.validators[*].rss_kb_total max /1024	MATCH	-
+C073	doc	35	amend_1tps	listed	2	2	amend_1tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C074	doc	35	amend_1tps	ratified	2	2	amend_1tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C075	doc	36	off_5tps	loadavg_before_1m	6.35	6.35	off_5tps.loadavg_before[0]	MATCH	-
+C076	doc	36	off_5tps	loadavg_after_1m	5.16	5.16	off_5tps.loadavg_after[0]	MATCH	-
+C077	doc	36	off_5tps	offered	625	625	off_5tps.offered	MATCH	-
+C078	doc	36	off_5tps	accepted	625	625	off_5tps.accepted	MATCH	-
+C079	doc	36	off_5tps	refused	0	0	off_5tps.refused	MATCH	-
+C080	doc	36	off_5tps	finalized	625	625	off_5tps.finalized	MATCH	-
+C081	doc	36	off_5tps	achieved_final_tps	4.99	4.99	off_5tps.achieved_final_tps	MATCH	-
+C082	doc	36	off_5tps	blocks	590	590	off_5tps.blocks_produced	MATCH	-
+C083	doc	36	off_5tps	block_interval_p50	197	197	off_5tps.block_interval.p50_ms	MATCH	-
+C084	doc	36	off_5tps	block_interval_p95	325	325	off_5tps.block_interval.p95_ms	MATCH	-
+C085	doc	36	off_5tps	finality_p50	338.6	338.6	off_5tps.payment_finality.p50_ms	MATCH	-
+C086	doc	36	off_5tps	finality_p95	522.2	522.2	off_5tps.payment_finality.p95_ms	MATCH	-
+C087	doc	36	off_5tps	slowdown baseline	baseline	cobalt_mode=Off	off_5tps.cobalt_mode	MATCH	-
+C088	doc	36	off_5tps	total_cpu_min_s	62.2	62.2	off_5tps.validators[*].total_cpu_ms min	MATCH	-
+C089	doc	36	off_5tps	total_cpu_max_s	75.8	75.8	off_5tps.validators[*].total_cpu_ms max	MATCH	-
+C090	doc	36	off_5tps	cobalt_cpu_min_s	0.0	0.0	off_5tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C091	doc	36	off_5tps	cobalt_cpu_max_s	0.0	0.0	off_5tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C092	doc	36	off_5tps	tcp_total_min_MB	83.0	83.0	off_5tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C093	doc	36	off_5tps	tcp_total_max_MB	96.9	96.9	off_5tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C094	doc	36	off_5tps	tcp_cobalt_mean_MB	0.00	0.00	off_5tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C095	doc	36	off_5tps	wire_mean_KB	0	0	off_5tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C096	doc	36	off_5tps	max_rss_MB	198	198	off_5tps.validators[*].rss_kb_total max /1024	MATCH	-
+C097	doc	36	off_5tps	listed	0	0	off_5tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C098	doc	36	off_5tps	ratified	0	0	off_5tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C099	doc	37	quiet_5tps	loadavg_before_1m	6.34	6.34	quiet_5tps.loadavg_before[0]	MATCH	-
+C100	doc	37	quiet_5tps	loadavg_after_1m	5.20	5.20	quiet_5tps.loadavg_after[0]	MATCH	-
+C101	doc	37	quiet_5tps	offered	625	625	quiet_5tps.offered	MATCH	-
+C102	doc	37	quiet_5tps	accepted	625	625	quiet_5tps.accepted	MATCH	-
+C103	doc	37	quiet_5tps	refused	0	0	quiet_5tps.refused	MATCH	-
+C104	doc	37	quiet_5tps	finalized	625	625	quiet_5tps.finalized	MATCH	-
+C105	doc	37	quiet_5tps	achieved_final_tps	4.99	4.99	quiet_5tps.achieved_final_tps	MATCH	-
+C106	doc	37	quiet_5tps	blocks	581	581	quiet_5tps.blocks_produced	MATCH	-
+C107	doc	37	quiet_5tps	block_interval_p50	199	199	quiet_5tps.block_interval.p50_ms	MATCH	-
+C108	doc	37	quiet_5tps	block_interval_p95	338	338	quiet_5tps.block_interval.p95_ms	MATCH	-
+C109	doc	37	quiet_5tps	finality_p50	336.6	336.6	quiet_5tps.payment_finality.p50_ms	MATCH	-
+C110	doc	37	quiet_5tps	finality_p95	571.0	571.0	quiet_5tps.payment_finality.p95_ms	MATCH	-
+C111	doc	37	quiet_5tps	slowdown_p50_pct	-0.6	-0.6	quiet_5tps.payment_finality.p50_ms vs off	MATCH	-
+C112	doc	37	quiet_5tps	slowdown_p95_pct	+9.3	9.3	quiet_5tps.payment_finality.p95_ms vs off	MATCH	-
+C113	doc	37	quiet_5tps	total_cpu_min_s	67.3	67.3	quiet_5tps.validators[*].total_cpu_ms min	MATCH	-
+C114	doc	37	quiet_5tps	total_cpu_max_s	71.2	71.2	quiet_5tps.validators[*].total_cpu_ms max	MATCH	-
+C115	doc	37	quiet_5tps	cobalt_cpu_min_s	4.8	4.8	quiet_5tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C116	doc	37	quiet_5tps	cobalt_cpu_max_s	5.0	5.0	quiet_5tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C117	doc	37	quiet_5tps	tcp_total_min_MB	56.4	56.4	quiet_5tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C118	doc	37	quiet_5tps	tcp_total_max_MB	90.7	90.7	quiet_5tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C119	doc	37	quiet_5tps	tcp_cobalt_mean_MB	0.85	0.85	quiet_5tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C120	doc	37	quiet_5tps	wire_mean_KB	191	191	quiet_5tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C121	doc	37	quiet_5tps	max_rss_MB	234	234	quiet_5tps.validators[*].rss_kb_total max /1024	MATCH	-
+C122	doc	37	quiet_5tps	listed	0	0	quiet_5tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C123	doc	37	quiet_5tps	ratified	0	0	quiet_5tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C124	doc	38	amend_5tps	loadavg_before_1m	5.01	5.01	amend_5tps.loadavg_before[0]	MATCH	-
+C125	doc	38	amend_5tps	loadavg_after_1m	6.17	6.17	amend_5tps.loadavg_after[0]	MATCH	-
+C126	doc	38	amend_5tps	offered	625	625	amend_5tps.offered	MATCH	-
+C127	doc	38	amend_5tps	accepted	625	625	amend_5tps.accepted	MATCH	-
+C128	doc	38	amend_5tps	refused	0	0	amend_5tps.refused	MATCH	-
+C129	doc	38	amend_5tps	finalized	625	625	amend_5tps.finalized	MATCH	-
+C130	doc	38	amend_5tps	achieved_final_tps	5.00	5.00	amend_5tps.achieved_final_tps	MATCH	-
+C131	doc	38	amend_5tps	blocks	582	582	amend_5tps.blocks_produced	MATCH	-
+C132	doc	38	amend_5tps	block_interval_p50	199	199	amend_5tps.block_interval.p50_ms	MATCH	-
+C133	doc	38	amend_5tps	block_interval_p95	341	341	amend_5tps.block_interval.p95_ms	MATCH	-
+C134	doc	38	amend_5tps	finality_p50	327.8	327.8	amend_5tps.payment_finality.p50_ms	MATCH	-
+C135	doc	38	amend_5tps	finality_p95	610.9	610.9	amend_5tps.payment_finality.p95_ms	MATCH	-
+C136	doc	38	amend_5tps	slowdown_p50_pct	-3.2	-3.2	amend_5tps.payment_finality.p50_ms vs off	MATCH	-
+C137	doc	38	amend_5tps	slowdown_p95_pct	+17.0	17.0	amend_5tps.payment_finality.p95_ms vs off	MATCH	-
+C138	doc	38	amend_5tps	total_cpu_min_s	85.7	85.7	amend_5tps.validators[*].total_cpu_ms min	MATCH	-
+C139	doc	38	amend_5tps	total_cpu_max_s	92.2	92.2	amend_5tps.validators[*].total_cpu_ms max	MATCH	-
+C140	doc	38	amend_5tps	cobalt_cpu_min_s	24.3	24.3	amend_5tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C141	doc	38	amend_5tps	cobalt_cpu_max_s	25.1	25.1	amend_5tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C142	doc	38	amend_5tps	tcp_total_min_MB	60.6	60.6	amend_5tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C143	doc	38	amend_5tps	tcp_total_max_MB	91.6	91.6	amend_5tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C144	doc	38	amend_5tps	tcp_cobalt_mean_MB	3.63	3.63	amend_5tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C145	doc	38	amend_5tps	wire_mean_KB	1225	1225	amend_5tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C146	doc	38	amend_5tps	max_rss_MB	245	245	amend_5tps.validators[*].rss_kb_total max /1024	MATCH	-
+C147	doc	38	amend_5tps	listed	2	2	amend_5tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C148	doc	38	amend_5tps	ratified	2	2	amend_5tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C149	doc	39	off_20tps	loadavg_before_1m	6.32	6.32	off_20tps.loadavg_before[0]	MATCH	-
+C150	doc	39	off_20tps	loadavg_after_1m	6.55	6.55	off_20tps.loadavg_after[0]	MATCH	-
+C151	doc	39	off_20tps	offered	2500	2500	off_20tps.offered	MATCH	-
+C152	doc	39	off_20tps	accepted	2500	2500	off_20tps.accepted	MATCH	-
+C153	doc	39	off_20tps	refused	0	0	off_20tps.refused	MATCH	-
+C154	doc	39	off_20tps	finalized	2500	2500	off_20tps.finalized	MATCH	-
+C155	doc	39	off_20tps	achieved_final_tps	19.80	19.80	off_20tps.achieved_final_tps	MATCH	-
+C156	doc	39	off_20tps	blocks	550	550	off_20tps.blocks_produced	MATCH	-
+C157	doc	39	off_20tps	block_interval_p50	223	223	off_20tps.block_interval.p50_ms	MATCH	-
+C158	doc	39	off_20tps	block_interval_p95	302	302	off_20tps.block_interval.p95_ms	MATCH	-
+C159	doc	39	off_20tps	finality_p50	537.9	537.9	off_20tps.payment_finality.p50_ms	MATCH	-
+C160	doc	39	off_20tps	finality_p95	2664.6	2664.6	off_20tps.payment_finality.p95_ms	MATCH	-
+C161	doc	39	off_20tps	slowdown baseline	baseline	cobalt_mode=Off	off_20tps.cobalt_mode	MATCH	-
+C162	doc	39	off_20tps	total_cpu_min_s	87.1	87.1	off_20tps.validators[*].total_cpu_ms min	MATCH	-
+C163	doc	39	off_20tps	total_cpu_max_s	94.4	94.4	off_20tps.validators[*].total_cpu_ms max	MATCH	-
+C164	doc	39	off_20tps	cobalt_cpu_min_s	0.0	0.0	off_20tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C165	doc	39	off_20tps	cobalt_cpu_max_s	0.0	0.0	off_20tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C166	doc	39	off_20tps	tcp_total_min_MB	73.8	73.8	off_20tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C167	doc	39	off_20tps	tcp_total_max_MB	106.5	106.5	off_20tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C168	doc	39	off_20tps	tcp_cobalt_mean_MB	0.00	0.00	off_20tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C169	doc	39	off_20tps	wire_mean_KB	0	0	off_20tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C170	doc	39	off_20tps	max_rss_MB	266	266	off_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C171	doc	39	off_20tps	listed	0	0	off_20tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C172	doc	39	off_20tps	ratified	0	0	off_20tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C173	doc	40	quiet_20tps	loadavg_before_1m	6.58	6.58	quiet_20tps.loadavg_before[0]	MATCH	-
+C174	doc	40	quiet_20tps	loadavg_after_1m	7.70	7.70	quiet_20tps.loadavg_after[0]	MATCH	-
+C175	doc	40	quiet_20tps	offered	2500	2500	quiet_20tps.offered	MATCH	-
+C176	doc	40	quiet_20tps	accepted	2500	2500	quiet_20tps.accepted	MATCH	-
+C177	doc	40	quiet_20tps	refused	0	0	quiet_20tps.refused	MATCH	-
+C178	doc	40	quiet_20tps	finalized	2500	2500	quiet_20tps.finalized	MATCH	-
+C179	doc	40	quiet_20tps	achieved_final_tps	19.85	19.85	quiet_20tps.achieved_final_tps	MATCH	-
+C180	doc	40	quiet_20tps	blocks	519	519	quiet_20tps.blocks_produced	MATCH	-
+C181	doc	40	quiet_20tps	block_interval_p50	234	234	quiet_20tps.block_interval.p50_ms	MATCH	-
+C182	doc	40	quiet_20tps	block_interval_p95	329	329	quiet_20tps.block_interval.p95_ms	MATCH	-
+C183	doc	40	quiet_20tps	finality_p50	580.4	580.4	quiet_20tps.payment_finality.p50_ms	MATCH	-
+C184	doc	40	quiet_20tps	finality_p95	2749.9	2749.9	quiet_20tps.payment_finality.p95_ms	MATCH	-
+C185	doc	40	quiet_20tps	slowdown_p50_pct	+7.9	7.9	quiet_20tps.payment_finality.p50_ms vs off	MATCH	-
+C186	doc	40	quiet_20tps	slowdown_p95_pct	+3.2	3.2	quiet_20tps.payment_finality.p95_ms vs off	MATCH	-
+C187	doc	40	quiet_20tps	total_cpu_min_s	91.6	91.6	quiet_20tps.validators[*].total_cpu_ms min	MATCH	-
+C188	doc	40	quiet_20tps	total_cpu_max_s	98.2	98.2	quiet_20tps.validators[*].total_cpu_ms max	MATCH	-
+C189	doc	40	quiet_20tps	cobalt_cpu_min_s	3.3	3.3	quiet_20tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C190	doc	40	quiet_20tps	cobalt_cpu_max_s	3.6	3.6	quiet_20tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C191	doc	40	quiet_20tps	tcp_total_min_MB	57.4	57.4	quiet_20tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C192	doc	40	quiet_20tps	tcp_total_max_MB	92.0	92.0	quiet_20tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C193	doc	40	quiet_20tps	tcp_cobalt_mean_MB	0.90	0.90	quiet_20tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C194	doc	40	quiet_20tps	wire_mean_KB	191	191	quiet_20tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C195	doc	40	quiet_20tps	max_rss_MB	318	318	quiet_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C196	doc	40	quiet_20tps	listed	0	0	quiet_20tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C197	doc	40	quiet_20tps	ratified	0	0	quiet_20tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C198	doc	41	amend_20tps	loadavg_before_1m	8.03	8.03	amend_20tps.loadavg_before[0]	MATCH	-
+C199	doc	41	amend_20tps	loadavg_after_1m	7.52	7.52	amend_20tps.loadavg_after[0]	MATCH	-
+C200	doc	41	amend_20tps	offered	2500	2500	amend_20tps.offered	MATCH	-
+C201	doc	41	amend_20tps	accepted	2500	2500	amend_20tps.accepted	MATCH	-
+C202	doc	41	amend_20tps	refused	0	0	amend_20tps.refused	MATCH	-
+C203	doc	41	amend_20tps	finalized	2500	2500	amend_20tps.finalized	MATCH	-
+C204	doc	41	amend_20tps	achieved_final_tps	19.80	19.80	amend_20tps.achieved_final_tps	MATCH	-
+C205	doc	41	amend_20tps	blocks	565	565	amend_20tps.blocks_produced	MATCH	-
+C206	doc	41	amend_20tps	block_interval_p50	217	217	amend_20tps.block_interval.p50_ms	MATCH	-
+C207	doc	41	amend_20tps	block_interval_p95	312	312	amend_20tps.block_interval.p95_ms	MATCH	-
+C208	doc	41	amend_20tps	finality_p50	530.1	530.1	amend_20tps.payment_finality.p50_ms	MATCH	-
+C209	doc	41	amend_20tps	finality_p95	2375.5	2375.5	amend_20tps.payment_finality.p95_ms	MATCH	-
+C210	doc	41	amend_20tps	slowdown_p50_pct	-1.5	-1.5	amend_20tps.payment_finality.p50_ms vs off	MATCH	-
+C211	doc	41	amend_20tps	slowdown_p95_pct	-10.8	-10.8	amend_20tps.payment_finality.p95_ms vs off	MATCH	-
+C212	doc	41	amend_20tps	total_cpu_min_s	105.3	105.3	amend_20tps.validators[*].total_cpu_ms min	MATCH	-
+C213	doc	41	amend_20tps	total_cpu_max_s	110.0	110.0	amend_20tps.validators[*].total_cpu_ms max	MATCH	-
+C214	doc	41	amend_20tps	cobalt_cpu_min_s	16.9	16.9	amend_20tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C215	doc	41	amend_20tps	cobalt_cpu_max_s	20.4	20.4	amend_20tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C216	doc	41	amend_20tps	tcp_total_min_MB	85.7	85.7	amend_20tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C217	doc	41	amend_20tps	tcp_total_max_MB	130.1	130.1	amend_20tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C218	doc	41	amend_20tps	tcp_cobalt_mean_MB	7.32	7.32	amend_20tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C219	doc	41	amend_20tps	wire_mean_KB	1222	1222	amend_20tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C220	doc	41	amend_20tps	max_rss_MB	315	315	amend_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C221	doc	41	amend_20tps	listed	2	2	amend_20tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C222	doc	41	amend_20tps	ratified	2	2	amend_20tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C223	doc	46	full_pruned_50_quiet_20tps	loadavg_before_1m	2.95	2.95	full_pruned_50_quiet_20tps.loadavg_before[0]	MATCH	-
+C224	doc	46	full_pruned_50_quiet_20tps	loadavg_after_1m	14.41	14.41	full_pruned_50_quiet_20tps.loadavg_after[0]	MATCH	-
+C225	doc	46	full_pruned_50_quiet_20tps	offered	2500	2500	full_pruned_50_quiet_20tps.offered	MATCH	-
+C226	doc	46	full_pruned_50_quiet_20tps	accepted	2500	2500	full_pruned_50_quiet_20tps.accepted	MATCH	-
+C227	doc	46	full_pruned_50_quiet_20tps	refused	0	0	full_pruned_50_quiet_20tps.refused	MATCH	-
+C228	doc	46	full_pruned_50_quiet_20tps	finalized	2500	2500	full_pruned_50_quiet_20tps.finalized	MATCH	-
+C229	doc	46	full_pruned_50_quiet_20tps	achieved_final_tps	19.65	19.65	full_pruned_50_quiet_20tps.achieved_final_tps	MATCH	-
+C230	doc	46	full_pruned_50_quiet_20tps	blocks	554	554	full_pruned_50_quiet_20tps.blocks_produced	MATCH	-
+C231	doc	46	full_pruned_50_quiet_20tps	block_interval_p50	221	221	full_pruned_50_quiet_20tps.block_interval.p50_ms	MATCH	-
+C232	doc	46	full_pruned_50_quiet_20tps	block_interval_p95	314	314	full_pruned_50_quiet_20tps.block_interval.p95_ms	MATCH	-
+C233	doc	46	full_pruned_50_quiet_20tps	finality_p50	548.3	548.3	full_pruned_50_quiet_20tps.payment_finality.p50_ms	MATCH	-
+C234	doc	46	full_pruned_50_quiet_20tps	finality_p95	2499.6	2499.6	full_pruned_50_quiet_20tps.payment_finality.p95_ms	MATCH	-
+C235	doc	46	full_pruned_50_quiet_20tps	slowdown_p50_pct	+1.9	1.9	full_pruned_50_quiet_20tps.payment_finality.p50_ms vs off	MATCH	-
+C236	doc	46	full_pruned_50_quiet_20tps	slowdown_p95_pct	-6.2	-6.2	full_pruned_50_quiet_20tps.payment_finality.p95_ms vs off	MATCH	-
+C237	doc	46	full_pruned_50_quiet_20tps	total_cpu_min_s	228.1	228.1	full_pruned_50_quiet_20tps.validators[*].total_cpu_ms min	MATCH	-
+C238	doc	46	full_pruned_50_quiet_20tps	total_cpu_max_s	234.7	234.7	full_pruned_50_quiet_20tps.validators[*].total_cpu_ms max	MATCH	-
+C239	doc	46	full_pruned_50_quiet_20tps	cobalt_cpu_min_s	148.0	148.0	full_pruned_50_quiet_20tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C240	doc	46	full_pruned_50_quiet_20tps	cobalt_cpu_max_s	148.9	148.9	full_pruned_50_quiet_20tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C241	doc	46	full_pruned_50_quiet_20tps	tcp_total_min_MB	67.4	67.4	full_pruned_50_quiet_20tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C242	doc	46	full_pruned_50_quiet_20tps	tcp_total_max_MB	112.2	112.2	full_pruned_50_quiet_20tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C243	doc	46	full_pruned_50_quiet_20tps	tcp_cobalt_mean_MB	0.00	0.00	full_pruned_50_quiet_20tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C244	doc	46	full_pruned_50_quiet_20tps	wire_mean_KB	227	227	full_pruned_50_quiet_20tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C245	doc	46	full_pruned_50_quiet_20tps	max_rss_MB	329	329	full_pruned_50_quiet_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C246	doc	46	full_pruned_50_quiet_20tps	listed	0	0	full_pruned_50_quiet_20tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C247	doc	46	full_pruned_50_quiet_20tps	ratified	50	50	full_pruned_50_quiet_20tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C248	doc	47	full_pruned_50_amend_20tps	loadavg_before_1m	3.78	3.78	full_pruned_50_amend_20tps.loadavg_before[0]	MATCH	-
+C249	doc	47	full_pruned_50_amend_20tps	loadavg_after_1m	14.46	14.46	full_pruned_50_amend_20tps.loadavg_after[0]	MATCH	-
+C250	doc	47	full_pruned_50_amend_20tps	offered	2500	2500	full_pruned_50_amend_20tps.offered	MATCH	-
+C251	doc	47	full_pruned_50_amend_20tps	accepted	2500	2500	full_pruned_50_amend_20tps.accepted	MATCH	-
+C252	doc	47	full_pruned_50_amend_20tps	refused	0	0	full_pruned_50_amend_20tps.refused	MATCH	-
+C253	doc	47	full_pruned_50_amend_20tps	finalized	2500	2500	full_pruned_50_amend_20tps.finalized	MATCH	-
+C254	doc	47	full_pruned_50_amend_20tps	achieved_final_tps	19.81	19.81	full_pruned_50_amend_20tps.achieved_final_tps	MATCH	-
+C255	doc	47	full_pruned_50_amend_20tps	blocks	540	540	full_pruned_50_amend_20tps.blocks_produced	MATCH	-
+C256	doc	47	full_pruned_50_amend_20tps	block_interval_p50	224	224	full_pruned_50_amend_20tps.block_interval.p50_ms	MATCH	-
+C257	doc	47	full_pruned_50_amend_20tps	block_interval_p95	328	328	full_pruned_50_amend_20tps.block_interval.p95_ms	MATCH	-
+C258	doc	47	full_pruned_50_amend_20tps	finality_p50	581.1	581.1	full_pruned_50_amend_20tps.payment_finality.p50_ms	MATCH	-
+C259	doc	47	full_pruned_50_amend_20tps	finality_p95	2742.9	2742.9	full_pruned_50_amend_20tps.payment_finality.p95_ms	MATCH	-
+C260	doc	47	full_pruned_50_amend_20tps	slowdown_p50_pct	+8.0	8.0	full_pruned_50_amend_20tps.payment_finality.p50_ms vs off	MATCH	-
+C261	doc	47	full_pruned_50_amend_20tps	slowdown_p95_pct	+2.9	2.9	full_pruned_50_amend_20tps.payment_finality.p95_ms vs off	MATCH	-
+C262	doc	47	full_pruned_50_amend_20tps	total_cpu_min_s	231.0	231.0	full_pruned_50_amend_20tps.validators[*].total_cpu_ms min	MATCH	-
+C263	doc	47	full_pruned_50_amend_20tps	total_cpu_max_s	237.4	237.4	full_pruned_50_amend_20tps.validators[*].total_cpu_ms max	MATCH	-
+C264	doc	47	full_pruned_50_amend_20tps	cobalt_cpu_min_s	150.6	150.6	full_pruned_50_amend_20tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C265	doc	47	full_pruned_50_amend_20tps	cobalt_cpu_max_s	151.9	151.9	full_pruned_50_amend_20tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C266	doc	47	full_pruned_50_amend_20tps	tcp_total_min_MB	67.6	67.6	full_pruned_50_amend_20tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C267	doc	47	full_pruned_50_amend_20tps	tcp_total_max_MB	111.4	111.4	full_pruned_50_amend_20tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C268	doc	47	full_pruned_50_amend_20tps	tcp_cobalt_mean_MB	0.00	0.00	full_pruned_50_amend_20tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C269	doc	47	full_pruned_50_amend_20tps	wire_mean_KB	223	223	full_pruned_50_amend_20tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C270	doc	47	full_pruned_50_amend_20tps	max_rss_MB	365	365	full_pruned_50_amend_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C271	doc	47	full_pruned_50_amend_20tps	listed	0	0	full_pruned_50_amend_20tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C272	doc	47	full_pruned_50_amend_20tps	ratified	50	50	full_pruned_50_amend_20tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C273	doc	48	full_pruned_100_amend_20tps	loadavg_before_1m	3.95	3.95	full_pruned_100_amend_20tps.loadavg_before[0]	MATCH	-
+C274	doc	48	full_pruned_100_amend_20tps	loadavg_after_1m	17.99	17.99	full_pruned_100_amend_20tps.loadavg_after[0]	MATCH	-
+C275	doc	48	full_pruned_100_amend_20tps	offered	2500	2500	full_pruned_100_amend_20tps.offered	MATCH	-
+C276	doc	48	full_pruned_100_amend_20tps	accepted	2500	2500	full_pruned_100_amend_20tps.accepted	MATCH	-
+C277	doc	48	full_pruned_100_amend_20tps	refused	0	0	full_pruned_100_amend_20tps.refused	MATCH	-
+C278	doc	48	full_pruned_100_amend_20tps	finalized	2500	2500	full_pruned_100_amend_20tps.finalized	MATCH	-
+C279	doc	48	full_pruned_100_amend_20tps	achieved_final_tps	19.80	19.80	full_pruned_100_amend_20tps.achieved_final_tps	MATCH	-
+C280	doc	48	full_pruned_100_amend_20tps	blocks	538	538	full_pruned_100_amend_20tps.blocks_produced	MATCH	-
+C281	doc	48	full_pruned_100_amend_20tps	block_interval_p50	226	226	full_pruned_100_amend_20tps.block_interval.p50_ms	MATCH	-
+C282	doc	48	full_pruned_100_amend_20tps	block_interval_p95	331	331	full_pruned_100_amend_20tps.block_interval.p95_ms	MATCH	-
+C283	doc	48	full_pruned_100_amend_20tps	finality_p50	583.3	583.3	full_pruned_100_amend_20tps.payment_finality.p50_ms	MATCH	-
+C284	doc	48	full_pruned_100_amend_20tps	finality_p95	2649.7	2649.7	full_pruned_100_amend_20tps.payment_finality.p95_ms	MATCH	-
+C285	doc	48	full_pruned_100_amend_20tps	slowdown_p50_pct	+8.4	8.4	full_pruned_100_amend_20tps.payment_finality.p50_ms vs off	MATCH	-
+C286	doc	48	full_pruned_100_amend_20tps	slowdown_p95_pct	-0.6	-0.6	full_pruned_100_amend_20tps.payment_finality.p95_ms vs off	MATCH	-
+C287	doc	48	full_pruned_100_amend_20tps	total_cpu_min_s	322.3	322.3	full_pruned_100_amend_20tps.validators[*].total_cpu_ms min	MATCH	-
+C288	doc	48	full_pruned_100_amend_20tps	total_cpu_max_s	327.9	327.9	full_pruned_100_amend_20tps.validators[*].total_cpu_ms max	MATCH	-
+C289	doc	48	full_pruned_100_amend_20tps	cobalt_cpu_min_s	241.1	241.1	full_pruned_100_amend_20tps.validators[*].cobalt_cpu_ms min	MATCH	-
+C290	doc	48	full_pruned_100_amend_20tps	cobalt_cpu_max_s	242.3	242.3	full_pruned_100_amend_20tps.validators[*].cobalt_cpu_ms max	MATCH	-
+C291	doc	48	full_pruned_100_amend_20tps	tcp_total_min_MB	73.7	73.7	full_pruned_100_amend_20tps.validators[*].tcp_bytes_sent_total min /1e6	MATCH	-
+C292	doc	48	full_pruned_100_amend_20tps	tcp_total_max_MB	106.5	106.5	full_pruned_100_amend_20tps.validators[*].tcp_bytes_sent_total max /1e6	MATCH	-
+C293	doc	48	full_pruned_100_amend_20tps	tcp_cobalt_mean_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[*].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C294	doc	48	full_pruned_100_amend_20tps	wire_mean_KB	326	326	full_pruned_100_amend_20tps.validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C295	doc	48	full_pruned_100_amend_20tps	max_rss_MB	422	422	full_pruned_100_amend_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C296	doc	48	full_pruned_100_amend_20tps	listed	0	0	full_pruned_100_amend_20tps.validators[*].cobalt_amendments_listed min	MATCH	-
+C297	doc	48	full_pruned_100_amend_20tps	ratified	100	100	full_pruned_100_amend_20tps.validators[*].cobalt_ratified_slots min	MATCH	-
+C298	doc	53	fault_down_and_back_20tps	loadavg_before_1m	4.28	4.28	fault_down_and_back_20tps.loadavg_before[0]	MATCH	-
+C299	doc	53	fault_down_and_back_20tps	loadavg_after_1m	10.58	10.58	fault_down_and_back_20tps.loadavg_after[0]	MATCH	-
+C300	doc	53	fault_down_and_back_20tps	offered	2500	2500	fault_down_and_back_20tps.offered	MATCH	-
+C301	doc	53	fault_down_and_back_20tps	accepted	2500	2500	fault_down_and_back_20tps.accepted	MATCH	-
+C302	doc	53	fault_down_and_back_20tps	refused	0	0	fault_down_and_back_20tps.refused	MATCH	-
+C303	doc	53	fault_down_and_back_20tps	finalized	2500	2500	fault_down_and_back_20tps.finalized	MATCH	-
+C304	doc	53	fault_down_and_back_20tps	achieved_final_tps	18.73	18.73	fault_down_and_back_20tps.achieved_final_tps	MATCH	-
+C305	doc	53	fault_down_and_back_20tps	blocks	338	338	fault_down_and_back_20tps.blocks_produced	MATCH	-
+C306	doc	53	fault_down_and_back_20tps	block_interval_p50	243	243	fault_down_and_back_20tps.block_interval.p50_ms	MATCH	-
+C307	doc	53	fault_down_and_back_20tps	block_interval_p95	424	424	fault_down_and_back_20tps.block_interval.p95_ms	MATCH	-
+C308	doc	53	fault_down_and_back_20tps	finality_p50	620.1	620.1	fault_down_and_back_20tps.payment_finality.p50_ms	MATCH	-
+C309	doc	53	fault_down_and_back_20tps	finality_p95	3616.8	3616.8	fault_down_and_back_20tps.payment_finality.p95_ms	MATCH	-
+C310	doc	53	fault_down_and_back_20tps	slowdown_p50_pct	+15.3	15.3	fault_down_and_back_20tps.payment_finality.p50_ms vs off	MATCH	-
+C311	doc	53	fault_down_and_back_20tps	slowdown_p95_pct	+35.7	35.7	fault_down_and_back_20tps.payment_finality.p95_ms vs off	MATCH	-
+C312	doc	53	fault_down_and_back_20tps	total_cpu_min_s	88.2	88.2	fault_down_and_back_20tps.validators[0..4].total_cpu_ms min	MATCH	-
+C313	doc	53	fault_down_and_back_20tps	total_cpu_max_s	96.4	96.4	fault_down_and_back_20tps.validators[0..4].total_cpu_ms max	MATCH	-
+C314	doc	53	fault_down_and_back_20tps	cobalt_cpu_min_s	10.5	10.5	fault_down_and_back_20tps.validators[0..4].cobalt_cpu_ms min	MATCH	-
+C315	doc	53	fault_down_and_back_20tps	cobalt_cpu_max_s	11.6	11.6	fault_down_and_back_20tps.validators[0..4].cobalt_cpu_ms max	MATCH	-
+C316	doc	53	fault_down_and_back_20tps	tcp_total_min_MB	44.9	44.9	fault_down_and_back_20tps.validators[0..4].tcp_bytes_sent_total min /1e6	MATCH	-
+C317	doc	53	fault_down_and_back_20tps	tcp_total_max_MB	80.0	80.0	fault_down_and_back_20tps.validators[0..4].tcp_bytes_sent_total max /1e6	MATCH	-
+C318	doc	53	fault_down_and_back_20tps	tcp_cobalt_mean_MB	5.18	5.18	fault_down_and_back_20tps.validators[0..4].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C319	doc	53	fault_down_and_back_20tps	wire_mean_KB	1222	1222	fault_down_and_back_20tps.validators[0..4].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C320	doc	53	fault_down_and_back_20tps	max_rss_MB	338	338	fault_down_and_back_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C321	doc	53	fault_down_and_back_20tps	listed	2	2	fault_down_and_back_20tps.validators[0..4].cobalt_amendments_listed min	MATCH	-
+C322	doc	53	fault_down_and_back_20tps	ratified	2	2	fault_down_and_back_20tps.validators[0..4].cobalt_ratified_slots min	MATCH	-
+C323	doc	54	fault_equivocator_20tps	loadavg_before_1m	10.15	10.15	fault_equivocator_20tps.loadavg_before[0]	MATCH	-
+C324	doc	54	fault_equivocator_20tps	loadavg_after_1m	10.80	10.80	fault_equivocator_20tps.loadavg_after[0]	MATCH	-
+C325	doc	54	fault_equivocator_20tps	offered	2500	2500	fault_equivocator_20tps.offered	MATCH	-
+C326	doc	54	fault_equivocator_20tps	accepted	2500	2500	fault_equivocator_20tps.accepted	MATCH	-
+C327	doc	54	fault_equivocator_20tps	refused	0	0	fault_equivocator_20tps.refused	MATCH	-
+C328	doc	54	fault_equivocator_20tps	finalized	2500	2500	fault_equivocator_20tps.finalized	MATCH	-
+C329	doc	54	fault_equivocator_20tps	achieved_final_tps	19.93	19.93	fault_equivocator_20tps.achieved_final_tps	MATCH	-
+C330	doc	54	fault_equivocator_20tps	blocks	534	534	fault_equivocator_20tps.blocks_produced	MATCH	-
+C331	doc	54	fault_equivocator_20tps	block_interval_p50	228	228	fault_equivocator_20tps.block_interval.p50_ms	MATCH	-
+C332	doc	54	fault_equivocator_20tps	block_interval_p95	331	331	fault_equivocator_20tps.block_interval.p95_ms	MATCH	-
+C333	doc	54	fault_equivocator_20tps	finality_p50	606.5	606.5	fault_equivocator_20tps.payment_finality.p50_ms	MATCH	-
+C334	doc	54	fault_equivocator_20tps	finality_p95	2773.9	2773.9	fault_equivocator_20tps.payment_finality.p95_ms	MATCH	-
+C335	doc	54	fault_equivocator_20tps	slowdown_p50_pct	+12.7	12.7	fault_equivocator_20tps.payment_finality.p50_ms vs off	MATCH	-
+C336	doc	54	fault_equivocator_20tps	slowdown_p95_pct	+4.1	4.1	fault_equivocator_20tps.payment_finality.p95_ms vs off	MATCH	-
+C337	doc	54	fault_equivocator_20tps	total_cpu_min_s	103.8	103.8	fault_equivocator_20tps.validators[0..4].total_cpu_ms min	MATCH	-
+C338	doc	54	fault_equivocator_20tps	total_cpu_max_s	113.1	113.1	fault_equivocator_20tps.validators[0..4].total_cpu_ms max	MATCH	-
+C339	doc	54	fault_equivocator_20tps	cobalt_cpu_min_s	14.8	14.8	fault_equivocator_20tps.validators[0..4].cobalt_cpu_ms min	MATCH	-
+C340	doc	54	fault_equivocator_20tps	cobalt_cpu_max_s	15.7	15.7	fault_equivocator_20tps.validators[0..4].cobalt_cpu_ms max	MATCH	-
+C341	doc	54	fault_equivocator_20tps	tcp_total_min_MB	65.7	65.7	fault_equivocator_20tps.validators[0..4].tcp_bytes_sent_total min /1e6	MATCH	-
+C342	doc	54	fault_equivocator_20tps	tcp_total_max_MB	85.5	85.5	fault_equivocator_20tps.validators[0..4].tcp_bytes_sent_total max /1e6	MATCH	-
+C343	doc	54	fault_equivocator_20tps	tcp_cobalt_mean_MB	5.86	5.86	fault_equivocator_20tps.validators[0..4].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C344	doc	54	fault_equivocator_20tps	wire_mean_KB	1223	1223	fault_equivocator_20tps.validators[0..4].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C345	doc	54	fault_equivocator_20tps	max_rss_MB	325	325	fault_equivocator_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C346	doc	54	fault_equivocator_20tps	listed	2	2	fault_equivocator_20tps.validators[0..4].cobalt_amendments_listed min	MATCH	-
+C347	doc	54	fault_equivocator_20tps	ratified	2	2	fault_equivocator_20tps.validators[0..4].cobalt_ratified_slots min	MATCH	-
+C348	doc	55	fault_silent_20tps	loadavg_before_1m	10.00	10.00	fault_silent_20tps.loadavg_before[0]	MATCH	-
+C349	doc	55	fault_silent_20tps	loadavg_after_1m	11.06	11.06	fault_silent_20tps.loadavg_after[0]	MATCH	-
+C350	doc	55	fault_silent_20tps	offered	2500	2500	fault_silent_20tps.offered	MATCH	-
+C351	doc	55	fault_silent_20tps	accepted	2500	2500	fault_silent_20tps.accepted	MATCH	-
+C352	doc	55	fault_silent_20tps	refused	0	0	fault_silent_20tps.refused	MATCH	-
+C353	doc	55	fault_silent_20tps	finalized	2500	2500	fault_silent_20tps.finalized	MATCH	-
+C354	doc	55	fault_silent_20tps	achieved_final_tps	19.90	19.90	fault_silent_20tps.achieved_final_tps	MATCH	-
+C355	doc	55	fault_silent_20tps	blocks	520	520	fault_silent_20tps.blocks_produced	MATCH	-
+C356	doc	55	fault_silent_20tps	block_interval_p50	232	232	fault_silent_20tps.block_interval.p50_ms	MATCH	-
+C357	doc	55	fault_silent_20tps	block_interval_p95	346	346	fault_silent_20tps.block_interval.p95_ms	MATCH	-
+C358	doc	55	fault_silent_20tps	finality_p50	593.0	593.0	fault_silent_20tps.payment_finality.p50_ms	MATCH	-
+C359	doc	55	fault_silent_20tps	finality_p95	2965.5	2965.5	fault_silent_20tps.payment_finality.p95_ms	MATCH	-
+C360	doc	55	fault_silent_20tps	slowdown_p50_pct	+10.2	10.2	fault_silent_20tps.payment_finality.p50_ms vs off	MATCH	-
+C361	doc	55	fault_silent_20tps	slowdown_p95_pct	+11.3	11.3	fault_silent_20tps.payment_finality.p95_ms vs off	MATCH	-
+C362	doc	55	fault_silent_20tps	total_cpu_min_s	103.3	103.3	fault_silent_20tps.validators[0..4].total_cpu_ms min	MATCH	-
+C363	doc	55	fault_silent_20tps	total_cpu_max_s	108.8	108.8	fault_silent_20tps.validators[0..4].total_cpu_ms max	MATCH	-
+C364	doc	55	fault_silent_20tps	cobalt_cpu_min_s	13.2	13.2	fault_silent_20tps.validators[0..4].cobalt_cpu_ms min	MATCH	-
+C365	doc	55	fault_silent_20tps	cobalt_cpu_max_s	14.2	14.2	fault_silent_20tps.validators[0..4].cobalt_cpu_ms max	MATCH	-
+C366	doc	55	fault_silent_20tps	tcp_total_min_MB	65.7	65.7	fault_silent_20tps.validators[0..4].tcp_bytes_sent_total min /1e6	MATCH	-
+C367	doc	55	fault_silent_20tps	tcp_total_max_MB	87.1	87.1	fault_silent_20tps.validators[0..4].tcp_bytes_sent_total max /1e6	MATCH	-
+C368	doc	55	fault_silent_20tps	tcp_cobalt_mean_MB	6.17	6.17	fault_silent_20tps.validators[0..4].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C369	doc	55	fault_silent_20tps	wire_mean_KB	1225	1225	fault_silent_20tps.validators[0..4].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C370	doc	55	fault_silent_20tps	max_rss_MB	331	331	fault_silent_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C371	doc	55	fault_silent_20tps	listed	2	2	fault_silent_20tps.validators[0..4].cobalt_amendments_listed min	MATCH	-
+C372	doc	55	fault_silent_20tps	ratified	2	2	fault_silent_20tps.validators[0..4].cobalt_ratified_slots min	MATCH	-
+C373	doc	56	fault_max_flood_20tps	loadavg_before_1m	7.78	7.78	fault_max_flood_20tps.loadavg_before[0]	MATCH	-
+C374	doc	56	fault_max_flood_20tps	loadavg_after_1m	9.79	9.79	fault_max_flood_20tps.loadavg_after[0]	MATCH	-
+C375	doc	56	fault_max_flood_20tps	offered	2500	2500	fault_max_flood_20tps.offered	MATCH	-
+C376	doc	56	fault_max_flood_20tps	accepted	2500	2500	fault_max_flood_20tps.accepted	MATCH	-
+C377	doc	56	fault_max_flood_20tps	refused	0	0	fault_max_flood_20tps.refused	MATCH	-
+C378	doc	56	fault_max_flood_20tps	finalized	2500	2500	fault_max_flood_20tps.finalized	MATCH	-
+C379	doc	56	fault_max_flood_20tps	achieved_final_tps	19.84	19.84	fault_max_flood_20tps.achieved_final_tps	MATCH	-
+C380	doc	56	fault_max_flood_20tps	blocks	536	536	fault_max_flood_20tps.blocks_produced	MATCH	-
+C381	doc	56	fault_max_flood_20tps	block_interval_p50	223	223	fault_max_flood_20tps.block_interval.p50_ms	MATCH	-
+C382	doc	56	fault_max_flood_20tps	block_interval_p95	375	375	fault_max_flood_20tps.block_interval.p95_ms	MATCH	-
+C383	doc	56	fault_max_flood_20tps	finality_p50	606.3	606.3	fault_max_flood_20tps.payment_finality.p50_ms	MATCH	-
+C384	doc	56	fault_max_flood_20tps	finality_p95	3176.7	3176.7	fault_max_flood_20tps.payment_finality.p95_ms	MATCH	-
+C385	doc	56	fault_max_flood_20tps	slowdown_p50_pct	+12.7	12.7	fault_max_flood_20tps.payment_finality.p50_ms vs off	MATCH	-
+C386	doc	56	fault_max_flood_20tps	slowdown_p95_pct	+19.2	19.2	fault_max_flood_20tps.payment_finality.p95_ms vs off	MATCH	-
+C387	doc	56	fault_max_flood_20tps	total_cpu_min_s	112.9	112.9	fault_max_flood_20tps.validators[0..4].total_cpu_ms min	MATCH	-
+C388	doc	56	fault_max_flood_20tps	total_cpu_max_s	118.2	118.2	fault_max_flood_20tps.validators[0..4].total_cpu_ms max	MATCH	-
+C389	doc	56	fault_max_flood_20tps	cobalt_cpu_min_s	23.8	23.8	fault_max_flood_20tps.validators[0..4].cobalt_cpu_ms min	MATCH	-
+C390	doc	56	fault_max_flood_20tps	cobalt_cpu_max_s	25.3	25.3	fault_max_flood_20tps.validators[0..4].cobalt_cpu_ms max	MATCH	-
+C391	doc	56	fault_max_flood_20tps	tcp_total_min_MB	72.7	72.7	fault_max_flood_20tps.validators[0..4].tcp_bytes_sent_total min /1e6	MATCH	-
+C392	doc	56	fault_max_flood_20tps	tcp_total_max_MB	108.6	108.6	fault_max_flood_20tps.validators[0..4].tcp_bytes_sent_total max /1e6	MATCH	-
+C393	doc	56	fault_max_flood_20tps	tcp_cobalt_mean_MB	6.92	6.92	fault_max_flood_20tps.validators[0..4].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C394	doc	56	fault_max_flood_20tps	wire_mean_KB	1223	1223	fault_max_flood_20tps.validators[0..4].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C395	doc	56	fault_max_flood_20tps	max_rss_MB	392	392	fault_max_flood_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C396	doc	56	fault_max_flood_20tps	listed	2	2	fault_max_flood_20tps.validators[0..4].cobalt_amendments_listed min	MATCH	-
+C397	doc	56	fault_max_flood_20tps	ratified	2	1	fault_max_flood_20tps.validators[0..4].cobalt_ratified_slots min	MISMATCH	ratified per validator [2, 2, 2, 2, 1, 0]
+C398	doc	57	fault_max_flood_confirmed_20tps	loadavg_before_1m	5.92	5.92	fault_max_flood_confirmed_20tps.loadavg_before[0]	MATCH	-
+C399	doc	57	fault_max_flood_confirmed_20tps	loadavg_after_1m	14.38	14.38	fault_max_flood_confirmed_20tps.loadavg_after[0]	MATCH	-
+C400	doc	57	fault_max_flood_confirmed_20tps	offered	2500	2500	fault_max_flood_confirmed_20tps.offered	MATCH	-
+C401	doc	57	fault_max_flood_confirmed_20tps	accepted	2500	2500	fault_max_flood_confirmed_20tps.accepted	MATCH	-
+C402	doc	57	fault_max_flood_confirmed_20tps	refused	0	0	fault_max_flood_confirmed_20tps.refused	MATCH	-
+C403	doc	57	fault_max_flood_confirmed_20tps	finalized	2500	2500	fault_max_flood_confirmed_20tps.finalized	MATCH	-
+C404	doc	57	fault_max_flood_confirmed_20tps	achieved_final_tps	19.87	19.87	fault_max_flood_confirmed_20tps.achieved_final_tps	MATCH	-
+C405	doc	57	fault_max_flood_confirmed_20tps	blocks	542	542	fault_max_flood_confirmed_20tps.blocks_produced	MATCH	-
+C406	doc	57	fault_max_flood_confirmed_20tps	block_interval_p50	221	221	fault_max_flood_confirmed_20tps.block_interval.p50_ms	MATCH	-
+C407	doc	57	fault_max_flood_confirmed_20tps	block_interval_p95	323	323	fault_max_flood_confirmed_20tps.block_interval.p95_ms	MATCH	-
+C408	doc	57	fault_max_flood_confirmed_20tps	finality_p50	602.0	602.0	fault_max_flood_confirmed_20tps.payment_finality.p50_ms	MATCH	-
+C409	doc	57	fault_max_flood_confirmed_20tps	finality_p95	2762.1	2762.1	fault_max_flood_confirmed_20tps.payment_finality.p95_ms	MATCH	-
+C410	doc	57	fault_max_flood_confirmed_20tps	slowdown_p50_pct	+11.9	11.9	fault_max_flood_confirmed_20tps.payment_finality.p50_ms vs off	MATCH	-
+C411	doc	57	fault_max_flood_confirmed_20tps	slowdown_p95_pct	+3.7	3.7	fault_max_flood_confirmed_20tps.payment_finality.p95_ms vs off	MATCH	-
+C412	doc	57	fault_max_flood_confirmed_20tps	total_cpu_min_s	186.3	186.3	fault_max_flood_confirmed_20tps.validators[0..4].total_cpu_ms min	MATCH	-
+C413	doc	57	fault_max_flood_confirmed_20tps	total_cpu_max_s	310.4	310.4	fault_max_flood_confirmed_20tps.validators[0..4].total_cpu_ms max	MATCH	-
+C414	doc	57	fault_max_flood_confirmed_20tps	cobalt_cpu_min_s	101.0	101.0	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_cpu_ms min	MATCH	-
+C415	doc	57	fault_max_flood_confirmed_20tps	cobalt_cpu_max_s	225.1	225.1	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_cpu_ms max	MATCH	-
+C416	doc	57	fault_max_flood_confirmed_20tps	tcp_total_min_MB	73.7	73.7	fault_max_flood_confirmed_20tps.validators[0..4].tcp_bytes_sent_total min /1e6	MATCH	-
+C417	doc	57	fault_max_flood_confirmed_20tps	tcp_total_max_MB	103.0	103.0	fault_max_flood_confirmed_20tps.validators[0..4].tcp_bytes_sent_total max /1e6	MATCH	-
+C418	doc	57	fault_max_flood_confirmed_20tps	tcp_cobalt_mean_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[0..4].tcp_bytes_sent_cobalt mean /1e6	MATCH	-
+C419	doc	57	fault_max_flood_confirmed_20tps	wire_mean_KB	268	268	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C420	doc	57	fault_max_flood_confirmed_20tps	max_rss_MB	711	711	fault_max_flood_confirmed_20tps.validators[*].rss_kb_total max /1024	MATCH	-
+C421	doc	57	fault_max_flood_confirmed_20tps	listed	0	0	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_amendments_listed min	MATCH	-
+C422	doc	57	fault_max_flood_confirmed_20tps	ratified	0	0	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_ratified_slots min	MATCH	-
+C423	doc	62	off_20tps	validator-0 chain_cpu_s	94.4	94.4	off_20tps.validators[0].chain_cpu_ms /1000	MATCH	-
+C424	doc	62	off_20tps	validator-0 cobalt_cpu_s	0.0	0.0	off_20tps.validators[0].cobalt_cpu_ms /1000	MATCH	-
+C425	doc	62	off_20tps	validator-0 total_cpu_s	94.4	94.4	off_20tps.validators[0].total_cpu_ms /1000	MATCH	-
+C426	doc	62	off_20tps	validator-0 chain_tcp_MB	104.10	104.10	off_20tps.validators[0].tcp_bytes_sent_chain /1e6	MATCH	-
+C427	doc	62	off_20tps	validator-0 cobalt_tcp_MB	0.00	0.00	off_20tps.validators[0].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C428	doc	62	off_20tps	validator-0 wire_KB	0.0	0.0	off_20tps.validators[0].cobalt_committed_wire_bytes /1e3	MATCH	-
+C429	doc	62	off_20tps	validator-0 cobalt_blocks	0	0	off_20tps.validators[0].cobalt_blocks_committed	MATCH	-
+C430	doc	62	off_20tps	validator-0 listed	0	0	off_20tps.validators[0].cobalt_amendments_listed	MATCH	-
+C431	doc	62	off_20tps	validator-0 ratified	0	0	off_20tps.validators[0].cobalt_ratified_slots	MATCH	-
+C432	doc	62	off_20tps	validator-0 snapshot_KiB	0	0	off_20tps.validators[0].cobalt_snapshot_bytes /1024	MATCH	-
+C433	doc	62	off_20tps	validator-0 rss_MB	266	266	off_20tps.validators[0].rss_kb_total /1024	MATCH	-
+C434	doc	63	off_20tps	validator-1 chain_cpu_s	87.1	87.1	off_20tps.validators[1].chain_cpu_ms /1000	MATCH	-
+C435	doc	63	off_20tps	validator-1 cobalt_cpu_s	0.0	0.0	off_20tps.validators[1].cobalt_cpu_ms /1000	MATCH	-
+C436	doc	63	off_20tps	validator-1 total_cpu_s	87.1	87.1	off_20tps.validators[1].total_cpu_ms /1000	MATCH	-
+C437	doc	63	off_20tps	validator-1 chain_tcp_MB	106.50	106.50	off_20tps.validators[1].tcp_bytes_sent_chain /1e6	MATCH	-
+C438	doc	63	off_20tps	validator-1 cobalt_tcp_MB	0.00	0.00	off_20tps.validators[1].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C439	doc	63	off_20tps	validator-1 wire_KB	0.0	0.0	off_20tps.validators[1].cobalt_committed_wire_bytes /1e3	MATCH	-
+C440	doc	63	off_20tps	validator-1 cobalt_blocks	0	0	off_20tps.validators[1].cobalt_blocks_committed	MATCH	-
+C441	doc	63	off_20tps	validator-1 listed	0	0	off_20tps.validators[1].cobalt_amendments_listed	MATCH	-
+C442	doc	63	off_20tps	validator-1 ratified	0	0	off_20tps.validators[1].cobalt_ratified_slots	MATCH	-
+C443	doc	63	off_20tps	validator-1 snapshot_KiB	0	0	off_20tps.validators[1].cobalt_snapshot_bytes /1024	MATCH	-
+C444	doc	63	off_20tps	validator-1 rss_MB	238	238	off_20tps.validators[1].rss_kb_total /1024	MATCH	-
+C445	doc	64	off_20tps	validator-2 chain_cpu_s	90.0	90.0	off_20tps.validators[2].chain_cpu_ms /1000	MATCH	-
+C446	doc	64	off_20tps	validator-2 cobalt_cpu_s	0.0	0.0	off_20tps.validators[2].cobalt_cpu_ms /1000	MATCH	-
+C447	doc	64	off_20tps	validator-2 total_cpu_s	90.0	90.0	off_20tps.validators[2].total_cpu_ms /1000	MATCH	-
+C448	doc	64	off_20tps	validator-2 chain_tcp_MB	82.12	82.12	off_20tps.validators[2].tcp_bytes_sent_chain /1e6	MATCH	-
+C449	doc	64	off_20tps	validator-2 cobalt_tcp_MB	0.00	0.00	off_20tps.validators[2].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C450	doc	64	off_20tps	validator-2 wire_KB	0.0	0.0	off_20tps.validators[2].cobalt_committed_wire_bytes /1e3	MATCH	-
+C451	doc	64	off_20tps	validator-2 cobalt_blocks	0	0	off_20tps.validators[2].cobalt_blocks_committed	MATCH	-
+C452	doc	64	off_20tps	validator-2 listed	0	0	off_20tps.validators[2].cobalt_amendments_listed	MATCH	-
+C453	doc	64	off_20tps	validator-2 ratified	0	0	off_20tps.validators[2].cobalt_ratified_slots	MATCH	-
+C454	doc	64	off_20tps	validator-2 snapshot_KiB	0	0	off_20tps.validators[2].cobalt_snapshot_bytes /1024	MATCH	-
+C455	doc	64	off_20tps	validator-2 rss_MB	249	249	off_20tps.validators[2].rss_kb_total /1024	MATCH	-
+C456	doc	65	off_20tps	validator-3 chain_cpu_s	92.2	92.2	off_20tps.validators[3].chain_cpu_ms /1000	MATCH	-
+C457	doc	65	off_20tps	validator-3 cobalt_cpu_s	0.0	0.0	off_20tps.validators[3].cobalt_cpu_ms /1000	MATCH	-
+C458	doc	65	off_20tps	validator-3 total_cpu_s	92.2	92.2	off_20tps.validators[3].total_cpu_ms /1000	MATCH	-
+C459	doc	65	off_20tps	validator-3 chain_tcp_MB	73.76	73.76	off_20tps.validators[3].tcp_bytes_sent_chain /1e6	MATCH	-
+C460	doc	65	off_20tps	validator-3 cobalt_tcp_MB	0.00	0.00	off_20tps.validators[3].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C461	doc	65	off_20tps	validator-3 wire_KB	0.0	0.0	off_20tps.validators[3].cobalt_committed_wire_bytes /1e3	MATCH	-
+C462	doc	65	off_20tps	validator-3 cobalt_blocks	0	0	off_20tps.validators[3].cobalt_blocks_committed	MATCH	-
+C463	doc	65	off_20tps	validator-3 listed	0	0	off_20tps.validators[3].cobalt_amendments_listed	MATCH	-
+C464	doc	65	off_20tps	validator-3 ratified	0	0	off_20tps.validators[3].cobalt_ratified_slots	MATCH	-
+C465	doc	65	off_20tps	validator-3 snapshot_KiB	0	0	off_20tps.validators[3].cobalt_snapshot_bytes /1024	MATCH	-
+C466	doc	65	off_20tps	validator-3 rss_MB	263	263	off_20tps.validators[3].rss_kb_total /1024	MATCH	-
+C467	doc	66	off_20tps	validator-4 chain_cpu_s	88.8	88.8	off_20tps.validators[4].chain_cpu_ms /1000	MATCH	-
+C468	doc	66	off_20tps	validator-4 cobalt_cpu_s	0.0	0.0	off_20tps.validators[4].cobalt_cpu_ms /1000	MATCH	-
+C469	doc	66	off_20tps	validator-4 total_cpu_s	88.8	88.8	off_20tps.validators[4].total_cpu_ms /1000	MATCH	-
+C470	doc	66	off_20tps	validator-4 chain_tcp_MB	81.45	81.45	off_20tps.validators[4].tcp_bytes_sent_chain /1e6	MATCH	-
+C471	doc	66	off_20tps	validator-4 cobalt_tcp_MB	0.00	0.00	off_20tps.validators[4].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C472	doc	66	off_20tps	validator-4 wire_KB	0.0	0.0	off_20tps.validators[4].cobalt_committed_wire_bytes /1e3	MATCH	-
+C473	doc	66	off_20tps	validator-4 cobalt_blocks	0	0	off_20tps.validators[4].cobalt_blocks_committed	MATCH	-
+C474	doc	66	off_20tps	validator-4 listed	0	0	off_20tps.validators[4].cobalt_amendments_listed	MATCH	-
+C475	doc	66	off_20tps	validator-4 ratified	0	0	off_20tps.validators[4].cobalt_ratified_slots	MATCH	-
+C476	doc	66	off_20tps	validator-4 snapshot_KiB	0	0	off_20tps.validators[4].cobalt_snapshot_bytes /1024	MATCH	-
+C477	doc	66	off_20tps	validator-4 rss_MB	243	243	off_20tps.validators[4].rss_kb_total /1024	MATCH	-
+C478	doc	67	off_20tps	validator-5 chain_cpu_s	90.6	90.6	off_20tps.validators[5].chain_cpu_ms /1000	MATCH	-
+C479	doc	67	off_20tps	validator-5 cobalt_cpu_s	0.0	0.0	off_20tps.validators[5].cobalt_cpu_ms /1000	MATCH	-
+C480	doc	67	off_20tps	validator-5 total_cpu_s	90.6	90.6	off_20tps.validators[5].total_cpu_ms /1000	MATCH	-
+C481	doc	67	off_20tps	validator-5 chain_tcp_MB	105.91	105.91	off_20tps.validators[5].tcp_bytes_sent_chain /1e6	MATCH	-
+C482	doc	67	off_20tps	validator-5 cobalt_tcp_MB	0.00	0.00	off_20tps.validators[5].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C483	doc	67	off_20tps	validator-5 wire_KB	0.0	0.0	off_20tps.validators[5].cobalt_committed_wire_bytes /1e3	MATCH	-
+C484	doc	67	off_20tps	validator-5 cobalt_blocks	0	0	off_20tps.validators[5].cobalt_blocks_committed	MATCH	-
+C485	doc	67	off_20tps	validator-5 listed	0	0	off_20tps.validators[5].cobalt_amendments_listed	MATCH	-
+C486	doc	67	off_20tps	validator-5 ratified	0	0	off_20tps.validators[5].cobalt_ratified_slots	MATCH	-
+C487	doc	67	off_20tps	validator-5 snapshot_KiB	0	0	off_20tps.validators[5].cobalt_snapshot_bytes /1024	MATCH	-
+C488	doc	67	off_20tps	validator-5 rss_MB	264	264	off_20tps.validators[5].rss_kb_total /1024	MATCH	-
+C489	doc	68	quiet_20tps	validator-0 chain_cpu_s	92.3	92.3	quiet_20tps.validators[0].chain_cpu_ms /1000	MATCH	-
+C490	doc	68	quiet_20tps	validator-0 cobalt_cpu_s	3.3	3.3	quiet_20tps.validators[0].cobalt_cpu_ms /1000	MATCH	-
+C491	doc	68	quiet_20tps	validator-0 total_cpu_s	95.6	95.6	quiet_20tps.validators[0].total_cpu_ms /1000	MATCH	-
+C492	doc	68	quiet_20tps	validator-0 chain_tcp_MB	91.09	91.09	quiet_20tps.validators[0].tcp_bytes_sent_chain /1e6	MATCH	-
+C493	doc	68	quiet_20tps	validator-0 cobalt_tcp_MB	0.88	0.88	quiet_20tps.validators[0].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C494	doc	68	quiet_20tps	validator-0 wire_KB	191.0	191.0	quiet_20tps.validators[0].cobalt_committed_wire_bytes /1e3	MATCH	-
+C495	doc	68	quiet_20tps	validator-0 cobalt_blocks	519	519	quiet_20tps.validators[0].cobalt_blocks_committed	MATCH	-
+C496	doc	68	quiet_20tps	validator-0 listed	0	0	quiet_20tps.validators[0].cobalt_amendments_listed	MATCH	-
+C497	doc	68	quiet_20tps	validator-0 ratified	0	0	quiet_20tps.validators[0].cobalt_ratified_slots	MATCH	-
+C498	doc	68	quiet_20tps	validator-0 snapshot_KiB	48	48	quiet_20tps.validators[0].cobalt_snapshot_bytes /1024	MATCH	-
+C499	doc	68	quiet_20tps	validator-0 rss_MB	307	307	quiet_20tps.validators[0].rss_kb_total /1024	MATCH	-
+C500	doc	69	quiet_20tps	validator-1 chain_cpu_s	88.0	88.0	quiet_20tps.validators[1].chain_cpu_ms /1000	MATCH	-
+C501	doc	69	quiet_20tps	validator-1 cobalt_cpu_s	3.6	3.6	quiet_20tps.validators[1].cobalt_cpu_ms /1000	MATCH	-
+C502	doc	69	quiet_20tps	validator-1 total_cpu_s	91.6	91.6	quiet_20tps.validators[1].total_cpu_ms /1000	MATCH	-
+C503	doc	69	quiet_20tps	validator-1 chain_tcp_MB	72.54	72.54	quiet_20tps.validators[1].tcp_bytes_sent_chain /1e6	MATCH	-
+C504	doc	69	quiet_20tps	validator-1 cobalt_tcp_MB	0.91	0.91	quiet_20tps.validators[1].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C505	doc	69	quiet_20tps	validator-1 wire_KB	191.0	191.0	quiet_20tps.validators[1].cobalt_committed_wire_bytes /1e3	MATCH	-
+C506	doc	69	quiet_20tps	validator-1 cobalt_blocks	519	519	quiet_20tps.validators[1].cobalt_blocks_committed	MATCH	-
+C507	doc	69	quiet_20tps	validator-1 listed	0	0	quiet_20tps.validators[1].cobalt_amendments_listed	MATCH	-
+C508	doc	69	quiet_20tps	validator-1 ratified	0	0	quiet_20tps.validators[1].cobalt_ratified_slots	MATCH	-
+C509	doc	69	quiet_20tps	validator-1 snapshot_KiB	48	48	quiet_20tps.validators[1].cobalt_snapshot_bytes /1024	MATCH	-
+C510	doc	69	quiet_20tps	validator-1 rss_MB	302	302	quiet_20tps.validators[1].rss_kb_total /1024	MATCH	-
+C511	doc	70	quiet_20tps	validator-2 chain_cpu_s	94.8	94.8	quiet_20tps.validators[2].chain_cpu_ms /1000	MATCH	-
+C512	doc	70	quiet_20tps	validator-2 cobalt_cpu_s	3.4	3.4	quiet_20tps.validators[2].cobalt_cpu_ms /1000	MATCH	-
+C513	doc	70	quiet_20tps	validator-2 total_cpu_s	98.2	98.2	quiet_20tps.validators[2].total_cpu_ms /1000	MATCH	-
+C514	doc	70	quiet_20tps	validator-2 chain_tcp_MB	61.68	61.68	quiet_20tps.validators[2].tcp_bytes_sent_chain /1e6	MATCH	-
+C515	doc	70	quiet_20tps	validator-2 cobalt_tcp_MB	0.95	0.95	quiet_20tps.validators[2].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C516	doc	70	quiet_20tps	validator-2 wire_KB	191.0	191.0	quiet_20tps.validators[2].cobalt_committed_wire_bytes /1e3	MATCH	-
+C517	doc	70	quiet_20tps	validator-2 cobalt_blocks	519	519	quiet_20tps.validators[2].cobalt_blocks_committed	MATCH	-
+C518	doc	70	quiet_20tps	validator-2 listed	0	0	quiet_20tps.validators[2].cobalt_amendments_listed	MATCH	-
+C519	doc	70	quiet_20tps	validator-2 ratified	0	0	quiet_20tps.validators[2].cobalt_ratified_slots	MATCH	-
+C520	doc	70	quiet_20tps	validator-2 snapshot_KiB	48	48	quiet_20tps.validators[2].cobalt_snapshot_bytes /1024	MATCH	-
+C521	doc	70	quiet_20tps	validator-2 rss_MB	299	299	quiet_20tps.validators[2].rss_kb_total /1024	MATCH	-
+C522	doc	71	quiet_20tps	validator-3 chain_cpu_s	88.7	88.7	quiet_20tps.validators[3].chain_cpu_ms /1000	MATCH	-
+C523	doc	71	quiet_20tps	validator-3 cobalt_cpu_s	3.6	3.6	quiet_20tps.validators[3].cobalt_cpu_ms /1000	MATCH	-
+C524	doc	71	quiet_20tps	validator-3 total_cpu_s	92.4	92.4	quiet_20tps.validators[3].total_cpu_ms /1000	MATCH	-
+C525	doc	71	quiet_20tps	validator-3 chain_tcp_MB	75.60	75.60	quiet_20tps.validators[3].tcp_bytes_sent_chain /1e6	MATCH	-
+C526	doc	71	quiet_20tps	validator-3 cobalt_tcp_MB	0.88	0.88	quiet_20tps.validators[3].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C527	doc	71	quiet_20tps	validator-3 wire_KB	191.0	191.0	quiet_20tps.validators[3].cobalt_committed_wire_bytes /1e3	MATCH	-
+C528	doc	71	quiet_20tps	validator-3 cobalt_blocks	519	519	quiet_20tps.validators[3].cobalt_blocks_committed	MATCH	-
+C529	doc	71	quiet_20tps	validator-3 listed	0	0	quiet_20tps.validators[3].cobalt_amendments_listed	MATCH	-
+C530	doc	71	quiet_20tps	validator-3 ratified	0	0	quiet_20tps.validators[3].cobalt_ratified_slots	MATCH	-
+C531	doc	71	quiet_20tps	validator-3 snapshot_KiB	48	48	quiet_20tps.validators[3].cobalt_snapshot_bytes /1024	MATCH	-
+C532	doc	71	quiet_20tps	validator-3 rss_MB	317	317	quiet_20tps.validators[3].rss_kb_total /1024	MATCH	-
+C533	doc	72	quiet_20tps	validator-4 chain_cpu_s	88.7	88.7	quiet_20tps.validators[4].chain_cpu_ms /1000	MATCH	-
+C534	doc	72	quiet_20tps	validator-4 cobalt_cpu_s	3.4	3.4	quiet_20tps.validators[4].cobalt_cpu_ms /1000	MATCH	-
+C535	doc	72	quiet_20tps	validator-4 total_cpu_s	92.1	92.1	quiet_20tps.validators[4].total_cpu_ms /1000	MATCH	-
+C536	doc	72	quiet_20tps	validator-4 chain_tcp_MB	56.55	56.55	quiet_20tps.validators[4].tcp_bytes_sent_chain /1e6	MATCH	-
+C537	doc	72	quiet_20tps	validator-4 cobalt_tcp_MB	0.89	0.89	quiet_20tps.validators[4].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C538	doc	72	quiet_20tps	validator-4 wire_KB	191.0	191.0	quiet_20tps.validators[4].cobalt_committed_wire_bytes /1e3	MATCH	-
+C539	doc	72	quiet_20tps	validator-4 cobalt_blocks	519	519	quiet_20tps.validators[4].cobalt_blocks_committed	MATCH	-
+C540	doc	72	quiet_20tps	validator-4 listed	0	0	quiet_20tps.validators[4].cobalt_amendments_listed	MATCH	-
+C541	doc	72	quiet_20tps	validator-4 ratified	0	0	quiet_20tps.validators[4].cobalt_ratified_slots	MATCH	-
+C542	doc	72	quiet_20tps	validator-4 snapshot_KiB	48	48	quiet_20tps.validators[4].cobalt_snapshot_bytes /1024	MATCH	-
+C543	doc	72	quiet_20tps	validator-4 rss_MB	318	318	quiet_20tps.validators[4].rss_kb_total /1024	MATCH	-
+C544	doc	73	quiet_20tps	validator-5 chain_cpu_s	93.8	93.8	quiet_20tps.validators[5].chain_cpu_ms /1000	MATCH	-
+C545	doc	73	quiet_20tps	validator-5 cobalt_cpu_s	3.4	3.4	quiet_20tps.validators[5].cobalt_cpu_ms /1000	MATCH	-
+C546	doc	73	quiet_20tps	validator-5 total_cpu_s	97.3	97.3	quiet_20tps.validators[5].total_cpu_ms /1000	MATCH	-
+C547	doc	73	quiet_20tps	validator-5 chain_tcp_MB	67.19	67.19	quiet_20tps.validators[5].tcp_bytes_sent_chain /1e6	MATCH	-
+C548	doc	73	quiet_20tps	validator-5 cobalt_tcp_MB	0.87	0.87	quiet_20tps.validators[5].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C549	doc	73	quiet_20tps	validator-5 wire_KB	191.0	191.0	quiet_20tps.validators[5].cobalt_committed_wire_bytes /1e3	MATCH	-
+C550	doc	73	quiet_20tps	validator-5 cobalt_blocks	519	519	quiet_20tps.validators[5].cobalt_blocks_committed	MATCH	-
+C551	doc	73	quiet_20tps	validator-5 listed	0	0	quiet_20tps.validators[5].cobalt_amendments_listed	MATCH	-
+C552	doc	73	quiet_20tps	validator-5 ratified	0	0	quiet_20tps.validators[5].cobalt_ratified_slots	MATCH	-
+C553	doc	73	quiet_20tps	validator-5 snapshot_KiB	48	48	quiet_20tps.validators[5].cobalt_snapshot_bytes /1024	MATCH	-
+C554	doc	73	quiet_20tps	validator-5 rss_MB	301	301	quiet_20tps.validators[5].rss_kb_total /1024	MATCH	-
+C555	doc	74	amend_20tps	validator-0 chain_cpu_s	90.1	90.1	amend_20tps.validators[0].chain_cpu_ms /1000	MATCH	-
+C556	doc	74	amend_20tps	validator-0 cobalt_cpu_s	18.0	18.0	amend_20tps.validators[0].cobalt_cpu_ms /1000	MATCH	-
+C557	doc	74	amend_20tps	validator-0 total_cpu_s	108.1	108.1	amend_20tps.validators[0].total_cpu_ms /1000	MATCH	-
+C558	doc	74	amend_20tps	validator-0 chain_tcp_MB	121.72	121.72	amend_20tps.validators[0].tcp_bytes_sent_chain /1e6	MATCH	-
+C559	doc	74	amend_20tps	validator-0 cobalt_tcp_MB	8.40	8.40	amend_20tps.validators[0].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C560	doc	74	amend_20tps	validator-0 wire_KB	1262.5	1262.5	amend_20tps.validators[0].cobalt_committed_wire_bytes /1e3	MATCH	-
+C561	doc	74	amend_20tps	validator-0 cobalt_blocks	565	565	amend_20tps.validators[0].cobalt_blocks_committed	MATCH	-
+C562	doc	74	amend_20tps	validator-0 listed	2	2	amend_20tps.validators[0].cobalt_amendments_listed	MATCH	-
+C563	doc	74	amend_20tps	validator-0 ratified	2	2	amend_20tps.validators[0].cobalt_ratified_slots	MATCH	-
+C564	doc	74	amend_20tps	validator-0 snapshot_KiB	213	213	amend_20tps.validators[0].cobalt_snapshot_bytes /1024	MATCH	-
+C565	doc	74	amend_20tps	validator-0 rss_MB	287	287	amend_20tps.validators[0].rss_kb_total /1024	MATCH	-
+C566	doc	75	amend_20tps	validator-1 chain_cpu_s	89.6	89.6	amend_20tps.validators[1].chain_cpu_ms /1000	MATCH	-
+C567	doc	75	amend_20tps	validator-1 cobalt_cpu_s	20.4	20.4	amend_20tps.validators[1].cobalt_cpu_ms /1000	MATCH	-
+C568	doc	75	amend_20tps	validator-1 total_cpu_s	110.0	110.0	amend_20tps.validators[1].total_cpu_ms /1000	MATCH	-
+C569	doc	75	amend_20tps	validator-1 chain_tcp_MB	78.81	78.81	amend_20tps.validators[1].tcp_bytes_sent_chain /1e6	MATCH	-
+C570	doc	75	amend_20tps	validator-1 cobalt_tcp_MB	6.88	6.88	amend_20tps.validators[1].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C571	doc	75	amend_20tps	validator-1 wire_KB	1213.4	1213.4	amend_20tps.validators[1].cobalt_committed_wire_bytes /1e3	MATCH	-
+C572	doc	75	amend_20tps	validator-1 cobalt_blocks	565	565	amend_20tps.validators[1].cobalt_blocks_committed	MATCH	-
+C573	doc	75	amend_20tps	validator-1 listed	2	2	amend_20tps.validators[1].cobalt_amendments_listed	MATCH	-
+C574	doc	75	amend_20tps	validator-1 ratified	2	2	amend_20tps.validators[1].cobalt_ratified_slots	MATCH	-
+C575	doc	75	amend_20tps	validator-1 snapshot_KiB	218	218	amend_20tps.validators[1].cobalt_snapshot_bytes /1024	MATCH	-
+C576	doc	75	amend_20tps	validator-1 rss_MB	315	315	amend_20tps.validators[1].rss_kb_total /1024	MATCH	-
+C577	doc	76	amend_20tps	validator-2 chain_cpu_s	90.8	90.8	amend_20tps.validators[2].chain_cpu_ms /1000	MATCH	-
+C578	doc	76	amend_20tps	validator-2 cobalt_cpu_s	16.9	16.9	amend_20tps.validators[2].cobalt_cpu_ms /1000	MATCH	-
+C579	doc	76	amend_20tps	validator-2 total_cpu_s	107.7	107.7	amend_20tps.validators[2].total_cpu_ms /1000	MATCH	-
+C580	doc	76	amend_20tps	validator-2 chain_tcp_MB	115.39	115.39	amend_20tps.validators[2].tcp_bytes_sent_chain /1e6	MATCH	-
+C581	doc	76	amend_20tps	validator-2 cobalt_tcp_MB	7.26	7.26	amend_20tps.validators[2].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C582	doc	76	amend_20tps	validator-2 wire_KB	1213.4	1213.4	amend_20tps.validators[2].cobalt_committed_wire_bytes /1e3	MATCH	-
+C583	doc	76	amend_20tps	validator-2 cobalt_blocks	565	565	amend_20tps.validators[2].cobalt_blocks_committed	MATCH	-
+C584	doc	76	amend_20tps	validator-2 listed	2	2	amend_20tps.validators[2].cobalt_amendments_listed	MATCH	-
+C585	doc	76	amend_20tps	validator-2 ratified	2	2	amend_20tps.validators[2].cobalt_ratified_slots	MATCH	-
+C586	doc	76	amend_20tps	validator-2 snapshot_KiB	218	218	amend_20tps.validators[2].cobalt_snapshot_bytes /1024	MATCH	-
+C587	doc	76	amend_20tps	validator-2 rss_MB	293	293	amend_20tps.validators[2].rss_kb_total /1024	MATCH	-
+C588	doc	77	amend_20tps	validator-3 chain_cpu_s	86.3	86.3	amend_20tps.validators[3].chain_cpu_ms /1000	MATCH	-
+C589	doc	77	amend_20tps	validator-3 cobalt_cpu_s	19.0	19.0	amend_20tps.validators[3].cobalt_cpu_ms /1000	MATCH	-
+C590	doc	77	amend_20tps	validator-3 total_cpu_s	105.3	105.3	amend_20tps.validators[3].total_cpu_ms /1000	MATCH	-
+C591	doc	77	amend_20tps	validator-3 chain_tcp_MB	118.72	118.72	amend_20tps.validators[3].tcp_bytes_sent_chain /1e6	MATCH	-
+C592	doc	77	amend_20tps	validator-3 cobalt_tcp_MB	7.78	7.78	amend_20tps.validators[3].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C593	doc	77	amend_20tps	validator-3 wire_KB	1213.4	1213.4	amend_20tps.validators[3].cobalt_committed_wire_bytes /1e3	MATCH	-
+C594	doc	77	amend_20tps	validator-3 cobalt_blocks	565	565	amend_20tps.validators[3].cobalt_blocks_committed	MATCH	-
+C595	doc	77	amend_20tps	validator-3 listed	2	2	amend_20tps.validators[3].cobalt_amendments_listed	MATCH	-
+C596	doc	77	amend_20tps	validator-3 ratified	2	2	amend_20tps.validators[3].cobalt_ratified_slots	MATCH	-
+C597	doc	77	amend_20tps	validator-3 snapshot_KiB	218	218	amend_20tps.validators[3].cobalt_snapshot_bytes /1024	MATCH	-
+C598	doc	77	amend_20tps	validator-3 rss_MB	292	292	amend_20tps.validators[3].rss_kb_total /1024	MATCH	-
+C599	doc	78	amend_20tps	validator-4 chain_cpu_s	88.0	88.0	amend_20tps.validators[4].chain_cpu_ms /1000	MATCH	-
+C600	doc	78	amend_20tps	validator-4 cobalt_cpu_s	20.1	20.1	amend_20tps.validators[4].cobalt_cpu_ms /1000	MATCH	-
+C601	doc	78	amend_20tps	validator-4 total_cpu_s	108.1	108.1	amend_20tps.validators[4].total_cpu_ms /1000	MATCH	-
+C602	doc	78	amend_20tps	validator-4 chain_tcp_MB	104.85	104.85	amend_20tps.validators[4].tcp_bytes_sent_chain /1e6	MATCH	-
+C603	doc	78	amend_20tps	validator-4 cobalt_tcp_MB	6.11	6.11	amend_20tps.validators[4].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C604	doc	78	amend_20tps	validator-4 wire_KB	1213.1	1213.1	amend_20tps.validators[4].cobalt_committed_wire_bytes /1e3	MATCH	-
+C605	doc	78	amend_20tps	validator-4 cobalt_blocks	565	565	amend_20tps.validators[4].cobalt_blocks_committed	MATCH	-
+C606	doc	78	amend_20tps	validator-4 listed	2	2	amend_20tps.validators[4].cobalt_amendments_listed	MATCH	-
+C607	doc	78	amend_20tps	validator-4 ratified	2	2	amend_20tps.validators[4].cobalt_ratified_slots	MATCH	-
+C608	doc	78	amend_20tps	validator-4 snapshot_KiB	213	213	amend_20tps.validators[4].cobalt_snapshot_bytes /1024	MATCH	-
+C609	doc	78	amend_20tps	validator-4 rss_MB	300	300	amend_20tps.validators[4].rss_kb_total /1024	MATCH	-
+C610	doc	79	amend_20tps	validator-5 chain_cpu_s	87.2	87.2	amend_20tps.validators[5].chain_cpu_ms /1000	MATCH	-
+C611	doc	79	amend_20tps	validator-5 cobalt_cpu_s	18.7	18.7	amend_20tps.validators[5].cobalt_cpu_ms /1000	MATCH	-
+C612	doc	79	amend_20tps	validator-5 total_cpu_s	105.9	105.9	amend_20tps.validators[5].total_cpu_ms /1000	MATCH	-
+C613	doc	79	amend_20tps	validator-5 chain_tcp_MB	116.45	116.45	amend_20tps.validators[5].tcp_bytes_sent_chain /1e6	MATCH	-
+C614	doc	79	amend_20tps	validator-5 cobalt_tcp_MB	7.52	7.52	amend_20tps.validators[5].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C615	doc	79	amend_20tps	validator-5 wire_KB	1213.4	1213.4	amend_20tps.validators[5].cobalt_committed_wire_bytes /1e3	MATCH	-
+C616	doc	79	amend_20tps	validator-5 cobalt_blocks	565	565	amend_20tps.validators[5].cobalt_blocks_committed	MATCH	-
+C617	doc	79	amend_20tps	validator-5 listed	2	2	amend_20tps.validators[5].cobalt_amendments_listed	MATCH	-
+C618	doc	79	amend_20tps	validator-5 ratified	2	2	amend_20tps.validators[5].cobalt_ratified_slots	MATCH	-
+C619	doc	79	amend_20tps	validator-5 snapshot_KiB	218	218	amend_20tps.validators[5].cobalt_snapshot_bytes /1024	MATCH	-
+C620	doc	79	amend_20tps	validator-5 rss_MB	302	302	amend_20tps.validators[5].rss_kb_total /1024	MATCH	-
+C621	doc	80	full_pruned_100_amend_20tps	validator-0 chain_cpu_s	86.0	86.0	full_pruned_100_amend_20tps.validators[0].chain_cpu_ms /1000	MATCH	-
+C622	doc	80	full_pruned_100_amend_20tps	validator-0 cobalt_cpu_s	241.8	241.8	full_pruned_100_amend_20tps.validators[0].cobalt_cpu_ms /1000	MATCH	-
+C623	doc	80	full_pruned_100_amend_20tps	validator-0 total_cpu_s	327.9	327.9	full_pruned_100_amend_20tps.validators[0].total_cpu_ms /1000	MATCH	-
+C624	doc	80	full_pruned_100_amend_20tps	validator-0 chain_tcp_MB	88.78	88.78	full_pruned_100_amend_20tps.validators[0].tcp_bytes_sent_chain /1e6	MATCH	-
+C625	doc	80	full_pruned_100_amend_20tps	validator-0 cobalt_tcp_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[0].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C626	doc	80	full_pruned_100_amend_20tps	validator-0 wire_KB	192.0	192.0	full_pruned_100_amend_20tps.validators[0].cobalt_committed_wire_bytes /1e3	MATCH	-
+C627	doc	80	full_pruned_100_amend_20tps	validator-0 cobalt_blocks	341	341	full_pruned_100_amend_20tps.validators[0].cobalt_blocks_committed	MATCH	-
+C628	doc	80	full_pruned_100_amend_20tps	validator-0 listed	0	0	full_pruned_100_amend_20tps.validators[0].cobalt_amendments_listed	MATCH	-
+C629	doc	80	full_pruned_100_amend_20tps	validator-0 ratified	100	100	full_pruned_100_amend_20tps.validators[0].cobalt_ratified_slots	MATCH	-
+C630	doc	80	full_pruned_100_amend_20tps	validator-0 snapshot_KiB	8522	8522	full_pruned_100_amend_20tps.validators[0].cobalt_snapshot_bytes /1024	MATCH	-
+C631	doc	80	full_pruned_100_amend_20tps	validator-0 rss_MB	362	362	full_pruned_100_amend_20tps.validators[0].rss_kb_total /1024	MATCH	-
+C632	doc	81	full_pruned_100_amend_20tps	validator-1 chain_cpu_s	82.2	82.2	full_pruned_100_amend_20tps.validators[1].chain_cpu_ms /1000	MATCH	-
+C633	doc	81	full_pruned_100_amend_20tps	validator-1 cobalt_cpu_s	241.7	241.7	full_pruned_100_amend_20tps.validators[1].cobalt_cpu_ms /1000	MATCH	-
+C634	doc	81	full_pruned_100_amend_20tps	validator-1 total_cpu_s	323.9	323.9	full_pruned_100_amend_20tps.validators[1].total_cpu_ms /1000	MATCH	-
+C635	doc	81	full_pruned_100_amend_20tps	validator-1 chain_tcp_MB	92.86	92.86	full_pruned_100_amend_20tps.validators[1].tcp_bytes_sent_chain /1e6	MATCH	-
+C636	doc	81	full_pruned_100_amend_20tps	validator-1 cobalt_tcp_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[1].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C637	doc	81	full_pruned_100_amend_20tps	validator-1 wire_KB	143.2	143.2	full_pruned_100_amend_20tps.validators[1].cobalt_committed_wire_bytes /1e3	MATCH	-
+C638	doc	81	full_pruned_100_amend_20tps	validator-1 cobalt_blocks	341	341	full_pruned_100_amend_20tps.validators[1].cobalt_blocks_committed	MATCH	-
+C639	doc	81	full_pruned_100_amend_20tps	validator-1 listed	0	0	full_pruned_100_amend_20tps.validators[1].cobalt_amendments_listed	MATCH	-
+C640	doc	81	full_pruned_100_amend_20tps	validator-1 ratified	100	100	full_pruned_100_amend_20tps.validators[1].cobalt_ratified_slots	MATCH	-
+C641	doc	81	full_pruned_100_amend_20tps	validator-1 snapshot_KiB	8508	8508	full_pruned_100_amend_20tps.validators[1].cobalt_snapshot_bytes /1024	MATCH	-
+C642	doc	81	full_pruned_100_amend_20tps	validator-1 rss_MB	397	397	full_pruned_100_amend_20tps.validators[1].rss_kb_total /1024	MATCH	-
+C643	doc	82	full_pruned_100_amend_20tps	validator-2 chain_cpu_s	83.1	83.1	full_pruned_100_amend_20tps.validators[2].chain_cpu_ms /1000	MATCH	-
+C644	doc	82	full_pruned_100_amend_20tps	validator-2 cobalt_cpu_s	242.0	242.0	full_pruned_100_amend_20tps.validators[2].cobalt_cpu_ms /1000	MATCH	-
+C645	doc	82	full_pruned_100_amend_20tps	validator-2 total_cpu_s	325.0	325.0	full_pruned_100_amend_20tps.validators[2].total_cpu_ms /1000	MATCH	-
+C646	doc	82	full_pruned_100_amend_20tps	validator-2 chain_tcp_MB	74.82	74.82	full_pruned_100_amend_20tps.validators[2].tcp_bytes_sent_chain /1e6	MATCH	-
+C647	doc	82	full_pruned_100_amend_20tps	validator-2 cobalt_tcp_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[2].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C648	doc	82	full_pruned_100_amend_20tps	validator-2 wire_KB	405.8	405.8	full_pruned_100_amend_20tps.validators[2].cobalt_committed_wire_bytes /1e3	MATCH	-
+C649	doc	82	full_pruned_100_amend_20tps	validator-2 cobalt_blocks	341	341	full_pruned_100_amend_20tps.validators[2].cobalt_blocks_committed	MATCH	-
+C650	doc	82	full_pruned_100_amend_20tps	validator-2 listed	0	0	full_pruned_100_amend_20tps.validators[2].cobalt_amendments_listed	MATCH	-
+C651	doc	82	full_pruned_100_amend_20tps	validator-2 ratified	100	100	full_pruned_100_amend_20tps.validators[2].cobalt_ratified_slots	MATCH	-
+C652	doc	82	full_pruned_100_amend_20tps	validator-2 snapshot_KiB	8782	8782	full_pruned_100_amend_20tps.validators[2].cobalt_snapshot_bytes /1024	MATCH	-
+C653	doc	82	full_pruned_100_amend_20tps	validator-2 rss_MB	388	388	full_pruned_100_amend_20tps.validators[2].rss_kb_total /1024	MATCH	-
+C654	doc	83	full_pruned_100_amend_20tps	validator-3 chain_cpu_s	80.0	80.0	full_pruned_100_amend_20tps.validators[3].chain_cpu_ms /1000	MATCH	-
+C655	doc	83	full_pruned_100_amend_20tps	validator-3 cobalt_cpu_s	242.3	242.3	full_pruned_100_amend_20tps.validators[3].cobalt_cpu_ms /1000	MATCH	-
+C656	doc	83	full_pruned_100_amend_20tps	validator-3 total_cpu_s	322.3	322.3	full_pruned_100_amend_20tps.validators[3].total_cpu_ms /1000	MATCH	-
+C657	doc	83	full_pruned_100_amend_20tps	validator-3 chain_tcp_MB	80.15	80.15	full_pruned_100_amend_20tps.validators[3].tcp_bytes_sent_chain /1e6	MATCH	-
+C658	doc	83	full_pruned_100_amend_20tps	validator-3 cobalt_tcp_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[3].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C659	doc	83	full_pruned_100_amend_20tps	validator-3 wire_KB	405.8	405.8	full_pruned_100_amend_20tps.validators[3].cobalt_committed_wire_bytes /1e3	MATCH	-
+C660	doc	83	full_pruned_100_amend_20tps	validator-3 cobalt_blocks	341	341	full_pruned_100_amend_20tps.validators[3].cobalt_blocks_committed	MATCH	-
+C661	doc	83	full_pruned_100_amend_20tps	validator-3 listed	0	0	full_pruned_100_amend_20tps.validators[3].cobalt_amendments_listed	MATCH	-
+C662	doc	83	full_pruned_100_amend_20tps	validator-3 ratified	100	100	full_pruned_100_amend_20tps.validators[3].cobalt_ratified_slots	MATCH	-
+C663	doc	83	full_pruned_100_amend_20tps	validator-3 snapshot_KiB	8708	8708	full_pruned_100_amend_20tps.validators[3].cobalt_snapshot_bytes /1024	MATCH	-
+C664	doc	83	full_pruned_100_amend_20tps	validator-3 rss_MB	384	384	full_pruned_100_amend_20tps.validators[3].rss_kb_total /1024	MATCH	-
+C665	doc	84	full_pruned_100_amend_20tps	validator-4 chain_cpu_s	85.3	85.3	full_pruned_100_amend_20tps.validators[4].chain_cpu_ms /1000	MATCH	-
+C666	doc	84	full_pruned_100_amend_20tps	validator-4 cobalt_cpu_s	242.1	242.1	full_pruned_100_amend_20tps.validators[4].cobalt_cpu_ms /1000	MATCH	-
+C667	doc	84	full_pruned_100_amend_20tps	validator-4 total_cpu_s	327.5	327.5	full_pruned_100_amend_20tps.validators[4].total_cpu_ms /1000	MATCH	-
+C668	doc	84	full_pruned_100_amend_20tps	validator-4 chain_tcp_MB	106.51	106.51	full_pruned_100_amend_20tps.validators[4].tcp_bytes_sent_chain /1e6	MATCH	-
+C669	doc	84	full_pruned_100_amend_20tps	validator-4 cobalt_tcp_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[4].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C670	doc	84	full_pruned_100_amend_20tps	validator-4 wire_KB	405.8	405.8	full_pruned_100_amend_20tps.validators[4].cobalt_committed_wire_bytes /1e3	MATCH	-
+C671	doc	84	full_pruned_100_amend_20tps	validator-4 cobalt_blocks	341	341	full_pruned_100_amend_20tps.validators[4].cobalt_blocks_committed	MATCH	-
+C672	doc	84	full_pruned_100_amend_20tps	validator-4 listed	0	0	full_pruned_100_amend_20tps.validators[4].cobalt_amendments_listed	MATCH	-
+C673	doc	84	full_pruned_100_amend_20tps	validator-4 ratified	100	100	full_pruned_100_amend_20tps.validators[4].cobalt_ratified_slots	MATCH	-
+C674	doc	84	full_pruned_100_amend_20tps	validator-4 snapshot_KiB	8787	8787	full_pruned_100_amend_20tps.validators[4].cobalt_snapshot_bytes /1024	MATCH	-
+C675	doc	84	full_pruned_100_amend_20tps	validator-4 rss_MB	422	422	full_pruned_100_amend_20tps.validators[4].rss_kb_total /1024	MATCH	-
+C676	doc	85	full_pruned_100_amend_20tps	validator-5 chain_cpu_s	82.7	82.7	full_pruned_100_amend_20tps.validators[5].chain_cpu_ms /1000	MATCH	-
+C677	doc	85	full_pruned_100_amend_20tps	validator-5 cobalt_cpu_s	241.1	241.1	full_pruned_100_amend_20tps.validators[5].cobalt_cpu_ms /1000	MATCH	-
+C678	doc	85	full_pruned_100_amend_20tps	validator-5 total_cpu_s	323.9	323.9	full_pruned_100_amend_20tps.validators[5].total_cpu_ms /1000	MATCH	-
+C679	doc	85	full_pruned_100_amend_20tps	validator-5 chain_tcp_MB	73.73	73.73	full_pruned_100_amend_20tps.validators[5].tcp_bytes_sent_chain /1e6	MATCH	-
+C680	doc	85	full_pruned_100_amend_20tps	validator-5 cobalt_tcp_MB	0.00	0.00	full_pruned_100_amend_20tps.validators[5].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C681	doc	85	full_pruned_100_amend_20tps	validator-5 wire_KB	405.8	405.8	full_pruned_100_amend_20tps.validators[5].cobalt_committed_wire_bytes /1e3	MATCH	-
+C682	doc	85	full_pruned_100_amend_20tps	validator-5 cobalt_blocks	341	341	full_pruned_100_amend_20tps.validators[5].cobalt_blocks_committed	MATCH	-
+C683	doc	85	full_pruned_100_amend_20tps	validator-5 listed	0	0	full_pruned_100_amend_20tps.validators[5].cobalt_amendments_listed	MATCH	-
+C684	doc	85	full_pruned_100_amend_20tps	validator-5 ratified	100	100	full_pruned_100_amend_20tps.validators[5].cobalt_ratified_slots	MATCH	-
+C685	doc	85	full_pruned_100_amend_20tps	validator-5 snapshot_KiB	8777	8777	full_pruned_100_amend_20tps.validators[5].cobalt_snapshot_bytes /1024	MATCH	-
+C686	doc	85	full_pruned_100_amend_20tps	validator-5 rss_MB	383	383	full_pruned_100_amend_20tps.validators[5].rss_kb_total /1024	MATCH	-
+C687	doc	86	fault_max_flood_confirmed_20tps	validator-0 chain_cpu_s	85.3	85.3	fault_max_flood_confirmed_20tps.validators[0].chain_cpu_ms /1000	MATCH	-
+C688	doc	86	fault_max_flood_confirmed_20tps	validator-0 cobalt_cpu_s	101.0	101.0	fault_max_flood_confirmed_20tps.validators[0].cobalt_cpu_ms /1000	MATCH	-
+C689	doc	86	fault_max_flood_confirmed_20tps	validator-0 total_cpu_s	186.3	186.3	fault_max_flood_confirmed_20tps.validators[0].total_cpu_ms /1000	MATCH	-
+C690	doc	86	fault_max_flood_confirmed_20tps	validator-0 chain_tcp_MB	73.68	73.68	fault_max_flood_confirmed_20tps.validators[0].tcp_bytes_sent_chain /1e6	MATCH	-
+C691	doc	86	fault_max_flood_confirmed_20tps	validator-0 cobalt_tcp_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[0].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C692	doc	86	fault_max_flood_confirmed_20tps	validator-0 wire_KB	239.7	239.7	fault_max_flood_confirmed_20tps.validators[0].cobalt_committed_wire_bytes /1e3	MATCH	-
+C693	doc	86	fault_max_flood_confirmed_20tps	validator-0 cobalt_blocks	542	542	fault_max_flood_confirmed_20tps.validators[0].cobalt_blocks_committed	MATCH	-
+C694	doc	86	fault_max_flood_confirmed_20tps	validator-0 listed	0	0	fault_max_flood_confirmed_20tps.validators[0].cobalt_amendments_listed	MATCH	-
+C695	doc	86	fault_max_flood_confirmed_20tps	validator-0 ratified	0	0	fault_max_flood_confirmed_20tps.validators[0].cobalt_ratified_slots	MATCH	-
+C696	doc	86	fault_max_flood_confirmed_20tps	validator-0 snapshot_KiB	7245	7245	fault_max_flood_confirmed_20tps.validators[0].cobalt_snapshot_bytes /1024	MATCH	-
+C697	doc	86	fault_max_flood_confirmed_20tps	validator-0 rss_MB	473	473	fault_max_flood_confirmed_20tps.validators[0].rss_kb_total /1024	MATCH	-
+C698	doc	87	fault_max_flood_confirmed_20tps	validator-1 chain_cpu_s	85.1	85.1	fault_max_flood_confirmed_20tps.validators[1].chain_cpu_ms /1000	MATCH	-
+C699	doc	87	fault_max_flood_confirmed_20tps	validator-1 cobalt_cpu_s	202.5	202.5	fault_max_flood_confirmed_20tps.validators[1].cobalt_cpu_ms /1000	MATCH	-
+C700	doc	87	fault_max_flood_confirmed_20tps	validator-1 total_cpu_s	287.6	287.6	fault_max_flood_confirmed_20tps.validators[1].total_cpu_ms /1000	MATCH	-
+C701	doc	87	fault_max_flood_confirmed_20tps	validator-1 chain_tcp_MB	87.91	87.91	fault_max_flood_confirmed_20tps.validators[1].tcp_bytes_sent_chain /1e6	MATCH	-
+C702	doc	87	fault_max_flood_confirmed_20tps	validator-1 cobalt_tcp_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[1].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C703	doc	87	fault_max_flood_confirmed_20tps	validator-1 wire_KB	167.1	167.1	fault_max_flood_confirmed_20tps.validators[1].cobalt_committed_wire_bytes /1e3	MATCH	-
+C704	doc	87	fault_max_flood_confirmed_20tps	validator-1 cobalt_blocks	499	499	fault_max_flood_confirmed_20tps.validators[1].cobalt_blocks_committed	MATCH	-
+C705	doc	87	fault_max_flood_confirmed_20tps	validator-1 listed	0	0	fault_max_flood_confirmed_20tps.validators[1].cobalt_amendments_listed	MATCH	-
+C706	doc	87	fault_max_flood_confirmed_20tps	validator-1 ratified	0	0	fault_max_flood_confirmed_20tps.validators[1].cobalt_ratified_slots	MATCH	-
+C707	doc	87	fault_max_flood_confirmed_20tps	validator-1 snapshot_KiB	14408	14408	fault_max_flood_confirmed_20tps.validators[1].cobalt_snapshot_bytes /1024	MATCH	-
+C708	doc	87	fault_max_flood_confirmed_20tps	validator-1 rss_MB	689	689	fault_max_flood_confirmed_20tps.validators[1].rss_kb_total /1024	MATCH	-
+C709	doc	88	fault_max_flood_confirmed_20tps	validator-2 chain_cpu_s	85.2	85.2	fault_max_flood_confirmed_20tps.validators[2].chain_cpu_ms /1000	MATCH	-
+C710	doc	88	fault_max_flood_confirmed_20tps	validator-2 cobalt_cpu_s	225.1	225.1	fault_max_flood_confirmed_20tps.validators[2].cobalt_cpu_ms /1000	MATCH	-
+C711	doc	88	fault_max_flood_confirmed_20tps	validator-2 total_cpu_s	310.4	310.4	fault_max_flood_confirmed_20tps.validators[2].total_cpu_ms /1000	MATCH	-
+C712	doc	88	fault_max_flood_confirmed_20tps	validator-2 chain_tcp_MB	103.03	103.03	fault_max_flood_confirmed_20tps.validators[2].tcp_bytes_sent_chain /1e6	MATCH	-
+C713	doc	88	fault_max_flood_confirmed_20tps	validator-2 cobalt_tcp_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[2].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C714	doc	88	fault_max_flood_confirmed_20tps	validator-2 wire_KB	214.8	214.8	fault_max_flood_confirmed_20tps.validators[2].cobalt_committed_wire_bytes /1e3	MATCH	-
+C715	doc	88	fault_max_flood_confirmed_20tps	validator-2 cobalt_blocks	542	542	fault_max_flood_confirmed_20tps.validators[2].cobalt_blocks_committed	MATCH	-
+C716	doc	88	fault_max_flood_confirmed_20tps	validator-2 listed	0	0	fault_max_flood_confirmed_20tps.validators[2].cobalt_amendments_listed	MATCH	-
+C717	doc	88	fault_max_flood_confirmed_20tps	validator-2 ratified	0	0	fault_max_flood_confirmed_20tps.validators[2].cobalt_ratified_slots	MATCH	-
+C718	doc	88	fault_max_flood_confirmed_20tps	validator-2 snapshot_KiB	14417	14417	fault_max_flood_confirmed_20tps.validators[2].cobalt_snapshot_bytes /1024	MATCH	-
+C719	doc	88	fault_max_flood_confirmed_20tps	validator-2 rss_MB	711	711	fault_max_flood_confirmed_20tps.validators[2].rss_kb_total /1024	MATCH	-
+C720	doc	89	fault_max_flood_confirmed_20tps	validator-3 chain_cpu_s	86.3	86.3	fault_max_flood_confirmed_20tps.validators[3].chain_cpu_ms /1000	MATCH	-
+C721	doc	89	fault_max_flood_confirmed_20tps	validator-3 cobalt_cpu_s	223.1	223.1	fault_max_flood_confirmed_20tps.validators[3].cobalt_cpu_ms /1000	MATCH	-
+C722	doc	89	fault_max_flood_confirmed_20tps	validator-3 total_cpu_s	309.4	309.4	fault_max_flood_confirmed_20tps.validators[3].total_cpu_ms /1000	MATCH	-
+C723	doc	89	fault_max_flood_confirmed_20tps	validator-3 chain_tcp_MB	83.75	83.75	fault_max_flood_confirmed_20tps.validators[3].tcp_bytes_sent_chain /1e6	MATCH	-
+C724	doc	89	fault_max_flood_confirmed_20tps	validator-3 cobalt_tcp_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[3].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C725	doc	89	fault_max_flood_confirmed_20tps	validator-3 wire_KB	358.1	358.1	fault_max_flood_confirmed_20tps.validators[3].cobalt_committed_wire_bytes /1e3	MATCH	-
+C726	doc	89	fault_max_flood_confirmed_20tps	validator-3 cobalt_blocks	542	542	fault_max_flood_confirmed_20tps.validators[3].cobalt_blocks_committed	MATCH	-
+C727	doc	89	fault_max_flood_confirmed_20tps	validator-3 listed	0	0	fault_max_flood_confirmed_20tps.validators[3].cobalt_amendments_listed	MATCH	-
+C728	doc	89	fault_max_flood_confirmed_20tps	validator-3 ratified	0	0	fault_max_flood_confirmed_20tps.validators[3].cobalt_ratified_slots	MATCH	-
+C729	doc	89	fault_max_flood_confirmed_20tps	validator-3 snapshot_KiB	14445	14445	fault_max_flood_confirmed_20tps.validators[3].cobalt_snapshot_bytes /1024	MATCH	-
+C730	doc	89	fault_max_flood_confirmed_20tps	validator-3 rss_MB	701	701	fault_max_flood_confirmed_20tps.validators[3].rss_kb_total /1024	MATCH	-
+C731	doc	90	fault_max_flood_confirmed_20tps	validator-4 chain_cpu_s	83.9	83.9	fault_max_flood_confirmed_20tps.validators[4].chain_cpu_ms /1000	MATCH	-
+C732	doc	90	fault_max_flood_confirmed_20tps	validator-4 cobalt_cpu_s	223.0	223.0	fault_max_flood_confirmed_20tps.validators[4].cobalt_cpu_ms /1000	MATCH	-
+C733	doc	90	fault_max_flood_confirmed_20tps	validator-4 total_cpu_s	306.9	306.9	fault_max_flood_confirmed_20tps.validators[4].total_cpu_ms /1000	MATCH	-
+C734	doc	90	fault_max_flood_confirmed_20tps	validator-4 chain_tcp_MB	94.47	94.47	fault_max_flood_confirmed_20tps.validators[4].tcp_bytes_sent_chain /1e6	MATCH	-
+C735	doc	90	fault_max_flood_confirmed_20tps	validator-4 cobalt_tcp_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[4].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C736	doc	90	fault_max_flood_confirmed_20tps	validator-4 wire_KB	358.1	358.1	fault_max_flood_confirmed_20tps.validators[4].cobalt_committed_wire_bytes /1e3	MATCH	-
+C737	doc	90	fault_max_flood_confirmed_20tps	validator-4 cobalt_blocks	542	542	fault_max_flood_confirmed_20tps.validators[4].cobalt_blocks_committed	MATCH	-
+C738	doc	90	fault_max_flood_confirmed_20tps	validator-4 listed	0	0	fault_max_flood_confirmed_20tps.validators[4].cobalt_amendments_listed	MATCH	-
+C739	doc	90	fault_max_flood_confirmed_20tps	validator-4 ratified	0	0	fault_max_flood_confirmed_20tps.validators[4].cobalt_ratified_slots	MATCH	-
+C740	doc	90	fault_max_flood_confirmed_20tps	validator-4 snapshot_KiB	14445	14445	fault_max_flood_confirmed_20tps.validators[4].cobalt_snapshot_bytes /1024	MATCH	-
+C741	doc	90	fault_max_flood_confirmed_20tps	validator-4 rss_MB	679	679	fault_max_flood_confirmed_20tps.validators[4].rss_kb_total /1024	MATCH	-
+C742	doc	91	fault_max_flood_confirmed_20tps	validator-5 chain_cpu_s	74.0	74.0	fault_max_flood_confirmed_20tps.validators[5].chain_cpu_ms /1000	MATCH	-
+C743	doc	91	fault_max_flood_confirmed_20tps	validator-5 cobalt_cpu_s	280.2	280.2	fault_max_flood_confirmed_20tps.validators[5].cobalt_cpu_ms /1000	MATCH	-
+C744	doc	91	fault_max_flood_confirmed_20tps	validator-5 total_cpu_s	354.1	354.1	fault_max_flood_confirmed_20tps.validators[5].total_cpu_ms /1000	MATCH	-
+C745	doc	91	fault_max_flood_confirmed_20tps	validator-5 chain_tcp_MB	54.62	54.62	fault_max_flood_confirmed_20tps.validators[5].tcp_bytes_sent_chain /1e6	MATCH	-
+C746	doc	91	fault_max_flood_confirmed_20tps	validator-5 cobalt_tcp_MB	0.00	0.00	fault_max_flood_confirmed_20tps.validators[5].tcp_bytes_sent_cobalt /1e6	MATCH	-
+C747	doc	91	fault_max_flood_confirmed_20tps	validator-5 wire_KB	712898.4	712898.4	fault_max_flood_confirmed_20tps.validators[5].cobalt_committed_wire_bytes /1e3	MATCH	-
+C748	doc	91	fault_max_flood_confirmed_20tps	validator-5 cobalt_blocks	0	0	fault_max_flood_confirmed_20tps.validators[5].cobalt_blocks_committed	MATCH	-
+C749	doc	91	fault_max_flood_confirmed_20tps	validator-5 listed	0	0	fault_max_flood_confirmed_20tps.validators[5].cobalt_amendments_listed	MATCH	-
+C750	doc	91	fault_max_flood_confirmed_20tps	validator-5 ratified	0	0	fault_max_flood_confirmed_20tps.validators[5].cobalt_ratified_slots	MATCH	-
+C751	doc	91	fault_max_flood_confirmed_20tps	validator-5 snapshot_KiB	0	0	fault_max_flood_confirmed_20tps.validators[5].cobalt_snapshot_bytes /1024	MATCH	-
+C752	doc	91	fault_max_flood_confirmed_20tps	validator-5 rss_MB	498	498	fault_max_flood_confirmed_20tps.validators[5].rss_kb_total /1024	MATCH	-
+C753	doc	18	-	fresh offered sum	9,750	9750	sum .offered (9 fresh)	MATCH	-
+C754	doc	18	-	fresh finalized sum	9,750	9750	sum .finalized (9 fresh)	MATCH	-
+C755	doc	18	-	fresh refused sum	0	0	sum .refused (9 fresh)	MATCH	-
+C756	doc	18	-	fresh amend runs listed (min)	2	2	amend_* .validators[*].cobalt_amendments_listed min	MATCH	-
+C757	doc	18	-	fresh p50 delta min	-3.2	-3.2	min p50 slowdown, 6 fresh ON	MATCH	-
+C758	doc	18	-	fresh p50 delta max	+7.9	7.9	max p50 slowdown, 6 fresh ON	MATCH	-
+C759	doc	18	-	fresh p95 delta min	-10.8	-10.8	min p95 slowdown, 6 fresh ON	MATCH	-
+C760	doc	18	-	fresh p95 delta max	+17.0	17.0	max p95 slowdown, 6 fresh ON	MATCH	-
+C761	doc	21	-	43x = fp50_quiet / quiet_20tps mean Cobalt CPU	43	43	ratio of mean .validators[*].cobalt_cpu_ms	MATCH	-
+C762	doc	21	-	quiet_20tps Cobalt CPU mean	3.45	3.45	quiet_20tps .validators[*].cobalt_cpu_ms mean /1000	MATCH	-
+C763	doc	21	-	fp50_quiet Cobalt CPU mean	148.6	148.6	full_pruned_50_quiet_20tps .validators[*].cobalt_cpu_ms mean /1000	MATCH	-
+C764	doc	21	-	fp50_amend Cobalt CPU mean	151.2	151.2	full_pruned_50_amend_20tps .validators[*].cobalt_cpu_ms mean /1000	MATCH	-
+C765	doc	21	-	ms/block at 50 slots	358	358	full_pruned_50_quiet_20tps mean cobalt_cpu_ms / cobalt_blocks_committed	MATCH	-
+C766	doc	21	-	fp100 Cobalt CPU mean	241.8	241.8	full_pruned_100_amend_20tps .validators[*].cobalt_cpu_ms mean /1000	MATCH	-
+C767	doc	21	-	ms/block at 100 slots	709	709	full_pruned_100_amend_20tps mean cobalt_cpu_ms / cobalt_blocks_committed	MATCH	-
+C768	doc	21	-	100-slot prepopulated snapshot MiB	8.49	8.29	full_pruned_100_amend_20tps.prepop_snapshot_bytes /2^20	MISMATCH	prepop = 8.29 MiB / 8.69 MB; mean end snapshot = 8.48 MiB
+C769	doc	21	-	100-slot prepopulated proof frames	1,800	1800	full_pruned_100_amend_20tps.prepop_stored_frames	MATCH	-
+C770	doc	21	-	block interval p50 (fp50_amend)	224	224	full_pruned_50_amend_20tps.block_interval.p50_ms	MATCH	-
+C771	doc	21	-	Cobalt blocks at 50 slots (amend)	421	421	full_pruned_50_amend_20tps .validators[*].cobalt_blocks_committed min	MATCH	-
+C772	doc	21	-	L1 blocks at 50 slots (amend)	540	540	full_pruned_50_amend_20tps.blocks_produced	MATCH	-
+C773	doc	21	-	Cobalt blocks at 100 slots	341	341	full_pruned_100_amend_20tps .validators[*].cobalt_blocks_committed min	MATCH	-
+C774	doc	21	-	L1 blocks at 100 slots	538	538	full_pruned_100_amend_20tps.blocks_produced	MATCH	-
+C775	doc	21	-	loadavg before (fp100)	3.95	3.95	full_pruned_100_amend_20tps.loadavg_before[0]	MATCH	-
+C776	doc	21	-	loadavg after (fp100)	17.99	17.99	full_pruned_100_amend_20tps.loadavg_after[0]	MATCH	-
+C777	doc	21	-	new amendments ratified (fp50_amend, fp100)	0	0	.validators[*].cobalt_ratified_slots min - .prepop_pruned_slots	MATCH	-
+C778	doc	21	-	blocks/s at 20 tx/s (amend_20tps)	4.4	4.5	amend_20tps.blocks_produced / .actual_duration_ms	ROUNDING	the doc does not say which run; amend_20tps used
+C779	doc	23	-	fault_down_and_back_20tps finalized	2,500	2500	fault_down_and_back_20tps.finalized	MATCH	-
+C780	doc	23	-	fault_down_and_back_20tps p50 delta	+15.3	15.3	fault_down_and_back_20tps.payment_finality.p50_ms vs off_20tps	MATCH	-
+C781	doc	23	-	fault_down_and_back_20tps p95 delta	+35.7	35.7	fault_down_and_back_20tps.payment_finality.p95_ms vs off_20tps	MATCH	-
+C782	doc	24	-	fault_equivocator_20tps finalized	2,500	2500	fault_equivocator_20tps.finalized	MATCH	-
+C783	doc	24	-	fault_equivocator_20tps p50 delta	+12.7	12.7	fault_equivocator_20tps.payment_finality.p50_ms vs off_20tps	MATCH	-
+C784	doc	24	-	fault_equivocator_20tps p95 delta	+4.1	4.1	fault_equivocator_20tps.payment_finality.p95_ms vs off_20tps	MATCH	-
+C785	doc	25	-	fault_silent_20tps finalized	2,500	2500	fault_silent_20tps.finalized	MATCH	-
+C786	doc	25	-	fault_silent_20tps p50 delta	+10.2	10.2	fault_silent_20tps.payment_finality.p50_ms vs off_20tps	MATCH	-
+C787	doc	25	-	fault_silent_20tps p95 delta	+11.3	11.3	fault_silent_20tps.payment_finality.p95_ms vs off_20tps	MATCH	-
+C788	doc	27	-	fault_max_flood_20tps finalized	2,500	2500	fault_max_flood_20tps.finalized	MATCH	-
+C789	doc	27	-	fault_max_flood_20tps p50 delta	+12.7	12.7	fault_max_flood_20tps.payment_finality.p50_ms vs off_20tps	MATCH	-
+C790	doc	27	-	fault_max_flood_20tps p95 delta	+19.2	19.2	fault_max_flood_20tps.payment_finality.p95_ms vs off_20tps	MATCH	-
+C791	doc	28	-	fault_max_flood_confirmed_20tps finalized	2,500	2500	fault_max_flood_confirmed_20tps.finalized	MATCH	-
+C792	doc	28	-	fault_max_flood_confirmed_20tps p50 delta	+11.9	11.9	fault_max_flood_confirmed_20tps.payment_finality.p50_ms vs off_20tps	MATCH	-
+C793	doc	28	-	fault_max_flood_confirmed_20tps p95 delta	+3.7	3.7	fault_max_flood_confirmed_20tps.payment_finality.p95_ms vs off_20tps	MATCH	-
+C794	doc	23	-	fault_down_and_back_20tps refused	0	0	fault_down_and_back_20tps.refused	MATCH	-
+C795	doc	24	-	fault_equivocator_20tps refused	0	0	fault_equivocator_20tps.refused	MATCH	-
+C796	doc	25	-	fault_silent_20tps refused	0	0	fault_silent_20tps.refused	MATCH	-
+C797	doc	23	-	listed on all 6 incl. v5 (min)	2	2	fault_down_and_back_20tps .validators[*].cobalt_amendments_listed min	MATCH	-
+C798	doc	23	-	v5 outage seconds	45	-	-	NOT-IN-DATA	the kill window t=30..75s is not a JSON field
+C799	doc	27	-	v5 reconnects	2,222	2222	fault_max_flood_20tps.validators[5].flood_reconnects	MATCH	-
+C800	doc	27	-	v5 frames attempted	8,004	8004	fault_max_flood_20tps.validators[5].flood_frames_sent	MATCH	-
+C801	doc	27	-	v5 flood GB	29.4	29.4	fault_max_flood_20tps.validators[5].flood_bytes_sent /1e9	MATCH	-
+C802	doc	27	-	honest RSS min MB	270	270	fault_max_flood_20tps .validators[0..4].rss_kb_total min /1024	MATCH	-
+C803	doc	27	-	honest RSS max MB	328	328	fault_max_flood_20tps .validators[0..4].rss_kb_total max /1024	MATCH	-
+C804	doc	27	-	honest listed (min)	2	2	fault_max_flood_20tps .validators[0..4].cobalt_amendments_listed min	MATCH	-
+C805	doc	28	-	honest stored snapshot max MiB	14.4	14.1	fault_max_flood_confirmed_20tps .validators[0..4].cobalt_snapshot_bytes max /2^20	MISMATCH	equals KiB/1000 14.44 (the per-validator table prints 14445 KB)
+C806	doc	28	-	L1 blocks	542	542	fault_max_flood_confirmed_20tps.blocks_produced	MATCH	-
+C807	doc	28	-	honest Cobalt CPU min s	101	101	fault_max_flood_confirmed_20tps .validators[0..4].cobalt_cpu_ms min /1000	MATCH	-
+C808	doc	28	-	honest Cobalt CPU max s	225	225	fault_max_flood_confirmed_20tps .validators[0..4].cobalt_cpu_ms max /1000	MATCH	-
+C809	doc	28	-	honest RSS min MB	679	473	fault_max_flood_confirmed_20tps .validators[0..4].rss_kb_total min /1024	MISMATCH	honest RSS sorted [473, 679, 689, 701, 711]: 679 is the 2nd lowest; validator-0 is 473
+C810	doc	28	-	honest RSS max MB	711	711	fault_max_flood_confirmed_20tps .validators[0..4].rss_kb_total max /1024	MATCH	-
+C811	doc	28	-	loadavg before	5.92	5.92	fault_max_flood_confirmed_20tps.loadavg_before[0]	MATCH	-
+C812	doc	28	-	loadavg after	14.38	14.38	fault_max_flood_confirmed_20tps.loadavg_after[0]	MATCH	-
+C813	doc	28	-	honest listed (max)	0	0	fault_max_flood_confirmed_20tps .validators[0..4].cobalt_amendments_listed max	MATCH	-
+C814	doc	28	-	charge_drops (all 6, max)	0	0	fault_max_flood_confirmed_20tps .validators[*].cobalt_charge_drops max	MATCH	-
+C815	doc	94	-	quiet wire KB (quiet_20tps mean)	191	191	quiet_20tps .validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C816	doc	94	-	quiet KB/s	1.53	1.53	quiet_20tps wire mean /1e3 / .duration_secs	MATCH	-
+C817	doc	94	-	1/min wire KB (amend_20tps mean)	1,222	1222	amend_20tps .validators[*].cobalt_committed_wire_bytes mean /1e3	MATCH	-
+C818	doc	94	-	1/min KB/s	9.77	9.77	amend_20tps wire mean /1e3 / .duration_secs	MATCH	-
+C819	doc	94	-	quiet Cobalt TCP MB min (3 rates)	0.83	0.83	min over quiet_* of mean .tcp_bytes_sent_cobalt /1e6	MATCH	-
+C820	doc	94	-	quiet Cobalt TCP MB max (3 rates)	0.90	0.90	max over quiet_* of mean .tcp_bytes_sent_cobalt /1e6	MATCH	-
+C821	doc	94	-	1/min Cobalt TCP MB min (3 rates)	3.36	3.36	min over amend_* of mean .tcp_bytes_sent_cobalt /1e6	MATCH	-
+C822	doc	94	-	1/min Cobalt TCP MB max (3 rates)	7.32	7.32	max over amend_* of mean .tcp_bytes_sent_cobalt /1e6	MATCH	-
+C823	doc	94	-	TCP/wire ratio min (6 fresh ON)	4	3	min over 6 fresh ON of mean tcp_bytes_sent_cobalt / mean wire	MISMATCH	ratios quiet_1tps 4.33, amend_1tps 2.75, quiet_5tps 4.45, amend_5tps 2.96, quiet_20tps 4.70, amend_20tps 6.00
+C824	doc	94	-	TCP/wire ratio max (6 fresh ON)	6	6	max over 6 fresh ON of mean tcp_bytes_sent_cobalt / mean wire	MATCH	-
+C825	doc	96	-	50-slot prepopulated frames	900	900	full_pruned_50_quiet_20tps.prepop_stored_frames	MATCH	-
+C826	doc	96	-	100-slot prepopulated frames	1,800	1800	full_pruned_100_amend_20tps.prepop_stored_frames	MATCH	-
+C827	doc	96	-	4 x 3.67 MiB CHECKs = MiB	14.4	-	-	NOT-IN-DATA	MAX_CHECK_BYTES is a code constant: 4 x 3,674,755 B = 14.02 MiB = 14.70 MB
+C828	pr962	48	full_pruned_50_quiet_20tps	offered	2500	2500	full_pruned_50_quiet_20tps.offered	MATCH	-
+C829	pr962	48	full_pruned_50_quiet_20tps	accepted	2500	2500	full_pruned_50_quiet_20tps.accepted	MATCH	-
+C830	pr962	48	full_pruned_50_quiet_20tps	refused	0	0	full_pruned_50_quiet_20tps.refused	MATCH	-
+C831	pr962	48	full_pruned_50_quiet_20tps	finalized	2500	2500	full_pruned_50_quiet_20tps.finalized	MATCH	-
+C832	pr962	48	full_pruned_50_quiet_20tps	achieved_final_tps	19.65	19.65	full_pruned_50_quiet_20tps.achieved_final_tps	MATCH	-
+C833	pr962	49	full_pruned_50_quiet_20tps	cobalt_cpu_median_s	148.69	148.67	full_pruned_50_quiet_20tps.validators[*].cobalt_cpu_ms median /1000	MISMATCH	equals statistics.median_high (upper middle of 6) 148.69
+C834	pr962	49	full_pruned_50_quiet_20tps	cobalt_cpu_min_s	148.01	148.01	full_pruned_50_quiet_20tps.validators[*].cobalt_cpu_ms min /1000	MATCH	-
+C835	pr962	49	full_pruned_50_quiet_20tps	cobalt_cpu_max_s	148.93	148.93	full_pruned_50_quiet_20tps.validators[*].cobalt_cpu_ms max /1000	MATCH	-
+C836	pr962	50	full_pruned_50_quiet_20tps	cobalt_blocks_min	415	415	full_pruned_50_quiet_20tps.validators[*].cobalt_blocks_committed min	MATCH	-
+C837	pr962	50	full_pruned_50_quiet_20tps	l1_blocks	554	554	full_pruned_50_quiet_20tps.blocks_produced	MATCH	-
+C838	pr962	51	full_pruned_50_quiet_20tps	loadavg_before_1m	2.95	2.95	full_pruned_50_quiet_20tps.loadavg_before[0]	MATCH	-
+C839	pr962	51	full_pruned_50_quiet_20tps	loadavg_after_1m	14.41	14.41	full_pruned_50_quiet_20tps.loadavg_after[0]	MATCH	-
+C840	pr962	52	full_pruned_50_quiet_20tps	finality_p50	548.3	548.3	full_pruned_50_quiet_20tps.payment_finality.p50_ms	MATCH	-
+C841	pr962	52	full_pruned_50_quiet_20tps	finality_p95	2499.6	2499.6	full_pruned_50_quiet_20tps.payment_finality.p95_ms	MATCH	-
+C842	pr962	53	full_pruned_50_amend_20tps	offered	2500	2500	full_pruned_50_amend_20tps.offered	MATCH	-
+C843	pr962	53	full_pruned_50_amend_20tps	accepted	2500	2500	full_pruned_50_amend_20tps.accepted	MATCH	-
+C844	pr962	53	full_pruned_50_amend_20tps	refused	0	0	full_pruned_50_amend_20tps.refused	MATCH	-
+C845	pr962	53	full_pruned_50_amend_20tps	finalized	2500	2500	full_pruned_50_amend_20tps.finalized	MATCH	-
+C846	pr962	53	full_pruned_50_amend_20tps	achieved_final_tps	19.81	19.81	full_pruned_50_amend_20tps.achieved_final_tps	MATCH	-
+C847	pr962	54	full_pruned_50_amend_20tps	cobalt_cpu_median_s	151.21	151.18	full_pruned_50_amend_20tps.validators[*].cobalt_cpu_ms median /1000	MISMATCH	equals statistics.median_high (upper middle of 6) 151.21
+C848	pr962	54	full_pruned_50_amend_20tps	cobalt_cpu_min_s	150.60	150.60	full_pruned_50_amend_20tps.validators[*].cobalt_cpu_ms min /1000	MATCH	-
+C849	pr962	54	full_pruned_50_amend_20tps	cobalt_cpu_max_s	151.90	151.90	full_pruned_50_amend_20tps.validators[*].cobalt_cpu_ms max /1000	MATCH	-
+C850	pr962	55	full_pruned_50_amend_20tps	cobalt_blocks_min	421	421	full_pruned_50_amend_20tps.validators[*].cobalt_blocks_committed min	MATCH	-
+C851	pr962	55	full_pruned_50_amend_20tps	l1_blocks	540	540	full_pruned_50_amend_20tps.blocks_produced	MATCH	-
+C852	pr962	56	full_pruned_50_amend_20tps	new_ratified	0	0	full_pruned_50_amend_20tps.validators[*].cobalt_ratified_slots min - .prepop_pruned_slots	MATCH	-
+C853	pr962	56	full_pruned_50_amend_20tps	expected_amendments	2	-	-	NOT-IN-DATA	the scheduled amendment count (1/min over 125 s) is not a JSON field
+C854	pr962	57	full_pruned_50_amend_20tps	loadavg_before_1m	3.78	3.78	full_pruned_50_amend_20tps.loadavg_before[0]	MATCH	-
+C855	pr962	57	full_pruned_50_amend_20tps	loadavg_after_1m	14.46	14.46	full_pruned_50_amend_20tps.loadavg_after[0]	MATCH	-
+C856	pr962	58	full_pruned_50_amend_20tps	finality_p50	581.1	581.1	full_pruned_50_amend_20tps.payment_finality.p50_ms	MATCH	-
+C857	pr962	58	full_pruned_50_amend_20tps	finality_p95	2742.9	2742.9	full_pruned_50_amend_20tps.payment_finality.p95_ms	MATCH	-
+C858	pr962	59	full_pruned_100_amend_20tps	offered	2500	2500	full_pruned_100_amend_20tps.offered	MATCH	-
+C859	pr962	59	full_pruned_100_amend_20tps	accepted	2500	2500	full_pruned_100_amend_20tps.accepted	MATCH	-
+C860	pr962	59	full_pruned_100_amend_20tps	refused	0	0	full_pruned_100_amend_20tps.refused	MATCH	-
+C861	pr962	59	full_pruned_100_amend_20tps	finalized	2500	2500	full_pruned_100_amend_20tps.finalized	MATCH	-
+C862	pr962	59	full_pruned_100_amend_20tps	achieved_final_tps	19.80	19.80	full_pruned_100_amend_20tps.achieved_final_tps	MATCH	-
+C863	pr962	60	full_pruned_100_amend_20tps	cobalt_cpu_median_s	241.96	241.90	full_pruned_100_amend_20tps.validators[*].cobalt_cpu_ms median /1000	MISMATCH	equals statistics.median_high (upper middle of 6) 241.96
+C864	pr962	60	full_pruned_100_amend_20tps	cobalt_cpu_min_s	241.15	241.15	full_pruned_100_amend_20tps.validators[*].cobalt_cpu_ms min /1000	MATCH	-
+C865	pr962	60	full_pruned_100_amend_20tps	cobalt_cpu_max_s	242.27	242.27	full_pruned_100_amend_20tps.validators[*].cobalt_cpu_ms max /1000	MATCH	-
+C866	pr962	61	full_pruned_100_amend_20tps	cobalt_blocks_min	341	341	full_pruned_100_amend_20tps.validators[*].cobalt_blocks_committed min	MATCH	-
+C867	pr962	61	full_pruned_100_amend_20tps	l1_blocks	538	538	full_pruned_100_amend_20tps.blocks_produced	MATCH	-
+C868	pr962	62	full_pruned_100_amend_20tps	new_ratified	0	0	full_pruned_100_amend_20tps.validators[*].cobalt_ratified_slots min - .prepop_pruned_slots	MATCH	-
+C869	pr962	62	full_pruned_100_amend_20tps	expected_amendments	2	-	-	NOT-IN-DATA	the scheduled amendment count (1/min over 125 s) is not a JSON field
+C870	pr962	63	full_pruned_100_amend_20tps	loadavg_before_1m	3.95	3.95	full_pruned_100_amend_20tps.loadavg_before[0]	MATCH	-
+C871	pr962	63	full_pruned_100_amend_20tps	loadavg_after_1m	17.99	17.99	full_pruned_100_amend_20tps.loadavg_after[0]	MATCH	-
+C872	pr962	64	full_pruned_100_amend_20tps	finality_p50	583.3	583.3	full_pruned_100_amend_20tps.payment_finality.p50_ms	MATCH	-
+C873	pr962	64	full_pruned_100_amend_20tps	finality_p95	2649.7	2649.7	full_pruned_100_amend_20tps.payment_finality.p95_ms	MATCH	-
+C874	pr962	65	fault_max_flood_confirmed_20tps	offered	2500	2500	fault_max_flood_confirmed_20tps.offered	MATCH	-
+C875	pr962	65	fault_max_flood_confirmed_20tps	accepted	2500	2500	fault_max_flood_confirmed_20tps.accepted	MATCH	-
+C876	pr962	65	fault_max_flood_confirmed_20tps	refused	0	0	fault_max_flood_confirmed_20tps.refused	MATCH	-
+C877	pr962	65	fault_max_flood_confirmed_20tps	finalized	2500	2500	fault_max_flood_confirmed_20tps.finalized	MATCH	-
+C878	pr962	65	fault_max_flood_confirmed_20tps	achieved_final_tps	19.87	19.87	fault_max_flood_confirmed_20tps.achieved_final_tps	MATCH	-
+C879	pr962	66	fault_max_flood_confirmed_20tps	cobalt_cpu_median_s	223.05	223.05	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_cpu_ms median /1000	MATCH	-
+C880	pr962	66	fault_max_flood_confirmed_20tps	cobalt_cpu_min_s	101.01	101.01	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_cpu_ms min /1000	MATCH	-
+C881	pr962	66	fault_max_flood_confirmed_20tps	cobalt_cpu_max_s	225.12	225.12	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_cpu_ms max /1000	MATCH	-
+C882	pr962	67	fault_max_flood_confirmed_20tps	cobalt_blocks_min	499	499	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_blocks_committed min	MATCH	-
+C883	pr962	67	fault_max_flood_confirmed_20tps	cobalt_blocks_max	542	542	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_blocks_committed max	MATCH	-
+C884	pr962	67	fault_max_flood_confirmed_20tps	l1_blocks	542	542	fault_max_flood_confirmed_20tps.blocks_produced	MATCH	-
+C885	pr962	68	fault_max_flood_confirmed_20tps	snapshot_min_MiB	7.4	7.1	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_snapshot_bytes min /2^20	MISMATCH	equals decimal MB 7.42
+C886	pr962	68	fault_max_flood_confirmed_20tps	snapshot_max_MiB	14.8	14.1	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_snapshot_bytes max /2^20	MISMATCH	equals decimal MB 14.79
+C887	pr962	69	fault_max_flood_confirmed_20tps	new_ratified	0	0	fault_max_flood_confirmed_20tps.validators[0..4].cobalt_ratified_slots min - .prepop_pruned_slots	MATCH	-
+C888	pr962	69	fault_max_flood_confirmed_20tps	expected_amendments	2	-	-	NOT-IN-DATA	the scheduled amendment count (1/min over 125 s) is not a JSON field
+C889	pr962	70	fault_max_flood_confirmed_20tps	loadavg_before_1m	5.92	5.92	fault_max_flood_confirmed_20tps.loadavg_before[0]	MATCH	-
+C890	pr962	70	fault_max_flood_confirmed_20tps	loadavg_after_1m	14.38	14.38	fault_max_flood_confirmed_20tps.loadavg_after[0]	MATCH	-
+C891	pr962	71	fault_max_flood_confirmed_20tps	finality_p50	602.0	602.0	fault_max_flood_confirmed_20tps.payment_finality.p50_ms	MATCH	-
+C892	pr962	71	fault_max_flood_confirmed_20tps	finality_p95	2762.1	2762.1	fault_max_flood_confirmed_20tps.payment_finality.p95_ms	MATCH	-
