@@ -243,7 +243,8 @@ def build(args, rpc=L.rpc, sleep=time.sleep):
     root = os.path.abspath(args.root)
     slot, due, segs = last_public_segments(args.horizon)
     overrides = load_overrides(args.overrides)
-    entries = read_manifest(os.path.join(root, args.manifest))
+    # pubhorizon is always mapped once, from its own horizon JSONL, even when the manifest lists its REPORT.md
+    entries = [e for e in read_manifest(os.path.join(root, args.manifest)) if e[0] != "pubhorizon"]
     entries.append(("pubhorizon", None))
     stored = {}
     if args.offline:

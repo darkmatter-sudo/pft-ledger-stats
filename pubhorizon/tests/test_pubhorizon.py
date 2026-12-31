@@ -387,6 +387,16 @@ class TestBuildOffline(TmpCase):
         doc2, spots2 = run_map(root, True)
         assert doc2 == doc and [s["verdict"] for s in spots2] == ["MATCH"]
 
+    def test_manifest_row_for_pubhorizon_is_not_mapped_twice(self):
+        # reprocheck/manifest.tsv may list pubhorizon/REPORT.md itself; build() appends pubhorizon once anyway
+        root = make_repo(self.tmp_path, STUB_HASH)
+        doc, spots = run_map(root, False, rpc=stub_ledger_rpc([(1000100, 1000200)]))
+        m = root / "reprocheck" / "manifest.tsv"
+        m.write_text(m.read_text() + "pubhorizon/REPORT.md\tpubhorizon\n")
+        doc2, spots2 = run_map(root, False, rpc=stub_ledger_rpc([(1000100, 1000200)]))
+        assert [f["folder"] for f in doc2["folders"]].count("pubhorizon") == 1
+        assert doc2 == doc and spots2 == spots
+
     def test_offline_detects_changed_committed_hash(self):
         root = make_repo(self.tmp_path, STUB_HASH)
         _, spots = run_map(root, False, rpc=stub_ledger_rpc([(1000100, 1000200)]))

@@ -1,6 +1,6 @@
 # reprocheck: can every published report be rebuilt from what is committed?
 
-This repo publishes 38 `REPORT.md` files (one per analyzer folder plus the root report). Each README says
+This repo publishes 39 `REPORT.md` files (one per analyzer folder plus the root report). Each README says
 how its report was made, but nothing checked that the committed data and code still produce the committed
 bytes. `reprocheck/` checks every report, offline:
 
@@ -73,6 +73,7 @@ Class B rows (every reason is in `manifest.tsv`, column 7):
 | `valdomain/REPORT.md` | hand-written; `verify_valdomain.py` writes only `report/{results.json,table.md,validators.csv}` | those three files (they rebuild byte-identically offline) |
 | `vlatency/report/REPORT.md` | lines 1-32 prepended by hand (report time, clock offset at that moment, collector log, raw excerpt) | `vlatency/data/vl.jsonl.gz`, `report/summary.json`, `report/validators.csv`; analyzer part checked by `record.sh --full` |
 | `rewardflow/report/REPORT.md` | input deliberately not committed (privacy) | `rewardflow/logs/run5-*.log`, `logs/reprocheck/rewardflow-local-rebuild.log` |
+| `pubhorizon/REPORT.md` | hand-written (8ebd358, log table 0a1e697); its numbers are cited from generated files | `pubhorizon/report/{horizon-summary.md,map.md}`, `data/{horizon.jsonl,spotchecks.jsonl}` (`reproduce.sh` rebuilds the two report files byte-identically offline) |
 
 ## Notes
 
