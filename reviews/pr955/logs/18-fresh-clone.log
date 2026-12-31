@@ -1,0 +1,217 @@
+# task_d96d recorded fresh clone - 2026-12-31T03:13:54Z
+$ bash reviews/pr955/fresh-clone.sh 81731694be162e853fd2767e4006ffe67b4b97d1 6569684135
+pr955 fresh clone - 2026-12-31T03:13:54Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 81731694be162e853fd2767e4006ffe67b4b97d1
+## A. anonymous clone of the review repo, checksums, recorded results
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/pls && git -C <tmp>/pls checkout -q 81731694be162e853fd2767e4006ffe67b4b97d1
+CHECK ok   HEAD = 81731694be162e853fd2767e4006ffe67b4b97d1
+$ (cd reviews/pr955 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+build.sh: OK
+claims.sh: OK
+claims.tsv: OK
+edge/charges_edge.rs: OK
+edge/pr955_vectors.rs: OK
+fresh-clone.sh: OK
+logs/01-pins.log: OK
+logs/11-build-rec.log: OK
+logs/12-tests-rec.log: OK
+logs/13-mutants-rec.log: OK
+logs/14-build-newhead.log: OK
+logs/15-tests-newhead.log: OK
+logs/16-claims-rec.log: OK
+logs/17-pins-update.log: OK
+mutants.sh: OK
+mutate.py: OK
+tests.sh: OK
+vectors.py: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+CHECK ok   logs/11-build-rec.log ends RESULT fails=0
+CHECK ok   logs/12-tests-rec.log ends RESULT fails=0
+CHECK ok   logs/13-mutants-rec.log ends RESULT fails=0
+CHECK ok   logs/14-build-newhead.log ends RESULT fails=0
+CHECK ok   logs/15-tests-newhead.log ends RESULT fails=0
+CHECK ok   logs/16-claims-rec.log ends RESULT fails=0
+CHECK ok   logs/17-pins-update.log ends RESULT fails=0
+$ suite counts from logs/12-tests-rec.log 'test result:' lines
+  head-network-lib passed=51
+CHECK ok   12-tests-rec head-network-lib passed = 51
+  base-network-lib passed=49
+CHECK ok   12-tests-rec base-network-lib passed = 49
+  head-node-lib passed=49
+CHECK ok   12-tests-rec head-node-lib passed = 49
+  base-node-lib passed=48
+CHECK ok   12-tests-rec base-node-lib passed = 48
+  head-blocks passed=17
+CHECK ok   12-tests-rec head-blocks passed = 17
+  base-blocks passed=17
+CHECK ok   12-tests-rec base-blocks passed = 17
+  head-sixproc passed=1
+CHECK ok   12-tests-rec head-sixproc passed = 1
+  base-sixproc passed=1
+CHECK ok   12-tests-rec base-sixproc passed = 1
+CHECK ok   12-tests-rec: the PR's 3 new tests are new at head (absent at base)
+$ suite counts from logs/15-tests-newhead.log 'test result:' lines
+  head-network-lib passed=51
+CHECK ok   15-tests-newhead head-network-lib passed = 51
+  base-network-lib passed=49
+CHECK ok   15-tests-newhead base-network-lib passed = 49
+  head-node-lib passed=49
+CHECK ok   15-tests-newhead head-node-lib passed = 49
+  base-node-lib passed=48
+CHECK ok   15-tests-newhead base-node-lib passed = 48
+  head-blocks passed=17
+CHECK ok   15-tests-newhead head-blocks passed = 17
+  base-blocks passed=17
+CHECK ok   15-tests-newhead base-blocks passed = 17
+  head-sixproc passed=1
+CHECK ok   15-tests-newhead head-sixproc passed = 1
+  base-sixproc passed=1
+CHECK ok   15-tests-newhead base-sixproc passed = 1
+CHECK ok   15-tests-newhead: the PR's 3 new tests are new at head (absent at base)
+$ vector, edge and mutant outcomes from logs/13-mutants-rec.log
+CHECK ok   Rust vector harness exits 0 (54 VEC lines)
+CHECK ok   vectors.py --compare: every PR claim holds and Python == Rust for every vector
+CHECK ok   6 review-only edge tests PASS at head
+  M1: killed by 1 PR test(s) and 1 review-only edge test(s)
+  M2: killed by 1 PR test(s) and 1 review-only edge test(s)
+  M3: killed by 0 PR test(s) and 1 review-only edge test(s)
+  SURVIVES-PR-SUITE M3 at crates/network/src/cobalt_v2.rs:163
+  M4: killed by 1 PR test(s) and 3 review-only edge test(s)
+  M5: killed by 1 PR test(s) and 0 review-only edge test(s)
+  M6: killed by 0 PR test(s) and 0 review-only edge test(s)
+  SURVIVES-PR-SUITE M6 at crates/network/src/cobalt_v2.rs:870
+  SURVIVES-ALL M6 at crates/network/src/cobalt_v2.rs:870
+  M7: killed by 1 PR test(s) and 3 review-only edge test(s)
+  M8: killed by 1 PR test(s) and 0 review-only edge test(s)
+CHECK ok   8 mutants applied
+CHECK ok   8 mutants reverted byte-identical
+CHECK ok   exactly one mutant survives every test (M6)
+CHECK ok   M3 survives the PR suite and is killed by a review-only edge test
+## B. anonymous postfiatl1v2 clone: pins, diff, rebase, squash merge, mutated head lines, claim audit
+$ git clone -q --filter=blob:none https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1 && git fetch -q origin pull/955/head:pr955
+CHECK ok   commit 74d2ef0ad8854d3b5b589220584cdf6eba72ba2e present
+CHECK ok   commit acb8932a90c9736eb0ddf322a4538c7ee5c22747 present
+CHECK ok   commit c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f present
+CHECK ok   commit 82ada8a942f0ca9a6a230052c75fe62bd2c613da present
+CHECK ok   commit 2416a3617e06a42c87e70db1bc8042105ae790d5 present
+CHECK ok   merge-base(card head, card base) = card base
+CHECK ok   card head parent = card base
+CHECK ok   pull/955/head = rebased head c5dbe837cccdf4b5ae87a7827b6c6c60f60d035f
+CHECK ok   rebased head parent = 82ada8a942f0ca9a6a230052c75fe62bd2c613da
+CHECK ok   card head and rebased head carry the same patch-id
+CHECK ok   squash merge is on origin/main
+CHECK ok   squash merge tree = rebased head tree
+$ git diff --shortstat acb8932a90c9736eb0ddf322a4538c7ee5c22747 74d2ef0ad8854d3b5b589220584cdf6eba72ba2e
+ 3 files changed, 521 insertions(+), 5 deletions(-)
+CHECK ok   base..head = 3 files, +521 -5
+CHECK ok   the PR files are identical at the card head and at the squash merge
+ crates/network/src/cobalt_v2.rs:146 scaled.min(u64::MAX - 1)
+CHECK ok   head crates/network/src/cobalt_v2.rs:146 contains 'scaled.min(u64::MAX - 1)'
+ crates/network/src/cobalt_v2.rs:151 if self.decay_per_sec > 0 {
+CHECK ok   head crates/network/src/cobalt_v2.rs:151 contains 'if self.decay_per_sec > 0 {'
+ crates/network/src/cobalt_v2.rs:163 if *weight > base_threshold {
+CHECK ok   head crates/network/src/cobalt_v2.rs:163 contains 'if *weight > base_threshold {'
+ crates/network/src/cobalt_v2.rs:206 self.decay_to(now_ms);
+CHECK ok   head crates/network/src/cobalt_v2.rs:206 contains 'self.decay_to(now_ms);'
+ crates/network/src/cobalt_v2.rs:576 let active_coin_keys = active_coin_keys.max(1);
+CHECK ok   head crates/network/src/cobalt_v2.rs:576 contains 'let active_coin_keys = active_coin_keys.max(1);'
+ crates/network/src/cobalt_v2.rs:586 peer.member_answers.update_config(scaled, ms);
+CHECK ok   head crates/network/src/cobalt_v2.rs:586 contains 'peer.member_answers.update_config(scaled, ms);'
+ crates/network/src/cobalt_v2.rs:589 tracker.update_config(scaled, ms);
+CHECK ok   head crates/network/src/cobalt_v2.rs:589 contains 'tracker.update_config(scaled, ms);'
+ crates/network/src/cobalt_v2.rs:870 charges.update_config(self.config.charges, ms);
+CHECK ok   head crates/network/src/cobalt_v2.rs:870 contains 'charges.update_config(self.config.charges, ms);'
+$ bash reviews/pr955/claims.sh <tmp>/l1
+claims.tsv sha256 b5e9cab0a18870a5c434075124db352ed9f50b9cf758dd977519136cdbfa9c01
+UNSUPPORTED C31 | pre-push GO from Kimi, GLM-5.4 and Hostile Neon (no public artifact)
+claims ok=30 unsupported=1
+RESULT fails=0
+CHECK ok   claims.sh against the anonymous clone exits 0 (30 ok, 1 unsupported)
+CHECK ok   claim lines match the recorded logs/16-claims-rec.log
+## C. vectors.py re-run from the clone (stdlib only)
+$ python3 -I reviews/pr955/vectors.py
+CHECK ok   K=0 drop_threshold: got 512
+CHECK ok   K=0 decay_per_sec: got 128
+CHECK ok   K=1 drop_threshold: got 512
+CHECK ok   K=1 decay_per_sec: got 128
+CHECK ok   K=4 drop_threshold: got 536
+CHECK ok   K=4 decay_per_sec: got 134
+CHECK ok   K=300 drop_threshold: got 2904
+CHECK ok   K=300 decay_per_sec: got 726
+CHECK ok   ratio drop/decay stays 4 s at K=1: got 4.0
+CHECK ok   per-key ratio 8/2 = 4 s (2K points per round x 4 rounds): got 4.0
+CHECK ok   K=1 config drops a single 2K=600 point burst (600 > 512): got drop
+CHECK ok   K=300 keeps a 2,400 point burst (4 rounds of 2K): got keep
+CHECK ok   K=300 fades 600 points within 1 s (score thousandths): got 0
+CHECK ok   K=300 fades 2,400 points within 4 s: got 0
+CHECK ok   K=300 2,400 points not yet gone at 3 s (726*3=2178): got 222000
+CHECK ok   K=3 / K=2 thresholds (RemoveCoinKey shrink): got (528, 520)
+CHECK ok   K=2 connected peer: 513 points Keep (513 <= 520): got keep
+CHECK ok   K=2 connected peer: 769 points ShouldDrop (769 > 520): got drop
+CHECK ok   oversized 513 stays fatal-at-base and is raised to K=300 threshold+1: got 2905
+CHECK ok   bad_signature 256 (non-fatal) unchanged at K=300: got 256
+CHECK ok   custom bad_signature=513 stays fatal at K=2 (521 > 520): got (521, 'drop')
+CHECK ok   zero threshold / zero decay overrides stay zero at K=300: got (0, 0)
+CHECK ok   K=usize::MAX threshold capped at u64::MAX-1: got 18446744073709551614
+CHECK ok   K=usize::MAX decay saturates at u64::MAX: got 18446744073709551615
+CHECK ok   K=usize::MAX oversized = u64::MAX (threshold+1, still > threshold): got 18446744073709551615
+CHECK ok   K=usize::MAX single fatal charge still drops: got drop
+CHECK ok   base threshold u64::MAX is kept at u64::MAX: got 18446744073709551615
+CHECK ok   K=300 -> K=1 at 1 s: 2000 - 726 - 128 points left at 2 s: got 1146000
+RESULT fails=0
+  VEC lines: 54
+CHECK ok   vectors.py exits 0 with 0 FAIL
+CHECK ok   vectors.py prints 54 VEC lines (the Rust harness count in logs/13-mutants-rec.log)
+## D. raw URLs pinned to 81731694be162e853fd2767e4006ffe67b4b97d1 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/.gitignore
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/build.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/claims.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/claims.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/edge/charges_edge.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/edge/pr955_vectors.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/01-pins.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/11-build-rec.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/12-tests-rec.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/13-mutants-rec.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/14-build-newhead.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/15-tests-newhead.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/16-claims-rec.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/logs/17-pins-update.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/mutants.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/mutate.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/tests.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/81731694be162e853fd2767e4006ffe67b4b97d1/reviews/pr955/vectors.py
+# raw URLs checked: 21
+## E. PR #955 review 6569684135 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/955#pullrequestreview-6569684135
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/955/reviews/6569684135
+review state=COMMENTED user=darkmatter-sudo commit_id=74d2ef0ad8854d3b5b589220584cdf6eba72ba2e submitted_at=2026-12-31T03:13:41Z
+review body L1: Independent review of this PR at the card pin `74d2ef0a` (merge base `acb8932a`), focused on whether scaling COB-20 allowances by the active coin-key count K drops honest peers, lets through excess traffic, or weakens fatal charges. This review was prepared by an AI coding agent operated by darkmatter-sudo. It is posted after the merge as a record; nothing here blocks anything.
+review body L2: 
+review body L3: Evidence bundle (raw logs, scripts, review-only tests, SHA256SUMS, clause table): https://github.com/darkmatter-sudo/pft-ledger-stats/tree/addfa7041d55b7d009ba78457ab60d86b6fd43e2/reviews/pr955
+review body L4: 
+review body L5: All runs were in Docker containers capped at 4500 MiB memory, no swap and 3 CPUs, with `--network none` and `CARGO_BUILD_JOBS=1`; the caps were read back from the cgroup.
+review body L6: 
+review body L7: **Confirmed**
+review body L8: - `cargo fmt --all -- --check` passes and clippy `-D warnings` is clean for postfiat-network and postfiat-node at head.
+review body L9: - Suites at head / base: network lib `cobalt_v2::` 51 / 49, node lib `cobalt_v2_runtime::` 49 / 48, cobalt_v2 blocks 17 / 17, six-process 1 / 1, all passing. The 3 new tests exist only at head. The same counts hold at the rebased head `c5dbe837`, which has the same patch-id. The squash merge `2416a361` has the same tree as `c5dbe837`.
+review body L10: - An independent stdlib Python model of `PeerChargeConfig::for_coin_keys()` matches the PR's own function on all 54 (config, K) vectors, including K = 0, 1, 4, 300 and K near `usize::MAX`. The description's numbers hold: K=300 gives a threshold of 2,904 and decay of 726/s (fades in 4 s), an oversized 513 is raised to 2,905, and the `u64::MAX` threshold is kept.
+review body L11: - 30 of 31 description claims map to head file:line. The pre-push GO from Kimi, GLM-5.4 and Hostile Neon has no public artifact, so I could not check it.
+review body L12: 
+review body L13: **Mutants (one change at a time, then reverted)**: 6 of 8 are killed by the PR's own tests.
+review body L14: - M3: `weight > base_threshold` -> `>=` (`cobalt_v2.rs:163`) passes the whole PR suite. With it, a weight exactly equal to the base threshold becomes fatal after scaling. Only a review-only boundary test (E1: weight == base threshold stays non-fatal at K>1) catches it. A test like E1 in the repo would pin that boundary.
+review body L15: - M6: removing `charges.update_config(...)` on stranger restore (`cobalt_v2.rs:870`) survives every test. It looks equivalent, because `set_active_coin_keys` already rescales parked strangers (`:588-590`, asserted at `tests.rs:2588`). I did not prove that.
+review body L16: 
+review body L17: **Review-only edge tests** (E1-E6, not part of the PR) all pass at head: the boundary weight, single-key removal keeps a peer inside the honest burst, the answer-byte allowance scales with K, no overflow at extreme K, a K round trip restores the base config exactly, and decay runs at the old rate up to the switch.
+review body L18: 
+review body L19: Coverage was targeted: the four suites above at head and base. Other workspace tests were not run.
+CHECK ok   PR #955 review is COMMENTED by darkmatter-sudo
+CHECK ok   review body discloses the AI coding agent
+
+FRESH CLONE 81731694be162e853fd2767e4006ffe67b4b97d1 fails=0
+(exit 0)
