@@ -1,0 +1,31 @@
+# id	kind	file	pattern	claim (PR #962 description, card head 16313846)
+C01	headonly	crates/consensus_cobalt/src/v2/sync.rs	pub enum PruneOutcome {	PruneOutcome enum added
+C02	grep	crates/consensus_cobalt/src/v2/sync.rs	    Unchanged,	PruneOutcome::Unchanged variant
+C03	grep	crates/consensus_cobalt/src/v2/sync.rs	    MetadataOnly,	PruneOutcome::MetadataOnly variant
+C04	grep	crates/consensus_cobalt/src/v2/sync.rs	    Compacted,	PruneOutcome::Compacted variant
+C05	headonly	crates/consensus_cobalt/src/v2/sync.rs	pub fn prune_finalized_outcome(&mut self) -> Result<PruneOutcome, Error> {	SlotsEngine::prune_finalized_outcome() added
+C06	grep	crates/consensus_cobalt/src/v2/sync.rs	pub fn prune_finalized(&mut self) -> Result<(), Error> {	prune_finalized() preserved as wrapper
+C07	grep	crates/consensus_cobalt/src/v2/sync.rs	if !has_prunable_checks && newly_pruned.is_empty() && !self.prune_amendments_dirty {	no-op return gated on no prunable CHECKs, no newly prunable slots, !prune_amendments_dirty
+C08	grep	crates/consensus_cobalt/src/v2/sync.rs	return Ok(PruneOutcome::MetadataOnly);	MetadataOnly fast path when only pruned_checks_through advances
+C09	grep	crates/consensus_cobalt/src/v2/sync.rs	pub(super) fn restore_sync(	restore_sync updated (accepts private TrustStored)
+C10	headonly	crates/consensus_cobalt/src/v2/slots.rs	pub fn mark_block_final_changed(	SlotsEngine::mark_block_final_changed() added
+C11	grep	crates/consensus_cobalt/src/v2/slots.rs	pub fn mark_block_final(	mark_block_final() preserved as wrapper
+C12	headonly	crates/consensus_cobalt/src/v2/slots.rs	pub(super) enum TrustStored {	private pub(super) enum TrustStored
+C13	grep	crates/consensus_cobalt/src/v2/slots.rs	TrustStored::VerifyAll,	public from_stored_state/_at enter with VerifyAll (call-site map: callsites.sh)
+C14	grep	crates/consensus_cobalt/src/v2/slots.rs	fn rebuild_from_snapshot(	private rebuild_from_snapshot uses AlreadyVerified
+C15	grep	crates/consensus_cobalt/src/v2/slots.rs	fn from_stored_state_with_trust(	2nd+ budget-eviction pass of from_stored_state_with_trust uses AlreadyVerified
+C16	grep	crates/consensus_cobalt/src/v2/slots.rs	if trust == TrustStored::VerifyAll {	AlreadyVerified skips only the ML-DSA-87 verify call
+C17	grep	crates/consensus_cobalt/src/v2/slots.rs	fetched_amendments: usize,	fetched_amendments tracked
+C18	grep	crates/consensus_cobalt/src/v2/slots.rs	fn install_view(	install_view() calls rebuild_from_snapshot (GLM static check)
+C19	grep	crates/node/src/cobalt_v2_runtime.rs	.mark_block_final_changed(z, listed)	CobaltV2Node::mark_block_final consumes mark_block_final_changed
+C20	grep	crates/node/src/cobalt_v2_runtime.rs	match self.engine.prune_finalized_outcome().map_err(invalid)? {	CobaltV2Node::prune_finalized consumes prune_finalized_outcome
+C21	headonly	crates/consensus_cobalt/src/v2/sync_tests.rs	fn noop_mark_block_final_and_prune_do_zero_rebuilds_and_zero_verifies() {	new test 1
+C22	headonly	crates/consensus_cobalt/src/v2/sync_tests.rs	fn real_prune_skips_redundant_sig_verifies_and_matches_cold_recovery() {	new test 2
+C23	headonly	crates/consensus_cobalt/src/v2/sync_tests.rs	fn prune_finalized_advancing_only_checks_through_skips_rebuild_and_matches_cold_recovery() {	new test 3
+C24	headonly	crates/consensus_cobalt/src/v2/sync_tests.rs	fn prune_finalized_compacts_unreferenced_fetched_amendment_after_recovery_and_then_is_noop() {	new test 4
+C25	headonly	crates/node/src/cobalt_v2_runtime.rs	fn noop_mark_block_final_and_prune_skip_disk_commit() {	new test 5
+C26	nodiff	-	Cargo.toml Cargo.lock crates/consensus_cobalt/Cargo.toml crates/node/Cargo.toml	zero Cargo.toml/Cargo.lock changes
+U01	unsupported	-	-	6-process release load benchmark table (pfrp2, 16 cores): not re-run (card: 4-core host, six-process benchmark omitted)
+U02	unsupported	-	-	baseline per-call time split table (ms per case): no committed raw data; direction checked by timing.sh only
+U03	unsupported	-	-	triple adversarial review (Neon/Kimi/GLM GO): no public artifact
+U04	unsupported	-	-	pre-run predictions recorded before coding: no public artifact

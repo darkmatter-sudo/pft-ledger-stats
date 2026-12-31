@@ -1,0 +1,4 @@
+# id	kind	file	pattern	claim (PR #962 description, card head 16313846)
+X01	headonly	crates/consensus_cobalt/src/v2/slots.rs	fn from_stored_state(	control: exists at base too -> must FAIL
+X02	grep	crates/consensus_cobalt/src/v2/sync.rs	PruneOutcome::Nope	control: absent -> must FAIL
+X03	nodiff	-	crates/consensus_cobalt/src/v2/sync.rs	control: changed file -> must FAIL
