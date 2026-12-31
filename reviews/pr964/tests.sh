@@ -11,13 +11,15 @@
 # 169512b2 in the suite's source path) and #[test] fns removed after it (in that path at 169512b2, no `fn NAME` at
 # head) are counted, and claim + added - removed must equal the head list.
 # The binaries are debug builds (the PR ran --release). A failed test whose panic message ends in a duration (a
-# wall-clock assertion) is re-run alone with --exact --test-threads=1, up to 3 tries, and is labelled TIMING-ONLY if a
+# wall-clock assertion) or that is the network tests' until() 5 s deadline ("transport did not progress" at
+# crates/network/src/cobalt_v2/tests.rs:92:9) is re-run alone with --exact --test-threads=1, up to 3 tries, and is labelled TIMING-ONLY if a
 # try passes; every try stays in the transcript. Any other failure is a failure.
 # Each run mounts build.sh's head git-archive workspace read-only at /src (the path the binaries were built from).
 # Usage: tests.sh <postfiatl1v2 clone> <build.sh scratch dir> <build.sh out dir> <out dir>
 # No network, no live node, key, wallet or RPC is touched. Prints CHECK ok/FAIL lines, ends with "RESULT fails=N".
 set -uo pipefail
 export TZ=UTC LC_ALL=C.UTF-8
+NETTESTS=crates/network/src/cobalt_v2/tests.rs
 HOME=${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}
 
 HEAD=1e5eec933113491f38e8627f893045993298547b # card head (merged unchanged as 5c500a6a, see pins.sh)
@@ -122,8 +124,13 @@ for s in $SUITES; do
   timing=0 other=0 k=0
   while read -r -u 3 t; do
     k=$((k + 1))
+    at=$(grep -F "thread '$t' " "$OUT/run-$n.txt" | sed -nE 's/.* panicked at ([^ ]+):$/\1/p' | head -1)
     msg=$(grep -A1 -F "thread '$t' " "$OUT/run-$n.txt" | tail -1 | sed -E 's/[[:space:]]+$//')
-    if ! echo "$msg" | grep -E '[0-9.]+(ns|µs|ms|s)$' >/dev/null; then
+    # the network tests' until() helper (cobalt_v2/tests.rs:89-95 at head) panics with this text after a fixed 5 s
+    # wall-clock deadline: a deadline, not a value assertion; only this exact text at that exact location counts
+    if [ "$msg" = "transport did not progress" ] && [ "$at" = "$NETTESTS:92:9" ]; then
+      msg="$msg (5 s deadline in until(), $at)"
+    elif ! echo "$msg" | grep -E '[0-9.]+(ns|µs|ms|s)$' >/dev/null; then
       other=$((other + 1)); echo "    not a wall-clock assertion: $t | $msg"; continue
     fi
     echo "    wall-clock assertion: $t | $msg"

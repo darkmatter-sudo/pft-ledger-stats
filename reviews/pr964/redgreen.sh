@@ -201,6 +201,15 @@ ok=0
 for round in 1 2 3 4 5; do
   while IFS='|' read -r key path mode _; do
     k=keep_$key
+    if [ -z "$(tr -d '[:space:]' <<<"${!k}")" ]; then
+      # every item of this file is compile-red at base: the file goes back to its base version
+      if cp "$OUT/src/base-$key.rs" "$SCR/basered/$path"; then
+        echo "NONE left (all items compile-red): base file restored" > "$OUT/splice-$key-r$round.txt"
+      else
+        check 1 "restore base $key round $round"
+      fi
+      continue
+    fi
     # shellcheck disable=SC2086 # item lists are whitespace-separated names
     python3 -I "$HERE/splice.py" "$OUT/src/base-$key.rs" "$OUT/src/head-$key.rs" "$SCR/basered/$path" "$mode" ${!k} \
       > "$OUT/splice-$key-r$round.txt" || check 1 "splice $key round $round"

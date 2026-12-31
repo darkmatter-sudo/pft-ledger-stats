@@ -24,7 +24,15 @@ MEM=4500m
 EDGEF=crates/network/src/cobalt_v2/tests.rs
 FILTER=cobalt_v2:: # the PR's own filter for the postfiat-network lib suite
 NPR=57             # tests the filter selects at head (tests.sh: PR claim 54 at 169512b2 + 4 added - 1 renamed)
-PRFILES="crates/network/src/cobalt_v2.rs crates/network/src/cobalt_v2/tests.rs"
+# every file the PR touches (all crates): the shared target dir must never serve another workspace's dependency crate
+# (dev01: only the network files were touched, so postfiat-consensus-cobalt came from the base build -> E0560)
+PRFILES="crates/consensus_cobalt/src/v2/blocks.rs crates/consensus_cobalt/src/v2/blocks_tests.rs
+crates/consensus_cobalt/src/v2/coin_tests.rs crates/consensus_cobalt/src/v2/handover_tests.rs
+crates/consensus_cobalt/src/v2/slots.rs crates/consensus_cobalt/src/v2/slots_tests.rs
+crates/consensus_cobalt/src/v2/start_state.rs crates/consensus_cobalt/src/v2/sync.rs crates/network/src/cobalt_v2.rs
+crates/network/src/cobalt_v2/tests.rs crates/node/src/cobalt_v2_blocks.rs crates/node/src/cobalt_v2_runtime.rs
+crates/node/tests/cobalt_v2_blocks.rs crates/node/tests/cobalt_v2_catchup.rs crates/node/tests/cobalt_v2_six_process.rs
+crates/storage/src/cobalt_v2_store.rs"
 EDGE="review_edge_e1_exact_budget_boundary_survives_downward_rescale
 review_edge_e2_k_removal_to_one_rescales_and_clamps
 review_edge_e3_restart_setter_order_parity"
@@ -76,8 +84,10 @@ build() { # <workspace> <tag>: build postfiat-network lib tests from <workspace>
   echo "  build $tag: rc=$rc wall=$(( $(date +%s) - t0 ))s compiled=$(grep -cE '^ *(Compiling|Checking) ' "$OUT/build-$tag.txt")"
   grep -A1 -E '^error(\[E[0-9]+\])?:' "$OUT/build-$tag.txt" | grep -vE '^--$' | head -12 | sed 's/^/    /'
   check "$rc" "build $tag exits 0"
-  grep -qE '^ *Compiling postfiat-network ' "$OUT/build-$tag.txt"
-  check $? "build $tag compiled postfiat-network from this workspace (not served stale)"
+  for f in postfiat-consensus-cobalt postfiat-network; do
+    grep -qE "^ *Compiling $f " "$OUT/build-$tag.txt"
+    check $? "build $tag compiled $f from this workspace (not served stale)"
+  done
   exe=$(python3 -I -c 'import json,sys
 for l in open(sys.argv[1]):
     try: m = json.loads(l)
