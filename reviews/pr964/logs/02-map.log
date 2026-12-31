@@ -1,0 +1,130 @@
+pr964 item map - head 1e5eec933113491f38e8627f893045993298547b base e066ca43528ac9e77a64a7e3576026af0212b0f9 (PR body table pinned to 169512b2be820fa66a44f9d289dc329635d890bb)
+CHECK ok   PR body fetched (13488 chars)
+
+## item 1: #955 #1 COB-20 K-scaled allowance only for members (production)
+CHECK ok   item 1: production functions listed
+CHECK ok   item 1: fn gets_scaled_charges defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod gets_scaled_charges                        crates/network/src/cobalt_v2.rs:584-586  diff lines in fn: 3  at base: no (new)
+CHECK ok   item 1: fn set_view_members defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod set_view_members                           crates/network/src/cobalt_v2.rs:588-615  diff lines in fn: 7  at base: yes
+CHECK ok   item 1: fn set_coin_participants defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod set_coin_participants                      crates/network/src/cobalt_v2.rs:619-634  diff lines in fn: 16  at base: no (new)
+CHECK ok   item 1: fn set_active_coin_keys defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod set_active_coin_keys                       crates/network/src/cobalt_v2.rs:647-661  diff lines in fn: 3  at base: yes
+CHECK ok   item 1: fn meter_stranger defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod meter_stranger                             crates/network/src/cobalt_v2.rs:358-384  diff lines in fn: 4  at base: yes
+CHECK ok   item 1: base..head changes at least one mapped production function
+CHECK ok   item 1: PR body names followup_955_1_only_members_get_k_scaled_allowance
+CHECK ok   item 1: test followup_955_1_only_members_get_k_scaled_allowance defined once at head (1 found)
+  test followup_955_1_only_members_get_k_scaled_allowance
+       crates/network/src/cobalt_v2/tests.rs:2680  target: postfiat-network --lib  at base: no (new)  role: body
+CHECK ok   item 1: test connection_point_allowances_scale_with_active_coin_keys_removal_and_restart defined once at head (1 found)
+  test connection_point_allowances_scale_with_active_coin_keys_removal_and_restart
+       crates/node/src/cobalt_v2_runtime.rs:4975  target: postfiat-node --lib  at base: yes  role: body (updated)
+CHECK ok   item 1: test review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance defined once at head (1 found)
+  test review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance
+       crates/network/src/cobalt_v2/tests.rs:2832  target: postfiat-network --lib  at base: no (new)  role: companion r1 point 2
+CHECK ok   item 1: test review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect defined once at head (1 found)
+  test review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect
+       crates/network/src/cobalt_v2/tests.rs:2926  target: postfiat-network --lib  at base: no (new)  role: companion r2 point 2a
+
+## item 2: #955 #2 COB-20 multi-subset holder + 5-round catch-up burst (test-only)
+CHECK ok   item 2: test-only (no production function mapped)
+CHECK ok   item 2: PR body names followup_955_2_multi_subset_and_five_round_catchup_hits_queue_depth_64
+CHECK ok   item 2: test followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit defined once at head (1 found)
+CHECK ok   item 2: body name followup_955_2_multi_subset_and_five_round_catchup_hits_queue_depth_64 absent at head (RENAMED -> followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit)
+  test followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit
+       crates/network/src/cobalt_v2/tests.rs:2754  target: postfiat-network --lib  at base: no (new)  role: body
+
+## item 3: #955 #3 COB-20 downward K removal rescales scores (production)
+CHECK ok   item 3: production functions listed
+CHECK ok   item 3: fn update_config defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod update_config                              crates/network/src/cobalt_v2.rs:210-222  diff lines in fn: 11  at base: yes
+CHECK ok   item 3: fn rescale_for_config defined once in crates/network/src/cobalt_v2.rs at head (1 found)
+  prod rescale_for_config                         crates/network/src/cobalt_v2.rs:231-243  diff lines in fn: 11  at base: no (new)
+CHECK ok   item 3: base..head changes at least one mapped production function
+CHECK ok   item 3: PR body names followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally
+CHECK ok   item 3: test followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally defined once at head (1 found)
+  test followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally
+       crates/network/src/cobalt_v2/tests.rs:2896  target: postfiat-network --lib  at base: no (new)  role: body
+
+## item 4: #956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting (production)
+CHECK ok   item 4: production functions listed
+CHECK ok   item 4: fn eval_pq_block_transition defined once in crates/consensus_cobalt/src/v2/blocks.rs at head (1 found)
+  prod eval_pq_block_transition                   crates/consensus_cobalt/src/v2/blocks.rs:378-414  diff lines in fn: 37  at base: no (new)
+CHECK ok   item 4: fn unknown_due_changes defined once in crates/consensus_cobalt/src/v2/blocks.rs at head (1 found)
+  prod unknown_due_changes                        crates/consensus_cobalt/src/v2/blocks.rs:416-482  diff lines in fn: 63  at base: no (new)
+CHECK ok   item 4: fn unknown_effective_changes defined once in crates/consensus_cobalt/src/v2/blocks.rs at head (1 found)
+  prod unknown_effective_changes                  crates/consensus_cobalt/src/v2/blocks.rs:575-623  diff lines in fn: 17  at base: yes
+CHECK ok   item 4: fn may_vote defined once in crates/consensus_cobalt/src/v2/blocks.rs at head (1 found)
+  prod may_vote                                   crates/consensus_cobalt/src/v2/blocks.rs:1071-1097  diff lines in fn: 3  at base: yes
+CHECK ok   item 4: base..head changes at least one mapped production function
+CHECK ok   item 4: PR body names followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation
+CHECK ok   item 4: test followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation defined once at head (1 found)
+  test followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation
+       crates/consensus_cobalt/src/v2/blocks_tests.rs:2223  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: body
+CHECK ok   item 4: test review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay defined once at head (1 found)
+  test review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay
+       crates/consensus_cobalt/src/v2/blocks_tests.rs:2604  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: companion r1 point 3
+
+## item 5: #956 #2 COB-11 PQ proof step checked against the value in force (production)
+CHECK ok   item 5: production functions listed
+CHECK ok   item 5: fn setting_transition_allowed_with_in_force defined once in crates/consensus_cobalt/src/v2/slots.rs at head (1 found)
+  prod setting_transition_allowed_with_in_force   crates/consensus_cobalt/src/v2/slots.rs:348-387  diff lines in fn: 22  at base: no (new)
+CHECK ok   item 5: fn advance_in_force defined once in crates/consensus_cobalt/src/v2/slots.rs at head (1 found)
+  prod advance_in_force                           crates/consensus_cobalt/src/v2/slots.rs:2815-2850  diff lines in fn: 36  at base: no (new)
+CHECK ok   item 5: fn tick_batch defined once in crates/consensus_cobalt/src/v2/slots.rs at head (1 found)
+  prod tick_batch                                 crates/consensus_cobalt/src/v2/slots.rs:3087-3134  diff lines in fn: 0  at base: yes
+CHECK ok   item 5: fn pq_in_force_context defined once in crates/consensus_cobalt/src/v2/slots.rs at head (1 found)
+  prod pq_in_force_context                        crates/consensus_cobalt/src/v2/slots.rs:2246-2267  diff lines in fn: 22  at base: no (new)
+CHECK ok   item 5: fn mark_block_final_at defined once in crates/consensus_cobalt/src/v2/slots.rs at head (1 found)
+  prod mark_block_final_at                        crates/consensus_cobalt/src/v2/slots.rs:2878-2945  diff lines in fn: 39  at base: no (new)
+CHECK ok   item 5: fn genesis defined once in crates/consensus_cobalt/src/v2/blocks.rs at head (1 found)
+  prod genesis                                    crates/consensus_cobalt/src/v2/blocks.rs:77-106  diff lines in fn: 2  at base: yes
+CHECK ok   item 5: base..head changes at least one mapped production function
+CHECK ok   item 5: PR body names followup_956_2_in_force_step_rule_prevents_4_to_8_to_16_in_one_block
+CHECK ok   item 5: test followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks defined once at head (1 found)
+CHECK ok   item 5: body name followup_956_2_in_force_step_rule_prevents_4_to_8_to_16_in_one_block absent at head (RENAMED -> followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks)
+  test followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks
+       crates/consensus_cobalt/src/v2/blocks_tests.rs:2411  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: body
+CHECK ok   item 5: PR body names followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value
+CHECK ok   item 5: test followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value defined once at head (1 found)
+  test followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value
+       crates/consensus_cobalt/src/v2/slots_tests.rs:5702  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: body
+CHECK ok   item 5: test review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity defined once at head (1 found)
+  test review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity
+       crates/consensus_cobalt/src/v2/slots_tests.rs:6112  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: companion r2 point 1
+
+## item 6: #956 #3 COB-11 invalid ratified setting sets rules_known = false (production)
+CHECK ok   item 6: production functions listed
+CHECK ok   item 6: fn apply defined once in crates/consensus_cobalt/src/v2/slots.rs at head (1 found)
+  prod apply                                      crates/consensus_cobalt/src/v2/slots.rs:454-514  diff lines in fn: 20  at base: yes
+CHECK ok   item 6: base..head changes at least one mapped production function
+CHECK ok   item 6: PR body names followup_956_3_out_of_range_ratified_setting_sets_rules_known_false
+CHECK ok   item 6: test followup_956_3_out_of_range_ratified_setting_sets_rules_known_false defined once at head (1 found)
+  test followup_956_3_out_of_range_ratified_setting_sets_rules_known_false
+       crates/consensus_cobalt/src/v2/slots_tests.rs:5887  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: body
+CHECK ok   item 6: test review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range defined once at head (1 found)
+  test review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range
+       crates/consensus_cobalt/src/v2/slots_tests.rs:6387  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: companion r2 point 3
+
+## item 7: #957 #1 apply_post_c_block skips trust-view decode when empty (production)
+CHECK ok   item 7: production functions listed
+CHECK ok   item 7: fn apply_post_c_block defined once in crates/consensus_cobalt/src/v2/start_state.rs at head (1 found)
+  prod apply_post_c_block                         crates/consensus_cobalt/src/v2/start_state.rs:1689-1844  diff lines in fn: 21  at base: yes
+CHECK ok   item 7: base..head changes at least one mapped production function
+CHECK ok   item 7: PR body names followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+CHECK ok   item 7: test followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty defined once at head (1 found)
+  test followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty
+       crates/consensus_cobalt/src/v2/handover_tests.rs:5252  target: postfiat-consensus-cobalt --lib  at base: no (new)  role: body
+
+## PR production files not covered by any mapped function
+  crates/consensus_cobalt/src/v2/sync.rs (expected: later review rounds)
+  crates/node/src/cobalt_v2_blocks.rs (changed by the later review-round commits; not one of the seven body items)
+  crates/node/src/cobalt_v2_runtime.rs (changed by the later review-round commits; not one of the seven body items)
+  crates/storage/src/cobalt_v2_store.rs (changed by the later review-round commits; not one of the seven body items)
+
+wrote 33 rows
+CHECK ok   all 7 items have at least one row (7)
+
+RESULT fails=0

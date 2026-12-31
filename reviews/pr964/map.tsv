@@ -1,0 +1,34 @@
+item	source	kind	role	what	head_file:line	fn_end	diff_lines_in_fn	target	at_base	note
+1	#955 #1 COB-20 K-scaled allowance only for members	production	production	gets_scaled_charges	crates/network/src/cobalt_v2.rs:584	586	3	-	no (new)	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	production	set_view_members	crates/network/src/cobalt_v2.rs:588	615	7	-	yes	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	production	set_coin_participants	crates/network/src/cobalt_v2.rs:619	634	16	-	no (new)	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	production	set_active_coin_keys	crates/network/src/cobalt_v2.rs:647	661	3	-	yes	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	production	meter_stranger	crates/network/src/cobalt_v2.rs:358	384	4	-	yes	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	test (body)	followup_955_1_only_members_get_k_scaled_allowance	crates/network/src/cobalt_v2/tests.rs:2680	-	-	postfiat-network --lib	no (new)	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	test (body (updated))	connection_point_allowances_scale_with_active_coin_keys_removal_and_restart	crates/node/src/cobalt_v2_runtime.rs:4975	-	-	postfiat-node --lib	yes	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	test (companion r1 point 2)	review_964_point2_coin_holder_outside_view_keeps_k_scaled_allowance	crates/network/src/cobalt_v2/tests.rs:2832	-	-	postfiat-network --lib	no (new)	-
+1	#955 #1 COB-20 K-scaled allowance only for members	production	test (companion r2 point 2a)	review_964_r2_point2a_non_view_coin_holder_remembers_penalty_across_disconnect	crates/network/src/cobalt_v2/tests.rs:2926	-	-	postfiat-network --lib	no (new)	-
+2	#955 #2 COB-20 multi-subset holder + 5-round catch-up burst	test-only	test (body)	followup_955_2_multi_subset_and_five_round_catchup_exceeds_old_512_limit	crates/network/src/cobalt_v2/tests.rs:2754	-	-	postfiat-network --lib	no (new)	RENAMED from body name followup_955_2_multi_subset_and_five_round_catchup_hits_queue_depth_64
+3	#955 #3 COB-20 downward K removal rescales scores	production	production	update_config	crates/network/src/cobalt_v2.rs:210	222	11	-	yes	-
+3	#955 #3 COB-20 downward K removal rescales scores	production	production	rescale_for_config	crates/network/src/cobalt_v2.rs:231	243	11	-	no (new)	-
+3	#955 #3 COB-20 downward K removal rescales scores	production	test (body)	followup_955_3_downward_k_removal_rescales_honest_member_score_proportionally	crates/network/src/cobalt_v2/tests.rs:2896	-	-	postfiat-network --lib	no (new)	-
+4	#956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting	production	production	eval_pq_block_transition	crates/consensus_cobalt/src/v2/blocks.rs:378	414	37	-	no (new)	-
+4	#956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting	production	production	unknown_due_changes	crates/consensus_cobalt/src/v2/blocks.rs:416	482	63	-	no (new)	-
+4	#956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting	production	production	unknown_effective_changes	crates/consensus_cobalt/src/v2/blocks.rs:575	623	17	-	yes	-
+4	#956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting	production	production	may_vote	crates/consensus_cobalt/src/v2/blocks.rs:1071	1097	3	-	yes	-
+4	#956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting	production	test (body)	followup_956_1_may_vote_abstains_on_pq_quota_coupling_violation	crates/consensus_cobalt/src/v2/blocks_tests.rs:2223	-	-	postfiat-consensus-cobalt --lib	no (new)	-
+4	#956 #1 COB-11 may_vote U_cap >= 255*P coupling per due PQ setting	production	test (companion r1 point 3)	review_964_point3_illegal_pq_step_and_pair_remembered_across_later_blocks_and_replay	crates/consensus_cobalt/src/v2/blocks_tests.rs:2604	-	-	postfiat-consensus-cobalt --lib	no (new)	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	production	setting_transition_allowed_with_in_force	crates/consensus_cobalt/src/v2/slots.rs:348	387	22	-	no (new)	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	production	advance_in_force	crates/consensus_cobalt/src/v2/slots.rs:2815	2850	36	-	no (new)	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	production	tick_batch	crates/consensus_cobalt/src/v2/slots.rs:3087	3134	0	-	yes	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	production	pq_in_force_context	crates/consensus_cobalt/src/v2/slots.rs:2246	2267	22	-	no (new)	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	production	mark_block_final_at	crates/consensus_cobalt/src/v2/slots.rs:2878	2945	39	-	no (new)	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	production	genesis	crates/consensus_cobalt/src/v2/blocks.rs:77	106	2	-	yes	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	test (body)	followup_956_2_sequential_4_to_8_to_16_applies_identically_in_one_or_two_blocks	crates/consensus_cobalt/src/v2/blocks_tests.rs:2411	-	-	postfiat-consensus-cobalt --lib	no (new)	RENAMED from body name followup_956_2_in_force_step_rule_prevents_4_to_8_to_16_in_one_block
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	test (body)	followup_956_2_slots_engine_checks_pq_proof_step_against_in_force_value	crates/consensus_cobalt/src/v2/slots_tests.rs:5702	-	-	postfiat-consensus-cobalt --lib	no (new)	-
+5	#956 #2 COB-11 PQ proof step checked against the value in force	production	test (companion r2 point 1)	review_964_r2_point1_single_open_change_per_pq_setting_and_restart_parity	crates/consensus_cobalt/src/v2/slots_tests.rs:6112	-	-	postfiat-consensus-cobalt --lib	no (new)	-
+6	#956 #3 COB-11 invalid ratified setting sets rules_known = false	production	production	apply	crates/consensus_cobalt/src/v2/slots.rs:454	514	20	-	yes	-
+6	#956 #3 COB-11 invalid ratified setting sets rules_known = false	production	test (body)	followup_956_3_out_of_range_ratified_setting_sets_rules_known_false	crates/consensus_cobalt/src/v2/slots_tests.rs:5887	-	-	postfiat-consensus-cobalt --lib	no (new)	-
+6	#956 #3 COB-11 invalid ratified setting sets rules_known = false	production	test (companion r2 point 3)	review_964_r2_point3_slot_state_apply_sets_rules_known_false_on_illegal_pq_step_and_out_of_range	crates/consensus_cobalt/src/v2/slots_tests.rs:6387	-	-	postfiat-consensus-cobalt --lib	no (new)	-
+7	#957 #1 apply_post_c_block skips trust-view decode when empty	production	production	apply_post_c_block	crates/consensus_cobalt/src/v2/start_state.rs:1689	1844	21	-	yes	-
+7	#957 #1 apply_post_c_block skips trust-view decode when empty	production	test (body)	followup_957_1_apply_post_c_block_skips_trust_view_decode_when_empty	crates/consensus_cobalt/src/v2/handover_tests.rs:5252	-	-	postfiat-consensus-cobalt --lib	no (new)	-

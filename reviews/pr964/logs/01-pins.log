@@ -1,0 +1,70 @@
+pr964 pins - 2026-12-31T16:11:58Z
+card pins: head 1e5eec933113491f38e8627f893045993298547b base e066ca43528ac9e77a64a7e3576026af0212b0f9
+$ git ls-remote https://github.com/postfiatorg/postfiatl1v2.git refs/heads/main refs/pull/964/head
+5c500a6ae16cd13f1f40fc0e876cafd46164c79d	refs/heads/main
+1e5eec933113491f38e8627f893045993298547b	refs/pull/964/head
+CHECK ok   ls-remote returned PR head and main
+CHECK ok   card pins and merge commit fetched
+CHECK ok   live PR head == card head (no head drift; live 1e5eec933113491f38e8627f893045993298547b)
+$ git merge-base HEAD BASE
+e066ca43528ac9e77a64a7e3576026af0212b0f9
+CHECK ok   merge base == card base
+$ git log --format='%H %P %cd %s' BASE..HEAD
+1e5eec933113491f38e8627f893045993298547b 1eec6da47d508b86de22c053d0563ce799e37740 2026-12-31T13:37:27Z cobalt v2: address PR #964 third-reading review (block PQ order, remove final-block withdrawal, refuse v4)
+1eec6da47d508b86de22c053d0563ce799e37740 7ea1f936e434f67a0a3c1104e24907d7b05c5a85 e066ca43528ac9e77a64a7e3576026af0212b0f9 2026-12-31T12:30:48Z Merge origin/main (PR #962 O(1) CHECK pruning) into PR #964
+7ea1f936e434f67a0a3c1104e24907d7b05c5a85 4a1a766dc15c60e029f41989562aed863d886d0f 2026-12-31T11:46:28Z cobalt v2: enforce single-open PQ quota changes, coin-holder disconnect penalty memory, and removal on final block
+4a1a766dc15c60e029f41989562aed863d886d0f 169512b2be820fa66a44f9d289dc329635d890bb 2026-12-31T08:14:12Z cobalt v2: fix block-commit activation halt, coin-participant scaling, and unified PQ quota rules
+169512b2be820fa66a44f9d289dc329635d890bb 7ab5b1a8b00f258e249d877b927b1880b7f7113f 2026-12-31T04:19:41Z cobalt v2: close seven review follow-ups from PRs #955, #956, and #957
+commits in BASE..HEAD: 5 (incl. the merge of main e066ca43528ac9e77a64a7e3576026af0212b0f9 at 1eec6da4)
+$ git diff --stat BASE HEAD
+ crates/consensus_cobalt/src/v2/blocks.rs         | 209 ++++-
+ crates/consensus_cobalt/src/v2/blocks_tests.rs   | 934 +++++++++++++++++++++++
+ crates/consensus_cobalt/src/v2/coin_tests.rs     |   2 +
+ crates/consensus_cobalt/src/v2/handover_tests.rs |  85 +++
+ crates/consensus_cobalt/src/v2/slots.rs          | 387 ++++++++--
+ crates/consensus_cobalt/src/v2/slots_tests.rs    | 813 +++++++++++++++++++-
+ crates/consensus_cobalt/src/v2/start_state.rs    |  38 +-
+ crates/consensus_cobalt/src/v2/sync.rs           | 155 +++-
+ crates/network/src/cobalt_v2.rs                  | 108 ++-
+ crates/network/src/cobalt_v2/tests.rs            | 541 ++++++++++++-
+ crates/node/src/cobalt_v2_blocks.rs              |   8 +-
+ crates/node/src/cobalt_v2_runtime.rs             | 311 +++++++-
+ crates/node/tests/cobalt_v2_blocks.rs            | 238 ++++++
+ crates/node/tests/cobalt_v2_catchup.rs           |   4 +
+ crates/node/tests/cobalt_v2_six_process.rs       |   2 +
+ crates/storage/src/cobalt_v2_store.rs            |  65 +-
+ 16 files changed, 3753 insertions(+), 147 deletions(-)
+CHECK ok   diffstat = 16 files +3753 -147
+$ main drift since base: git diff --name-only BASE MAIN
+main 5c500a6ae16cd13f1f40fc0e876cafd46164c79d; files changed on main since base: 18
+PR files also changed on main since base: crates/consensus_cobalt/src/v2/blocks.rs
+crates/consensus_cobalt/src/v2/blocks_tests.rs
+crates/consensus_cobalt/src/v2/coin_tests.rs
+crates/consensus_cobalt/src/v2/handover_tests.rs
+crates/consensus_cobalt/src/v2/slots.rs
+crates/consensus_cobalt/src/v2/slots_tests.rs
+crates/consensus_cobalt/src/v2/start_state.rs
+crates/consensus_cobalt/src/v2/sync.rs
+crates/network/src/cobalt_v2.rs
+crates/network/src/cobalt_v2/tests.rs
+crates/node/src/cobalt_v2_blocks.rs
+crates/node/src/cobalt_v2_runtime.rs
+crates/node/tests/cobalt_v2_blocks.rs
+crates/node/tests/cobalt_v2_catchup.rs
+crates/node/tests/cobalt_v2_six_process.rs
+crates/storage/src/cobalt_v2_store.rs
+$ merge: git log -1 --format='%H %P %cd %s' MERGE
+5c500a6ae16cd13f1f40fc0e876cafd46164c79d e85df0bfe8e51b722b826aa8301ed566155f5b15 1e5eec933113491f38e8627f893045993298547b 2026-12-31T15:11:08Z Merge pull request #964 from secondfmaster/fix/cobalt-955-956-957-followups
+CHECK ok   merge commit's second parent == card head (merged exactly as reviewed)
+CHECK ok   merge commit is on main (5c500a6ae16cd13f1f40fc0e876cafd46164c79d)
+$ git diff --stat HEAD MERGE
+ ...and_on_six_machines_and_cobalt_speed_up_read.md | 120 +++++++++++++++++++++
+ docs/handoffs/index.md                             |   3 +-
+ 2 files changed, 122 insertions(+), 1 deletion(-)
+PR files whose content differs between head and merge: none
+CHECK ok   every PR file is byte-identical at head and merge
+CHECK ok   head..merge changes no Rust source or Cargo file
+$ gh pr view 964 state/merge/reviews/comments
+state=MERGED author=secondfmaster head=1e5eec933113491f38e8627f893045993298547b merged=2026-12-31T15:11:09Z merge=5c500a6ae16cd13f1f40fc0e876cafd46164c79d reviews=0 comments=10
+
+RESULT fails=0
