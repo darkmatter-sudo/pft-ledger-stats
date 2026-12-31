@@ -1,0 +1,168 @@
+pr962 fresh clone - 2026-12-31T10:20:02Z - https://github.com/darkmatter-sudo/pft-ledger-stats.git @ 2a8b92f709b842892f17b0bf5c6c99a3b777eaa9
+## A. anonymous clone of the review repo, checksums, recorded results
+$ git clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git <tmp>/pls && git -C <tmp>/pls checkout -q 2a8b92f709b842892f17b0bf5c6c99a3b777eaa9
+CHECK ok   HEAD = 2a8b92f709b842892f17b0bf5c6c99a3b777eaa9
+$ (cd reviews/pr962 && sha256sum -c SHA256SUMS)
+.gitignore: OK
+README.md: OK
+build.sh: OK
+callsites.sh: OK
+claims-controls.tsv: OK
+claims.sh: OK
+claims.tsv: OK
+edge/e4_m8.rs: OK
+edge/timing_harness.rs: OK
+edge/trust_edge.rs: OK
+fresh-clone.sh: OK
+logs/01-pins.log: OK
+logs/02-callsites.log: OK
+logs/03-build.log: OK
+logs/04-tests.log: OK
+logs/05-timing.log: OK
+logs/06-mutants.log: OK
+logs/07-claims.log: OK
+logs/08-claims-controls.log: OK
+logs/09-m8-kill.log: OK
+m8-kill.sh: OK
+mutants.sh: OK
+mutate.py: OK
+pins.sh: OK
+tests.sh: OK
+timing.sh: OK
+CHECK ok   sha256sum -c SHA256SUMS exit 0
+CHECK ok   SHA256SUMS lists every other file of the folder
+CHECK ok   logs/01-pins.log ends RESULT fails=0
+CHECK ok   logs/02-callsites.log ends RESULT fails=0
+CHECK ok   logs/03-build.log ends RESULT fails=0
+CHECK ok   logs/04-tests.log ends RESULT fails=0
+CHECK ok   logs/05-timing.log ends RESULT fails=0
+CHECK ok   logs/06-mutants.log ends RESULT fails=0
+CHECK ok   logs/07-claims.log ends RESULT fails=0
+CHECK ok   logs/09-m8-kill.log ends RESULT fails=0
+CHECK ok   logs/08-claims-controls.log ends CONTROL RESULT ok
+  01-pins.log: 1 script hash(es) match
+CHECK ok   logs/01-pins.log ran the scripts committed at PIN
+  02-callsites.log: 1 script hash(es) match
+CHECK ok   logs/02-callsites.log ran the scripts committed at PIN
+  03-build.log: 1 script hash(es) match
+CHECK ok   logs/03-build.log ran the scripts committed at PIN
+  04-tests.log: 1 script hash(es) match
+CHECK ok   logs/04-tests.log ran the scripts committed at PIN
+  05-timing.log: 2 script hash(es) match
+CHECK ok   logs/05-timing.log ran the scripts committed at PIN
+  06-mutants.log: 3 script hash(es) match
+CHECK ok   logs/06-mutants.log ran the scripts committed at PIN
+  07-claims.log: 1 script hash(es) match
+CHECK ok   logs/07-claims.log ran the scripts committed at PIN
+  09-m8-kill.log: 4 script hash(es) match
+CHECK ok   logs/09-m8-kill.log ran the scripts committed at PIN
+  08-claims-controls.log: 1 script hash(es) match
+CHECK ok   logs/08-claims-controls.log ran the scripts committed at PIN
+## B. anonymous postfiatl1v2 clone: pins, diff, later head, claim audit
+$ git clone -q --filter=blob:none https://github.com/postfiatorg/postfiatl1v2.git <tmp>/l1 && git fetch -q origin pull/962/head:pr962
+CHECK ok   commit 163138462d652d44fac59dfb20dd2d243d5b3563 present
+CHECK ok   commit 7ab5b1a8b00f258e249d877b927b1880b7f7113f present
+CHECK ok   commit 06d0b76c58db8a4a84cd6c60f445e2254b8ce236 present
+CHECK ok   commit 699f10777ca59c398dbe47d8d65a52b6e2f90426 present
+CHECK ok   commit 0e0c8913f19869a50286e037019819f9f5d277c1 present
+CHECK ok   merge-base(card head, card base) = card base
+  pull/962/head = 0e0c8913f19869a50286e037019819f9f5d277c1
+$ git diff --shortstat 7ab5b1a8b00f258e249d877b927b1880b7f7113f 163138462d652d44fac59dfb20dd2d243d5b3563
+ 4 files changed, 541 insertions(+), 41 deletions(-)
+CHECK ok   base..head = 4 files, +541 -41
+CHECK ok   later head 06d0b76c58db8a4a84cd6c60f445e2254b8ce236 is a direct child of the card head
+CHECK ok   card head..later head touches only crates/consensus_cobalt/src/v2/sync_tests.rs
+CHECK ok   later head 699f10777ca59c398dbe47d8d65a52b6e2f90426 is a direct child of 06d0b76c58db8a4a84cd6c60f445e2254b8ce236 (drift recorded, not reviewed)
+$ git diff --stat 06d0b76c58db8a4a84cd6c60f445e2254b8ce236 699f10777ca59c398dbe47d8d65a52b6e2f90426   (outside the review pins)
+ crates/consensus_cobalt/src/v2/coin.rs       |    3 +
+ crates/consensus_cobalt/src/v2/slots.rs      |  293 ++++++-
+ crates/consensus_cobalt/src/v2/sync.rs       |  623 +++++++++++++-
+ crates/consensus_cobalt/src/v2/sync_tests.rs |  206 ++++-
+ crates/node/src/cobalt_v2_blocks.rs          |   16 +-
+ crates/node/src/cobalt_v2_runtime.rs         |  680 ++++++++++++++-
+ crates/node/tests/cobalt_v2_six_process.rs   |    9 +-
+ crates/storage/src/cobalt_v2_store.rs        | 1140 +++++++++++++++++++++++++-
+ 8 files changed, 2830 insertions(+), 140 deletions(-)
+CHECK ok   later head 0e0c8913f19869a50286e037019819f9f5d277c1 is a direct child of 699f10777ca59c398dbe47d8d65a52b6e2f90426 (drift recorded, not reviewed)
+$ git diff --stat 699f10777ca59c398dbe47d8d65a52b6e2f90426 0e0c8913f19869a50286e037019819f9f5d277c1   (outside the review pins)
+ crates/consensus_cobalt/src/v2/slots.rs    |    5 +-
+ crates/consensus_cobalt/src/v2/sync.rs     |  143 ++--
+ crates/node/src/cobalt_v2_runtime.rs       |  208 +----
+ crates/node/tests/cobalt_v2_six_process.rs |    9 +-
+ crates/storage/src/cobalt_v2_store.rs      | 1134 +---------------------------
+ 5 files changed, 113 insertions(+), 1386 deletions(-)
+$ bash reviews/pr962/claims.sh <tmp>/l1
+claims.tsv sha256 258e42d021dee4138cd80e1c59f1473d29803786314e7dcddcc176f9d8acd824
+UNSUPPORTED U01 | 6-process release load benchmark table (pfrp2, 16 cores): not re-run (card: 4-core host, six-process benchmark omitted)
+UNSUPPORTED U02 | baseline per-call time split table (ms per case): no committed raw data; direction checked by timing.sh only
+UNSUPPORTED U03 | triple adversarial review (Neon/Kimi/GLM GO): no public artifact
+UNSUPPORTED U04 | pre-run predictions recorded before coding: no public artifact
+claims ok=26 unsupported=4
+RESULT fails=0
+CHECK ok   claims.sh against the anonymous clone exits 0
+$ bash reviews/pr962/claims.sh <tmp>/l1 reviews/pr962/claims-controls.tsv   (wrong rows: every one must FAIL)
+CHECK FAIL X01 consensus_cobalt/src/v2/slots.rs: head hit '4084' base hit '4005' | control: exists at base too -> must FAIL
+CHECK FAIL X02 consensus_cobalt/src/v2/sync.rs: pattern not found | control: absent -> must FAIL
+CHECK FAIL X03 git diff base..head -- crates/consensus_cobalt/src/v2/sync.rs not empty | control: changed file -> must FAIL
+RESULT fails=3
+CHECK ok   claims controls: exit 1 and every control row FAILs
+## D. raw URLs pinned to 2a8b92f709b842892f17b0bf5c6c99a3b777eaa9 (unauthenticated)
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/.gitignore
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/README.md
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/SHA256SUMS
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/build.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/callsites.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/claims-controls.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/claims.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/claims.tsv
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/edge/e4_m8.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/edge/timing_harness.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/edge/trust_edge.rs
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/fresh-clone.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/01-pins.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/02-callsites.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/03-build.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/04-tests.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/05-timing.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/06-mutants.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/07-claims.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/08-claims-controls.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/logs/09-m8-kill.log
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/m8-kill.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/mutants.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/mutate.py
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/pins.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/tests.sh
+200 identical https://raw.githubusercontent.com/darkmatter-sudo/pft-ledger-stats/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962/timing.sh
+# raw URLs checked: 27
+## E. PR #962 review 6573020505 (unauthenticated)
+200 https://github.com/postfiatorg/postfiatl1v2/pull/962#pullrequestreview-6573020505
+200 https://api.github.com/repos/postfiatorg/postfiatl1v2/pulls/962/reviews/6573020505
+review state=COMMENTED user=darkmatter-sudo commit_id=163138462d652d44fac59dfb20dd2d243d5b3563 submitted_at=2026-12-31T10:19:57Z
+review body L1: Independent Linux review of this PR at `16313846` (merge base `7ab5b1a8`). The main question was whether any disk or peer input can reach `TrustStored::AlreadyVerified` and so skip ML-DSA-87 verification. This review was prepared by an AI coding agent operated by darkmatter-sudo. It is a COMMENT only and blocks nothing.
+review body L2: 
+review body L3: Evidence bundle (scripts, review-only tests, raw logs, SHA256SUMS, clause table): https://github.com/darkmatter-sudo/pft-ledger-stats/tree/2a8b92f709b842892f17b0bf5c6c99a3b777eaa9/reviews/pr962
+review body L4: 
+review body L5: Scope: only `16313846` was reviewed. The later pushes `06d0b76c`, `699f1077` and `0e0c8913` were not. All runs were in Docker containers capped at 3 CPUs and 4500m memory (no swap), with `--network none` and `CARGO_BUILD_JOBS=1`, on a 4-core host. The six-process benchmark was not re-run.
+review body L6: 
+review body L7: **Confirmed**
+review body L8: - `cargo fmt --all -- --check` passes at head, and `cargo clippy -p postfiat-consensus-cobalt -p postfiat-node --lib --tests -- -D warnings` is clean.
+review body L9: - Suite counts match the description: `v2::` 289 at head (285 at base), `cobalt_v2_runtime::` 50 (49), `cobalt_v2_blocks` 17 (17). The 5 new tests are absent at base and pass at head.
+review body L10: - Trust boundary: `AlreadyVerified` is passed in exactly 2 call expressions, both private: `rebuild_from_snapshot` (`slots.rs:4069`) and the eviction second pass of `from_stored_state_with_trust` (`slots.rs:4158`). The public `from_stored_state` / `from_stored_state_at` enter with `VerifyAll`. `AlreadyVerified` skips only `parsed.verify` (`slots.rs:3784-3789`) and, in `restore_sync`, the key-id binding and the SignedTrustView signature (`sync.rs:283`, `:293-295`). Live intake verifies before storing. I found no disk or peer path that reaches it.
+review body L11: - Review-only edge tests pass at head:
+review body L12:   - E1: a flipped signature bit is rejected live after an AlreadyVerified rebuild, and by both cold-load entries.
+review body L13:   - E2: a tampered peer SignedTrustView is rejected on restore.
+review body L14:   - E3: a no-op prune leaves the store byte-identical with 50 pruned slots, also after a restart.
+review body L15: - Mutants M1-M7 are each killed by PR tests. They cover: cold load with AlreadyVerified, live intake with AlreadyVerified, the trust argument ignored, the key-id binding skipped, the SignedTrustView signature skipped, the fetched-Amendment dirty flag not set, and the Unchanged path ignoring that flag.
+review body L16: - Timing direction (release build, 50 pruned slots, 5 alternating runs per pin): head is faster on first prune, no-op iteration and CHECK prune, and the min-max ranges are disjoint. Only the direction is meaningful here, not the milliseconds.
+review body L17: 
+review body L18: **Test gap (M8):** removing `&& !has_prunable_checks` from the `Unchanged` fast path (`sync.rs:780-781`) passes the whole PR suite. Live intake drops a CHECK at or below `pruned_checks_through` (`slots.rs:3856-3860`), but cold recovery keeps it. So a restored log that still holds one is the only case that reaches this guard. The review-only test E4 (`edge/e4_m8.rs` in the bundle) restores such a log from a validly signed peer CHECK and expects `Compacted` with the CHECK dropped. It passes at head and fails under M8 with `Unchanged`. A test like it in the PR would pin the guard.
+review body L19: 
+review body L20: **Small notes**
+review body L21: - The description's `cargo test -p postfiat-node --lib cobalt_v2_blocks` selects 0 tests. The 17 tests are in the integration target, so `--test cobalt_v2_blocks` is the command that runs them.
+review body L22: - `v2::value_tests::cob_20_...` (`value_tests.rs:264`, wall-clock `< 1 s`, a file this PR does not touch) failed in parallel debug runs at both base and head on this host and passed when run alone. It looks load-dependent, not a regression.
+review body L23: - I could not check these description items: the six-process benchmark table (not re-run here), the per-call time-split table (no raw data committed), and the adversarial-review and pre-run-prediction lines (no public artifact). The other 26 source claims map to head file:line.
+CHECK ok   PR #962 review is COMMENTED by darkmatter-sudo
+CHECK ok   review body discloses the AI coding agent
+
+FRESH CLONE 2a8b92f709b842892f17b0bf5c6c99a3b777eaa9 fails=0
