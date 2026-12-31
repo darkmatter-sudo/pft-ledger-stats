@@ -1,0 +1,6 @@
+id	line	anchor	verdict	checks	note	expect_reason
+Q1	44	Complete the key exchange within ten seconds	MATCH	base~crates/network/src/cobalt_v2.rs~present~handshake_timeout: Duration::from_secs\(5\)	wrong: says the default is 5 s	check failed: present /handshake_timeout: Duration::from_secs\(5\)/
+Q2	52	Current `main` uses snapshot format 4	MATCH	base~crates/storage/src/cobalt_v2_store.rs~present~^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"	wrong: #964 format expected on main	check failed: present /^const MAGIC
+Q3	52	Current `main` uses snapshot format 5	MATCH	base~crates/storage/src/cobalt_v2_store.rs~present~PFT-Cobalt-v2	wrong anchor text (not in the guide)	anchor not on
+Q4	36	Check the shared subsets	MATCH	base~crates~present~fn validate_testnet_start_layout	line not changed by the PR	is not an added/changed line
+Q5	59	for each active coin key beyond the first	MATCH	base~crates/network/src/cobalt_v2.rs~absent~saturating_sub\(1\)	wrong: says the K - 1 code is absent	check failed: absent /saturating_sub

@@ -1,0 +1,70 @@
+token	kind	arg	note
+postfiat-testnet-1	literal	crates/consensus_cobalt/src/v2/start_state.rs @@ "postfiat-testnet-1"	chain id that switches on require_all_start_shares
+t = 1	literal	crates/consensus_cobalt/src/v2/start_state.rs @@ EssentialSubset::new\(all_six, 1, 5\)	testnet all-six subset t=1
+q = 5	literal	crates/consensus_cobalt/src/v2/start_state.rs @@ EssentialSubset::new\(all_six, 1, 5\)	testnet all-six subset q=5
+cobalt-v2.coin-secrets	literal	crates/node/src/cobalt_v2_coin_store.rs @@ const NAME: &str = "cobalt-v2\.coin-secrets"	coin store file name
+PFT-COIN\x01	literal	crates/node/src/cobalt_v2_coin_store.rs @@ const MAGIC: &\[u8\] = b"PFT-COIN\\x01"	coin store magic
+0600	literal	crates/node/src/cobalt_v2_coin_store.rs @@ options\.mode\(0o600\)	coin store file mode
+cobalt.state	literal	crates/consensus_cobalt/src/v2/start_state.rs @@ `cobalt\.state` row 67 \(`0x43`\)	state row name; code names it in doc comments
+SHA3-256(cobalt_pk)	literal	crates/consensus_cobalt/src/v2/wire.rs @@ ValidatorId\(sha3_256_bytes\(&self\.cobalt_public_key\)\)	Cobalt ID derivation
+Z_C	literal	crates/consensus_cobalt/src/v2/blocks.rs @@ let z_ms = floor_step\(diff\)	Z_C = floor_step(X_C - W)
+X_C - W	literal	crates/consensus_cobalt/src/v2/blocks.rs @@ x_ms\.checked_sub\(content\.w_ms\)	diff = X_C - W
+X_C	literal	crates/consensus_cobalt/src/v2/blocks.rs @@ floor_step\(x_ms\)	first CHECK = floor_step(X_C) + 15 s
+C + 1	notation	block height notation from the spec (COB-17 after Block C)	-
+cobalt-v2.blocks/	literal	crates/node/src/cobalt_v2_blocks.rs @@ const BLOCKS: &str = "cobalt-v2\.blocks"	blocks directory
+start	literal	crates/node/src/cobalt_v2_blocks.rs @@ const START: &str = "start"	start anchor file
+tip	literal	crates/node/src/cobalt_v2_blocks.rs @@ const TIP: &str = "tip"	chained tip file
+timeout	member	TransportConfig.timeout	frame progress timeout field
+main	notation	git branch name (pinned base = merged main)	-
+PFT-Cobalt-v2\x04	literal	crates/storage/src/cobalt_v2_store.rs @@ const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x04"	snapshot format 4 magic
+MAGIC	literal	crates/storage/src/cobalt_v2_store.rs @@ ^const MAGIC: 	the MAGIC the doc cites is the storage one
+cobalt-v2.snapshot	literal	crates/storage/src/cobalt_v2_store.rs @@ const SNAPSHOT: &str = "cobalt-v2\.snapshot"	snapshot file
+cobalt-v2.lock	literal	crates/storage/src/cobalt_v2_store.rs @@ const LOCK: &str = "cobalt-v2\.lock"	lock file
+cobalt-v2.snapshot.tmp	literal	crates/storage/src/cobalt_v2_store.rs @@ const TEMP: &str = "cobalt-v2\.snapshot\.tmp"	temp file
+.tmp	literal	crates/storage/src/cobalt_v2_store.rs @@ fs::remove_file\(store\.root\.join\(TEMP\)\)	leftover temp removed on open
+sync_all	literal	crates/storage/src/cobalt_v2_store.rs @@ file\.sync_all\(\)\?	std::fs::File::sync_all before rename
+CHECKSUM = 32	value	CHECKSUM = 32	storage trailer
++8	value	drop_threshold_per_coin_key = 8	per-extra-key threshold step
++2	value	decay_per_sec_per_coin_key = 2	per-extra-key decay step
+K - 1	literal	crates/network/src/cobalt_v2.rs @@ let extra_keys = active_coin_keys\.saturating_sub\(1\)	K - 1 extra keys
+disconnects	member	Traffic.disconnects	Status.traffic field
+duplicates	member	Traffic.duplicates	Status.traffic field
+malformed	member	Traffic.malformed	Status.traffic field
+unsolicited	member	Traffic.unsolicited	Status.traffic field
+backpressure	member	Traffic.backpressure	Status.traffic field
+charge_drops	member	Traffic.charge_drops	Status.traffic field
+bad_signatures	member	Traffic.bad_signatures	Status.traffic field
+resumed_portions	member	Traffic.resumed_portions	Status.traffic field
+continued_portions	member	Traffic.continued_portions	Status.traffic field
+peak_text_fetches	member	Traffic.peak_text_fetches	Status.traffic field
+Z	notation	spec symbol: highest final CHECK mark	-
+T	notation	spec symbol: amendment due time	-
+T ≤ Z	notation	spec condition	-
+runtime	member	BlockStatus.runtime	BlockStatus field
+first_incomplete	member	BlockStatus.first_incomplete	BlockStatus field
+remaining_block_time_ms	member	BlockStatus.remaining_block_time_ms	BlockStatus field
+clock_offset_ms	member	BlockStatus.clock_offset_ms	BlockStatus field
+first_incomplete.check_signers	member	IncompleteMarkStatus.check_signers	field of first_incomplete's type
+X	notation	spec symbol: local time	-
+X > 0	literal	crates/node/src/cobalt_v2_runtime.rs @@ if now_ms == 0 \{	clock_offset_ms returns None at X = 0
++15,000	value	CHECK_INTERVAL_MS = 15_000	range upper bound is one CHECK step
+-5,000	notation	recommended alert threshold (operator guidance)	-
++20,000	notation	recommended alert threshold (operator guidance)	-
+slot	member	UnknownAmendmentReport.slot	report field
+change	member	UnknownAmendmentReport.change	report field
+time_ms	member	UnknownAmendmentReport.time_ms	report field
+~1.53 KB/s	evidence	1.53 KB/s	evidence omits the tilde
+~9.77 KB/s	evidence	9.77 KB/s	evidence omits the tilde
+2,500 / 2,500	evidence	2,500/2,500	evidence writes it without spaces
+1	evidence	(`1`, `5`, `20 tx/s`	fresh-store rates
+5	evidence	(`1`, `5`, `20 tx/s`	fresh-store rates
+L85:0	evidence	(`0` refused)	refused count
+O(finished_slots)	evidence	scans all retained `stored_frames`	per-block cost grows with retained finished-slot frames
+3.50 MiB	notation	3,674,755 B = 3.504 MiB; the evidence report labels the same CHECKs '3.67 MiB' (that is 3.67 MB decimal)	see claim row
++12.7%	evidence	+12.7%` p50 / `+19.2%	must be the pre-confirmation flood line when next to +19.2%
+L76:0	notation	recommended alert range lower bound (operator guidance)	-
+Incomplete	member	BlockVoteRefusal::Incomplete	variant named bare in a list
+ListMismatch	member	BlockVoteRefusal::ListMismatch	variant named bare in a list
+L74:Status	literal	crates/node/src/cobalt_v2_runtime.rs @@ ^pub struct Status \{	the node Status (not the private consensus enum of the same name)
+None	notation	Rust Option::None (first_incomplete is Option<IncompleteMarkStatus>)	-
+Silent	literal	crates/node/tests/cobalt_v2_load_benchmark.rs @@ ^\s*Silent,	benchmark fault scenario variant

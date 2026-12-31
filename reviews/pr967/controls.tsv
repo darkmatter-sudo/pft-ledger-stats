@@ -1,0 +1,13 @@
+id	token	kind	arg	expect	note
+K1	START_PART_CHUNK_BYTES = 393_217	value		MISMATCH	wrong constant (real 393_216)
+K2	MAX_START_CONTENT_BYTES = 32 MiB	value		MISMATCH	wrong unit-scaled constant (real 64 MiB)
+K3	drop_threshold = 511	value		MISMATCH	wrong struct-literal default (real 512)
+K4	verify_start_sharez	ident		NOT-FOUND	nonexistent identifier
+K5	CobaltState::apply_start_parts	member		NOT-FOUND	nonexistent method on a real type
+K6	Traffic.charge_drop	member		NOT-FOUND	nonexistent field on a real struct
+K7	crates/node/src/cobalt_v2_coinstore.rs	path		NOT-FOUND	nonexistent path
+K8	0600	literal	crates/node/src/cobalt_v2_coin_store.rs @@ options\.mode\(0o644\)	NOT-FOUND	wrong file mode
+K9	+35.8%	evidence		NOT-FOUND	figure not in the evidence report (real +35.7%)
+K10	PFT-Cobalt-v2\x05	literal	crates/storage/src/cobalt_v2_store.rs @@ ^const MAGIC: &\[u8\] = b"PFT-Cobalt-v2\\x05"	NOT-FOUND PR964-ONLY	#964-only value is tagged, not matched
+K11	MAX_OPEN_SINGLES	ident		MATCH	presence control: the same lookup finds a real constant
+K12	CoinNodeConfig::specs()	member		NOT-FOUND	call syntax on a field: a fn is required, the field does not count
