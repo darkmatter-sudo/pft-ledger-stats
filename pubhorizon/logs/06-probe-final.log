@@ -1,0 +1,149 @@
+# task_50297 pubhorizon final post-window probe pass (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-31T01:20:21Z | code = git archive of pubhorizon/ at 333b6fded6e32cc55b227bdbf714f479c0c74736
+$ sha256sum code/pubhorizon/probe_edges.py code/pubhorizon/lib_horizon.py
+d9b4a1070f608f2f1272aa105715baa3c5b0b25d114686de017d993504cea1ce  code/pubhorizon/probe_edges.py
+2531f61758dfcb6dcf721d74d940d04f70b290fb8229cae5f0a5a6ccbea72c1a  code/pubhorizon/lib_horizon.py
+(exit 0)
+$ wc -l data/horizon.jsonl
+145 data/horizon.jsonl
+(exit 0)
+$ sha256sum data/horizon.jsonl
+7bdcbc2907cf3383a46a1d54866a6b2b27dd0a15306a8942d2f892f1a454cd6a  data/horizon.jsonl
+(exit 0)
+$ python3 -u -I code/pubhorizon/probe_edges.py --horizon data/horizon.jsonl --out data/probes.jsonl --seed 20261230
+2026-12-31T01:20:21Z floors=[9250054, 9300054] gap_range=[9300054, 9370144] gaps=50 seed=20261230 reask=2 public=https://rpc.testnet.postfiat.org
+2026-12-31T01:20:22Z edge   floor=9250054 ledger=9250053 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:20:24Z edge   floor=9250054 ledger=9250054 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:20:30Z edge   floor=9250054 ledger=9250054 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:20:36Z edge   floor=9250054 ledger=9250054 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:20:38Z edge   floor=9250054 ledger=9250055 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:20:44Z edge   floor=9250054 ledger=9250055 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:20:50Z edge   floor=9250054 ledger=9250055 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:20:52Z scan   floor=9250054 ledger=9250054 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:20:57Z scan   floor=9250054 ledger=9250054 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:21:03Z scan   floor=9250054 ledger=9250054 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:21:06Z scan   floor=9250054 ledger=9250055 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:21:12Z scan   floor=9250054 ledger=9250055 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:21:18Z scan   floor=9250054 ledger=9250055 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:21:20Z scan   floor=9250054 ledger=9250056 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:21:26Z scan   floor=9250054 ledger=9250056 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:21:31Z scan   floor=9250054 ledger=9250056 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:21:33Z scan   floor=9250054 ledger=9250057 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:21:39Z scan   floor=9250054 ledger=9250057 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:21:45Z scan   floor=9250054 ledger=9250057 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:21:47Z scan   floor=9250054 ledger=9250058 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:21:53Z scan   floor=9250054 ledger=9250058 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:21:58Z scan   floor=9250054 ledger=9250058 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:22:00Z scan   floor=9250054 ledger=9250059 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:22:06Z scan   floor=9250054 ledger=9250059 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:22:12Z scan   floor=9250054 ledger=9250059 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:22:14Z scan   floor=9250054 ledger=9250060 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:22:20Z scan   floor=9250054 ledger=9250060 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:22:26Z scan   floor=9250054 ledger=9250060 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:22:27Z scan   floor=9250054 ledger=9250061 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:22:33Z scan   floor=9250054 ledger=9250061 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:22:39Z scan   floor=9250054 ledger=9250061 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:22:41Z scan   floor=9250054 ledger=9250062 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:22:47Z scan   floor=9250054 ledger=9250062 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:22:53Z scan   floor=9250054 ledger=9250062 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:22:54Z scan   floor=9250054 ledger=9250063 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:23:00Z scan   floor=9250054 ledger=9250063 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:23:06Z scan   floor=9250054 ledger=9250063 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:23:08Z scan   floor=9250054 ledger=9250064 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:23:14Z scan   floor=9250054 ledger=9250064 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:23:20Z scan   floor=9250054 ledger=9250064 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:23:21Z scan   floor=9250054 ledger=9250065 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:23:27Z scan   floor=9250054 ledger=9250065 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:23:33Z scan   floor=9250054 ledger=9250065 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:23:35Z scan   floor=9250054 ledger=9250066 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:23:41Z scan   floor=9250054 ledger=9250066 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:23:47Z scan   floor=9250054 ledger=9250066 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:23:49Z scan   floor=9250054 ledger=9250067 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:23:54Z scan   floor=9250054 ledger=9250067 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:24:01Z scan   floor=9250054 ledger=9250067 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:24:03Z scan   floor=9250054 ledger=9250068 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:24:09Z scan   floor=9250054 ledger=9250068 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:24:15Z scan   floor=9250054 ledger=9250068 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:24:17Z scan   floor=9250054 ledger=9250069 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:24:22Z scan   floor=9250054 ledger=9250069 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:24:28Z scan   floor=9250054 ledger=9250069 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:24:30Z scan   floor=9250054 ledger=9250070 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:24:36Z scan   floor=9250054 ledger=9250070 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:24:42Z scan   floor=9250054 ledger=9250070 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:24:44Z scan   floor=9250054 ledger=9250071 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:24:50Z scan   floor=9250054 ledger=9250071 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:24:55Z scan   floor=9250054 ledger=9250071 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:24:57Z scan   floor=9250054 ledger=9250072 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:25:03Z scan   floor=9250054 ledger=9250072 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:25:10Z scan   floor=9250054 ledger=9250072 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:25:12Z scan   floor=9250054 ledger=9250073 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:25:17Z scan   floor=9250054 ledger=9250073 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:25:23Z scan   floor=9250054 ledger=9250073 tx=0 -> lgrNotFound attempts=1 reask=2
+2026-12-31T01:25:23Z txnear floor=9250054: no tx-bearing ledger in 20 headers
+2026-12-31T01:25:25Z edge   floor=9300054 ledger=9300053 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:25:27Z edge   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-31T01:25:29Z edge   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-31T01:25:31Z scan   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-31T01:25:33Z scan   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-31T01:25:34Z txnear floor=9300054 ledger=9300055 tx=1 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=1
+2026-12-31T01:25:34Z gap sample: 50 ledgers in [9300054, 9370144] seed=20261230
+2026-12-31T01:25:36Z gap    floor=9300054 ledger=9301535 tx=0 -> present attempts=1 hash=FCAC5B4E68B69492BC04F5C2933FA283CC4CEFAF04F471C1AEC348D96BBB4C50 txs=None
+2026-12-31T01:25:38Z gap    floor=9300054 ledger=9303637 tx=0 -> present attempts=1 hash=3DE55FB07461973A2A0E49D76F101DB2B0EDC696A66A6EDF446059AF84399972 txs=None
+2026-12-31T01:25:40Z gap    floor=9300054 ledger=9305100 tx=0 -> present attempts=1 hash=BC12BEF55CC07D64E157F2B98C31C096305EA970DB34173592F1F48069BFDD37 txs=None
+2026-12-31T01:25:42Z gap    floor=9300054 ledger=9306495 tx=0 -> present attempts=1 hash=B9FF038F96DEC52B4DF2441B5DFD8C02E4E1E6AF6B80AFD0443DC467566F4616 txs=None
+2026-12-31T01:25:44Z gap    floor=9300054 ledger=9309057 tx=0 -> present attempts=1 hash=878D774AA9D86603ADC926362AE9BD0733E59455F0DDD05956CFF47D0CEB5CB0 txs=None
+2026-12-31T01:25:46Z gap    floor=9300054 ledger=9310771 tx=0 -> present attempts=1 hash=CFAA53ED18E26B3BEA79C9554ADDFB9FD557EAE01C2BC8F2A35DA7765B679BC3 txs=None
+2026-12-31T01:25:47Z gap    floor=9300054 ledger=9313561 tx=0 -> present attempts=1 hash=F35FCBD895724D023A32FF7AE79B681838765A8069ED2F3DD34AD8CD2C142CA3 txs=None
+2026-12-31T01:25:49Z gap    floor=9300054 ledger=9313603 tx=0 -> present attempts=1 hash=B8EBBC329E7F53AC28FAF5CCB1FCB00401B5CEA1FB5975A8E21260C38CDC1F01 txs=None
+2026-12-31T01:25:51Z gap    floor=9300054 ledger=9313786 tx=0 -> present attempts=1 hash=2709E3DB5347392A174F01D99F4A85293560E43C2CE108F9C4A75429BCF6541B txs=None
+2026-12-31T01:25:53Z gap    floor=9300054 ledger=9313963 tx=0 -> present attempts=1 hash=C3F7704D12A86A5F050246566F6ABFBFF2803535360EEF31650D83C712C45D86 txs=None
+2026-12-31T01:25:55Z gap    floor=9300054 ledger=9317675 tx=0 -> present attempts=1 hash=23FFF8A2AFA94B65C95A3B06E6A5D8368D7C2D08BDA3D3E17F2269C2193FE4DC txs=None
+2026-12-31T01:25:57Z gap    floor=9300054 ledger=9321613 tx=0 -> present attempts=1 hash=0D1FF4E9B09C23818B5EC89A5BCC3C609D3B8C33DF7A855B4B7F67E544C85750 txs=None
+2026-12-31T01:25:59Z gap    floor=9300054 ledger=9322980 tx=0 -> present attempts=1 hash=65B039A29B011CD67A6C66FF0B2EFD561397AC5F499930D8B73011F86753B6DE txs=None
+2026-12-31T01:26:01Z gap    floor=9300054 ledger=9325182 tx=0 -> present attempts=1 hash=EAD68C8CD43665D9A908D81FD7B4C3ED9ADB4B157C54FF789CB8D3B3456B69C5 txs=None
+2026-12-31T01:26:03Z gap    floor=9300054 ledger=9325515 tx=0 -> present attempts=1 hash=8E52D88B444747CC8FB2A6A6E06DA453E090F03E7C9642497652A174E8F625A2 txs=None
+2026-12-31T01:26:05Z gap    floor=9300054 ledger=9327131 tx=0 -> present attempts=1 hash=D713664BEF59316946CEE8626D845F4FD9AA562B1BBFDE2AE6BDEB3EE4AE150C txs=None
+2026-12-31T01:26:07Z gap    floor=9300054 ledger=9328148 tx=0 -> present attempts=1 hash=E24D9B098521DC2E7D7F59302483DF101761F7F3B333601553942BDB1AAA6BDC txs=None
+2026-12-31T01:26:09Z gap    floor=9300054 ledger=9328371 tx=0 -> present attempts=1 hash=0085A63FE8C1BF1B51E7B46A58AEE6C23CAEAC9585C413B82062DF74AEC6CF0F txs=None
+2026-12-31T01:26:11Z gap    floor=9300054 ledger=9329677 tx=0 -> present attempts=1 hash=B1BE493B5CBBDAF729C9F6DBB02985B3B30EB801C5F8CA5ADD55F3846A62B04A txs=None
+2026-12-31T01:26:13Z gap    floor=9300054 ledger=9330391 tx=0 -> present attempts=1 hash=2D0BAB476F1C7033530C7CBE10676B24F85E8B44F0A6ECE3C3950EF2EA97D58A txs=None
+2026-12-31T01:26:15Z gap    floor=9300054 ledger=9332483 tx=0 -> present attempts=1 hash=80A4EE9701161B3B2B79029CDA7547D6A4FBAF591158663E210671E495CE9D9C txs=None
+2026-12-31T01:26:16Z gap    floor=9300054 ledger=9332750 tx=0 -> present attempts=1 hash=AC03F38035E13E16642F0EAAFF2E1E92601DAAFE958960337DE94267F575913E txs=None
+2026-12-31T01:26:18Z gap    floor=9300054 ledger=9333287 tx=0 -> present attempts=1 hash=B9483EB2BF139E8E3E32D9FC26F5E4C1DE683B9B3951C89E78BB2C8AA1EEFB48 txs=None
+2026-12-31T01:26:20Z gap    floor=9300054 ledger=9334587 tx=0 -> present attempts=1 hash=8B14D84AFAC457A7B2AB9A3459A487EF138A47996CA5716C80287E2B39029618 txs=None
+2026-12-31T01:26:22Z gap    floor=9300054 ledger=9337114 tx=0 -> present attempts=1 hash=9B6AAE368815B1E9E4017EF74605D777BBCBE698EFE1B5D7367C8610975CD28A txs=None
+2026-12-31T01:26:24Z gap    floor=9300054 ledger=9337643 tx=0 -> present attempts=1 hash=FEF514F022929304B11DA71916003D6A0A41A8253EF059D9784B7882641D77A6 txs=None
+2026-12-31T01:26:26Z gap    floor=9300054 ledger=9338670 tx=0 -> present attempts=1 hash=91223D444CE20A4E7DC78B3BE0049A82BB7AF83293FE51358CA83176A0E9EE96 txs=None
+2026-12-31T01:26:28Z gap    floor=9300054 ledger=9339230 tx=0 -> present attempts=1 hash=97B73B4059A54A8CA953BC8B25D9DC86B2380E1580544C5F22A54D2EE0FFECF7 txs=None
+2026-12-31T01:26:30Z gap    floor=9300054 ledger=9343119 tx=0 -> present attempts=1 hash=0EF3B585EDAC7372A0117579F970E4F5257D868F3D68775B3CBB99403C105593 txs=None
+2026-12-31T01:26:31Z gap    floor=9300054 ledger=9343707 tx=0 -> present attempts=1 hash=FF44AB2239145692E56A217AFDF4D6548301C221F2F0731513B9ECC867E7514B txs=None
+2026-12-31T01:26:33Z gap    floor=9300054 ledger=9345493 tx=0 -> present attempts=1 hash=3347D731415353F2FB0C8C60117A7FCF8167160C3DDAF84BC9F31547A58024B7 txs=None
+2026-12-31T01:26:35Z gap    floor=9300054 ledger=9346188 tx=0 -> present attempts=1 hash=A90C65EDC3F4E2B212D6E2B0E98C34F9EB2C37E1E846DC903853C1060C872EE0 txs=None
+2026-12-31T01:26:37Z gap    floor=9300054 ledger=9346946 tx=0 -> present attempts=1 hash=76C5A2E12B06D5E4CC15A5EA9A4EFEBEA1126FC17CF3C82B14806E93A7B9E671 txs=None
+2026-12-31T01:26:39Z gap    floor=9300054 ledger=9347029 tx=0 -> present attempts=1 hash=687118CBDB0FF8AC27AC711EFF468974532314160A03BBFA302DBB2A4F98A1A3 txs=None
+2026-12-31T01:26:41Z gap    floor=9300054 ledger=9347085 tx=0 -> present attempts=1 hash=23B0D939361ED9924FE02B2BEA6877E90F7A961072B44AF8A7DBAA3D87C2F7CF txs=None
+2026-12-31T01:26:43Z gap    floor=9300054 ledger=9350603 tx=0 -> present attempts=1 hash=46C50897C7CB15223138C473A030E668905DDE59FAB9444410EFD7BB70450F4F txs=None
+2026-12-31T01:26:44Z gap    floor=9300054 ledger=9351401 tx=0 -> present attempts=1 hash=7DE6003086282CD696463EAE21F9FD51FF9F48A5916A1C4ED79AC045A84C5C43 txs=None
+2026-12-31T01:26:46Z gap    floor=9300054 ledger=9353460 tx=0 -> present attempts=1 hash=064545D6295F5FB730DF482F9EC4E58706FAB1561B31FF0A3A406CAF19BB22BF txs=None
+2026-12-31T01:26:48Z gap    floor=9300054 ledger=9356167 tx=0 -> present attempts=1 hash=0B25DA4014DA3FFCDA8AFA27231000B3E45F9B1F42D3E1296A3D0954AFFEA472 txs=None
+2026-12-31T01:26:50Z gap    floor=9300054 ledger=9356429 tx=0 -> present attempts=1 hash=9C6093811F628B3046161D0427E8BB702284685CD666AF413AB10D4D9EBC199A txs=None
+2026-12-31T01:26:52Z gap    floor=9300054 ledger=9356678 tx=0 -> present attempts=1 hash=B86EA10BA0773821B3BE5BC76C3B6808376E07164C37AE6E1D65C92E9DFA10C5 txs=None
+2026-12-31T01:26:54Z gap    floor=9300054 ledger=9357606 tx=0 -> present attempts=1 hash=2C1199F2C9DAFD44DDA943990E08B17D9551E62E1DCDBD7264BA42A1B89CD49A txs=None
+2026-12-31T01:26:56Z gap    floor=9300054 ledger=9357794 tx=0 -> present attempts=1 hash=761BC81B24D2539825315270C388B1277D6DE589FFE6736F94445F673EDE8D9B txs=None
+2026-12-31T01:26:57Z gap    floor=9300054 ledger=9359975 tx=0 -> present attempts=1 hash=F7B86538AF8E47D5EB7A617E9F2740CB3B156E88459DA3FD685C08921FDBB8A6 txs=None
+2026-12-31T01:26:59Z gap    floor=9300054 ledger=9360003 tx=0 -> present attempts=1 hash=3C2ABFCA0DF9CF3A642C79A1394D4B764B8F920FD968BF47FCFBB3937572F0DD txs=None
+2026-12-31T01:27:01Z gap    floor=9300054 ledger=9361409 tx=0 -> present attempts=1 hash=8F166C464247F489DC1C661AB97CACBE72F1E1DB88557020291A80912AA7D5CC txs=None
+2026-12-31T01:27:03Z gap    floor=9300054 ledger=9361751 tx=0 -> present attempts=1 hash=70E97F242C4142449324CA5517EA46CA5E6CC4E8A7B60E0160BEA0CF1CC5751F txs=None
+2026-12-31T01:27:05Z gap    floor=9300054 ledger=9365912 tx=0 -> present attempts=1 hash=9AFDB53519C54307E73CE607F91D2E72AF79723A7B6B3C6071088F8DF61B1D09 txs=None
+2026-12-31T01:27:07Z gap    floor=9300054 ledger=9367298 tx=0 -> present attempts=1 hash=03FBF17A45DC470F09760578D5CB0591FE7EDF4E589614BB8455C9BB98217644 txs=None
+2026-12-31T01:27:09Z gap    floor=9300054 ledger=9369739 tx=0 -> present attempts=1 hash=2622E7E6B193F92C760002B12A25BF90689708794D65A714737A877DC4691408 txs=None
+2026-12-31T01:27:09Z done: 123 requests
+(exit 0)
+$ wc -l data/probes.jsonl
+123 data/probes.jsonl
+(exit 0)
+$ sha256sum data/probes.jsonl
+69a772446af7cb30f3361c78a3bb0e370f80c4a5073a9f1820fd4d8ae410b7ff  data/probes.jsonl
+(exit 0)
+end 2026-12-31T01:27:09Z
+RESULT probe rc=0

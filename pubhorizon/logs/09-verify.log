@@ -1,0 +1,254 @@
+# task_50297 pubhorizon verification (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-31T01:42:44Z | HEAD 8ebd3589600dc2995f0eb3879173e4bab5181830
+$ git status --short pubhorizon | wc -l
+0
+(exit 0)
+$ python3 -I -m unittest discover -s pubhorizon/tests 2>&1 | tail -4
+----------------------------------------------------------------------
+Ran 29 tests in 0.081s
+
+OK
+(exit 0)
+$ cd pubhorizon && python3 -I -m unittest discover -s tests
+...............2026-12-31T01:42:45Z edge   floor=100 ledger=99 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:42:45Z edge   floor=100 ledger=100 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:42:45Z edge   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None reask=1
+2026-12-31T01:42:45Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:42:45Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1 reask=1
+2026-12-31T01:42:45Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1 reask=2
+.2026-12-31T01:42:45Z edge   floor=100 ledger=99 tx=0 -> lgrNotFound attempts=1
+2026-12-31T01:42:45Z edge   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None
+2026-12-31T01:42:45Z edge   floor=100 ledger=101 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000065 txs=None
+2026-12-31T01:42:45Z scan   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None
+2026-12-31T01:42:45Z scan   floor=100 ledger=101 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000065 txs=None
+2026-12-31T01:42:45Z scan   floor=100 ledger=102 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000066 txs=None
+2026-12-31T01:42:45Z txnear floor=100 ledger=102 tx=1 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000066 txs=2
+2026-12-31T01:42:45Z gap sample: 5 ledgers in [100, 200] seed=1
+2026-12-31T01:42:45Z gap    floor=100 ledger=108 tx=0 -> present attempts=1 hash=000000000000000000000000000000000000000000000000000000000000006C txs=None
+2026-12-31T01:42:45Z gap    floor=100 ledger=117 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000075 txs=None
+2026-12-31T01:42:45Z gap    floor=100 ledger=132 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000084 txs=None
+2026-12-31T01:42:45Z gap    floor=100 ledger=172 tx=0 -> present attempts=1 hash=00000000000000000000000000000000000000000000000000000000000000AC txs=None
+2026-12-31T01:42:45Z gap    floor=100 ledger=197 tx=0 -> present attempts=1 hash=00000000000000000000000000000000000000000000000000000000000000C5 txs=None
+.2026-12-31T01:42:45Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1
+............
+----------------------------------------------------------------------
+Ran 29 tests in 0.052s
+
+OK
+(exit 0)
+CHECK ok   unit tests pass
+$ bash pubhorizon/mutants.sh
+pubhorizon mutants - 2026-12-31T01:42:45Z
+HEAD 8ebd3589600dc2995f0eb3879173e4bab5181830
+python 3.10.12
+  f4f46a7aab8411f017379501f383dc154dcb658722cecc4317f2eb827d9e1a23  ./collect_horizon.py
+  2531f61758dfcb6dcf721d74d940d04f70b290fb8229cae5f0a5a6ccbea72c1a  ./lib_horizon.py
+  b989adb9a990df20174a1005ba51d50fec718a2ec7890a6010ca58338e308844  ./map_reports.py
+  d9b4a1070f608f2f1272aa105715baa3c5b0b25d114686de017d993504cea1ce  ./probe_edges.py
+  b1161881994a211e26e4082a3d62f912ed27fc3947ce639135531eac16f3714f  ./summarize_horizon.py
+  7a0b8cb97520a20e39f59cdb8b3fb992b9a1615ea5c9c992a1de1dc7b3b397c8  tests/test_pubhorizon.py
+
+== control (no mutation, whole suite)
+  | Ran 29 tests in 0.075s
+  | 
+  | OK
+  (exit 0)
+CHECK ok   control: whole suite passes on the unmutated copy
+
+== M1 floor-off-by-one
+  substitution in lib_horizon.py: 1 occurrence(s)
+    - return any(lo <= ledger <= hi for lo, hi in segs)
+    + return any(lo - 1 <= ledger <= hi for lo, hi in segs)
+  $ python3 -I -m unittest discover -s tests -v -k test_held_bounds_are_inclusive_and_gaps_are_not_held
+  | FAIL: test_held_bounds_are_inclusive_and_gaps_are_not_held (test_pubhorizon.TestBounds)
+  |   File "<tmp>/w/tests/test_pubhorizon.py", line 67, in test_held_bounds_are_inclusive_and_gaps_are_not_held
+  |     assert not L.held(99, segs)  # floor - 1
+  | AssertionError
+  | 
+  | Ran 1 test in 0.001s
+  | 
+  | FAILED (failures=1)
+  (exit 1)
+CHECK ok   M1 floor-off-by-one killed by test_held_bounds_are_inclusive_and_gaps_are_not_held
+
+== M2 first-segment-only
+  substitution in lib_horizon.py: 1 occurrence(s)
+    - return segs[0][0], max(hi for _, hi in segs)
+    + return segs[0][0], segs[0][1]
+  $ python3 -I -m unittest discover -s tests -v -k test_floor_tip_uses_lowest_and_highest_segment
+  | FAIL: test_floor_tip_uses_lowest_and_highest_segment (test_pubhorizon.TestBounds)
+  |   File "<tmp>/w/tests/test_pubhorizon.py", line 61, in test_floor_tip_uses_lowest_and_highest_segment
+  |     assert L.floor_tip(L.parse_segments("20-30,5-9")) == (5, 30)
+  | AssertionError
+  | 
+  | Ran 1 test in 0.002s
+  | 
+  | FAILED (failures=1)
+  (exit 1)
+CHECK ok   M2 first-segment-only killed by test_floor_tip_uses_lowest_and_highest_segment
+
+== M3 error-as-present
+  substitution in probe_edges.py: 1 occurrence(s)
+    - return result.get("error") or "error", None
+    + return "present", result
+  $ python3 -I -m unittest discover -s tests -v -k test_probe_edges_floor_minus_one_missing_floor_present
+  | FAIL: test_probe_edges_floor_minus_one_missing_floor_present (test_pubhorizon.TestProbes)
+  |   File "<tmp>/w/tests/test_pubhorizon.py", line 183, in test_probe_edges_floor_minus_one_missing_floor_present
+  |     assert edge == {99: "lgrNotFound", 100: "present", 101: "present"}
+  | AssertionError
+  | 
+  | Ran 1 test in 0.005s
+  | 
+  | FAILED (failures=1)
+  (exit 1)
+CHECK ok   M3 error-as-present killed by test_probe_edges_floor_minus_one_missing_floor_present
+
+== M4 match-swapped
+  substitution in map_reports.py: 1 occurrence(s)
+    - return "MATCH" if public_hash and public_hash.upper() == next(iter(committed)) else "MISMATCH"
+    + return "MISMATCH" if public_hash and public_hash.upper() == next(iter(committed)) else "MATCH"
+  $ python3 -I -m unittest discover -s tests -v -k test_verdict
+  | FAIL: test_verdict (test_pubhorizon.TestClassify)
+  |   File "<tmp>/w/tests/test_pubhorizon.py", line 300, in test_verdict
+  |     assert M.verdict({H1}, "present", H1.lower()) == "MATCH"
+  | AssertionError
+  | 
+  | Ran 1 test in 0.001s
+  | 
+  | FAILED (failures=1)
+  (exit 1)
+CHECK ok   M4 match-swapped killed by test_verdict
+
+== M5 reask-below-floor
+  substitution in probe_edges.py: 1 occurrence(s)
+    - while row["status"] == "lgrNotFound" and ledger >= floor and n < self.reask:
+    + while row["status"] == "lgrNotFound" and ledger >= floor - 1 and n < self.reask:
+  $ python3 -I -m unittest discover -s tests -v -k test_in_range_lgrnotfound_is_reasked_and_every_answer_kept
+  | FAIL: test_in_range_lgrnotfound_is_reasked_and_every_answer_kept (test_pubhorizon.TestProbes)
+  |   File "<tmp>/w/tests/test_pubhorizon.py", line 221, in test_in_range_lgrnotfound_is_reasked_and_every_answer_kept
+  |     assert got == [
+  | AssertionError
+  | 
+  | Ran 1 test in 0.003s
+  | 
+  | FAILED (failures=1)
+  (exit 1)
+CHECK ok   M5 reask-below-floor killed by test_in_range_lgrnotfound_is_reasked_and_every_answer_kept
+
+2026-12-31T01:42:47Z RESULT fails=0
+(exit 0)
+CHECK ok   mutants.sh: every named mutant killed, control passes
+$ shellcheck --version | sed -n 2p
+version: 0.8.0
+(exit 0)
+$ shellcheck pubhorizon/reproduce.sh pubhorizon/mutants.sh
+(exit 0)
+CHECK ok   shellcheck clean (pubhorizon/*.sh)
+$ bash pubhorizon/reproduce.sh
+pubhorizon reproduce (offline) - 2026-12-31T01:42:47Z
+HEAD 8ebd3589600dc2995f0eb3879173e4bab5181830
+python 3.10.12
+data/horizon.jsonl rows: 145
+
+== unit tests
+  | ...............2026-12-31T01:42:47Z edge   floor=100 ledger=99 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:42:47Z edge   floor=100 ledger=100 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:42:47Z edge   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None reask=1
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1 reask=1
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1 reask=2
+  | .2026-12-31T01:42:47Z edge   floor=100 ledger=99 tx=0 -> lgrNotFound attempts=1
+  | 2026-12-31T01:42:47Z edge   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None
+  | 2026-12-31T01:42:47Z edge   floor=100 ledger=101 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000065 txs=None
+  | 2026-12-31T01:42:47Z scan   floor=100 ledger=100 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000064 txs=None
+  | 2026-12-31T01:42:47Z scan   floor=100 ledger=101 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000065 txs=None
+  | 2026-12-31T01:42:47Z scan   floor=100 ledger=102 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000066 txs=None
+  | 2026-12-31T01:42:47Z txnear floor=100 ledger=102 tx=1 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000066 txs=2
+  | 2026-12-31T01:42:47Z gap sample: 5 ledgers in [100, 200] seed=1
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=108 tx=0 -> present attempts=1 hash=000000000000000000000000000000000000000000000000000000000000006C txs=None
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=117 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000075 txs=None
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=132 tx=0 -> present attempts=1 hash=0000000000000000000000000000000000000000000000000000000000000084 txs=None
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=172 tx=0 -> present attempts=1 hash=00000000000000000000000000000000000000000000000000000000000000AC txs=None
+  | 2026-12-31T01:42:47Z gap    floor=100 ledger=197 tx=0 -> present attempts=1 hash=00000000000000000000000000000000000000000000000000000000000000C5 txs=None
+  | .2026-12-31T01:42:47Z gap    floor=100 ledger=150 tx=0 -> lgrNotFound attempts=1
+  | ............
+  | ----------------------------------------------------------------------
+  | Ran 29 tests in 0.040s
+  | 
+  | OK
+CHECK ok   unit tests pass
+
+== horizon summary
+  | rows=145 samples=145 missed=0 public_ok=145 public_failed=0 retries=0 floors=[9250054, 9300054] max_segments=1 tip=9341566..9370144 own_ok=145 both_ok=145
+CHECK ok   summarize_horizon.py exit 0
+  sha256 committed report/horizon-summary.json: b2a38ac7f9364e6010faf8d6ea7f18970c654f75ae94384d3f80561327cdc7b7
+  sha256 rebuilt   <tmp>/horizon-summary.json: b2a38ac7f9364e6010faf8d6ea7f18970c654f75ae94384d3f80561327cdc7b7
+CHECK ok   report/horizon-summary.json byte-identical
+  sha256 committed report/horizon-summary.md: 3a67915134caa7af3d878aacb6c80df51c87d3cefd11b0dd37da498a2b9171e6
+  sha256 rebuilt   <tmp>/horizon-summary.md: 3a67915134caa7af3d878aacb6c80df51c87d3cefd11b0dd37da498a2b9171e6
+CHECK ok   report/horizon-summary.md byte-identical
+
+== report map (--offline)
+  | 2026-12-31T01:42:48Z folders=39 PUBLIC_RECHECKABLE=0 PARTIAL=1 COMMITTED_DATA_ONLY=34 NO_LEDGER_REFS=4 spotchecks=3 not_match=0 offline=True
+CHECK ok   map_reports.py --offline exit 0
+CHECK ok   --offline left the spot-check file unchanged
+  sha256 committed report/map.json: f9936f3c1c7e53c164bba8f851a1074afb3e1a6eb8f7dccb3f41c3f625c9c462
+  sha256 rebuilt   <tmp>/map.json: f9936f3c1c7e53c164bba8f851a1074afb3e1a6eb8f7dccb3f41c3f625c9c462
+CHECK ok   report/map.json byte-identical
+  sha256 committed report/map.md: ce3023a3f757860152bc215b7f30216e37d57b87e96f09ed06e0cca4a318c734
+  sha256 rebuilt   <tmp>/map.md: ce3023a3f757860152bc215b7f30216e37d57b87e96f09ed06e0cca4a318c734
+CHECK ok   report/map.md byte-identical
+
+RESULT fails=0
+(exit 0)
+CHECK ok   reproduce.sh offline: summary and map byte-identical
+$ sudo journalctl --utc -o short-iso -u pubhorizon-window --no-pager | grep -E 'Started|Deactivated successfully|Consumed' | sed 's/ [^ ]* systemd/ <host> systemd/'
+2026-12-30T01:11:15+0000 <host> systemd[1]: Started /usr/bin/python3 -u -I ~/.cache/pubhorizon/run-1/code/pubhorizon/collect_horizon.py --out ~/.cache/pubhorizon/run-1/data/horizon.jsonl --start 2026-12-30T01:20:00Z.
+2026-12-31T01:20:02+0000 <host> systemd[1]: pubhorizon-window.service: Deactivated successfully.
+2026-12-31T01:20:02+0000 <host> systemd[1]: pubhorizon-window.service: Consumed 25.369s CPU time.
+(exit 0)
+$ grep -c '"kind": "sample"\|"kind":"sample"' pubhorizon/data/horizon.jsonl
+145
+(exit 0)
+$ grep -E '^\| (PUBLIC_RECHECKABLE|PARTIAL|COMMITTED_DATA_ONLY|NO_LEDGER_REFS|total) ' pubhorizon/report/map.md
+| PUBLIC_RECHECKABLE | 0 |
+| PARTIAL | 1 |
+| COMMITTED_DATA_ONLY | 34 |
+| NO_LEDGER_REFS | 4 |
+| total | 39 |
+(exit 0)
+CHECK ok   COMMITTED_DATA_ONLY folder rows in map.md = 34 (34)
+$ python3 -I -c "import json; d=json.load(open('pubhorizon/report/map.json')); print(max(f['highest'] for f in d['folders'] if f['class']=='COMMITTED_DATA_ONLY'))"
+9029500
+(exit 0)
+$ grep -c '"MATCH"\|: "present"' pubhorizon/data/spotchecks.jsonl
+3
+(exit 0)
+$ python3 -I -c "import json; r=[json.loads(l) for l in open('pubhorizon/data/spotchecks.jsonl')]; print([(x['ledger'], x['committed'][0]==x['public_hash']) for x in r])"
+[(9341565, True), (9355057, True), (9370144, True)]
+(exit 0)
+$ python3 -I -c "import json,collections; c=collections.Counter((r['kind'],r['floor'],r['status']) for r in map(json.loads, open('pubhorizon/data/probes-mid.jsonl'))); [print(*k, n) for k, n in sorted(c.items())]"
+edge 9250054 lgrNotFound 3
+edge 9300054 lgrNotFound 3
+gap 9300054 present 50
+scan 9250054 lgrNotFound 20
+scan 9300054 present 2
+txnear 9300054 present 1
+(exit 0)
+$ python3 -I -c "import json,collections; c=collections.Counter((r['kind'],r['floor'],r['status']) for r in map(json.loads, open('pubhorizon/data/probes-reprobe.jsonl'))); [print(*k, n) for k, n in sorted(c.items())]"
+edge 9300054 lgrNotFound 3
+edge 9300054 present 6
+scan 9300054 present 6
+txnear 9300054 present 3
+(exit 0)
+$ python3 -I -c "import json,collections; c=collections.Counter((r['kind'],r['floor'],r['status']) for r in map(json.loads, open('pubhorizon/data/probes.jsonl'))); [print(*k, n) for k, n in sorted(c.items())]"
+edge 9250054 lgrNotFound 7
+edge 9300054 lgrNotFound 1
+edge 9300054 present 2
+gap 9300054 present 50
+scan 9250054 lgrNotFound 60
+scan 9300054 present 2
+txnear 9300054 present 1
+(exit 0)
+end 2026-12-31T01:42:48Z
+RESULT fails=0

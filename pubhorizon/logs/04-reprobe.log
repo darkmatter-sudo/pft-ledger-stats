@@ -1,0 +1,93 @@
+# task_50297 pubhorizon edge re-probe of public floor 9300054 (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-30T13:11:53Z | code = git archive of pubhorizon/ at d3e702d7007b9c44540cf0db353698cd13a4a6f8
+$ sha256sum code/pubhorizon/probe_edges.py code/pubhorizon/lib_horizon.py
+3430dc36c2eac0719b12228b81d01b4df2b8cefc198398833b33eed56d5b8acc  code/pubhorizon/probe_edges.py
+2531f61758dfcb6dcf721d74d940d04f70b290fb8229cae5f0a5a6ccbea72c1a  code/pubhorizon/lib_horizon.py
+(exit 0)
+$ wc -l data/horizon-snap.jsonl
+71 data/horizon-snap.jsonl
+(exit 0)
+$ sha256sum data/horizon-snap.jsonl
+f821c57b87ebf2dc34fb55df15de8a9b1532dd580e5c3165197aae8c471f6401  data/horizon-snap.jsonl
+(exit 0)
+$ python3 -u -I code/pubhorizon/probe_edges.py --floor 9300054 --tip 9300100 --gaps 0 --out data/probes-reprobe.jsonl
+2026-12-30T13:11:53Z floors=[9300054] gap_range=[9300054, 9300100] gaps=0 seed=20261230 public=https://rpc.testnet.postfiat.org
+2026-12-30T13:11:54Z edge   floor=9300054 ledger=9300053 tx=0 -> lgrNotFound attempts=1
+2026-12-30T13:11:56Z edge   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-30T13:11:58Z edge   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-30T13:12:00Z scan   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-30T13:12:02Z scan   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-30T13:12:04Z txnear floor=9300054 ledger=9300055 tx=1 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=1
+2026-12-30T13:12:04Z gap sample: 0 ledgers in [9300054, 9300100] seed=20261230
+2026-12-30T13:12:04Z done: 6 requests
+(exit 0)
+$ wc -l data/probes-reprobe.jsonl
+6 data/probes-reprobe.jsonl
+(exit 0)
+$ sha256sum data/probes-reprobe.jsonl
+1744a5c47f0da655ddfabe58df897117fa9621381eb34e35aa735ffec3d878a8  data/probes-reprobe.jsonl
+(exit 0)
+end 2026-12-30T13:12:04Z
+RESULT probe rc=0
+# task_50297 pubhorizon edge re-probe of public floor 9300054 (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-30T13:12:04Z | code = git archive of pubhorizon/ at d3e702d7007b9c44540cf0db353698cd13a4a6f8
+$ sha256sum code/pubhorizon/probe_edges.py code/pubhorizon/lib_horizon.py
+3430dc36c2eac0719b12228b81d01b4df2b8cefc198398833b33eed56d5b8acc  code/pubhorizon/probe_edges.py
+2531f61758dfcb6dcf721d74d940d04f70b290fb8229cae5f0a5a6ccbea72c1a  code/pubhorizon/lib_horizon.py
+(exit 0)
+$ wc -l data/horizon-snap.jsonl
+71 data/horizon-snap.jsonl
+(exit 0)
+$ sha256sum data/horizon-snap.jsonl
+f821c57b87ebf2dc34fb55df15de8a9b1532dd580e5c3165197aae8c471f6401  data/horizon-snap.jsonl
+(exit 0)
+$ python3 -u -I code/pubhorizon/probe_edges.py --floor 9300054 --tip 9300100 --gaps 0 --out data/probes-reprobe.jsonl
+2026-12-30T13:12:04Z floors=[9300054] gap_range=[9300054, 9300100] gaps=0 seed=20261230 public=https://rpc.testnet.postfiat.org
+2026-12-30T13:12:05Z edge   floor=9300054 ledger=9300053 tx=0 -> lgrNotFound attempts=1
+2026-12-30T13:12:07Z edge   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-30T13:12:09Z edge   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-30T13:12:11Z scan   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-30T13:12:13Z scan   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-30T13:12:15Z txnear floor=9300054 ledger=9300055 tx=1 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=1
+2026-12-30T13:12:15Z gap sample: 0 ledgers in [9300054, 9300100] seed=20261230
+2026-12-30T13:12:15Z done: 6 requests
+(exit 0)
+$ wc -l data/probes-reprobe.jsonl
+12 data/probes-reprobe.jsonl
+(exit 0)
+$ sha256sum data/probes-reprobe.jsonl
+4ca0b23bf9c98e76dcfbc4368fcaad165877e27f9b8fcea045af7e9338354842  data/probes-reprobe.jsonl
+(exit 0)
+end 2026-12-30T13:12:15Z
+RESULT probe rc=0
+# task_50297 pubhorizon edge re-probe of public floor 9300054 (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-30T13:12:15Z | code = git archive of pubhorizon/ at d3e702d7007b9c44540cf0db353698cd13a4a6f8
+$ sha256sum code/pubhorizon/probe_edges.py code/pubhorizon/lib_horizon.py
+3430dc36c2eac0719b12228b81d01b4df2b8cefc198398833b33eed56d5b8acc  code/pubhorizon/probe_edges.py
+2531f61758dfcb6dcf721d74d940d04f70b290fb8229cae5f0a5a6ccbea72c1a  code/pubhorizon/lib_horizon.py
+(exit 0)
+$ wc -l data/horizon-snap.jsonl
+71 data/horizon-snap.jsonl
+(exit 0)
+$ sha256sum data/horizon-snap.jsonl
+f821c57b87ebf2dc34fb55df15de8a9b1532dd580e5c3165197aae8c471f6401  data/horizon-snap.jsonl
+(exit 0)
+$ python3 -u -I code/pubhorizon/probe_edges.py --floor 9300054 --tip 9300100 --gaps 0 --out data/probes-reprobe.jsonl
+2026-12-30T13:12:15Z floors=[9300054] gap_range=[9300054, 9300100] gaps=0 seed=20261230 public=https://rpc.testnet.postfiat.org
+2026-12-30T13:12:16Z edge   floor=9300054 ledger=9300053 tx=0 -> lgrNotFound attempts=1
+2026-12-30T13:12:18Z edge   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-30T13:12:20Z edge   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-30T13:12:22Z scan   floor=9300054 ledger=9300054 tx=0 -> present attempts=1 hash=471C5D4159C21B6E0E32C77CF7E762B2624F8FC9F3A7AC590DD334053220CE6B txs=None
+2026-12-30T13:12:23Z scan   floor=9300054 ledger=9300055 tx=0 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=None
+2026-12-30T13:12:25Z txnear floor=9300054 ledger=9300055 tx=1 -> present attempts=1 hash=31D76C9B3A68689F2ACBBAAB6EED8861B614FA703F106F0E2FCB10C138EA1A5B txs=1
+2026-12-30T13:12:25Z gap sample: 0 ledgers in [9300054, 9300100] seed=20261230
+2026-12-30T13:12:25Z done: 6 requests
+(exit 0)
+$ wc -l data/probes-reprobe.jsonl
+18 data/probes-reprobe.jsonl
+(exit 0)
+$ sha256sum data/probes-reprobe.jsonl
+06d6d3772bcab1aead6a1fc98b3db8c274382fd68ab02958e9a44b24b2f24211  data/probes-reprobe.jsonl
+(exit 0)
+end 2026-12-30T13:12:25Z
+RESULT probe rc=0

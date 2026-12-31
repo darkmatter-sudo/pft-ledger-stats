@@ -1,0 +1,208 @@
+# task_50297 pubhorizon results (recorded)
+OS: Ubuntu 22.04.5 LTS | host: validator | start 2026-12-31T01:39:40Z | code HEAD 333b6fded6e32cc55b227bdbf714f479c0c74736
+$ git diff --quiet HEAD -- pubhorizon && git status --short pubhorizon
+(exit 0)
+CHECK ok   pubhorizon code unchanged from HEAD
+$ sha256sum pubhorizon/*.py pubhorizon/*.sh pubhorizon/overrides.json
+f4f46a7aab8411f017379501f383dc154dcb658722cecc4317f2eb827d9e1a23  pubhorizon/collect_horizon.py
+2531f61758dfcb6dcf721d74d940d04f70b290fb8229cae5f0a5a6ccbea72c1a  pubhorizon/lib_horizon.py
+b989adb9a990df20174a1005ba51d50fec718a2ec7890a6010ca58338e308844  pubhorizon/map_reports.py
+d9b4a1070f608f2f1272aa105715baa3c5b0b25d114686de017d993504cea1ce  pubhorizon/probe_edges.py
+b1161881994a211e26e4082a3d62f912ed27fc3947ce639135531eac16f3714f  pubhorizon/summarize_horizon.py
+b37917e3e9e1e5a8500bdff760f4cab5575a6a4111ada2fe3b6ed6f14cbbd6ed  pubhorizon/mutants.sh
+83212fa8eea6bdf2f2c3e2b83e62ac7c112e670231efe71a9c5b74033595a4bd  pubhorizon/reproduce.sh
+a1cb818d3b842009c18fcc8f3aad4028c0a262a313f0580a4cb051e700db2b57  pubhorizon/overrides.json
+(exit 0)
+$ mkdir -p pubhorizon/data pubhorizon/report
+(exit 0)
+$ cp ~/.cache/pubhorizon/run-1/data/horizon.jsonl pubhorizon/data/horizon.jsonl
+(exit 0)
+$ cp ~/.cache/pubhorizon/mid-1/data/probes-mid.jsonl pubhorizon/data/probes-mid.jsonl
+(exit 0)
+$ cp ~/.cache/pubhorizon/mid-1/data/probes-reprobe.jsonl pubhorizon/data/probes-reprobe.jsonl
+(exit 0)
+$ cp ~/.cache/pubhorizon/final-1/data/probes.jsonl pubhorizon/data/probes.jsonl
+(exit 0)
+$ wc -l pubhorizon/data/*.jsonl
+   145 pubhorizon/data/horizon.jsonl
+    79 pubhorizon/data/probes-mid.jsonl
+    18 pubhorizon/data/probes-reprobe.jsonl
+   123 pubhorizon/data/probes.jsonl
+   365 total
+(exit 0)
+$ sha256sum pubhorizon/data/*.jsonl
+7bdcbc2907cf3383a46a1d54866a6b2b27dd0a15306a8942d2f892f1a454cd6a  pubhorizon/data/horizon.jsonl
+deb064f08c568b2bf62266f684e4c85bd918dc8182dfedc01810728d07229f7f  pubhorizon/data/probes-mid.jsonl
+06d6d3772bcab1aead6a1fc98b3db8c274382fd68ab02958e9a44b24b2f24211  pubhorizon/data/probes-reprobe.jsonl
+69a772446af7cb30f3361c78a3bb0e370f80c4a5073a9f1820fd4d8ae410b7ff  pubhorizon/data/probes.jsonl
+(exit 0)
+CHECK ok   horizon.jsonl has >= 144 samples (145)
+$ python3 -I pubhorizon/summarize_horizon.py --horizon pubhorizon/data/horizon.jsonl --out pubhorizon/report
+rows=145 samples=145 missed=0 public_ok=145 public_failed=0 retries=0 floors=[9250054, 9300054] max_segments=1 tip=9341566..9370144 own_ok=145 both_ok=145
+(exit 0)
+CHECK ok   summarize_horizon.py exit 0
+$ python3 -u -I pubhorizon/map_reports.py --horizon pubhorizon/data/horizon.jsonl --spot-file pubhorizon/data/spotchecks.jsonl --out pubhorizon/report
+2026-12-31T01:39:47Z folders=39 PUBLIC_RECHECKABLE=0 PARTIAL=1 COMMITTED_DATA_ONLY=34 NO_LEDGER_REFS=4 spotchecks=3 not_match=0 offline=False
+(exit 0)
+CHECK ok   map_reports.py online exit 0
+$ wc -l pubhorizon/data/spotchecks.jsonl
+3 pubhorizon/data/spotchecks.jsonl
+(exit 0)
+$ sha256sum pubhorizon/report/* pubhorizon/data/spotchecks.jsonl
+b2a38ac7f9364e6010faf8d6ea7f18970c654f75ae94384d3f80561327cdc7b7  pubhorizon/report/horizon-summary.json
+3a67915134caa7af3d878aacb6c80df51c87d3cefd11b0dd37da498a2b9171e6  pubhorizon/report/horizon-summary.md
+f9936f3c1c7e53c164bba8f851a1074afb3e1a6eb8f7dccb3f41c3f625c9c462  pubhorizon/report/map.json
+ce3023a3f757860152bc215b7f30216e37d57b87e96f09ed06e0cca4a318c734  pubhorizon/report/map.md
+a9eb663246276084fb1f5ea7ca5251c54a9e271c287a897bc9be13c39e0a2fdc  pubhorizon/data/spotchecks.jsonl
+(exit 0)
+$ cat pubhorizon/report/horizon-summary.md
+# Horizon window summary
+
+Rows 145 (slots unique 145, contiguous from 0: True), samples 145, missed slots 0; first due 2026-12-30T01:20:00Z, last due 2026-12-31T01:20:00Z.
+
+| | public | own node |
+|---|---|---|
+| samples ok | 145 | 145 |
+| samples failed | 0 | 0 |
+| retries | 0 | 0 |
+| floor changes | 1 | 56 |
+| max advertised segments | 1 | 1 |
+| tip min | 9341566 | 9341565 |
+| tip max | 9370144 | 9370143 |
+| history depth min (ledgers) | 50041 | 517 |
+| history depth max (ledgers) | 99841 | 1022 |
+| ledgers per minute | 19.85 | 19.85 |
+| build_version | 1.0.9 x145 | 1.0.9 x145 |
+| server_state | full x145 | full x145 |
+
+## public floors
+
+| floor | first due | last due | samples |
+|---|---|---|---|
+| 9250054 | 2026-12-30T01:20:00Z | 2026-12-30T08:20:00Z | 43 |
+| 9300054 | 2026-12-30T08:30:00Z | 2026-12-31T01:20:00Z | 102 |
+
+## own node floors
+
+| floor | first due | last due | samples |
+|---|---|---|---|
+| 9340622 | 2026-12-30T01:20:00Z | 2026-12-30T01:20:00Z | 1 |
+| 9341134 | 2026-12-30T01:30:00Z | 2026-12-30T01:40:00Z | 2 |
+| 9341646 | 2026-12-30T01:50:00Z | 2026-12-30T02:10:00Z | 3 |
+| 9342158 | 2026-12-30T02:20:00Z | 2026-12-30T02:40:00Z | 3 |
+| 9342670 | 2026-12-30T02:50:00Z | 2026-12-30T03:00:00Z | 2 |
+| 9343182 | 2026-12-30T03:10:00Z | 2026-12-30T03:30:00Z | 3 |
+| 9343694 | 2026-12-30T03:40:00Z | 2026-12-30T03:50:00Z | 2 |
+| 9344206 | 2026-12-30T04:00:00Z | 2026-12-30T04:20:00Z | 3 |
+| 9344718 | 2026-12-30T04:30:00Z | 2026-12-30T04:50:00Z | 3 |
+| 9345230 | 2026-12-30T05:00:00Z | 2026-12-30T05:10:00Z | 2 |
+| 9345742 | 2026-12-30T05:20:00Z | 2026-12-30T05:40:00Z | 3 |
+| 9346254 | 2026-12-30T05:50:00Z | 2026-12-30T06:00:00Z | 2 |
+| 9346766 | 2026-12-30T06:10:00Z | 2026-12-30T06:30:00Z | 3 |
+| 9347278 | 2026-12-30T06:40:00Z | 2026-12-30T06:50:00Z | 2 |
+| 9347790 | 2026-12-30T07:00:00Z | 2026-12-30T07:20:00Z | 3 |
+| 9348302 | 2026-12-30T07:30:00Z | 2026-12-30T07:50:00Z | 3 |
+| 9348814 | 2026-12-30T08:00:00Z | 2026-12-30T08:10:00Z | 2 |
+| 9349326 | 2026-12-30T08:20:00Z | 2026-12-30T08:40:00Z | 3 |
+| 9349838 | 2026-12-30T08:50:00Z | 2026-12-30T09:00:00Z | 2 |
+| 9350350 | 2026-12-30T09:10:00Z | 2026-12-30T09:30:00Z | 3 |
+| 9350862 | 2026-12-30T09:40:00Z | 2026-12-30T10:00:00Z | 3 |
+| 9351374 | 2026-12-30T10:10:00Z | 2026-12-30T10:20:00Z | 2 |
+| 9351886 | 2026-12-30T10:30:00Z | 2026-12-30T10:50:00Z | 3 |
+| 9352398 | 2026-12-30T11:00:00Z | 2026-12-30T11:10:00Z | 2 |
+| 9352910 | 2026-12-30T11:20:00Z | 2026-12-30T11:40:00Z | 3 |
+| 9353422 | 2026-12-30T11:50:00Z | 2026-12-30T12:00:00Z | 2 |
+| 9353934 | 2026-12-30T12:10:00Z | 2026-12-30T12:30:00Z | 3 |
+| 9354446 | 2026-12-30T12:40:00Z | 2026-12-30T13:00:00Z | 3 |
+| 9354958 | 2026-12-30T13:10:00Z | 2026-12-30T13:20:00Z | 2 |
+| 9355470 | 2026-12-30T13:30:00Z | 2026-12-30T13:50:00Z | 3 |
+| 9355982 | 2026-12-30T14:00:00Z | 2026-12-30T14:10:00Z | 2 |
+| 9356494 | 2026-12-30T14:20:00Z | 2026-12-30T14:40:00Z | 3 |
+| 9357006 | 2026-12-30T14:50:00Z | 2026-12-30T15:00:00Z | 2 |
+| 9357518 | 2026-12-30T15:10:00Z | 2026-12-30T15:30:00Z | 3 |
+| 9358030 | 2026-12-30T15:40:00Z | 2026-12-30T16:00:00Z | 3 |
+| 9358542 | 2026-12-30T16:10:00Z | 2026-12-30T16:20:00Z | 2 |
+| 9359054 | 2026-12-30T16:30:00Z | 2026-12-30T16:50:00Z | 3 |
+| 9359566 | 2026-12-30T17:00:00Z | 2026-12-30T17:10:00Z | 2 |
+| 9360078 | 2026-12-30T17:20:00Z | 2026-12-30T17:40:00Z | 3 |
+| 9360590 | 2026-12-30T17:50:00Z | 2026-12-30T18:10:00Z | 3 |
+| 9361102 | 2026-12-30T18:20:00Z | 2026-12-30T18:30:00Z | 2 |
+| 9361614 | 2026-12-30T18:40:00Z | 2026-12-30T19:00:00Z | 3 |
+| 9362126 | 2026-12-30T19:10:00Z | 2026-12-30T19:20:00Z | 2 |
+| 9362638 | 2026-12-30T19:30:00Z | 2026-12-30T19:50:00Z | 3 |
+| 9363150 | 2026-12-30T20:00:00Z | 2026-12-30T20:10:00Z | 2 |
+| 9363662 | 2026-12-30T20:20:00Z | 2026-12-30T20:40:00Z | 3 |
+| 9364174 | 2026-12-30T20:50:00Z | 2026-12-30T21:10:00Z | 3 |
+| 9364686 | 2026-12-30T21:20:00Z | 2026-12-30T21:30:00Z | 2 |
+| 9365198 | 2026-12-30T21:40:00Z | 2026-12-30T22:00:00Z | 3 |
+| 9365710 | 2026-12-30T22:10:00Z | 2026-12-30T22:20:00Z | 2 |
+| 9366222 | 2026-12-30T22:30:00Z | 2026-12-30T22:50:00Z | 3 |
+| 9366734 | 2026-12-30T23:00:00Z | 2026-12-30T23:10:00Z | 2 |
+| 9367246 | 2026-12-30T23:20:00Z | 2026-12-30T23:40:00Z | 3 |
+| 9367758 | 2026-12-30T23:50:00Z | 2026-12-31T00:10:00Z | 3 |
+| 9368270 | 2026-12-31T00:20:00Z | 2026-12-31T00:30:00Z | 2 |
+| 9368782 | 2026-12-31T00:40:00Z | 2026-12-31T01:00:00Z | 3 |
+| 9369294 | 2026-12-31T01:10:00Z | 2026-12-31T01:20:00Z | 2 |
+
+## own vs public
+
+Slots where both answered: 145. Tip difference own - public (ledgers: slots): -1: 61, 0: 84; median 0, max |diff| 1.
+Same validated_seq in 85 slots: hash agrees 85, disagrees 0.
+(exit 0)
+$ cat pubhorizon/report/map.md
+# pubhorizon report map
+
+Horizon: last ok public sample slot 144 (due 2026-12-31T01:20:00Z), advertised `9300054-9370144`.
+
+| class | folders |
+|---|---|
+| PUBLIC_RECHECKABLE | 0 |
+| PARTIAL | 1 |
+| COMMITTED_DATA_ONLY | 34 |
+| NO_LEDGER_REFS | 4 |
+| total | 39 |
+
+| folder | class | matches | small | excluded | bare | spans | public | not public | lowest | highest | spot-checks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| . | COMMITTED_DATA_ONLY | 1 | 5 | 0 | 55 | 1 | 0 | 1 | 7352333 | 7380888 | - |
+| acctchurn | COMMITTED_DATA_ONLY | 2 | 1 | 0 | 0 | 2 | 0 | 2 | 7570042 | 7598607 | - |
+| acctflags | COMMITTED_DATA_ONLY | 2 | 1 | 0 | 15 | 2 | 0 | 2 | 8122063 | 8150605 | - |
+| burntrend | COMMITTED_DATA_ONLY | 1 | 1 | 0 | 36 | 1 | 0 | 1 | 9013312 | 9013312 | - |
+| delres | COMMITTED_DATA_ONLY | 2 | 0 | 0 | 1 | 2 | 0 | 2 | 8871608 | 8871609 | - |
+| dirgraph | COMMITTED_DATA_ONLY | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 8733764 | 8733764 | - |
+| dormancy | COMMITTED_DATA_ONLY | 2 | 0 | 0 | 3 | 2 | 0 | 2 | 7874004 | 7902546 | - |
+| dunl | COMMITTED_DATA_ONLY | 49 | 0 | 0 | 0 | 1 | 0 | 1 | 8300055 | 8375832 | - |
+| endpoints | NO_LEDGER_REFS | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - | - | - |
+| exitattr | NO_LEDGER_REFS | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - | - | - |
+| govern | COMMITTED_DATA_ONLY | 1 | 3 | 0 | 113 | 1 | 0 | 1 | 7503448 | 7532006 | - |
+| growth | COMMITTED_DATA_ONLY | 2 | 6 | 0 | 9 | 2 | 0 | 2 | 7741387 | 7769949 | - |
+| hashverify | COMMITTED_DATA_ONLY | 4 | 15 | 0 | 5 | 4 | 0 | 4 | 7750154 | 7807516 | - |
+| issued | COMMITTED_DATA_ONLY | 3 | 0 | 0 | 1 | 3 | 0 | 3 | 8059029 | 8087575 | - |
+| keyposture | COMMITTED_DATA_ONLY | 3 | 1 | 0 | 0 | 3 | 0 | 3 | 7614111 | 7643241 | - |
+| memattr | NO_LEDGER_REFS | 0 | 5 | 0 | 0 | 0 | 0 | 0 | - | - | - |
+| memos | COMMITTED_DATA_ONLY | 3 | 4 | 0 | 0 | 2 | 0 | 2 | 9009501 | 9029500 | - |
+| nftflow | COMMITTED_DATA_ONLY | 4 | 1 | 0 | 0 | 3 | 0 | 3 | 7599848 | 7628391 | - |
+| nunl | COMMITTED_DATA_ONLY | 4 | 1 | 0 | 3 | 3 | 0 | 3 | 7500055 | 7559367 | - |
+| objlife | COMMITTED_DATA_ONLY | 4 | 3 | 0 | 2 | 3 | 0 | 3 | 7850054 | 7935917 | - |
+| payflow | COMMITTED_DATA_ONLY | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 7685510 | 7714380 | - |
+| rewardflow | COMMITTED_DATA_ONLY | 2 | 0 | 0 | 1 | 2 | 0 | 2 | 7400054 | 7467925 | - |
+| roundtime | COMMITTED_DATA_ONLY | 2 | 0 | 0 | 12 | 2 | 0 | 2 | 8463377 | 8470514 | - |
+| senders | COMMITTED_DATA_ONLY | 1 | 0 | 0 | 0 | 1 | 0 | 1 | 7634323 | 7720573 | - |
+| skiplist | COMMITTED_DATA_ONLY | 0 | 1 | 0 | 62 | 1 | 0 | 1 | 8460504 | 8461036 | - |
+| state | COMMITTED_DATA_ONLY | 1 | 1 | 0 | 0 | 1 | 0 | 1 | 7429722 | 7429722 | - |
+| statereplay | COMMITTED_DATA_ONLY | 3 | 1 | 0 | 2 | 3 | 0 | 3 | 8169599 | 8198144 | - |
+| supplytrend | COMMITTED_DATA_ONLY | 1 | 0 | 0 | 23 | 1 | 0 | 1 | 7429722 | 7429722 | - |
+| txapi | COMMITTED_DATA_ONLY | 0 | 4 | 0 | 31 | 1 | 0 | 1 | 8901903 | 8903902 | - |
+| txflow | COMMITTED_DATA_ONLY | 1 | 5 | 0 | 0 | 1 | 0 | 1 | 7455967 | 7484539 | - |
+| txhygiene | COMMITTED_DATA_ONLY | 1 | 5 | 0 | 1 | 1 | 0 | 1 | 7829493 | 7858346 | - |
+| txmix | COMMITTED_DATA_ONLY | 1 | 1 | 0 | 0 | 1 | 0 | 1 | 7390454 | 7419014 | - |
+| txsig | COMMITTED_DATA_ONLY | 3 | 1 | 0 | 0 | 3 | 0 | 3 | 8724544 | 8725043 | - |
+| valdomain | NO_LEDGER_REFS | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - | - | - |
+| validators | COMMITTED_DATA_ONLY | 1 | 1 | 0 | 5 | 1 | 0 | 1 | 7387008 | 7415557 | - |
+| valsig | COMMITTED_DATA_ONLY | 1 | 3 | 0 | 0 | 1 | 0 | 1 | 8398802 | 8404157 | - |
+| vhsaudit | COMMITTED_DATA_ONLY | 6 | 0 | 0 | 20 | 4 | 0 | 4 | 8493950 | 8510863 | - |
+| vlatency | COMMITTED_DATA_ONLY | 8 | 0 | 0 | 1 | 8 | 0 | 8 | 7473744 | 7482080 | - |
+| pubhorizon | PARTIAL | 580 | 0 | 0 | 265 | 264 | 263 | 1 | 9250054 | 9370144 | 9341565:MATCH 9355057:MATCH 9370144:MATCH |
+(exit 0)
+end 2026-12-31T01:39:47Z
+RESULT fails=0

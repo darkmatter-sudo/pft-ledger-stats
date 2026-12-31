@@ -69,3 +69,18 @@ The mid-window probe (13:09Z) used `d3e702d7`, before in-range re-asks existed; 
 the new floor led to the re-probe (13:11Z) and to the re-ask change in `692c7d6`. The final probe and all
 committed reports use `333b6fde`. The collector code that ran the window (`a7edcf0c`) is byte-identical to the
 collector at `333b6fde` (sha256 in `logs/07-results.log` and `logs/01-window.log`).
+
+## Logs
+
+| log | what |
+|---|---|
+| `logs/01-window.log` | the 24 h collector run: one line per slot (145), start/end lines |
+| `logs/03-probe-mid.log` | mid-window probe pass (`data/probes-mid.jsonl`) |
+| `logs/04-reprobe.log` | three re-probes of floor 9300054 (`data/probes-reprobe.jsonl`) |
+| `logs/06-probe-final.log` | final probe pass after the window (`data/probes.jsonl`) |
+| `logs/07-results.log` | data copied into the repo, summary, online map with the 3 hash spot-checks |
+| `logs/09-verify.log` | unit tests (29), `mutants.sh` (M1-M5 killed, control passes), shellcheck, `reproduce.sh` (byte-identical), unit journal, count checks |
+
+`SHA256SUMS` covers every file of this folder except itself. The first verification run (log 08, not published)
+ended `fails=1` only because its own count check also counted the class-summary row of `map.md` (35 instead of
+34 folder rows); the check was fixed and the otherwise unchanged run was repeated as log 09.
