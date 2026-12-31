@@ -34,7 +34,14 @@ MAIN=$(awk '$2 == "refs/heads/main" {print $1}' <<<"$LS")
 [ -n "$LIVEHEAD" ] && [ -n "$MAIN" ]; check $? "ls-remote returned PR head and main"
 git fetch -q "$UPSTREAM" "$HEAD" "$BASE" "refs/pull/$PR/head" main 2>/dev/null
 git cat-file -e "$HEAD^{commit}" && git cat-file -e "$BASE^{commit}"; check $? "both card pins fetched"
-[ "$LIVEHEAD" = "$HEAD" ]; check $? "live PR head == card head ($LIVEHEAD)"
+# The author keeps pushing to the PR; the review stays on the card head, so a later live head is recorded as drift
+# (card head must still be in its history), never silently reviewed.
+git merge-base --is-ancestor "$HEAD" "$LIVEHEAD" 2>/dev/null
+check $? "card head is the live PR head or an ancestor of it (live $LIVEHEAD)"
+if [ "$LIVEHEAD" != "$HEAD" ]; then
+  echo "NOTE live PR head moved past the card head; commits after the card head (NOT covered by this review):"
+  git log --format='  %H %cd %s' --date=format-local:'%FT%TZ' "$HEAD..$LIVEHEAD"
+fi
 
 echo "\$ git merge-base HEAD BASE"
 MB=$(git merge-base "$HEAD" "$BASE"); echo "$MB"
