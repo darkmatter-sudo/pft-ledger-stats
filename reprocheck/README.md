@@ -1,6 +1,6 @@
 # reprocheck: can every published report be rebuilt from what is committed?
 
-This repo publishes 39 `REPORT.md` files (one per analyzer folder plus the root report). Each README says
+This repo publishes 40 `REPORT.md` files (one per analyzer folder plus the root report). Each README says
 how its report was made, but nothing checked that the committed data and code still produce the committed
 bytes. `reprocheck/` checks every report, offline:
 
