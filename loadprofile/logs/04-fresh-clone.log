@@ -1,0 +1,66 @@
+# loadprofile record: fresh-clone
+OS: Ubuntu 22.04.5 LTS | python 3.10.12 | start 2027-01-01T17:52:10Z
+$ GIT_TERMINAL_PROMPT=0 git -c credential.helper= clone -q https://github.com/darkmatter-sudo/pft-ledger-stats.git repo
+(exit 0)
+CHECK ok   anonymous clone
+$ git checkout -q be5e7350c0fef9e20d2cb90e1aa57f3502712c26
+(exit 0)
+CHECK ok   checkout PIN
+CHECK ok   HEAD == PIN (be5e7350c0fef9e20d2cb90e1aa57f3502712c26)
+$ git log -1 --format='%H %ad %an' --date=iso-strict
+be5e7350c0fef9e20d2cb90e1aa57f3502712c26 2027-01-01T17:52:03+00:00 darkmatter-sudo
+(exit 0)
+$ sha256sum loadprofile/analyze_loadprofile.py loadprofile/inputs.tsv loadprofile/record.sh tests/test_loadprofile.py
+0c793c255b5c7a4af64d9279ef505298cbabe1e1013ed1b07ced5b81e91786f2  loadprofile/analyze_loadprofile.py
+75d2eb531443c04cfdbbac9325211e2bf906e75d3078b2e6179c79ad1ee4ed50  loadprofile/inputs.tsv
+8ef40c0ea7d497ae302c82cec83802c3e8c78319cb4f14d1734732845dfaff0f  loadprofile/record.sh
+d0a86074dadbe639530517c899748720b7cef6e347564b78ae56bb442d727e9a  tests/test_loadprofile.py
+(exit 0)
+$ python3 -I loadprofile/analyze_loadprofile.py analyze --manifest loadprofile/inputs.tsv --out <home>/.cache/loadprofile-rec-JbO2KB/out
+loadprofile: inputs=8 verified, merged=235400 ledgers, conflicts=0, pooled complete hours=192 -> <home>/.cache/loadprofile-rec-JbO2KB/out
+(exit 0)
+CHECK ok   analyze into a temp dir exit 0
+  sha256 committed loadprofile/report/REPORT.md 38f5cea536fdc170f5c3e829bc3251dde9856f9d43b287519de96c0832add9e5
+  sha256 rebuilt   <tmp>/out/REPORT.md 38f5cea536fdc170f5c3e829bc3251dde9856f9d43b287519de96c0832add9e5
+CHECK ok   REPORT.md byte-identical
+  sha256 committed loadprofile/report/conflicts.csv 5bd5f05cf6fa9b2bfcbf8ebbb33598e85971b5fcc6983b5b8a9bdb88a4e7cc58
+  sha256 rebuilt   <tmp>/out/conflicts.csv 5bd5f05cf6fa9b2bfcbf8ebbb33598e85971b5fcc6983b5b8a9bdb88a4e7cc58
+CHECK ok   conflicts.csv byte-identical
+  sha256 committed loadprofile/report/hourly_by_window.csv 10329f89353ff5ffc310f6cab7426081ce5bb5a3ab4a31fb8fa2fe3b119e0f8c
+  sha256 rebuilt   <tmp>/out/hourly_by_window.csv 10329f89353ff5ffc310f6cab7426081ce5bb5a3ab4a31fb8fa2fe3b119e0f8c
+CHECK ok   hourly_by_window.csv byte-identical
+  sha256 committed loadprofile/report/hourly_pooled.csv b3b903bf303a1c194ca504f27b093812908949b92f7f7f5f4163ed597312b0dd
+  sha256 rebuilt   <tmp>/out/hourly_pooled.csv b3b903bf303a1c194ca504f27b093812908949b92f7f7f5f4163ed597312b0dd
+CHECK ok   hourly_pooled.csv byte-identical
+  sha256 committed loadprofile/report/intervals.csv d759415b7c9cec80eea6e6445767a49dd64649f1578f7d149b6bd53b7ab93116
+  sha256 rebuilt   <tmp>/out/intervals.csv d759415b7c9cec80eea6e6445767a49dd64649f1578f7d149b6bd53b7ab93116
+CHECK ok   intervals.csv byte-identical
+  sha256 committed loadprofile/report/overlaps.csv 59c074455f0778f0b319ae3be15d9d77b5117f0861c0a6b69f332b7b58c6dd5d
+  sha256 rebuilt   <tmp>/out/overlaps.csv 59c074455f0778f0b319ae3be15d9d77b5117f0861c0a6b69f332b7b58c6dd5d
+CHECK ok   overlaps.csv byte-identical
+  sha256 committed loadprofile/report/quiet_windows.csv 5c22e9734394fd83e2bb4b669190a6195e763cb19ca357b6776099b0fe9b4561
+  sha256 rebuilt   <tmp>/out/quiet_windows.csv 5c22e9734394fd83e2bb4b669190a6195e763cb19ca357b6776099b0fe9b4561
+CHECK ok   quiet_windows.csv byte-identical
+  sha256 committed loadprofile/report/spearman.csv c900e31e73cd2720aed9e969f9e71dee27b2e15dda20bed6bd3f4c8acc3740fa
+  sha256 rebuilt   <tmp>/out/spearman.csv c900e31e73cd2720aed9e969f9e71dee27b2e15dda20bed6bd3f4c8acc3740fa
+CHECK ok   spearman.csv byte-identical
+  sha256 committed loadprofile/report/weekday_coverage.csv 1f4d7bcae0116ae38083ca7e10d4998e64af92bd0b0b52b39e215913fcc9a566
+  sha256 rebuilt   <tmp>/out/weekday_coverage.csv 1f4d7bcae0116ae38083ca7e10d4998e64af92bd0b0b52b39e215913fcc9a566
+CHECK ok   weekday_coverage.csv byte-identical
+  sha256 committed loadprofile/report/windows.csv f948c3c40b8146c7ad974dcd0462b76fef8da26099dca3ce2da0ce61ae72bc9c
+  sha256 rebuilt   <tmp>/out/windows.csv f948c3c40b8146c7ad974dcd0462b76fef8da26099dca3ce2da0ce61ae72bc9c
+CHECK ok   windows.csv byte-identical
+CHECK ok   rebuild wrote exactly REPORT.md + 9 CSVs (found 10 files)
+$ python3 -m pytest -q -p no:cacheprovider tests/test_loadprofile.py
+.................................                                        [100%]
+33 passed in 1.68s
+(exit 0)
+CHECK ok   loadprofile tests pass in the clone
+$ python3 -I reprocheck/check_repro.py --python python3 --only loadprofile/report/REPORT.md
+PASS          A  loadprofile/report/REPORT.md  [6.5s] byte-identical (sha256 + cmp)
+SUMMARY reports=1 A_pass=1 B_ok=0 open=0
+(exit 0)
+CHECK ok   reprocheck class A PASS in the clone
+
+end 2027-01-01T17:52:43Z
+RESULT fails=0
