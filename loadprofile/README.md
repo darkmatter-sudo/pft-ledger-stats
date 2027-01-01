@@ -25,6 +25,8 @@ and are not a forecast.
 | `report/spearman.csv` | Spearman rho of hourly tx means for every pair of inputs that share no ledger |
 | `report/intervals.csv` | pooled close-interval values (seconds) and their counts |
 | `../tests/test_loadprofile.py` | unit and end-to-end tests on synthetic CSVs |
+| `record.sh` | recorded evidence runs: `analysis`, `tests`, `reprocheck`, `fresh-clone PIN` (each ends `RESULT fails=N`) |
+| `logs/` | recorded runs: `01-analysis.log`, `02-tests.log`, `03-reprocheck.log`, `04-fresh-clone.log` |
 
 ## Inputs
 
@@ -89,3 +91,15 @@ python3 -I loadprofile/analyze_loadprofile.py manifest --out loadprofile/inputs.
 `reprocheck` runs the same `analyze` command in a network-less sandbox that holds only tracked code and the
 pinned inputs (class A), requires `REPORT.md` to be byte-identical and `cmp`s all nine CSVs.
 Exit codes: 0 ok, 1 an input failed verification (nothing is written), 2 usage error.
+
+## Recorded evidence
+
+`record.sh` runs each check and prints `CHECK ok|FAIL` lines and `RESULT fails=N` (exit 0 only when N=0).
+Home directory, user and host names are replaced with `<home>`, `<user>`, `<host>` in its output.
+
+```sh
+bash loadprofile/record.sh analysis      # in-place rebuild, git status empty, sha256 of outputs, tampered-manifest control (exit 1, nothing written)
+bash loadprofile/record.sh tests         # loadprofile tests, full pytest suite, ruff check + format, shellcheck
+bash loadprofile/record.sh reprocheck    # class-A reprocheck of report/REPORT.md
+bash loadprofile/record.sh fresh-clone <40-hex commit>   # anonymous clone, rebuild in a temp dir, cmp REPORT.md + 9 CSVs, tests, reprocheck
+```
