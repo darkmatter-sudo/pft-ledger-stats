@@ -1,0 +1,11 @@
+# loadprofile record: reprocheck
+OS: Ubuntu 22.04.5 LTS | python 3.10.12 | start 2027-01-01T17:49:09Z
+HEAD 3378110ca41c39af89822ffeb576160b5d27a32c
+$ python3 -I reprocheck/check_repro.py --python python3 --only loadprofile/report/REPORT.md
+PASS          A  loadprofile/report/REPORT.md  [7.1s] byte-identical (sha256 + cmp)
+SUMMARY reports=1 A_pass=1 B_ok=0 open=0
+(exit 0)
+CHECK ok   reprocheck class A loadprofile/report/REPORT.md PASS
+
+end 2027-01-01T17:49:17Z
+RESULT fails=0

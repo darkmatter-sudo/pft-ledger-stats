@@ -1,0 +1,57 @@
+# loadprofile record: analysis
+OS: Ubuntu 22.04.5 LTS | python 3.10.12 | start 2027-01-01T17:46:02Z
+HEAD 3378110ca41c39af89822ffeb576160b5d27a32c
+CHECK ok   loadprofile/ and its tests have no uncommitted or untracked files
+$ python3 -I loadprofile/analyze_loadprofile.py analyze --manifest loadprofile/inputs.tsv --out loadprofile/report
+loadprofile: inputs=8 verified, merged=235400 ledgers, conflicts=0, pooled complete hours=192 -> loadprofile/report
+(exit 0)
+CHECK ok   analyze exit 0
+$ git status --short --untracked-files=all loadprofile/report
+(exit 0)
+CHECK ok   in-place rebuild leaves loadprofile/report byte-identical to HEAD (git status empty)
+$ cd loadprofile && sha256sum inputs.tsv report/REPORT.md report/*.csv
+75d2eb531443c04cfdbbac9325211e2bf906e75d3078b2e6179c79ad1ee4ed50  inputs.tsv
+38f5cea536fdc170f5c3e829bc3251dde9856f9d43b287519de96c0832add9e5  report/REPORT.md
+5bd5f05cf6fa9b2bfcbf8ebbb33598e85971b5fcc6983b5b8a9bdb88a4e7cc58  report/conflicts.csv
+10329f89353ff5ffc310f6cab7426081ce5bb5a3ab4a31fb8fa2fe3b119e0f8c  report/hourly_by_window.csv
+b3b903bf303a1c194ca504f27b093812908949b92f7f7f5f4163ed597312b0dd  report/hourly_pooled.csv
+d759415b7c9cec80eea6e6445767a49dd64649f1578f7d149b6bd53b7ab93116  report/intervals.csv
+59c074455f0778f0b319ae3be15d9d77b5117f0861c0a6b69f332b7b58c6dd5d  report/overlaps.csv
+5c22e9734394fd83e2bb4b669190a6195e763cb19ca357b6776099b0fe9b4561  report/quiet_windows.csv
+c900e31e73cd2720aed9e969f9e71dee27b2e15dda20bed6bd3f4c8acc3740fa  report/spearman.csv
+1f4d7bcae0116ae38083ca7e10d4998e64af92bd0b0b52b39e215913fcc9a566  report/weekday_coverage.csv
+f948c3c40b8146c7ad974dcd0462b76fef8da26099dca3ce2da0ce61ae72bc9c  report/windows.csv
+(exit 0)
+$ wc -l loadprofile/report/*.csv
+    1 loadprofile/report/conflicts.csv
+  186 loadprofile/report/hourly_by_window.csv
+   25 loadprofile/report/hourly_pooled.csv
+    5 loadprofile/report/intervals.csv
+   29 loadprofile/report/overlaps.csv
+   10 loadprofile/report/quiet_windows.csv
+   26 loadprofile/report/spearman.csv
+    8 loadprofile/report/weekday_coverage.csv
+    9 loadprofile/report/windows.csv
+  299 total
+(exit 0)
+$ cat loadprofile/inputs.tsv
+label	path	sha256	rows	first_ledger	last_ledger	first_close_utc	last_close_utc
+root-1021	data/ledgers.csv	01fb533f571fa01c860869a5a4aeca62e6a2c840cfa46766e0a5ca2b1d5221be	28556	7352333	7380888	2026-10-21T09:11:50Z	2026-10-22T09:11:50Z
+nftflow-1030	nftflow/data/tx/ledgers.csv	280f4a5211c097bdc96aaeb4d253bc3c5060e857da43d7fcfec96fcc58561277	29140	7599849	7628988	2026-10-30T01:11:20Z	2026-10-31T01:41:21Z
+keyposture-1030	keyposture/data/tx/ledgers.csv	d715bf7b8b33dbbb4a66a46ed94fcc41cb182f509fd9c010ae82df014f7918d9	29130	7614112	7643241	2026-10-30T13:10:50Z	2026-10-31T13:41:30Z
+senders-1031	senders/data/tx/ledgers.csv	a917cd786924453f98798338a2bebee6228d121e26f0f4d01414c3f033a55c00	86251	7634323	7720573	2026-10-31T06:10:33Z	2026-11-03T06:40:33Z
+payflow-1102	payflow/data/tx/ledgers.csv	e4b4ee884093f1e6a84fa8aa79c351be2437fa02324b73658b0deefa10b7e044	28871	7685510	7714380	2026-11-02T01:12:50Z	2026-11-03T01:27:51Z
+growth-1104	growth/data/tx/ledgers.csv	bd90f2d4f14ac383bd53784b073973e3bee9fff263ebb79c12de8908f5a10cf0	28562	7741388	7769949	2026-11-04T00:11:02Z	2026-11-05T00:11:02Z
+txhygiene-1107	txhygiene/data/txmix/ledgers.csv	002077e0ed272783e078faa6cbb0a1466e831752c24b168a39f7fd2e0140fb44	28853	7829493	7858345	2026-11-07T02:14:20Z	2026-11-08T02:29:13Z
+objlife-1109	objlife/data/tx/ledgers.csv	7e2c9db19ba0dfee097caf7348feca7081c4a6c5176ef1442029a33977f9825e	28704	7907363	7936066	2026-11-09T19:41:33Z	2026-11-10T19:49:32Z
+(exit 0)
+CHECK ok   control manifest differs from inputs.tsv
+$ python3 -I loadprofile/analyze_loadprofile.py analyze --manifest <home>/.cache/loadprofile-rec-hUgx30/inputs-bad.tsv --out <home>/.cache/loadprofile-rec-hUgx30/out
+loadprofile: ERROR data/ledgers.csv: sha256 is 01fb533f571fa01c860869a5a4aeca62e6a2c840cfa46766e0a5ca2b1d5221be, manifest says 11fb533f571fa01c860869a5a4aeca62e6a2c840cfa46766e0a5ca2b1d5221be
+(exit 1)
+CHECK ok   control: tampered manifest sha256 -> exit 1
+CHECK ok   control: failure reason names the sha256 mismatch
+CHECK ok   control: nothing written on failed verification
+
+end 2027-01-01T17:46:11Z
+RESULT fails=0

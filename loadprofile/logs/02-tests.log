@@ -1,0 +1,28 @@
+# loadprofile record: tests
+OS: Ubuntu 22.04.5 LTS | python 3.10.12 | start 2027-01-01T17:46:11Z
+HEAD 3378110ca41c39af89822ffeb576160b5d27a32c
+$ python3 -m pytest -q -p no:cacheprovider tests/test_loadprofile.py
+.................................                                        [100%]
+33 passed in 2.18s
+(exit 0)
+CHECK ok   loadprofile tests pass
+$ python3 -m pytest -q -p no:cacheprovider   (full suite; last 3 lines)
+........................................................................ [ 96%]
+.............................................................            [100%]
+1708 passed, 9 skipped in 173.18s (0:02:53)
+(exit 0)
+CHECK ok   full pytest suite passes
+$ ruff check --config loadprofile/ruff.toml loadprofile tests/test_loadprofile.py
+All checks passed!
+(exit 0)
+CHECK ok   ruff check (loadprofile config)
+$ ruff format --check --config loadprofile/ruff.toml loadprofile tests/test_loadprofile.py
+4 files already formatted
+(exit 0)
+CHECK ok   ruff format --check
+$ shellcheck loadprofile/record.sh
+(exit 0)
+CHECK ok   shellcheck record.sh
+
+end 2027-01-01T17:49:09Z
+RESULT fails=0
