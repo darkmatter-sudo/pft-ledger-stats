@@ -20,7 +20,12 @@
 # node, key, wallet or RPC is touched. PR981_GROUPS=<regex> limits the run to matching groups (development runs only).
 # Prints per-group counts and ends with "RESULT fails=N"; a fail is a harness problem (missing binary, timeout, no
 # "test result:" line, a listed test without a result line), a count mismatch, or any test that is not green at
-# head. Exit 0 only if N=0.
+# head that step R does not classify as a pre-existing flake.
+# Step R re-runs every test that was not green in its suite run alone (--exact, --test-threads 1), REPEAT times
+# (default 10) at base and at head. "wall-clock deadline" = a kept test (listed at both pins) whose every failure, in
+# the suite run and in the re-runs at both pins, panics at one of the two wall-clock assertions in unchanged test code
+# (DEADLINES below); timing.sh then proves those are timing-only with relaxed deadlines. Anything else counts as a
+# fail. Exit 0 only if N=0.
 set -uo pipefail
 export TZ=UTC LC_ALL=C.UTF-8
 HOME=${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}
@@ -29,6 +34,9 @@ IMG=rust:1.95.0-bookworm
 MEM=4500m
 CPUS=3
 TIMEOUT=3600
+REPEAT=${PR981_REPEAT:-10}
+# wall-clock assertions (identical at base and head): cob_20 elapsed < 1 s; network until() 5 s deadline
+DEADLINES="crates/consensus_cobalt/src/v2/value_tests.rs:264 crates/network/src/cobalt_v2/tests.rs:92"
 GROUPS_SPEC="cobalt-lib|v2::
 network-lib|cobalt_v2
 node-lib|cobalt_v2_runtime"
@@ -144,7 +152,7 @@ while IFS='|' read -r kind filter; do
   awk -F'\t' -v g="$g" '$1 == g && $5 ~ /^new-/ {printf "  %-11s %s (base %s, head %s)\n", $5, $2, $3, $4}' "$OUT/results.tsv"
   awk -F'\t' -v g="$g" '$1 == g && $5 !~ /^(new-green|kept-green)$/ {printf "  NOT GREEN %-12s %s (base %s, head %s)\n", $5, $2, $3, $4}' "$OUT/results.tsv"
   bad=$(awk -F'\t' -v g="$g" '$1 == g && $4 != "ok" {n++} END {print n + 0}' "$OUT/results.tsv")
-  [ "$bad" -eq 0 ]; check $? "$g: every runnable test passes at head ($bad not ok)"
+  echo "  $g: $bad runnable test(s) not ok at head in the suite run (-> step R)"
 done <<< "$GROUPS_SPEC"
 
 echo
@@ -161,8 +169,55 @@ if [ -z "${PR981_GROUPS:-}" ]; then
 fi
 ng=$(awk -F'\t' 'NR > 1 && $5 == "new-green"' "$OUT/results.tsv" | wc -l)
 [ "$ng" -eq "$nnew" ]; check $? "every new test is new-green ($ng of $nnew)"
+
+echo
+echo "## R. isolated re-runs of every test not green in its suite run (--exact --test-threads 1, $REPEAT x per pin)"
+panicloc() { sed -nE 's/.*panicked at ([^ ]+:[0-9]+):[0-9]+:?$/\1/p' "$1" | sort -u | paste -sd,; }
+nflaky=0; nreg=0
+printf 'group\ttest\tbase_ok\tbase_failed\thead_ok\thead_failed\tpanic_at\tverdict\n' > "$OUT/reruns.tsv"
+mkdir -p "$OUT/reruns"
+while IFS=$'\t' read -r g t b h c; do
+  declare -A ok=() ko=()
+  locs=
+  for pin in base head; do
+    ok[$pin]=0; ko[$pin]=0
+    [ "$c" = new-green ] || [ "$c" = new-red ] && [ "$pin" = base ] && continue
+    for i in $(seq 1 "$REPEAT"); do
+      r="$OUT/reruns/$g-${t##*::}-$pin-$i.txt"
+      { echo "# \$ $pin-$g '$t' --exact --test-threads 1 (run $i)"
+        timeout --kill-after 30 660 docker run --rm --network none --memory "$MEM" --memory-swap "$MEM" --cpus "$CPUS" \
+          --user "$(id -u):$(id -g)" -e HOME=/tmp -e RUST_BACKTRACE=0 -v "$BINDIR:/b:ro" -v "$SCR/$pin:/src:ro" -w /src \
+          "$IMG" timeout 600 "/b/$pin-$g" "$t" --exact --test-threads 1 2>&1
+        echo "# exit $?"; } 2>&1 | red > "$r"
+      res=$(grep '^test result:' "$r" | tail -1)
+      case "$res" in
+        "test result: ok. 1 passed; 0 failed;"*) ok[$pin]=$((ok[$pin] + 1)) ;;
+        "test result: FAILED. 0 passed; 1 failed;"*) ko[$pin]=$((ko[$pin] + 1)); locs="$locs,$pin=$(panicloc "$r")" ;;
+        *) echo "  no usable result line: reruns/${r##*/}"; ko[$pin]=$((ko[$pin] + 1)); locs="$locs,$pin=none" ;;
+      esac
+    done
+  done
+  for pin in base head; do
+    [ -f "$OUT/runs/$g-$pin.txt" ] && locs="$locs,$pin=$(awk -v t="---- $t stdout ----" '$0 == t {f = 1; next}
+      f && /^---- / {exit} f && /panicked at/ {print; exit}' "$OUT/runs/$g-$pin.txt" \
+      | sed -nE 's/.*panicked at ([^ ]+:[0-9]+):[0-9]+:?$/\1/p')"
+  done
+  ul=$(tr ',' '\n' <<< "$locs" | sed -n 's/^[a-z]*=//p' | grep . | sort -u | paste -sd' ')
+  known=1
+  [ -n "$ul" ] && for l in $ul; do case " $DEADLINES " in *" $l "*) ;; *) known=0 ;; esac; done
+  [ -n "$ul" ] || known=0
+  if [ "${c#new-}" = "$c" ] && [ "$known" -eq 1 ]; then
+    v="wall-clock-deadline"; nflaky=$((nflaky + 1))
+  else
+    v="not-explained"; nreg=$((nreg + 1))
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$g" "$t" "${ok[base]}" "${ko[base]}" "${ok[head]}" "${ko[head]}" "${ul:--}" "$v" >> "$OUT/reruns.tsv"
+  echo "  RERUN $t: suite base=$b head=$h; isolated base ok=${ok[base]} failed=${ko[base]}, head ok=${ok[head]} failed=${ko[head]}; panics at ${ul:--} -> $v"
+  unset ok ko
+done < <(awk -F'\t' 'NR > 1 && $5 !~ /^(new-green|kept-green)$/' "$OUT/results.tsv")
 kc=$(awk -F'\t' 'NR > 1 && $5 !~ /^(new-green|kept-green)$/' "$OUT/results.tsv" | wc -l)
-[ "$kc" -eq 0 ]; check $? "no kept-changed / kept-red / new-red test ($kc)"
+echo "  not green in the suite runs: $kc; wall-clock deadline only (-> timing.sh): $nflaky; not explained: $nreg"
+[ "$nreg" -eq 0 ]; check $? "every test not green in its suite run failed only at a listed wall-clock assertion ($nreg not explained)"
 
 echo
 echo "## totals (class count)"
